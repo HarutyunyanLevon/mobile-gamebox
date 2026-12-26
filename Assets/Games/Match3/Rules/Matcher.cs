@@ -17,12 +17,19 @@ public static class Matcher
             Scan(board, runs, i, false);
         }
         if (board.Squares)
-            foreach (var at in board.Cells)
-                if (Key(board, at) is (null, { }) key && Square(at).All(c => Key(board, c) == key)) runs.Add(new Run([.. Square(at)], false, true));
+            for (int r = 0; r < board.Size - 1; r++)
+                for (int c = 0; c < board.Size - 1; c++)
+                {
+                    var at = new Cell(r, c);
+                    if (Color(board, at) is { } color && Color(board, new(r, c + 1)) == color && Color(board, new(r + 1, c)) == color && Color(board, new(r + 1, c + 1)) == color)
+                        runs.Add(new Run([.. Square(at)], false, true));
+                }
         return runs;
     }
 
     internal static Cell[] Square(Cell at) => [at, new(at.Row, at.Col + 1), new(at.Row + 1, at.Col), new(at.Row + 1, at.Col + 1)];
+
+    static PieceColor? Color(Board board, Cell at) => Key(board, at)?.Item2;
 
     // What it matches with: its colour, or its type if it has none. Null if it matches nothing now.
     static (PieceType?, PieceColor?)? Key(Board board, Cell at) =>
@@ -69,16 +76,17 @@ public static class Matcher
 
     static void Scan(Board board, List<Run> runs, int line, bool horizontal)
     {
-        var run = new List<Cell>();
+        // Runs every step, so it makes a list only for a real run.
+        int start = 0;
         (PieceType?, PieceColor?)? key = null;
         for (int j = 0; j <= board.Size; j++)
         {
-            var cell = horizontal ? new Cell(line, j) : new Cell(j, line);
-            var k = Key(board, cell);
-            if (k != null && k == key) { run.Add(cell); continue; }
-            if (run.Count >= MinRun) runs.Add(new Run(run, horizontal));
-            run = k != null ? [cell] : [];
-            key = k;
+            var k = Key(board, At(j));
+            if (k != null && k == key) continue;
+            if (key != null && j - start >= MinRun) runs.Add(new Run([.. Enumerable.Range(start, j - start).Select(At)], horizontal));
+            (start, key) = (j, k);
         }
+
+        Cell At(int j) => horizontal ? new Cell(line, j) : new Cell(j, line);
     }
 }

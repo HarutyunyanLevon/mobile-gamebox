@@ -4,13 +4,18 @@ namespace Gamebox.Match3.Rules;
 
 class Falling(Board board, Random rng, GameConfig cfg, IReadOnlyList<(PieceType Type, int Weight)> spawn, List<SimEvent> events)
 {
+    // Kept, because every step needs them.
+    readonly int[] _empty = new int[board.Size];
+    readonly float[] _top = new float[board.Size];
+    readonly bool[,] _fed = new bool[board.Size, board.Size];
+    readonly (float Row, float Speed)[] _below = new (float, float)[board.Size];
     readonly int[] _side = [.. Enumerable.Repeat(1, board.Size)]; // per column: where the last slide into it came from, 1 = right
 
     // Pieces move into gaps in the grid at once and are drawn above (Offset.Y < 0) until they fall in; held cells and fixed pieces block.
     // Row by row, so all under a large piece moves first and it drops as one, as far as all its columns let it.
     public void Gravity()
     {
-        var empty = new int[board.Size]; // per column: lowest unfilled empty row above the last blocker
+        var empty = _empty; // per column: lowest unfilled empty row above the last blocker
         Array.Fill(empty, -1);
         for (int r = board.Size - 1; r >= 0; r--)
         {
@@ -59,7 +64,7 @@ class Falling(Board board, Random rng, GameConfig cfg, IReadOnlyList<(PieceType 
     void FillGaps()
     {
         var fed = Fed();
-        var top = new float[board.Size]; // per column: drawn row of the highest piece so far
+        var top = _top; // per column: drawn row of the highest piece so far
         Array.Fill(top, board.Size);
         for (int r = board.Size - 1; r >= 0; r--)
         {
@@ -106,7 +111,7 @@ class Falling(Board board, Random rng, GameConfig cfg, IReadOnlyList<(PieceType 
     // The cells a piece from above the board can get to, straight down or by slides.
     bool[,] Fed()
     {
-        var fed = new bool[board.Size, board.Size];
+        var fed = _fed;
         for (int r = 0; r < board.Size; r++)
             for (int c = 0; c < board.Size; c++)
                 fed[r, c] = Open(r, c) && (r == 0 || fed[r - 1, c] || (Open(r, c - 1) && fed[r - 1, c - 1]) || (Open(r, c + 1) && fed[r - 1, c + 1]));
@@ -134,23 +139,19 @@ class Falling(Board board, Random rng, GameConfig cfg, IReadOnlyList<(PieceType 
             || (p.State != PieceState.Falling && Enumerable.Range(at.Col, p.Type.Width).Any(col => Stays(at.Row + p.Type.Height, col)));
     }
 
-    bool IsHeld(Piece p, Cell at) => p.Type.CellsFrom(at).Any(board.IsHeld);
+    bool IsHeld(Piece p, Cell at) => !p.Type.IsLarge ? board.IsHeld(at) : p.Type.CellsFrom(at).Any(board.IsHeld);
 
     // The row a piece is drawn in, and the column it is sliding out of: its own if it is not sliding. Swapping pieces count by their cell.
     static (float Row, int Old) Drawn(Piece p, int r, int c) => p.State == PieceState.Swapping ? (r, c) : (r + p.Offset.Y, c + Math.Sign(p.Offset.X));
 
     // A piece that slid from here to the row below is still partly in this column.
-    bool SlidingOut(int r, int c)
-    {
-        foreach (int to in new[] { c - 1, c + 1 })
-            if (board.InBounds(new(r + 1, to)) && board[r + 1, to] is { } p && Drawn(p, r + 1, to).Old == c) return true;
-        return false;
-    }
+    bool SlidingOut(int r, int c) => SlidTo(r + 1, c - 1, c) || SlidTo(r + 1, c + 1, c);
+    bool SlidTo(int r, int to, int c) => board.InBounds(new(r, to)) && board[r, to] is { } p && Drawn(p, r, to).Old == c;
 
     // Bottom to top, a piece never gets closer than one cell to the one below; a slider holds up its old column too.
     public void Fall(float dt)
     {
-        var below = new (float Row, float Speed)[board.Size]; // per column: the highest drawn piece so far, at first the floor
+        var below = _below; // per column: the highest drawn piece so far, at first the floor
         Array.Fill(below, (board.Size, 0));
         for (int r = board.Size - 1; r >= 0; r--)
             for (int c = 0; c < board.Size; c++)

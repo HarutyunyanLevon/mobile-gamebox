@@ -51,6 +51,9 @@ crashlytics-build.properties
 .env
 .dreamer/
 
+# Android build leftovers
+/.utmp/
+
 # Made by Addressables for each build
 /Assets/AddressableAssetsData/link.xml*
 /Assets/AddressableAssetsData/*/*.bin*

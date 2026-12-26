@@ -291,15 +291,16 @@ namespace Gamebox.Match3
                 _pressed = EventSystem.current.IsPointerOverGameObject() ? null : _board.CellAt(world);
                 if (_pressed is { } cell) Tap(cell);
             }
-            else if (_pressed is { } from && pointer.press.isPressed)
+            else if (_pressed is { } from)
             {
+                // Also in the frame of the release: a quick swipe may move and end in one.
                 Vector2 way = world - (Vector2)_board.WorldOf(from);
-                if (Mathf.Max(Mathf.Abs(way.x), Mathf.Abs(way.y)) < 0.5f + _dragDistance / 2) return;
+                bool dragged = Mathf.Max(Mathf.Abs(way.x), Mathf.Abs(way.y)) >= 0.5f + _dragDistance / 2;
+                if (dragged || !pointer.press.isPressed) _pressed = null;
+                if (!dragged) return;
                 var to = Mathf.Abs(way.x) > Mathf.Abs(way.y) ? new Cell(from.Row, from.Col + (int)Mathf.Sign(way.x)) : new Cell(from.Row - (int)Mathf.Sign(way.y), from.Col);
-                _pressed = null;
-                if (_selected == from && _session.Sim.Board.InBounds(to)) Swap(from, to);
+                if (_session.Sim.Board.InBounds(to)) Swap(from, to);
             }
-            else if (!pointer.press.isPressed) _pressed = null;
         }
 
         void Tap(Cell cell)

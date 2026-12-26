@@ -23,3 +23,5 @@
 | A line's stripes pulse instead of having a glint that sweeps across | The sweep needed its own texture per frame |
 | Boosters: hammer, shuffle, extra time or moves. A continue after a loss uses one extra | One item for both |
 | Leaving a level with goals costs a life | Otherwise leaving is a free retry |
+| The Tilemap module stays in the package list | The board's `SpriteMask` needs it. Without it the build drops `SpriteMask` without a word, and the board does not load on a phone |
+| Android target SDK 36, set by hand | On automatic, Unity runs `sdkmanager`, which fails for a Unity under `Program Files (x86)` |
