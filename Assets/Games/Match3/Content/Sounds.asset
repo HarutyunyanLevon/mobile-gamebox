@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e29edba771aa6dd4aac0fb92c12abc96, type: 3}
+  m_Name: Sounds
+  m_EditorClassIdentifier: Gamebox.Match3::Gamebox.Match3.SoundsAsset
+  Select: {fileID: 8300000, guid: 3d835c2bbe5258c4cac03943ec144b28, type: 3}
+  Swap: {fileID: 8300000, guid: f476d58c20bfef34884afdb7f8120edf, type: 3}
+  Bonk: {fileID: 8300000, guid: 64ac07bb07d9bb44fa505b216b759b31, type: 3}
+  Land: {fileID: 8300000, guid: fac1bef05e5cc494eb592357af996c13, type: 3}
+  Sparkle: {fileID: 8300000, guid: 3506be3c4a4d5e34b89851e446a41ebc, type: 3}
+  Beam: {fileID: 8300000, guid: dc763b84fe1de054f981746aff786def, type: 3}
+  Fuse: {fileID: 8300000, guid: e2036e7b9264fdb42a55cfac2caab056, type: 3}
+  Boom: {fileID: 8300000, guid: d2c9ad39a8d26c541b8dd3e5370bba40, type: 3}
+  Tick: {fileID: 8300000, guid: e050d388788f915469438b6449d1a38e, type: 3}
+  LastTick: {fileID: 8300000, guid: 6517955dfe501e847918d6b5d936c032, type: 3}
+  Shuffle: {fileID: 8300000, guid: 70bf0df3640805f4daafdadb7836cb40, type: 3}
+  Crack: {fileID: 8300000, guid: cf7e1363706f5c4478312436ef71c4bd, type: 3}
+  Break: {fileID: 8300000, guid: 577121bb814779141a5da92091b7474b, type: 3}
+  Splat: {fileID: 8300000, guid: 366672443e30a4e4ebf1e9a50730da91, type: 3}
+  Collect: {fileID: 8300000, guid: 9475f4d30375c1847ad2075e47a437ea, type: 3}
+  Ooze: {fileID: 8300000, guid: 703cae29fd7c97f49905834d16d0c781, type: 3}
+  Recolor: {fileID: 8300000, guid: 0c1f881a97c5dd04a892b80f1a89534b, type: 3}
+  Flutter: {fileID: 8300000, guid: 53b764236105c6045b069a87ce384b44, type: 3}
+  Splash: {fileID: 8300000, guid: 4dd131fae27fd734992f885b2c0782ea, type: 3}
+  Zap: {fileID: 8300000, guid: 60e144e8b5a8184468f5ba034e134ead, type: 3}
+  Bite: {fileID: 8300000, guid: 109629371a07bac438d89c6bc57393f8, type: 3}
+  Party: {fileID: 8300000, guid: 7a40f91d231753349a53436fa196bc29, type: 3}
+  Win: {fileID: 8300000, guid: fb75f12b72150d149acc43226de9b1d1, type: 3}
+  GameOver: {fileID: 8300000, guid: cff6a1ebe1e80f043bd0af279f5b17ec, type: 3}
+  Pops:
+  - {fileID: 8300000, guid: 874fa60d283590f48a4efa781ecc4be3, type: 3}
+  - {fileID: 8300000, guid: e58c0a864174ced48a935c1f1ac0d9d8, type: 3}
+  - {fileID: 8300000, guid: baaa3e3c042697e408b3b9dc71e9b8ed, type: 3}
+  - {fileID: 8300000, guid: f7cc56a4288657f4aa1f6c5bfa269258, type: 3}
+  - {fileID: 8300000, guid: 23db99a490c09694ba0e98c46537fb41, type: 3}
+  - {fileID: 8300000, guid: 2c144666608dfe7498169522c5937ccb, type: 3}
+  - {fileID: 8300000, guid: cf889e6aa832abd4db8181f0e139ce5a, type: 3}
+  - {fileID: 8300000, guid: 17d0c70cfffc26546baae71ad4844dc1, type: 3}
+  - {fileID: 8300000, guid: 459676e7c94c6c945a8290870cfd5c5e, type: 3}
+  - {fileID: 8300000, guid: 91f6e7a3e8b301d4aabdee2bae82f748, type: 3}
+  LandGap: 0.12

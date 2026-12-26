@@ -1,0 +1,16 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 451dd17e15a4f4e4abf820d95edf2526, type: 3}
+  m_Name: Meta
+  m_EditorClassIdentifier: Gamebox.Meta::Gamebox.Meta.MetaAsset
+  Quests: {fileID: 11400000, guid: b2e1ead0c15b4d349a7ca82bd99ddd8d, type: 2}
+  Achievements: {fileID: 11400000, guid: 7af41c35e9d743f44bb2d66d57e39082, type: 2}

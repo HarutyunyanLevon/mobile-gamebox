@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 672f63cc6154a85459c0c99bcbd4d9cd, type: 3}
+  m_Name: Economy
+  m_EditorClassIdentifier: Gamebox.Economy::Gamebox.Economy.EconomyAsset
+  Coins: {fileID: 11400000, guid: 326d5f70baa1ccd4a8cd6b88fbbda37a, type: 2}
+  Life: {fileID: 11400000, guid: b90926b6d2d9f95408e03e20bfb5dc22, type: 2}
+  Items:
+  - {fileID: 11400000, guid: f019e8f94c0f3e345b0c6a89fec55e45, type: 2}
+  - {fileID: 11400000, guid: 33751446b29cdd646a5a7b371808722c, type: 2}
+  - {fileID: 11400000, guid: 803591497a667724999df634802c7d10, type: 2}
+  Start:
+  - Item: {fileID: 11400000, guid: 326d5f70baa1ccd4a8cd6b88fbbda37a, type: 2}
+    Count: 200
+  - Item: {fileID: 11400000, guid: f019e8f94c0f3e345b0c6a89fec55e45, type: 2}
+    Count: 3
+  - Item: {fileID: 11400000, guid: 33751446b29cdd646a5a7b371808722c, type: 2}
+    Count: 3
+  - Item: {fileID: 11400000, guid: 803591497a667724999df634802c7d10, type: 2}
+    Count: 2
+  MaxLives: 5
+  MinutesPerLife: 20

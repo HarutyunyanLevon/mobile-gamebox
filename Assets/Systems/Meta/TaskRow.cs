@@ -9,7 +9,7 @@ namespace Gamebox.Meta
     public class TaskRow : MonoBehaviour
     {
         [SerializeField] TMP_Text _title, _progress;
-        [SerializeField] Image _fill;
+        [SerializeField] RectTransform _fill;
         [SerializeField] ItemView _reward; // copied for each item
         [SerializeField] Button _claim;
         [SerializeField] GameObject _claimed;
@@ -27,7 +27,8 @@ namespace Gamebox.Meta
         public void Refresh(TaskBook book)
         {
             _progress.SetText("{0} / {1}", (float)book.Progress(_task), (float)_task.Target);
-            _fill.fillAmount = (float)book.Progress(_task) / _task.Target;
+            _fill.gameObject.SetActive(book.Progress(_task) > 0);
+            _fill.anchorMax = new Vector2((float)book.Progress(_task) / _task.Target, 1);
             _claim.gameObject.SetActive(book.CanClaim(_task));
             _claimed.SetActive(book.IsClaimed(_task));
         }

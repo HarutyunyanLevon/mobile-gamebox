@@ -18,7 +18,7 @@ namespace Gamebox.Economy
         public void Give(IReadOnlyList<ItemAmount> items)
         {
             foreach (var amount in items)
-                if (amount.Item == _config.Life) _lives.Add(amount.Count);
+                if (amount.Item.Is(_config.Life)) _lives.Add(amount.Count);
                 else _inventory.Add(amount.Item, amount.Count);
         }
 

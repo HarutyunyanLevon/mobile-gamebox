@@ -40,7 +40,7 @@ namespace Gamebox.Economy
             if (count < 0) throw new ArgumentOutOfRangeException(nameof(count));
             if (Count(item) < count) return false;
             Change(item, -count);
-            if (item == _config.Coins) _signals.Send(SignalKind.CoinsSpent, amount: count);
+            if (item.Is(_config.Coins)) _signals.Send(SignalKind.CoinsSpent, amount: count);
             return true;
         }
 

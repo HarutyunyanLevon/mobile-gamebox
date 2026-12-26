@@ -1,0 +1,362 @@
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Gamebox.Cheats;
+using Gamebox.Core;
+using Gamebox.Economy;
+using Gamebox.Match3.Rules;
+using Gamebox.Meta;
+using Gamebox.UI;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+using VContainer;
+
+namespace Gamebox.Match3
+{
+    // The match-3 scene: the list of levels, and the game that is played.
+    public class Match3Game : MonoBehaviour
+    {
+        const string Id = "match3", SwapTutorial = "match3.swap";
+        const float LongestFrame = 0.1f; // seconds: after a stall the game goes on slower instead of jumping
+
+        [SerializeField] Match3Asset _game;
+        [SerializeField] Camera _camera;
+        [SerializeField] GameObject _levelsView, _playView;
+        [SerializeField] LevelTile _tile; // copied for each level
+        [SerializeField] BoardView _board;
+        [SerializeField] Hud _hud;
+        [SerializeField] BoosterButton _hammer, _shuffle, _extra;
+        [SerializeField] Button _leave, _home;
+        [SerializeField] float _dragDistance = 0.4f; // cells: a drag this far swaps
+
+        readonly List<LevelTile> _tiles = new();
+        Dictionary<string, PieceType> _types;
+        Level[] _levels;
+        GameSession _session;
+        int _level;
+        Cell? _selected, _pressed;
+        Piece _selectedPiece;
+        float _selectedFor;
+        int _second; // shown on the clock
+        bool _paused, _teaching;
+
+        Windows _windows;
+        Scenes _scenes;
+        SoundPlayer _sounds;
+        Haptics _haptics;
+        Signals _signals;
+        Inventory _inventory;
+        Lives _lives;
+        Rewards _rewards;
+        Story _story;
+        TutorialOverlay _tutorial;
+        CheatList _cheats;
+        Progress _progress;
+
+        [Inject]
+        public void Construct(Windows windows, Scenes scenes, SoundPlayer sounds, Haptics haptics, Signals signals, Inventory inventory, Lives lives,
+            Rewards rewards, Story story, TutorialOverlay tutorial, CheatList cheats, SaveFile save)
+        {
+            (_windows, _scenes, _sounds, _haptics, _signals, _inventory) = (windows, scenes, sounds, haptics, signals, inventory);
+            (_lives, _rewards, _story, _tutorial, _cheats, _progress) = (lives, rewards, story, tutorial, cheats, new Progress(save, _game));
+
+            _game.Config.Config.Validate();
+            _types = _game.CreateTypes();
+            _levels = Array.ConvertAll(_game.Levels, l => Level.Create(l.Level, _game.Config.Config, _types));
+            for (int i = 0; i < _levels.Length; i++)
+            {
+                int level = i;
+                var tile = Instantiate(_tile, _tile.transform.parent);
+                tile.Setup(i, _levels[i], _game, _types, () => { _windows.Click(); Run(Open(level)); });
+                _tiles.Add(tile);
+            }
+            _hammer.Setup(_game.Hammer, inventory, () => UseBooster(_hammer, _game.Hammer));
+            _shuffle.Setup(_game.Shuffle, inventory, () => UseBooster(_shuffle, _game.Shuffle));
+            _extra.Setup(_game.Extra, inventory, () => UseBooster(_extra, _game.Extra));
+            _home.onClick.AddListener(() => { _windows.Click(); Run(scenes.OpenHub()); });
+            _leave.onClick.AddListener(() => { _windows.Click(); Run(AskToLeave()); });
+            AddCheats();
+            ShowLevels();
+            Run(story.PlayOnce(_game.Intro));
+        }
+
+        // Nobody waits for these, so an error must show here.
+        static async void Run(Task task)
+        {
+            try { await task; }
+            catch (OperationCanceledException) { } // the scene was closed
+            catch (Exception e) { Debug.LogException(e); }
+        }
+
+        void ShowLevels()
+        {
+            _session = null;
+            _tutorial.Hide();
+            _playView.SetActive(false);
+            _board.gameObject.SetActive(false);
+            _levelsView.SetActive(true);
+            for (int i = 0; i < _tiles.Count; i++) _tiles[i].Refresh(_progress.IsWon(_game.Levels[i]));
+        }
+
+        // From the start window to the end of the level, and on to the next.
+        async Task Open(int level)
+        {
+            if (_windows.AnyOpen) return;
+            while (true)
+            {
+                var start = await _windows.Show<LevelStartWindow>(w => w.Setup(_game, _progress, _levels[level], _progress.Best(_game.Levels[level])));
+                if (this == null) return;
+                if (!start.Play) { ShowLevels(); return; }
+                if (_lives.Count == 0)
+                {
+                    await _windows.Show<NoLivesWindow>();
+                    if (this == null) return;
+                    if (_lives.Count == 0) { ShowLevels(); return; }
+                }
+                StartLevel(level);
+                bool? next = await PlayToTheEnd();
+                if (this == null) return;
+                if (next == null) { ShowLevels(); return; }
+                if (next == true) level++;
+            }
+        }
+
+        void StartLevel(int level, int? seed = null)
+        {
+            _level = level;
+            _session = new GameSession(_game.Config.Config, new System.Random(seed ?? UnityEngine.Random.Range(0, int.MaxValue)), _types, _levels[level], _progress.Seconds, _progress.Moves) { Limit = _progress.Limit };
+            (_selected, _pressed, _second, _paused) = (null, null, 0, false);
+            _hammer.Armed = false;
+            _levelsView.SetActive(false);
+            _playView.SetActive(true);
+            _board.gameObject.SetActive(true);
+            _board.Show(_session.Sim, _game.Config.Config);
+            _hud.Show(_session, _game);
+            _board.Draw(null, 0);
+            if (_story.IsNew(SwapTutorial)) Teach();
+        }
+
+        // The hand shows a possible swap until the player makes one.
+        void Teach()
+        {
+            if (Matcher.FindMove(_session.Sim.Board) is not var (a, b)) return;
+            _teaching = true;
+            _tutorial.Show(_game.SwapHint, _camera.WorldToScreenPoint(_board.WorldOf(a)), _camera.WorldToScreenPoint(_board.WorldOf(b)));
+        }
+
+        // True = the next level, false = the same again, null = back to the levels.
+        async Task<bool?> PlayToTheEnd()
+        {
+            while (true)
+            {
+                while (_session is { IsOver: false }) await Awaitable.NextFrameAsync(destroyCancellationToken);
+                if (_session == null) return null; // left
+                if (_teaching) { _teaching = false; _tutorial.Hide(); }
+                bool won = _session.Result == Result.Won, lost = _session.Result == Result.Lost;
+                _sounds.Play(lost ? _game.Sounds.GameOver : _game.Sounds.Win);
+                _haptics.Play(Haptic.Heavy);
+                if (!lost) return await Finish(won);
+
+                string extra = _session.Limit == Limit.Time ? $"+{_game.ExtraSeconds} seconds" : $"+{_game.ExtraMoves} moves";
+                string title = _session.Sim.IsStuck ? "No moves left" : _session.Limit == Limit.Time ? "Time is up" : "Out of moves";
+                var fail = await _windows.Show<LevelFailWindow>(w => w.Setup(title, _session.Score, _session.CanExtend, extra, _game.Extra, _inventory));
+                if (this == null) return null;
+                if (fail.Continue)
+                {
+                    _session.Extend(_game.ExtraSeconds, _game.ExtraMoves);
+                    _signals.Send(SignalKind.BoosterUsed, _game.Extra.Id);
+                    continue;
+                }
+                Lose();
+                return fail.Again ? false : null;
+            }
+        }
+
+        void Lose()
+        {
+            _lives.TrySpend();
+            _progress.Record(_game.Levels[_level], _session.Score, false);
+            _signals.Send(SignalKind.LevelLost, Id);
+        }
+
+        // The rewards are given first, so that closing the app on the window loses nothing.
+        async Task<bool?> Finish(bool won)
+        {
+            var level = _game.Levels[_level];
+            bool first = won && !_progress.IsWon(level), best = _progress.Record(level, _session.Score, won);
+            var reward = first ? _game.FirstWin : _game.Win;
+            if (won) _signals.Send(SignalKind.LevelWon, Id);
+            _signals.Send(SignalKind.ScoreGained, Id, _session.Score);
+            var given = _rewards.GiveAndShow(first ? "First win!" : "Reward", reward);
+            await given;
+            if (this == null) return null;
+            var end = await _windows.Show<LevelEndWindow>(w => w.Setup(won, _session.Score, best, _level + 1 < _levels.Length));
+            return end.Next ? true : end.Again ? false : null;
+        }
+
+        async Task AskToLeave()
+        {
+            if (_session is not { IsOver: false } || _windows.AnyOpen) return;
+            _paused = true;
+            bool costs = _levels[_level].Goals.Count > 0;
+            var ask = await _windows.Show<MessageWindow>(w => w.Setup("Leave the level?", costs ? "You lose a life." : "Your score will not count.", "Leave", "Stay"));
+            _paused = false;
+            if (this == null || !ask.Confirmed || _session is not { IsOver: false }) return;
+            if (costs) Lose();
+            _session = null;
+        }
+
+        void UseBooster(BoosterButton button, ItemAsset item)
+        {
+            if (_session is not { TakesInput: true } || _paused) return;
+            _windows.Click();
+            if (_inventory.Count(item) == 0) { Run(BuyBoosters()); return; }
+            if (button == _hammer) { _hammer.Armed = !_hammer.Armed; _selected = null; return; } // spent once it hits
+            if (button == _shuffle)
+            {
+                if (_session.Sim.Reshuffling) return;
+                _session.Reshuffle();
+            }
+            else _session.Extend(_game.ExtraSeconds, _game.ExtraMoves);
+            Spend(item);
+        }
+
+        void Spend(ItemAsset item)
+        {
+            _inventory.TrySpend(item);
+            _signals.Send(SignalKind.BoosterUsed, item.Id);
+        }
+
+        async Task BuyBoosters()
+        {
+            _paused = true;
+            await _windows.Show<InventoryWindow>();
+            _paused = false;
+        }
+
+        void Update()
+        {
+            if (_session == null) return;
+            if (!_session.IsOver && !_paused && !_scenes.IsBusy)
+            {
+                Simulate(Mathf.Min(Time.deltaTime, LongestFrame));
+                ReadInput();
+            }
+            else if (_session.IsOver) _board.StepEffects(Time.deltaTime);
+            if (_selected is { } s && (!_session.TakesInput || _session.Sim.Board[s] != _selectedPiece || _selectedPiece.State != PieceState.Idle)) _selected = null;
+            _selectedFor += Time.deltaTime;
+            _board.Draw(_selected, _selectedFor);
+            _hud.Refresh(Time.deltaTime);
+        }
+
+        void OnApplicationPause(bool paused) { if (paused && _session is { IsOver: false } && !_paused) Run(AskToLeave()); }
+
+        // Events hold only the last step, so each step is read at once.
+        void Simulate(float time)
+        {
+            float dt = 1f / _game.Config.Config.StepsPerSecond;
+            for (int n = _session.Steps(time); n > 0 && !_session.IsOver; n--)
+            {
+                _session.Tick(dt);
+                foreach (var e in _session.Sim.Events) Read(e);
+                _board.Step(dt);
+                _hud.Step(dt);
+            }
+            int second = Mathf.CeilToInt(_session.TimeLeft);
+            if (_session.Limit == Limit.Time && second != _second && second > 0 && second <= _game.HurrySeconds) _sounds.Play(second <= _game.LastSeconds ? _game.Sounds.LastTick : _game.Sounds.Tick);
+            _second = second;
+        }
+
+        void Read(SimEvent e)
+        {
+            _sounds.Play(_game.Sounds.Of(e), e is Landed ? _game.Sounds.LandGap : 0);
+            switch (e)
+            {
+                case Killed k: _signals.Send(SignalKind.PieceCleared, k.Type.Id); break;
+                case Fired f: _signals.Send(SignalKind.BonusFired, f.Effect.ToString()); break;
+                case Exploded or Painted: _haptics.Play(Haptic.Heavy); break;
+                case Matched: _haptics.Play(Haptic.Tick); break;
+            }
+        }
+
+        // A tap selects a candy and a second tap beside it swaps; a drag from a candy swaps at once.
+        void ReadInput()
+        {
+            if (Pointer.current is not { } pointer || !_session.TakesInput) return;
+            Vector2 world = _camera.ScreenToWorldPoint(pointer.position.ReadValue());
+            if (pointer.press.wasPressedThisFrame)
+            {
+                _pressed = EventSystem.current.IsPointerOverGameObject() ? null : _board.CellAt(world);
+                if (_pressed is { } cell) Tap(cell);
+            }
+            else if (_pressed is { } from && pointer.press.isPressed)
+            {
+                Vector2 way = world - (Vector2)_board.WorldOf(from);
+                if (Mathf.Max(Mathf.Abs(way.x), Mathf.Abs(way.y)) < 0.5f + _dragDistance / 2) return;
+                var to = Mathf.Abs(way.x) > Mathf.Abs(way.y) ? new Cell(from.Row, from.Col + (int)Mathf.Sign(way.x)) : new Cell(from.Row - (int)Mathf.Sign(way.y), from.Col);
+                _pressed = null;
+                if (_selected == from && _session.Sim.Board.InBounds(to)) Swap(from, to);
+            }
+            else if (!pointer.press.isPressed) _pressed = null;
+        }
+
+        void Tap(Cell cell)
+        {
+            var board = _session.Sim.Board;
+            if (_hammer.Armed)
+            {
+                _hammer.Armed = false;
+                _pressed = null;
+                if (_session.TrySmash(cell)) Spend(_game.Hammer);
+            }
+            else if (_selected is { } s && s.IsAdjacent(cell)) Swap(s, cell);
+            else if (_selected != cell && board.Top(cell) is { State: PieceState.Idle } p && p == board[cell] && board.CanSwap(cell))
+            {
+                (_selected, _selectedPiece, _selectedFor) = (cell, p, 0);
+                _sounds.Play(_game.Sounds.Select);
+                _haptics.Play(Haptic.Tick);
+            }
+            else _selected = null;
+        }
+
+        void Swap(Cell a, Cell b)
+        {
+            _selected = _pressed = null;
+            if (!_session.TrySwap(a, b)) return;
+            _sounds.Play(_game.Sounds.Swap);
+            if (!_teaching) return;
+            _teaching = false;
+            _tutorial.Hide();
+            _story.MarkSeen(SwapTutorial);
+        }
+
+        void AddCheats()
+        {
+            const string group = "Match-3";
+            _cheats.Add(group, "Win", () => { if (_session is { IsOver: false }) _session.ForceEnd(Result.Won); });
+            _cheats.Add(group, "Lose", () => { if (_session is { IsOver: false }) _session.ForceEnd(Result.Lost); });
+            _cheats.Add(group, "Destroy all", () => _session?.DestroyAll());
+            _cheats.Add(group, "Reshuffle", () => _session?.Reshuffle());
+            _cheats.Add(group, "+60 seconds and moves", () => _session?.Extend(60, 60));
+            foreach (var type in _types.Values)
+                _cheats.Add(group, $"Place {type.Id}", () => Place(type));
+        }
+
+        // Somewhere it fits, on a resting piece.
+        void Place(PieceType type)
+        {
+            if (_session == null) return;
+            var color = type.HasColor ? (PieceColor?)UnityEngine.Random.Range(0, _game.Look.Colors.Length) : null;
+            for (int tries = 0; tries < 50; tries++)
+                if (_session.Sim.Place(new Cell(UnityEngine.Random.Range(0, _session.Sim.Board.Size), UnityEngine.Random.Range(0, _session.Sim.Board.Size)), type, color)) return;
+        }
+
+        void OnDestroy()
+        {
+            _cheats?.Remove("Match-3");
+            if (_tutorial != null) _tutorial.Hide();
+        }
+    }
+}

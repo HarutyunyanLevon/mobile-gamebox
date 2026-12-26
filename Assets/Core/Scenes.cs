@@ -23,7 +23,7 @@ namespace Gamebox.Core
             _curtain.blocksRaycasts = true;
             try
             {
-                await Tween.Alpha(_curtain, 1, _fade, useUnscaledTime: true);
+                if (_curtain.alpha < 1) await Tween.Alpha(_curtain, 1, _fade, useUnscaledTime: true);
                 await Addressables.LoadSceneAsync(scene).Task;
             }
             finally

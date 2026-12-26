@@ -60,10 +60,23 @@ public class GameSession
     public void DestroyAll() { if (TakesInput) Sim.DestroyAll(); }
     public void Reshuffle() { if (TakesInput) Sim.Reshuffle(); }
 
+    public bool TrySmash(Cell at) => TakesInput && Sim.TrySmash(at);
+
+    // More time and moves, also after they ran out: a lost game goes on. Nothing can save a stuck board.
+    public bool CanExtend => Result is Result.None or Result.Lost && !Sim.IsStuck;
+    public void Extend(float time, int moves)
+    {
+        if (!CanExtend) return;
+        (TimeLeft, MovesLeft, Result) = (TimeLeft + time, MovesLeft + moves, Result.None);
+    }
+
     public void End()
     {
         if (!IsOver) Result = GoalsReached ? Result.Won : Level.Goals.Count > 0 ? Result.Lost : Result.Finished;
     }
+
+    // For cheats.
+    public void ForceEnd(Result result) => Result = result;
 
     // How many fixed steps of 1 / StepsPerSecond are due after `time` more seconds; the rest carries over.
     public int Steps(float time)

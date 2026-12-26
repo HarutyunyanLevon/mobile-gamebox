@@ -10,7 +10,7 @@ using VContainer.Unity;
 
 namespace Gamebox.Hub
 {
-    // Makes every shared system once for the whole app. VContainer creates it before the first scene, so any scene can be played on its own.
+    // Makes every shared system once for the whole app. The scene scopes find it as their parent.
     public class RootScope : LifetimeScope
     {
         [SerializeField] EconomyAsset _economy;

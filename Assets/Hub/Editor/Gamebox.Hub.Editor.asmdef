@@ -1,0 +1,1 @@
+{ "name": "Gamebox.Hub.Editor", "references": ["Unity.Addressables.Editor", "Unity.Addressables"], "includePlatforms": ["Editor"], "autoReferenced": false }

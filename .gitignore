@@ -50,3 +50,8 @@ crashlytics-build.properties
 *.jks
 .env
 .dreamer/
+
+# Made by Addressables for each build
+/Assets/AddressableAssetsData/link.xml*
+/Assets/AddressableAssetsData/*/*.bin*
+/Assets/StreamingAssets/aa*

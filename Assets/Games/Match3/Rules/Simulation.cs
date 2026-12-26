@@ -26,6 +26,7 @@ public class Simulation
     readonly Bonuses _bonuses;
     readonly Reshuffler _reshuffler;
     readonly Actors _actors;
+    readonly List<Cell> _smashes = [];
     bool _destroyAll, _reshuffle;
     bool _rested; // still since the last search for a possible move
 
@@ -57,6 +58,14 @@ public class Simulation
     // Runs inside the next Tick, because only events of a Tick are scored and logged.
     public void DestroyAll() => _destroyAll = true;
 
+    // A hit from outside on the top piece, as from a bonus. False if it cannot take one now.
+    public bool TrySmash(Cell at)
+    {
+        if (Reshuffling || Board.Top(at) is not { State: PieceState.Idle or PieceState.Falling, Type.HitByBonus: true }) return false;
+        _smashes.Add(at);
+        return true;
+    }
+
     // Waits until the board is at rest; ignored while one is running.
     public void Reshuffle() => _reshuffle |= !Reshuffling;
 
@@ -66,6 +75,7 @@ public class Simulation
     {
         Events.Clear();
         if (_destroyAll && !Reshuffling) KillAll();
+        Smash();
         Deaths(dt);
         _bonuses.Tick(dt);
         _falling.Gravity();
@@ -113,6 +123,15 @@ public class Simulation
         Chain = Math.Max(1, Chain);
         foreach (var layer in Layers)
             foreach (var (at, _) in Board.Pieces(layer)) Kill(at, layer);
+    }
+
+    void Smash()
+    {
+        if (_smashes.Count == 0) return;
+        _rested = false;
+        Chain = Math.Max(1, Chain);
+        foreach (var at in _smashes) Hit(at, Cause.Bonus, []);
+        _smashes.Clear();
     }
 
     void Deaths(float dt)

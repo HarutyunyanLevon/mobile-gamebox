@@ -1,0 +1,90 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38d0233873de85f4abc8c40605270cc8, type: 3}
+  m_Name: Match3
+  m_EditorClassIdentifier: Gamebox.Match3::Gamebox.Match3.Match3Asset
+  Config: {fileID: 11400000, guid: a8c47fa59813252458aebec5c61b10f4, type: 2}
+  Pieces: {fileID: 11400000, guid: c07f69747ed43c84d8ae370e9f3c5f46, type: 2}
+  Levels:
+  - {fileID: 11400000, guid: 5752a86c3b860f948b4932e7f154a99a, type: 2}
+  - {fileID: 11400000, guid: a088475f606e53b46bb4ddb127af6bf5, type: 2}
+  - {fileID: 11400000, guid: 999775afec3d5b74291e564b3dbe2abc, type: 2}
+  - {fileID: 11400000, guid: 8e0be00def3df9b40bb14dbd4a7a838a, type: 2}
+  - {fileID: 11400000, guid: dec0ddbece9ba0240b0c25de6d64cd4d, type: 2}
+  - {fileID: 11400000, guid: 17f1a3c902448c6438ba30835578e801, type: 2}
+  - {fileID: 11400000, guid: ce06bee5d2acf8d4c849bd12cc02e0e4, type: 2}
+  - {fileID: 11400000, guid: 4f1cdd0d16142de4cb90a98e5393db44, type: 2}
+  - {fileID: 11400000, guid: 19c6a9c49c6d4a447a4c8573b4e06688, type: 2}
+  - {fileID: 11400000, guid: 6985d3dcee0e3914992f79242ae90bfc, type: 2}
+  - {fileID: 11400000, guid: 5e73b3f9da5d679438bd757f49af01a5, type: 2}
+  - {fileID: 11400000, guid: ed0efd8bb3ec56545b8e71915524f666, type: 2}
+  - {fileID: 11400000, guid: e8c5b259e24963c4da53b33e049de178, type: 2}
+  - {fileID: 11400000, guid: 97de74a126ca0354fbbd3d674206cc0b, type: 2}
+  Look: {fileID: 11400000, guid: 160d5a40eee332f4fae8396e3af75e03, type: 2}
+  Sounds: {fileID: 11400000, guid: 7ce96f430df8d004c8995d98ec893b9b, type: 2}
+  Seconds:
+    Min: 30
+    Max: 180
+    Step: 10
+  Moves:
+    Min: 10
+    Max: 60
+    Step: 5
+  FirstWin:
+  - Item: {fileID: 11400000, guid: 326d5f70baa1ccd4a8cd6b88fbbda37a, type: 2}
+    Count: 50
+  - Item: {fileID: 11400000, guid: f019e8f94c0f3e345b0c6a89fec55e45, type: 2}
+    Count: 1
+  Win:
+  - Item: {fileID: 11400000, guid: 326d5f70baa1ccd4a8cd6b88fbbda37a, type: 2}
+    Count: 20
+  Hammer: {fileID: 11400000, guid: f019e8f94c0f3e345b0c6a89fec55e45, type: 2}
+  Shuffle: {fileID: 11400000, guid: 33751446b29cdd646a5a7b371808722c, type: 2}
+  Extra: {fileID: 11400000, guid: 803591497a667724999df634802c7d10, type: 2}
+  ExtraSeconds: 15
+  ExtraMoves: 5
+  HurrySeconds: 10
+  LastSeconds: 3
+  HurryMoves: 5
+  HurryText: {r: 1, g: 0.36078432, b: 0.39215687, a: 1}
+  Combo:
+    serializedVersion: 2
+    key0: {r: 1, g: 0.9254902, b: 0.5882353, a: 1}
+    key1: {r: 1, g: 0.6901961, b: 0.15686275, a: 1}
+    key2: {r: 1, g: 0.40784314, b: 0.15686275, a: 0}
+    key3: {r: 1, g: 0.19607843, b: 0.3529412, a: 0}
+    key4: {r: 0, g: 0, b: 0, a: 0}
+    key5: {r: 0, g: 0, b: 0, a: 0}
+    key6: {r: 0, g: 0, b: 0, a: 0}
+    key7: {r: 0, g: 0, b: 0, a: 0}
+    ctime0: 0
+    ctime1: 21627
+    ctime2: 43253
+    ctime3: 65535
+    ctime4: 0
+    ctime5: 0
+    ctime6: 0
+    ctime7: 0
+    atime0: 0
+    atime1: 65535
+    atime2: 0
+    atime3: 0
+    atime4: 0
+    atime5: 0
+    atime6: 0
+    atime7: 0
+    m_Mode: 0
+    m_ColorSpace: -1
+    m_NumColorKeys: 4
+    m_NumAlphaKeys: 2
+  Intro: {fileID: 11400000, guid: 63f6e3fdf337fc040b597b2608447924, type: 2}
+  SwapHint: Swap two candies to line up 3 of the same colour
