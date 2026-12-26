@@ -1,0 +1,82 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+
+namespace Gamebox.Core
+{
+    // The player's progress: one JSON file with a part for each system.
+    // A write goes to a new file first, and the last good file stays as a backup.
+    public class SaveFile
+    {
+        const int Version = 1;
+
+        [Serializable] class Section { public string Key; public string Json; }
+        [Serializable] class Content { public int Version; public List<Section> Parts = new(); }
+
+        readonly string _path;
+        readonly Dictionary<string, object> _live = new();
+        Content _content;
+
+        public SaveFile(string path)
+        {
+            _path = path;
+            _content = Read(path) ?? Read(Backup) ?? new Content();
+        }
+
+        string Backup => _path + ".bak";
+        public bool IsDirty { get; private set; }
+
+        // The system's own object: it changes the fields and calls Changed.
+        public T Part<T>(string key) where T : class, new()
+        {
+            if (_live.TryGetValue(key, out var live)) return (T)live;
+            var part = _content.Parts.Find(p => p.Key == key);
+            var data = part == null ? new T() : JsonUtility.FromJson<T>(part.Json);
+            _live[key] = data;
+            return data;
+        }
+
+        public void Changed() => IsDirty = true;
+
+        public void Write()
+        {
+            if (!IsDirty) return;
+            _content.Version = Version;
+            foreach (var (key, data) in _live)
+            {
+                var part = _content.Parts.Find(p => p.Key == key);
+                if (part == null) _content.Parts.Add(part = new Section { Key = key });
+                part.Json = JsonUtility.ToJson(data);
+            }
+            string fresh = _path + ".new";
+            File.WriteAllText(fresh, JsonUtility.ToJson(_content));
+            if (File.Exists(_path)) File.Replace(fresh, _path, Backup);
+            else File.Move(fresh, _path);
+            IsDirty = false;
+        }
+
+        // Nothing is written until the next change. The systems keep their old objects, so restart the app after this.
+        public void Delete()
+        {
+            File.Delete(_path);
+            File.Delete(Backup);
+            _live.Clear();
+            _content = new Content();
+            IsDirty = false;
+        }
+
+        static Content Read(string path)
+        {
+            if (!File.Exists(path)) return null;
+            try
+            {
+                var content = JsonUtility.FromJson<Content>(File.ReadAllText(path));
+                if (content is { Version: > 0 and <= Version }) return content;
+                Debug.LogError($"Save {path} has an unknown version");
+            }
+            catch (Exception e) when (e is ArgumentException or IOException) { Debug.LogError($"Save {path} cannot be read: {e.Message}"); }
+            return null;
+        }
+    }
+}

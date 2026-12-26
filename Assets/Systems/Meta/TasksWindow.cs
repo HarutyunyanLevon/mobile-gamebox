@@ -1,0 +1,45 @@
+using System.Collections.Generic;
+using Gamebox.Economy;
+using TMPro;
+using UnityEngine;
+using VContainer;
+
+namespace Gamebox.Meta
+{
+    // The tasks of one book, for quests and achievements.
+    public class TasksWindow : UI.Window
+    {
+        [SerializeField] TMP_Text _title;
+        [SerializeField] TaskRow _row; // copied for each task
+
+        readonly List<TaskRow> _rows = new();
+        Rewards _rewards;
+
+        [Inject] public void Construct(Rewards rewards) => _rewards = rewards;
+
+        public void Setup(TaskBook book)
+        {
+            _title.text = book.Title;
+            foreach (var task in book.Tasks)
+            {
+                var row = Instantiate(_row, _row.transform.parent);
+                row.gameObject.SetActive(true);
+                row.Setup(task, () => Claim(book, task));
+                _rows.Add(row);
+            }
+            Refresh(book);
+        }
+
+        void Claim(TaskBook book, TaskAsset task)
+        {
+            if (!book.TryClaim(task)) return;
+            _rewards.Give(task.Reward);
+            Refresh(book);
+        }
+
+        void Refresh(TaskBook book)
+        {
+            foreach (var row in _rows) row.Refresh(book);
+        }
+    }
+}

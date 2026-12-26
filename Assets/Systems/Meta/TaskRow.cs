@@ -1,0 +1,35 @@
+using System;
+using Gamebox.Economy;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Gamebox.Meta
+{
+    public class TaskRow : MonoBehaviour
+    {
+        [SerializeField] TMP_Text _title, _progress;
+        [SerializeField] Image _fill;
+        [SerializeField] ItemView _reward; // copied for each item
+        [SerializeField] Button _claim;
+        [SerializeField] GameObject _claimed;
+
+        TaskAsset _task;
+
+        public void Setup(TaskAsset task, Action claim)
+        {
+            _task = task;
+            _title.text = task.Title;
+            foreach (var amount in task.Reward) Instantiate(_reward, _reward.transform.parent).Show(amount);
+            _claim.onClick.AddListener(() => claim());
+        }
+
+        public void Refresh(TaskBook book)
+        {
+            _progress.SetText("{0} / {1}", (float)book.Progress(_task), (float)_task.Target);
+            _fill.fillAmount = (float)book.Progress(_task) / _task.Target;
+            _claim.gameObject.SetActive(book.CanClaim(_task));
+            _claimed.SetActive(book.IsClaimed(_task));
+        }
+    }
+}

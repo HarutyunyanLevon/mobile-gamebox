@@ -1,0 +1,6 @@
+{
+    "name": "Gamebox.Core",
+    "rootNamespace": "Gamebox.Core",
+    "references": ["Unity.Addressables", "Unity.ResourceManager", "PrimeTween.Runtime", "UnityEngine.UI"],
+    "autoReferenced": false
+}

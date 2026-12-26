@@ -1,0 +1,6 @@
+{
+    "name": "Gamebox.Meta",
+    "rootNamespace": "Gamebox.Meta",
+    "references": ["Gamebox.Core", "Gamebox.UI", "Gamebox.Economy", "Gamebox.Cheats", "VContainer", "PrimeTween.Runtime", "UnityEngine.UI", "Unity.TextMeshPro"],
+    "autoReferenced": false
+}

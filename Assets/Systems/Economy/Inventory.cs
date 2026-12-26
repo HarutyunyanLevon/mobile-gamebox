@@ -1,0 +1,63 @@
+using System;
+using System.Collections.Generic;
+using Gamebox.Core;
+
+namespace Gamebox.Economy
+{
+    // How many of each item the player owns, coins included. Lives are in Lives.
+    public class Inventory
+    {
+        [Serializable] class Entry { public string Id; public int Count; }
+        [Serializable] class Data { public bool Started; public List<Entry> Items = new(); }
+
+        readonly SaveFile _save;
+        readonly EconomyAsset _config;
+        readonly Signals _signals;
+        readonly Data _data;
+
+        public event Action<ItemAsset> Changed;
+
+        public Inventory(SaveFile save, EconomyAsset config, Signals signals)
+        {
+            (_save, _config, _signals) = (save, config, signals);
+            _data = save.Part<Data>("inventory");
+            if (_data.Started) return;
+            _data.Started = true;
+            foreach (var amount in config.Start) Add(amount.Item, amount.Count);
+        }
+
+        public int Coins => Count(_config.Coins);
+        public int Count(ItemAsset item) => _data.Items.Find(e => e.Id == item.Id)?.Count ?? 0;
+
+        public void Add(ItemAsset item, int count)
+        {
+            if (count < 0) throw new ArgumentOutOfRangeException(nameof(count));
+            Change(item, count);
+        }
+
+        public bool TrySpend(ItemAsset item, int count = 1)
+        {
+            if (count < 0) throw new ArgumentOutOfRangeException(nameof(count));
+            if (Count(item) < count) return false;
+            Change(item, -count);
+            if (item == _config.Coins) _signals.Send(SignalKind.CoinsSpent, amount: count);
+            return true;
+        }
+
+        public bool TryBuy(ItemAsset item)
+        {
+            if (item.Price <= 0 || !TrySpend(_config.Coins, item.Price)) return false;
+            Add(item, 1);
+            return true;
+        }
+
+        void Change(ItemAsset item, int by)
+        {
+            var entry = _data.Items.Find(e => e.Id == item.Id);
+            if (entry == null) _data.Items.Add(entry = new Entry { Id = item.Id });
+            entry.Count = (int)Math.Min(int.MaxValue, (long)entry.Count + by);
+            _save.Changed();
+            Changed?.Invoke(item);
+        }
+    }
+}
