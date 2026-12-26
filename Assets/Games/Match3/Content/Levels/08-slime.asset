@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb07a93e435f3c14dadb02f25ec597cb, type: 3}
+  m_Name: 08-slime
+  m_EditorClassIdentifier: Gamebox.Match3.Data::Gamebox.Match3.LevelAsset
+  Level:
+    Name: Slime
+    Squares: 1
+    Shows:
+    - slime
+    - box
+    Goals:
+    - Piece: slime
+      Count: 0
+    Spawn: []
+    Bottom: 
+    Main: 'SSS..SSS
+
+      S......S
+
+      S.BBBB.S
+
+      S.B..B.S
+
+      S.B..B.S
+
+      S.BBBB.S
+
+      S......S
+
+      SSS..SSS'
+    Cover: 

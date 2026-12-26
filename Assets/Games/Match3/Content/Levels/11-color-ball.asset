@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb07a93e435f3c14dadb02f25ec597cb, type: 3}
+  m_Name: 11-color-ball
+  m_EditorClassIdentifier: Gamebox.Match3.Data::Gamebox.Match3.LevelAsset
+  Level:
+    Name: Colour ball
+    Squares: 1
+    Shows:
+    - color_ball
+    - box
+    Goals:
+    - Piece: color_ball
+      Count: 8
+    - Piece: box
+      Count: 21
+    Spawn:
+    - Piece: gem
+      Count: 100
+    - Piece: color_ball
+      Count: 1
+    Bottom: 
+    Main: 'BB.BB.BB
+
+      BB.BB.BB
+
+      ........
+
+      O......O
+
+      O......O
+
+      ........
+
+      BB.BB.BB
+
+      BB.BB.BB'
+    Cover: 

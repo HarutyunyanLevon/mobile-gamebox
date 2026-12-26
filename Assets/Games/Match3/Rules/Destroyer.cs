@@ -1,0 +1,14 @@
+using System.Numerics;
+
+namespace Gamebox.Match3.Rules;
+
+// A Line's projectile (spec 19-21). Pos/Dir in cells (X = col, Y = row).
+public class Destroyer(Cell from, Vector2 dir)
+{
+    public readonly Cell From = from;
+    public readonly Vector2 Dir = dir;
+    public float Dist { get; internal set; } // cells flown
+    internal int Done;
+    internal readonly HashSet<Piece> Hit = [];
+    public Vector2 Pos => new Vector2(From.Col, From.Row) + Dir * Dist;
+}

@@ -1,0 +1,8 @@
+{
+    "name": "Gamebox.Match3.Rules",
+    "rootNamespace": "Gamebox.Match3.Rules",
+    "references": [],
+    "overrideReferences": false,
+    "autoReferenced": false,
+    "noEngineReferences": true
+}
