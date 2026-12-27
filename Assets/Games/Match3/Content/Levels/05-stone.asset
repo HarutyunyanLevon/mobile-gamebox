@@ -18,7 +18,7 @@ MonoBehaviour:
     - stone
     Goals:
     - Piece: stone
-      Count: 16
+      Count: 18
     Spawn:
     - Piece: gem
       Count: 60
@@ -35,7 +35,7 @@ MonoBehaviour:
 
       .TT..TT.
 
-      .-T**T-.
+      .-T..T-.
 
       .TT..TT.
 

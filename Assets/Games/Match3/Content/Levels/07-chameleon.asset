@@ -18,7 +18,7 @@ MonoBehaviour:
     - chameleon
     Goals:
     - Piece: chameleon
-      Count: 21
+      Count: 17
     Spawn:
     - Piece: gem
       Count: 12

@@ -18,7 +18,7 @@ MonoBehaviour:
     - ice
     Goals:
     - Piece: ice
-      Count: 15
+      Count: 11
     Spawn: []
     Bottom: 
     Main: 

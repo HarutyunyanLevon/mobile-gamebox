@@ -19,9 +19,9 @@ MonoBehaviour:
     - box
     Goals:
     - Piece: wafer
-      Count: 6
+      Count: 5
     - Piece: box
-      Count: 17
+      Count: 13
     Spawn: []
     Bottom: 
     Main: 'WWWWWWWW

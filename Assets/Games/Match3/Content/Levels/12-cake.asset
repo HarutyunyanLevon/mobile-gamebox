@@ -19,22 +19,22 @@ MonoBehaviour:
     - box
     Goals:
     - Piece: cake
-      Count: 2
+      Count: 3
     Spawn: []
     Bottom: 
-    Main: 'CCB..BCC
-
-      CCB..BCC
-
-      BB....BB
+    Main: 'CC.BB.CC
 
       CC....CC
 
+      ...BB...
+
+      ..CCCC..
+
+      ..CCCC..
+
+      ...BB...
+
       CC....CC
 
-      BB....BB
-
-      CCB..BCC
-
-      CCB..BCC'
+      CC.BB.CC'
     Cover: 

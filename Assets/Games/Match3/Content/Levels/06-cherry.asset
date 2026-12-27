@@ -18,16 +18,16 @@ MonoBehaviour:
     - cherry
     Goals:
     - Piece: cherry
-      Count: 2
+      Count: 3
     Spawn:
     - Piece: gem
       Count: 24
     - Piece: cherry
       Count: 1
     Bottom: 
-    Main: '.H.HH.H.
+    Main: '........
 
-      ........
+      H.HHHH.H
 
       ........
 

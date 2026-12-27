@@ -18,7 +18,7 @@ MonoBehaviour:
     - box
     Goals:
     - Piece: box
-      Count: 32
+      Count: 26
     Spawn: []
     Bottom: 
     Main: 'BBB..BBB

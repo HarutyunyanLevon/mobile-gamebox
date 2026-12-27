@@ -19,12 +19,12 @@ MonoBehaviour:
     - box
     Goals:
     - Piece: paint
-      Count: 9
+      Count: 7
     - Piece: box
       Count: 18
     Spawn:
     - Piece: gem
-      Count: 60
+      Count: 38
     - Piece: paint
       Count: 1
     Bottom: 

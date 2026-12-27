@@ -21,9 +21,9 @@ MonoBehaviour:
     - cherry
     Goals:
     - Piece: jelly
-      Count: 28
+      Count: 29
     - Piece: ice
-      Count: 5
+      Count: 4
     - Piece: cherry
       Count: 1
     Spawn:
