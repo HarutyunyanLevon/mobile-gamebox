@@ -10,7 +10,7 @@ namespace Gamebox.PlayTests
     {
         static readonly string Folder = Path.GetFullPath("Logs/shots");
 
-        public static void Take(string name, int width = 1080, int height = 1920)
+        public static void Take(string name, int width = 1080, int height = 1920, RenderTexture over = null)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) return; // -nographics
             Directory.CreateDirectory(Folder);
@@ -31,6 +31,7 @@ namespace Gamebox.PlayTests
             foreach (var layout in canvases.SelectMany(c => c.GetComponentsInChildren<LayoutGroup>())) LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)layout.transform);
             Canvas.ForceUpdateCanvases();
             camera.Render();
+            if (over != null) Lay(over, target);
 
             RenderTexture.active = target;
             var picture = new Texture2D(width, height, TextureFormat.RGB24, false);
@@ -47,6 +48,16 @@ namespace Gamebox.PlayTests
             }
             Object.Destroy(picture);
             Object.Destroy(target);
+        }
+
+        // UI Toolkit draws into its own texture.
+        static void Lay(RenderTexture over, RenderTexture target)
+        {
+            RenderTexture.active = target;
+            GL.PushMatrix();
+            GL.LoadPixelMatrix(0, target.width, target.height, 0);
+            Graphics.DrawTexture(new Rect(0, 0, target.width, target.height), over);
+            GL.PopMatrix();
         }
 
         const int Above = 5000; // over every sprite

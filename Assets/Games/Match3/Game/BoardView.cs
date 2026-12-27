@@ -272,6 +272,22 @@ namespace Gamebox.Match3
         static Color Faded(Color color, float alpha) => new(color.r, color.g, color.b, color.a * alpha);
 
         // pulse = seconds the selected piece has been selected.
+        // For cheats: framed cells, and the piece that a click would place.
+        public IReadOnlyList<Cell> Framed { get; set; } = System.Array.Empty<Cell>();
+        public (PieceType Type, PieceColor? Color, Cell At)? Ghost { get; set; }
+
+        // A possible swap to show, and for how long it is shown already.
+        public ((Cell A, Cell B) Swap, float Age)? Hint { get; set; }
+
+        Vector2 Lean(Cell at)
+        {
+            if (Hint is not var ((a, b), age) || (at != a && at != b)) return Vector2.zero;
+            float t = age % (_look.HintLeanTime + _look.HintPause) / _look.HintLeanTime;
+            if (t >= 1) return Vector2.zero;
+            float wave = Mathf.Sin(2 * Mathf.PI * t);
+            return new Vector2(b.Col - a.Col, b.Row - a.Row) * ((at == a ? 1 : -1) * _look.HintLean * wave * wave);
+        }
+
         public void Draw(Cell? selected, float pulse)
         {
             _painter.transform.localPosition = Shake();
@@ -289,6 +305,9 @@ namespace Gamebox.Match3
             foreach (var b in _bolts) // the head gets there in the first half of the time, the tail in the second
                 DrawBeam(Vector2.Lerp(b.From, b.To, 2 * b.Age / _look.ZapTime - 1), Vector2.Lerp(b.From, b.To, 2 * b.Age / _look.ZapTime), b.Color);
             foreach (var f in _sim.Flyers) DrawFlyer(f);
+
+            foreach (var cell in Framed) _painter.Draw(_look.Selection, Middle(cell), Vector2.one * (1 + 2 * _look.SelectionMargin), Color.white);
+            if (Ghost is var (type, color, over)) DrawSprite(_look.SpriteOf(type, color), Middle(over, type), new Vector2(type.Width, type.Height) * _look.PieceSize, Faded(Color.white, 0.6f));
 
             _painter.Clipped = false; // bursts, flashes and points may fly over the rim
             DrawFlashes(_over);
@@ -327,6 +346,7 @@ namespace Gamebox.Match3
             }
             if (pulse >= 0) size *= 1 + _look.PulseAmount * Mathf.Sin(pulse * _look.PulseSpeed);
             var center = Middle(at, type) + offset;
+            if (type.Layer == Layer.Main) center += Lean(at);
             var (scale, drop) = _squish.Of(p);
             var span = (new Vector2(type.Width, type.Height) - Vector2.one * (1 - _look.PieceSize)) / _look.PieceSize; // 1 for a single cell
             scale *= span;

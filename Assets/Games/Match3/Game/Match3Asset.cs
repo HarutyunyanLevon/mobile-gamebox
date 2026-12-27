@@ -41,6 +41,7 @@ namespace Gamebox.Match3
 
         [Header("Story")]
         public DialogAsset Intro;
+        public float HintAfter = 5; // seconds of game time without a swap until a possible one shows, 0 = never
         public string SwapHint = "Swap two candies to line up 3 of the same colour";
 
         // Level.Create checks the data, so a mistake shows when the game opens.

@@ -1,0 +1,41 @@
+.sides { position: absolute; left: 0; top: 0; right: 0; bottom: 0; flex-direction: row; color: rgb(240, 232, 255); font-size: 17px; }
+.side { flex-grow: 1; flex-basis: 0; padding: 14px; background-color: rgb(30, 14, 56); }
+.middle { width: 612px; flex-shrink: 0; }
+.row { flex-shrink: 0; flex-direction: row; flex-wrap: wrap; align-items: center; }
+.title { flex-shrink: 0; margin: 10px 2px 3px 2px; padding: 0; font-size: 15px; color: rgb(190, 164, 236); -unity-font-style: bold; }
+
+.sides Button { width: 42px; height: 42px; margin: 2px; padding: 6px; border-width: 2px; border-color: rgba(0, 0, 0, 0); border-radius: 9px; background-color: rgb(72, 42, 122); color: rgb(240, 232, 255); transition-duration: 0s; }
+.sides Button:hover { background-color: rgb(104, 64, 168); }
+.sides Button:active { background-color: rgb(140, 92, 214); }
+.sides Button.on { border-color: rgb(255, 214, 92); background-color: rgb(120, 70, 190); }
+.sides Button.chip { width: auto; min-width: 42px; height: 32px; padding: 0 10px; font-size: 15px; }
+.icon { flex-grow: 1; -unity-background-scale-mode: scale-to-fit; }
+.sides Button.piece { padding: 0; overflow: hidden; }
+.piece > .icon { position: absolute; left: -14px; top: -14px; right: -14px; bottom: -14px; }
+
+.seed { width: 190px; height: 42px; margin: 2px; }
+.seed > .unity-base-text-field__input { background-color: rgb(20, 8, 40); border-color: rgb(104, 64, 168); border-radius: 9px; color: rgb(240, 232, 255); padding: 0 10px; }
+.goal { flex-direction: row; align-items: center; margin-right: 14px; }
+.goal > Label { min-width: 40px; -unity-text-align: middle-center; -unity-font-style: bold; }
+.sides Button.small { width: 30px; height: 30px; padding: 5px; }
+
+.keys { margin-top: 4px; flex-direction: row; flex-wrap: wrap; }
+.key { flex-direction: row; width: 50%; }
+.key > Label { padding: 1px 2px; font-size: 14px; white-space: normal; flex-shrink: 1; }
+.key > Label.key-name { width: 78px; flex-shrink: 0; color: rgb(255, 214, 92); }
+
+.log { flex-grow: 1; flex-basis: 0; margin: 6px 0; padding: 6px; border-radius: 9px; background-color: rgb(20, 8, 40); }
+.log Label { padding: 1px 4px; border-radius: 4px; white-space: normal; font-size: 15px; }
+.log Label.cells:hover { background-color: rgba(140, 92, 214, 0.4); }
+.log Label.on { background-color: rgb(104, 64, 168); }
+.log Label.warning { color: rgb(255, 214, 92); }
+.log Label.error { color: rgb(255, 120, 130); }
+
+.sides .unity-scroller--vertical { width: 10px; border-width: 0; background-color: rgba(0, 0, 0, 0); }
+.sides .unity-scroller__low-button, .sides .unity-scroller__high-button { display: none; }
+.sides .unity-scroller--vertical > .unity-slider { margin: 0; }
+.sides .unity-base-slider__tracker { border-width: 0; background-color: rgba(0, 0, 0, 0); }
+.sides .unity-base-slider__dragger { left: 2px; width: 7px; border-width: 0; border-radius: 4px; background-color: rgb(104, 64, 168); }
+
+.meter { margin-top: 6px; padding: 0 2px; font-size: 14px; color: rgb(190, 164, 236); }
+.tip { position: absolute; display: none; padding: 4px 9px; border-radius: 6px; background-color: rgb(255, 240, 200); color: rgb(52, 26, 92); font-size: 15px; }

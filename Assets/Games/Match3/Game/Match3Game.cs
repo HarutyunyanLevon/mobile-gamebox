@@ -16,7 +16,7 @@ using VContainer;
 namespace Gamebox.Match3
 {
     // The match-3 scene: the list of levels, and the game that is played.
-    public class Match3Game : MonoBehaviour
+    public partial class Match3Game : MonoBehaviour
     {
         const string Id = "match3", SwapTutorial = "match3.swap";
         const float LongestFrame = 0.1f; // seconds: after a stall the game goes on slower instead of jumping
@@ -41,6 +41,15 @@ namespace Gamebox.Match3
         float _selectedFor;
         int _second; // shown on the clock
         bool _paused, _teaching;
+        (Cell A, Cell B)? _hint; // a possible swap that is shown
+        float _idleFor; // seconds of game time since the board came to rest or was touched
+
+        // For Match3Game.Cheats.cs, which a release build has not.
+        partial void AddCheats();
+        partial void RemoveCheats();
+        partial void CheatsStarted(int seed);
+        partial void CheatsFrame(ref bool taken); // taken = the pointer is not for playing
+        partial void CheatsTicked();
 
         Windows _windows;
         Scenes _scenes;
@@ -119,15 +128,20 @@ namespace Gamebox.Match3
                 bool? next = await PlayToTheEnd();
                 if (this == null) return;
                 if (next == null) { ShowLevels(); return; }
-                if (next == true) level++;
+                level = next == true ? _level + 1 : _level;
             }
         }
 
-        void StartLevel(int level, int? seed = null)
+        void StartLevel(int level, int? withSeed = null)
         {
-            _level = level;
-            _session = new GameSession(_game.Config.Config, new System.Random(seed ?? UnityEngine.Random.Range(0, int.MaxValue)), _types, _levels[level], _progress.Seconds, _progress.Moves) { Limit = _progress.Limit };
-            (_selected, _pressed, _second, _paused) = (null, null, 0, false);
+            int seed = withSeed ?? UnityEngine.Random.Range(0, int.MaxValue);
+            Begin(level, new GameSession(_game.Config.Config, new System.Random(seed), _types, _levels[level], _progress.Seconds, _progress.Moves) { Limit = _progress.Limit }, seed);
+        }
+
+        void Begin(int level, GameSession session, int seed)
+        {
+            (_level, _session) = (level, session);
+            (_selected, _pressed, _second, _paused, _idleFor) = (null, null, 0, false, 0);
             _hammer.Armed = false;
             _levelsView.SetActive(false);
             _playView.SetActive(true);
@@ -135,6 +149,7 @@ namespace Gamebox.Match3
             _board.Show(_session.Sim, _game.Config.Config);
             _hud.Show(_session, _game);
             _board.Draw(null, 0);
+            CheatsStarted(seed);
             if (_story.IsNew(SwapTutorial)) Teach();
         }
 
@@ -238,17 +253,31 @@ namespace Gamebox.Match3
 
         void Update()
         {
+            bool taken = false;
+            CheatsFrame(ref taken);
             if (_session == null) return;
             if (!_session.IsOver && !_paused && !_scenes.IsBusy)
             {
                 Simulate(Mathf.Min(Time.deltaTime, LongestFrame));
-                ReadInput();
+                if (!taken) ReadInput();
+                ShowHint(Time.deltaTime);
             }
             else if (_session.IsOver) _board.StepEffects(Time.deltaTime);
             if (_selected is { } s && (!_session.TakesInput || _session.Sim.Board[s] != _selectedPiece || _selectedPiece.State != PieceState.Idle)) _selected = null;
             _selectedFor += Time.deltaTime;
             _board.Draw(_selected, _selectedFor);
             _hud.Refresh(Time.deltaTime);
+        }
+
+        // After a while of doing nothing a possible swap shows itself.
+        void ShowHint(float time)
+        {
+            bool idle = !_teaching && _game.HintAfter > 0 && _pressed == null && _selected == null && _session.TakesInput && _session.Sim.AllIdle();
+            float before = _idleFor;
+            _idleFor = idle ? _idleFor + time : 0;
+            if (_idleFor < _game.HintAfter || !idle) _hint = null;
+            else if (before < _game.HintAfter) _hint = Matcher.FindMove(_session.Sim.Board);
+            _board.Hint = _hint is { } swap ? (swap, _idleFor - _game.HintAfter) : null;
         }
 
         void OnApplicationPause(bool paused) { if (paused && _session is { IsOver: false } && !_paused) Run(AskToLeave()); }
@@ -261,6 +290,7 @@ namespace Gamebox.Match3
             {
                 _session.Tick(dt);
                 foreach (var e in _session.Sim.Events) Read(e);
+                CheatsTicked();
                 _board.Step(dt);
                 _hud.Step(dt);
             }
@@ -333,30 +363,9 @@ namespace Gamebox.Match3
             _story.MarkSeen(SwapTutorial);
         }
 
-        void AddCheats()
-        {
-            const string group = "Match-3";
-            _cheats.Add(group, "Win", () => { if (_session is { IsOver: false }) _session.ForceEnd(Result.Won); });
-            _cheats.Add(group, "Lose", () => { if (_session is { IsOver: false }) _session.ForceEnd(Result.Lost); });
-            _cheats.Add(group, "Destroy all", () => _session?.DestroyAll());
-            _cheats.Add(group, "Reshuffle", () => _session?.Reshuffle());
-            _cheats.Add(group, "+60 seconds and moves", () => _session?.Extend(60, 60));
-            foreach (var type in _types.Values)
-                _cheats.Add(group, $"Place {type.Id}", () => Place(type));
-        }
-
-        // Somewhere it fits, on a resting piece.
-        void Place(PieceType type)
-        {
-            if (_session == null) return;
-            var color = type.HasColor ? (PieceColor?)UnityEngine.Random.Range(0, _game.Look.Colors.Length) : null;
-            for (int tries = 0; tries < 50; tries++)
-                if (_session.Sim.Place(new Cell(UnityEngine.Random.Range(0, _session.Sim.Board.Size), UnityEngine.Random.Range(0, _session.Sim.Board.Size)), type, color)) return;
-        }
-
         void OnDestroy()
         {
-            _cheats?.Remove("Match-3");
+            RemoveCheats();
             if (_tutorial != null) _tutorial.Hide();
         }
     }

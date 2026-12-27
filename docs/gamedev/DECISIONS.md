@@ -25,3 +25,15 @@
 | Leaving a level with goals costs a life | Otherwise leaving is a free retry |
 | The Tilemap module stays in the package list | The board's `SpriteMask` needs it. Without it the build drops `SpriteMask` without a word, and the board does not load on a phone |
 | Android target SDK 36, set by hand | On automatic, Unity runs `sdkmanager`, which fails for a Unity under `Program Files (x86)` |
+
+## 2026-12-26: cheats (Levon)
+
+| Decision | Why |
+|---|---|
+| Cheats on the right of the board, log on the left, icons instead of text | Everything is in view while playing |
+| The side panels are for a wide window; a phone keeps the plain list | They do not fit on a phone |
+| No editor for piece rules in the game | The Inspector does it |
+| Cheated levels still give coins and progress | Rewards can be tested with cheats |
+| After 5 s of doing nothing a possible move shows itself, in every build | Helps a player who is stuck |
+
+Claude chose UI Toolkit for the panels only: scrolling, a text field and styles come with it. The game's own UI stays uGUI.

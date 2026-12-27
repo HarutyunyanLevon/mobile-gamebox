@@ -16,7 +16,7 @@ using Object = UnityEngine.Object;
 namespace Gamebox.PlayTests
 {
     // Plays the app as a new player: hub, windows, a level that is lost, continued and won, and back. Any error in the log fails it.
-    public class WholeAppTest
+    public partial class WholeAppTest
     {
         const float Patience = 20, Settle = 0.6f; // seconds
         const int Mix = 13; // the last level: every kind of piece
@@ -27,11 +27,14 @@ namespace Gamebox.PlayTests
         [SetUp]
         public void HideSave() => Move("", ".kept");
 
-        [TearDown]
-        public void RestoreSave()
+        // The played game goes away first: nothing of it may write any more, or run beside the next test.
+        [UnityTearDown]
+        public IEnumerator RestoreSave()
         {
-            SceneManager.LoadScene("Assets/Hub/Boot.unity"); // nothing of the played game writes any more
             foreach (var root in Object.FindObjectsByType<RootScope>(FindObjectsInactive.Include)) Object.DestroyImmediate(root.gameObject);
+            var played = Enumerable.Range(0, SceneManager.sceneCount).Select(SceneManager.GetSceneAt).ToArray();
+            SceneManager.SetActiveScene(SceneManager.CreateScene($"Empty {Time.frameCount}"));
+            foreach (var scene in played) yield return SceneManager.UnloadSceneAsync(scene);
             Move(".kept", "");
         }
 
@@ -59,13 +62,10 @@ namespace Gamebox.PlayTests
                 yield return Press("Close");
             }
 
-            Object.FindObjectsByType<ModuleTile>(FindObjectsInactive.Exclude).Select(t => t.GetComponent<Button>()).First(b => b.interactable).onClick.Invoke();
-            yield return Until(() => Object.FindAnyObjectByType<Match3Game>(), "match-3");
-            yield return Talk();
+            yield return OpenMatch3();
             Shoot("levels");
             var game = Object.FindAnyObjectByType<Match3Game>();
-            Object.FindObjectsByType<LevelTile>(FindObjectsInactive.Exclude).OrderBy(t => t.transform.GetSiblingIndex()).ElementAt(Mix).GetComponent<Button>().onClick.Invoke();
-            yield return new WaitForSecondsRealtime(Settle);
+            yield return OpenMix();
             Screenshots.Take("start");
             yield return Press("Play");
             Shoot("board");
@@ -103,6 +103,19 @@ namespace Gamebox.PlayTests
             yield return Press("Levels");
             yield return Press("Home");
             yield return Until(() => Object.FindAnyObjectByType<HubScreen>(), "the hub");
+            yield return new WaitForSecondsRealtime(Settle);
+        }
+
+        static IEnumerator OpenMatch3()
+        {
+            Object.FindObjectsByType<ModuleTile>(FindObjectsInactive.Exclude).Select(t => t.GetComponent<Button>()).First(b => b.interactable).onClick.Invoke();
+            yield return Until(() => Object.FindAnyObjectByType<Match3Game>(), "match-3");
+            yield return Talk();
+        }
+
+        static IEnumerator OpenMix()
+        {
+            Object.FindObjectsByType<LevelTile>(FindObjectsInactive.Exclude).OrderBy(t => t.transform.GetSiblingIndex()).ElementAt(Mix).GetComponent<Button>().onClick.Invoke();
             yield return new WaitForSecondsRealtime(Settle);
         }
 

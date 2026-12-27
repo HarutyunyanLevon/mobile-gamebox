@@ -23,11 +23,12 @@ public class GameSession
 
     // How many of each goal are still needed. All = until none is on the board, so this can grow too.
     public IEnumerable<(PieceType Type, int Left)> GoalsLeft =>
-        Level.Goals.Select(g => (g.Type, g.Wanted == Level.All ? OnBoard(g.Type) : Math.Max(0, g.Wanted - _killed.GetValueOrDefault(g.Type.Id))));
+        Level.Goals.Select(g => (g.Type, Math.Max(0, Needed(g.Type, g.Wanted) + _shift.GetValueOrDefault(g.Type.Id))));
 
     readonly GameConfig _cfg;
     readonly Dictionary<string, int> _killed = [];
     readonly HashSet<string> _reached = [];
+    readonly Dictionary<string, int> _shift = []; // what cheats added to a goal
     double _due; // steps not run yet, less than one between frames
 
     public GameSession(GameConfig cfg, Random rng, Dictionary<string, PieceType> types, Level level, float? time = null, int? moves = null)
@@ -50,6 +51,7 @@ public class GameSession
         return new Simulation(board, rng, cfg, types, level.Spawn);
     }
 
+    int Needed(PieceType type, int wanted) => wanted == Level.All ? OnBoard(type) : wanted - _killed.GetValueOrDefault(type.Id);
     int OnBoard(PieceType type) => Sim.Board.Pieces(type.Layer).Count(p => p.Piece.State != PieceState.Dying && p.Piece.Type.Id == type.Id);
     bool GoalsReached => Level.Goals.Count > 0 && GoalsLeft.All(g => g.Left == 0);
 
@@ -77,6 +79,42 @@ public class GameSession
 
     // For cheats.
     public void ForceEnd(Result result) => Result = result;
+    public bool LimitStopped { get; set; } // neither time nor moves run out
+
+    // A goal that wants all on the board cannot want more than are there.
+    public void SetGoal(PieceType type, int left)
+    {
+        foreach (var (goal, wanted) in Level.Goals)
+            if (goal.Id == type.Id) _shift[type.Id] = Math.Clamp(left, 0, wanted == Level.All ? OnBoard(type) : int.MaxValue) - Needed(type, wanted);
+    }
+
+    // A piece that moves or dies is saved as if it rested in its cell.
+    public BoardSave Save(int seed) => new()
+    {
+        Level = Level.Name, Seed = seed, ByMoves = Limit == Limit.Moves, Time = Time, TimeLeft = TimeLeft, Moves = Moves, MovesLeft = MovesLeft, Score = Score,
+        Goals = [.. GoalsLeft.Select(g => new Amount { Piece = g.Type.Id, Count = g.Left })],
+        Pieces = [.. from layer in Missing.Values<Layer>() from p in Sim.Board.Pieces(layer) where p.Piece.State != PieceState.Dying
+            select new BoardSave.Entry { Row = p.At.Row, Col = p.At.Col, Piece = p.Piece.Type.Id, Color = (int?)p.Piece.Color ?? -1, Hp = p.Piece.Hp }],
+    };
+
+    // The seed starts anew, so the same swaps give the same game each time it is loaded.
+    public static GameSession Load(BoardSave save, GameConfig cfg, Dictionary<string, PieceType> types, Level level)
+    {
+        var board = new Board(cfg.BoardSize) { Squares = level.Squares };
+        foreach (var e in save.Pieces)
+        {
+            var at = new Cell(e.Row, e.Col);
+            if (!types.TryGetValue(e.Piece, out var type) || !board.Fits(at, type) || e.Color >= cfg.Colors || type.HasColor != e.Color >= 0) throw new InvalidDataException($"Saved board: '{e.Piece}' cannot be at row {e.Row + 1}, column {e.Col + 1}");
+            board[at, type.Layer] = new Piece(type, type.HasColor ? (PieceColor)e.Color : null) { Hp = Math.Clamp(e.Hp, 1, type.Hp) };
+        }
+        var session = new GameSession(cfg, new Simulation(board, new Random(save.Seed), cfg, types, level.Spawn), level, save.Time, save.Moves)
+        {
+            Limit = save.ByMoves ? Limit.Moves : Limit.Time, TimeLeft = save.TimeLeft, MovesLeft = save.MovesLeft, Score = save.Score,
+        };
+        foreach (var goal in save.Goals)
+            if (types.TryGetValue(goal.Piece, out var type)) session.SetGoal(type, goal.Count);
+        return session;
+    }
 
     // How many fixed steps of 1 / StepsPerSecond are due after `time` more seconds; the rest carries over.
     public int Steps(float time)
@@ -94,13 +132,13 @@ public class GameSession
         if (!Sim.Reshuffling)
         {
             Elapsed += dt;
-            if (Limit == Limit.Time && !GoalsReached) TimeLeft = Math.Max(0, TimeLeft - dt);
+            if (Limit == Limit.Time && !GoalsReached && !LimitStopped) TimeLeft = Math.Max(0, TimeLeft - dt);
         }
         (Sim.Ending, Sim.Limit) = (Ending, Limit);
         Sim.Tick(dt);
         foreach (var e in Sim.Events.ToArray())
             if (e is Killed k) Count(k);
-            else if (e is Swapped) MovesLeft = Math.Max(0, MovesLeft - 1);
+            else if (e is Swapped && !LimitStopped) MovesLeft = Math.Max(0, MovesLeft - 1);
         if (Ending ? Sim.AllIdle() : Sim.IsStuck || (Limit == Limit.Time && TimeLeft <= 0)) End();
     }
 

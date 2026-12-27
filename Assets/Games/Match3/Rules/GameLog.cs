@@ -9,6 +9,7 @@ public enum LogFlag { None, Board, Swaps, Matches, Bonuses }
 // Time = game seconds.
 public record LogEntry(float Time, LogLevel Level, LogFlag Flag, string Text)
 {
+    public IReadOnlyList<Cell> Cells { get; init; } = []; // that it is about
     public string Prefix => FormattableString.Invariant($"[{Time:0.00}] {Level}:");
     public string Line => Prefix + (Flag == LogFlag.Board ? "\n" : " ") + Text;
 }
@@ -32,9 +33,9 @@ public class GameLog
     public void Show(LogLevel level, bool on) { if (on ? _levels.Add(level) : _levels.Remove(level)) Version++; }
     public void Show(LogFlag flag, bool on) { if (on ? _flags.Add(flag) : _flags.Remove(flag)) Version++; }
 
-    public void Info(string text, LogFlag flag = LogFlag.None) => Add(LogLevel.Info, flag, text);
-    public void Warning(string text, LogFlag flag = LogFlag.None) => Add(LogLevel.Warning, flag, text);
-    public void Error(string text, LogFlag flag = LogFlag.None) => Add(LogLevel.Error, flag, text);
+    public void Info(string text, LogFlag flag = LogFlag.None, params Cell[] cells) => Add(LogLevel.Info, flag, text, cells);
+    public void Warning(string text, LogFlag flag = LogFlag.None, params Cell[] cells) => Add(LogLevel.Warning, flag, text, cells);
+    public void Error(string text, LogFlag flag = LogFlag.None, params Cell[] cells) => Add(LogLevel.Error, flag, text, cells);
     public void Board(Board board) => Info(BoardText(board), LogFlag.Board);
 
     // A new game starts at time 0; clearing in the middle of a game keeps its time.
@@ -61,21 +62,24 @@ public class GameLog
         foreach (var e in session.Sim.Events)
             switch (e)
             {
-                case Swapped s: Info($"Swapped {At(s.A)} with {At(s.B)}", LogFlag.Swaps); break;
-                case SwappedBack s: Info($"Swapped back {At(s.A)} with {At(s.B)}: no match", LogFlag.Swaps); break;
+                case Swapped s: Info($"Swapped {At(s.A)} with {At(s.B)}", LogFlag.Swaps, s.A, s.B); break;
+                case SwappedBack s: Info($"Swapped back {At(s.A)} with {At(s.B)}: no match", LogFlag.Swaps, s.A, s.B); break;
                 case Matched m:
                     foreach (var (color, cells, _) in m.Groups)
-                        Info($"Matched {color?.ToString() ?? "uncoloured"} x{m.Chain}: {string.Join(' ', cells.Select(At))}", LogFlag.Matches);
+                        Info($"Matched {color?.ToString() ?? "uncoloured"} x{m.Chain}: {string.Join(' ', cells.Select(At))}", LogFlag.Matches, [.. cells]);
                     break;
-                case Damaged d: Info($"Damaged {d.Type.Id} at {At(d.Cell)}: {d.Hp} hp left", LogFlag.Matches); break;
-                case Collected c: Info($"Collected {c.Type.Id} at {At(c.Cell)}", LogFlag.Matches); break;
-                case Spread s: Info($"{s.Eaten.Color} candy at {At(s.To)} taken over from {At(s.From)}", LogFlag.Matches); break;
-                case Recolored r: Info($"{At(r.Cell)} turned {r.Color}", LogFlag.Matches); break;
-                case Created c: Info($"Created {c.Type.Effect} at {At(c.Cell)}", LogFlag.Bonuses); break;
-                case Dropped d: Info($"Dropped {d.Type.Id} at {At(d.Cell)}", LogFlag.Bonuses); break;
-                case Fired f: Info($"Fired {f.Effect} at {At(f.Cell)}", LogFlag.Bonuses); break;
-                case Painted p: Info($"Painted {p.Color}: {string.Join(' ', p.Cells.Select(At))}", LogFlag.Bonuses); break;
-                case Zapped z: Info($"Zapped {z.Color} at {At(new((int)MathF.Round(z.At.Y), (int)MathF.Round(z.At.X)))}", LogFlag.Bonuses); break;
+                case Damaged d: Info($"Damaged {d.Type.Id} at {At(d.Cell)}: {d.Hp} hp left", LogFlag.Matches, d.Cell); break;
+                case Collected c: Info($"Collected {c.Type.Id} at {At(c.Cell)}", LogFlag.Matches, c.Cell); break;
+                case Spread s: Info($"{s.Eaten.Color} candy at {At(s.To)} taken over from {At(s.From)}", LogFlag.Matches, s.From, s.To); break;
+                case Recolored r: Info($"{At(r.Cell)} turned {r.Color}", LogFlag.Matches, r.Cell); break;
+                case Created c: Info($"Created {c.Type.Effect} at {At(c.Cell)}", LogFlag.Bonuses, c.Cell); break;
+                case Dropped d: Info($"Dropped {d.Type.Id} at {At(d.Cell)}", LogFlag.Bonuses, d.Cell); break;
+                case Fired f: Info($"Fired {f.Effect} at {At(f.Cell)}", LogFlag.Bonuses, f.Cell); break;
+                case Painted p: Info($"Painted {p.Color}: {string.Join(' ', p.Cells.Select(At))}", LogFlag.Bonuses, [.. p.Cells]); break;
+                case Zapped z:
+                    var hit = new Cell((int)MathF.Round(z.At.Y), (int)MathF.Round(z.At.X));
+                    Info($"Zapped {z.Color} at {At(hit)}", LogFlag.Bonuses, hit);
+                    break;
                 case GoalReached g: Info($"Goal reached: {g.Type.Id}"); break;
                 case ReshuffleStarted { Requested: true }: Info("Reshuffling (debug)"); break;
                 case ReshuffleStarted: Warning("No moves left: reshuffling"); break;
@@ -91,14 +95,14 @@ public class GameLog
         _ => "Game over",
     });
 
-    void Add(LogLevel level, LogFlag flag, string text)
+    void Add(LogLevel level, LogFlag flag, string text, Cell[] cells)
     {
-        _entries.Add(new(_time, level, flag, text));
+        _entries.Add(new(_time, level, flag, text) { Cells = cells });
         Version++;
     }
 
     // 1-based, so a person can count the cells on screen.
-    static string At(Cell c) => $"({c.Row + 1},{c.Col + 1})";
+    public static string At(Cell c) => $"({c.Row + 1},{c.Col + 1})";
 
     static string BoardText(Board board)
     {

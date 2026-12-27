@@ -10,7 +10,7 @@ A playable portfolio of modern mobile gaming in Unity: small games in the main c
 
 1. Open the folder in **Unity 6000.6.10f1**.
 2. Press Play, whatever scene is open: play mode always starts in `Assets/Hub/Boot.unity`.
-3. Cheats: **F1** in the editor, three fingers on a phone (development builds only).
+3. Cheats: make the Game view wide (16:9) and they open beside the game, **F1** hides them. On a phone, three fingers open a list (development builds only). See `docs/gamedev/CHEATS.md`.
 
 Android: `Gamebox > Build Android` in the menu. It builds the Addressables and `Builds/MobileGamebox.apk`. If it stops at "Failed to update Android SDK package list", Unity is installed under a path with brackets, such as `Program Files (x86)`: start it through a folder link without them, or install it elsewhere.
 

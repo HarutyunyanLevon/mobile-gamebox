@@ -26,6 +26,7 @@ namespace Gamebox.UI
                 _text.text = next;
                 await Tween.UIAnchoredPositionY(_toast, _hidden, _shown, _slide, Ease.OutBack, useUnscaledTime: true);
                 await Tween.Delay(_stay, useUnscaledTime: true);
+                if (this == null) return;
                 await Tween.UIAnchoredPositionY(_toast, _hidden, _slide, Ease.InQuad, useUnscaledTime: true);
                 if (this == null) return;
             }

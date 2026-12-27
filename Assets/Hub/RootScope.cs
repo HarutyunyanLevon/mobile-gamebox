@@ -5,6 +5,7 @@ using Gamebox.Economy;
 using Gamebox.Meta;
 using Gamebox.UI;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using VContainer;
 using VContainer.Unity;
 
@@ -60,9 +61,10 @@ namespace Gamebox.Hub
             _saveWriter.Use(save);
             _sounds.Use(resolver.Resolve<Settings>());
             _cheatPanel.Use(cheats);
+            cheats.Add("App", "Mute", () => AudioListener.volume = AudioListener.volume > 0 ? 0 : 1, "mute", Key.M, () => AudioListener.volume == 0);
+            cheats.Add("App", "Delete the save and quit", () => { save.Delete(); Application.Quit(); }, "quit");
+            MetaCheats.Add(cheats, tasks.Quests, tasks.Achievements, resolver.Resolve<Story>());
             EconomyCheats.Add(cheats, resolver.Resolve<Inventory>(), resolver.Resolve<Lives>(), _economy, resolver.Resolve<Clock>());
-            MetaCheats.Add(cheats, new[] { tasks.Quests, tasks.Achievements }, resolver.Resolve<Story>());
-            cheats.Add("App", "Delete the save and quit", () => { save.Delete(); Application.Quit(); });
         }
     }
 }

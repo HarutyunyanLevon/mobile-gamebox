@@ -39,6 +39,7 @@ namespace Gamebox.Match3
         public float HeatSpeed = 4, HeatAmount = 0.45f; // a bomb's core
         public float GlintTime = 2.2f, GlintSweep = 0.4f, GlintAlpha = 0.6f; // a line's stripes: every GlintTime, for this part of it
         public float WarnTime = 1, WarnByMoves = 0.45f, WarnSpeed = 14; // a chameleon before it changes
+        public float HintLean = 0.16f, HintLeanTime = 0.7f, HintPause = 0.9f; // the candies of a possible swap lean to each other twice, then rest
 
         [Header("Effects")]
         public Color Ember = new Color32(255, 120, 30, 255);

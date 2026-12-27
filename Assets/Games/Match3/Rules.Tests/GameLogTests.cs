@@ -16,7 +16,7 @@ public class GameLogTests
     }
 
     static LogEntry Info(LogFlag flag, string text) => new(0, LogLevel.Info, flag, text);
-    static IEnumerable<LogEntry> Entries(GameLog log) => log.Visible.Select(e => e with { Time = 0 }); // for tests of the texts only
+    static IEnumerable<LogEntry> Entries(GameLog log) => log.Visible.Select(e => e with { Time = 0, Cells = [] }); // for tests of the texts only
 
     [Test]
     public void SwapAndMatchLines()

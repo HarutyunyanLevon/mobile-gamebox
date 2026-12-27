@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Gamebox.Cheats;
 
 namespace Gamebox.Meta
@@ -7,10 +6,11 @@ namespace Gamebox.Meta
     {
         const string Group = "Quests and story";
 
-        public static void Add(CheatList cheats, IEnumerable<TaskBook> books, Story story)
+        public static void Add(CheatList cheats, TaskBook quests, TaskBook achievements, Story story)
         {
-            foreach (var book in books) cheats.Add(Group, $"Complete: {book.Title}", book.CompleteAll);
-            cheats.Add(Group, "Forget dialogs and tutorials", story.Forget);
+            cheats.Add(Group, $"Complete: {quests.Title}", quests.CompleteAll, "quests");
+            cheats.Add(Group, $"Complete: {achievements.Title}", achievements.CompleteAll, "star");
+            cheats.Add(Group, "Forget dialogs and tutorials", story.Forget, "forget");
         }
     }
 }

@@ -36,7 +36,6 @@ namespace Gamebox.Match3
                 view.Setup(game.Look, type, session.Sim.Types["gem"]);
                 _goals.Add(view);
             }
-            _limitName.text = session.Limit == Limit.Time ? "TIME" : "MOVES";
             Refresh(0);
         }
 
@@ -54,6 +53,7 @@ namespace Gamebox.Match3
         public void Refresh(float dt)
         {
             bool timed = _session.Limit == Limit.Time;
+            _limitName.text = timed ? "TIME" : "MOVES";
             float left = timed ? _session.TimeLeft : _session.MovesLeft;
             (_moves, _moveAge) = (_session.MovesLeft, _moves == _session.MovesLeft ? _moveAge + dt : 0);
 
