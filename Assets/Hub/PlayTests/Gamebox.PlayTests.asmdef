@@ -1,7 +1,7 @@
 {
     "name": "Gamebox.PlayTests",
     "rootNamespace": "Gamebox.PlayTests",
-    "references": ["Gamebox.Match3.Rules", "Gamebox.Match3", "Gamebox.UI", "Gamebox.Cheats", "Unity.InputSystem", "Gamebox.Hub", "VContainer", "UnityEngine.UI", "UnityEngine.TestRunner"],
+    "references": ["Gamebox.Plain", "Gamebox.Match3.Rules", "Gamebox.Match3", "Gamebox.UI", "Gamebox.Cheats", "Unity.InputSystem", "Gamebox.Hub", "VContainer", "UnityEngine.UI", "UnityEngine.TestRunner"],
     "overrideReferences": true,
     "precompiledReferences": ["nunit.framework.dll"],
     "defineConstraints": ["UNITY_INCLUDE_TESTS"],

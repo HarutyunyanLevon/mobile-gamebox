@@ -5,6 +5,7 @@ using System.Reflection;
 using Gamebox.Cheats;
 using Gamebox.Match3;
 using Gamebox.Match3.Rules;
+using Gamebox.Plain;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -92,6 +93,7 @@ namespace Gamebox.PlayTests
                 sides.Press(Key.F2);
                 sides.Press(Key.H);
                 sides.Press(Key.P);
+                yield return null;
                 Assert.AreEqual(2, Object.FindAnyObjectByType<BoardView>().Framed.Count);
                 yield return Wide("cheats-hint");
 

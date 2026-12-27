@@ -3,7 +3,7 @@ using System;
 namespace Gamebox.Core
 {
     // Saved in assets by number: add new ones at the end.
-    public enum SignalKind { LevelWon, LevelLost, PieceCleared, BonusFired, ScoreGained, BoosterUsed, CoinsSpent, QuestClaimed }
+    public enum SignalKind { LevelWon, LevelLost, PieceCleared, BonusFired, ScoreGained, BoosterUsed, CoinsSpent, QuestClaimed, ItemMerged, OrderServed, PartRestored }
 
     // Something happened in a game or system. Id says what exactly, for example the piece.
     public readonly struct Signal

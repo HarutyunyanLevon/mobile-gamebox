@@ -1,6 +1,6 @@
 {
     "name": "Gamebox.Match3",
     "rootNamespace": "Gamebox.Match3",
-    "references": ["Gamebox.Match3.Rules", "Gamebox.Match3.Data", "Gamebox.Core", "Gamebox.UI", "Gamebox.Economy", "Gamebox.Meta", "Gamebox.Cheats", "VContainer", "PrimeTween.Runtime", "UnityEngine.UI", "Unity.TextMeshPro", "Unity.InputSystem"],
+    "references": ["Gamebox.Plain", "Gamebox.Match3.Rules", "Gamebox.Match3.Data", "Gamebox.Core", "Gamebox.UI", "Gamebox.Economy", "Gamebox.Meta", "Gamebox.Cheats", "VContainer", "PrimeTween.Runtime", "UnityEngine.UI", "Unity.TextMeshPro", "Unity.InputSystem"],
     "autoReferenced": false
 }

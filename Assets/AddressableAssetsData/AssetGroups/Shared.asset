@@ -21,6 +21,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: 0e72aa6413b862d4697af6af9df201b5
+    m_Address: Assets/UI/Effects/Additive.shader
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 353bba6a0ce3dbe468fcda217eebb418
     m_Address: Assets/UI/Icons
     m_ReadOnly: 0
@@ -46,7 +52,7 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
   - m_GUID: 9b4b3bd6b37442041947ea487ff68ef2
-    m_Address: Assets/Games/Match3/Art/Sprite.mat
+    m_Address: Assets/UI/Effects/Sprite.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -75,8 +81,20 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: b9ea549c90dd23c4dbeaba2b34904833
+    m_Address: Assets/UI/Effects/Additive.mat
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: bd59f6af67d74e740a5afbcf8924eebf
     m_Address: Assets/Sounds
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: be5d0e6b354711f4b9de6987cc2cf26e
+    m_Address: Assets/UI/Effects/Grain.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Gamebox.Match3.Rules;
+using Gamebox.UI;
 using TMPro;
 using UnityEngine;
 
@@ -8,8 +9,6 @@ namespace Gamebox.Match3
     // The board as the player sees it: cells, selection, pieces and effects. It only reads the simulation.
     public class BoardView : MonoBehaviour
     {
-        // A light that fades out, growing from the first to the second size.
-        struct Flash { public Sprite Sprite; public Vector2 At; public Color Color; public float From, To, Life, Age; public bool Light; }
         struct Beam { public Vector2 From, Dir; public Color Color; public float Length; }
         struct Bolt { public Vector2 From, To; public Color Color; public float Age; } // a colour ball's beam
         struct Drop { public PieceType Type; public PieceColor? Color; public Vector2 At; public float Age; } // a collected piece
@@ -22,7 +21,7 @@ namespace Gamebox.Match3
         [SerializeField] TextMeshPro _pointsLabel; // copied for each number
         [SerializeField] SpriteMask _mask;
 
-        readonly List<Flash> _under = new(), _over = new(); // drawn under and over the pieces
+        readonly Flashes _under = new(), _over = new(); // drawn under and over the pieces
         readonly List<Beam> _beams = new();
         readonly List<Bolt> _bolts = new();
         readonly List<Swell> _swells = new();
@@ -110,8 +109,8 @@ namespace Gamebox.Match3
             _time += dt;
             _shakeAge += dt;
             _points.Step(dt);
-            Fade(_under, dt);
-            Fade(_over, dt);
+            _under.Step(dt);
+            _over.Step(dt);
             for (int i = _drops.Count - 1; i >= 0; i--)
             {
                 var d = _drops[i];
@@ -145,24 +144,13 @@ namespace Gamebox.Match3
 
         bool OnBoard(Vector2 at) => at.x >= -0.5f && at.y >= -0.5f && at.x <= _sim.Board.Size - 0.5f && at.y <= _sim.Board.Size - 0.5f;
 
-        static void Fade(List<Flash> flashes, float dt)
-        {
-            for (int i = flashes.Count - 1; i >= 0; i--)
-            {
-                var f = flashes[i];
-                f.Age += dt;
-                flashes[i] = f;
-                if (f.Age >= f.Life) flashes.RemoveAt(i);
-            }
-        }
-
         Vector2 DropAt(Drop d) => d.At + new Vector2(0, d.Age * (d.Age * _look.DropFall / 2 - _look.DropHop));
 
-        void Glow(List<Flash> list, Vector2 at, Color color, float from, float to, float life, bool light = true) =>
-            list.Add(new Flash { Sprite = _look.Glow, At = at, Color = color, From = from, To = to, Life = life, Light = light });
+        void Glow(Flashes list, Vector2 at, Color color, float from, float to, float life, bool light = true) =>
+            list.Add(_look.Glow, at, color, from, to, life, light);
 
         void Ring(Vector2 at, float from, float to) =>
-            _over.Add(new Flash { Sprite = _look.Ring, At = at, Color = Color.white, From = from / _look.RingRadius, To = to / _look.RingRadius, Life = _look.BlastTime, Light = true });
+            _over.Add(_look.Ring, at, Color.white, from / _look.RingRadius, to / _look.RingRadius, _look.BlastTime);
 
         void Break(Vector2 at, int grains, PieceType type, PieceColor? color)
         {
@@ -177,7 +165,7 @@ namespace Gamebox.Match3
 
         void Pop(Vector2 at, int grains, Color color)
         {
-            Glow(_under, at, Faded(color, _look.MatchFlashAlpha), _look.MatchFlashSize / 2, _look.MatchFlashSize, _look.MatchFlashTime);
+            Glow(_under, at, color.Faded(_look.MatchFlashAlpha), _look.MatchFlashSize / 2, _look.MatchFlashSize, _look.MatchFlashTime);
             Burst(at, grains, _look.BurstSpeed, color, color, Color.Lerp(color, Color.white, 0.45f), Color.white);
         }
 
@@ -225,24 +213,7 @@ namespace Gamebox.Match3
         }
 
         // Each grain gets a random one of the colours.
-        void Burst(Vector2 at, int count, float speed, params Color[] colors)
-        {
-            const float slowest = 0.25f, startTime = 0.05f;
-            for (; count > 0; count--)
-            {
-                float angle = Random.value * 2 * Mathf.PI;
-                var velocity = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle)) * (speed * Random.Range(slowest, 1));
-                _grains.Emit(new ParticleSystem.EmitParams
-                {
-                    position = _painter.Place(at) + velocity * startTime,
-                    velocity = velocity,
-                    startColor = colors[Random.Range(0, colors.Length)],
-                    startSize = Random.Range(_look.GrainMinSize, _look.GrainMaxSize),
-                    startLifetime = Random.Range(_look.GrainMinLife, _look.GrainMaxLife),
-                    angularVelocity = Random.Range(-_look.GrainSpin, _look.GrainSpin),
-                }, 1);
-            }
-        }
+        void Burst(Vector2 at, int count, float speed, params Color[] colors) => _grains.Burst(_painter.Place(at), count, speed, _look.Grain, colors);
 
         // The damaged piece may be falling, with its cell further down: the nearest of its type.
         Piece Nearest(Damaged d)
@@ -269,8 +240,6 @@ namespace Gamebox.Match3
             return Vector2.zero;
         }
 
-        static Color Faded(Color color, float alpha) => new(color.r, color.g, color.b, color.a * alpha);
-
         // pulse = seconds the selected piece has been selected.
         // For cheats: framed cells, and the piece that a click would place.
         public IReadOnlyList<Cell> Framed { get; set; } = System.Array.Empty<Cell>();
@@ -282,22 +251,19 @@ namespace Gamebox.Match3
         Vector2 Lean(Cell at)
         {
             if (Hint is not var ((a, b), age) || (at != a && at != b)) return Vector2.zero;
-            float t = age % (_look.HintLeanTime + _look.HintPause) / _look.HintLeanTime;
-            if (t >= 1) return Vector2.zero;
-            float wave = Mathf.Sin(2 * Mathf.PI * t);
-            return new Vector2(b.Col - a.Col, b.Row - a.Row) * ((at == a ? 1 : -1) * _look.HintLean * wave * wave);
+            return new Vector2(b.Col - a.Col, b.Row - a.Row) * ((at == a ? 1 : -1) * _look.HintLean * Juice.Lean(age, _look.HintLeanTime, _look.HintPause));
         }
 
         public void Draw(Cell? selected, float pulse)
         {
             _painter.transform.localPosition = Shake();
-            _painter.Begin(_sim.Board.Size);
+            _painter.Begin(_sim.Board.Size, _sim.Board.Size);
             float middle = (_sim.Board.Size - 1) / 2f;
             _painter.Draw(_look.Board, new Vector2(middle, middle), Vector2.one * (_sim.Board.Size + 2 * _look.BoardMargin), Color.white);
             if (selected is { } s) _painter.Draw(_look.Selection, Middle(s), Vector2.one * (1 + 2 * _look.SelectionMargin), Color.white);
 
             _painter.Clipped = true; // pieces that come in above the board stay hidden
-            DrawFlashes(_under);
+            _under.Draw(_painter);
             for (var layer = Layer.Bottom; layer <= Layer.Cover; layer++)
                 foreach (var (at, p) in _sim.Board.Pieces(layer)) DrawPiece(p, at, layer == Layer.Main && selected == at ? pulse : -1);
             foreach (var swell in _swells) DrawSwell(swell);
@@ -307,10 +273,10 @@ namespace Gamebox.Match3
             foreach (var f in _sim.Flyers) DrawFlyer(f);
 
             foreach (var cell in Framed) _painter.Draw(_look.Selection, Middle(cell), Vector2.one * (1 + 2 * _look.SelectionMargin), Color.white);
-            if (Ghost is var (type, color, over)) DrawSprite(_look.SpriteOf(type, color), Middle(over, type), new Vector2(type.Width, type.Height) * _look.PieceSize, Faded(Color.white, 0.6f));
+            if (Ghost is var (type, color, over)) DrawSprite(_look.SpriteOf(type, color), Middle(over, type), new Vector2(type.Width, type.Height) * _look.PieceSize, Color.white.Faded(0.6f));
 
             _painter.Clipped = false; // bursts, flashes and points may fly over the rim
-            DrawFlashes(_over);
+            _over.Draw(_painter);
             foreach (var d in _drops) DrawSprite(_look.SpriteOf(d.Type, d.Color), DropAt(d), Vector2.one * (_look.PieceSize * Mathf.Min(_look.DropScale, 1 + d.Age)), Color.white);
             _painter.End();
             DrawPoints();
@@ -336,7 +302,7 @@ namespace Gamebox.Match3
             if (p.State is PieceState.Swapping or PieceState.Shuffling && t < 1) offset *= (1 - t * t * (3 - 2 * t)) / (1 - t);
             bool oozes = _oozes.TryGetValue(p, out var ooze) && p.State != PieceState.Dying;
             if (oozes && _time - ooze.Start >= _look.OozeTime) oozes = !_oozes.Remove(p);
-            if (p.State == PieceState.Growing && !oozes) size *= PopIn(t, _look.GrowOvershoot);
+            if (p.State == PieceState.Growing && !oozes) size *= Juice.PopIn(t, _look.GrowOvershoot);
             if (p.State == PieceState.Dying)
             {
                 if (type.Effect is Effect.Bomb or Effect.Fly || type.Collect) return; // drawn as a swell, a flyer or a drop
@@ -354,18 +320,18 @@ namespace Gamebox.Match3
             if (oozes)
             {
                 float k = (_time - ooze.Start) / _look.OozeTime;
-                DrawSprite(_look.SpriteOf(ooze.Eaten.Type, ooze.Eaten.Color), center, Vector2.one * (_look.PieceSize * (1 - k)), Faded(Color.white, 1 - k));
+                DrawSprite(_look.SpriteOf(ooze.Eaten.Type, ooze.Eaten.Color), center, Vector2.one * (_look.PieceSize * (1 - k)), Color.white.Faded(1 - k));
                 center += ooze.From * ((1 - k) * (1 - k));
-                var along = Squish.Stretched(_look.OozeStretch * Mathf.Sin(Mathf.PI * k));
+                var along = Juice.Stretched(_look.OozeStretch * Mathf.Sin(Mathf.PI * k));
                 scale *= ooze.From.x != 0 ? new Vector2(along.y, along.x) : along;
             }
-            if (type.Act == Act.Spread) scale *= Squish.Stretched(_look.SlimeWobble * Mathf.Sin(_time * _look.SlimeSpeed + at.Row * 2 + at.Col));
-            if (type.Layer == Layer.Bottom) scale *= Squish.Stretched(_look.JellyWobble * Mathf.Sin(_time * _look.JellySpeed + at.Row + at.Col));
-            var tint = Faded(Color.white, alpha);
+            if (type.Act == Act.Spread) scale *= Juice.Stretched(_look.SlimeWobble * Mathf.Sin(_time * _look.SlimeSpeed + at.Row * 2 + at.Col));
+            if (type.Layer == Layer.Bottom) scale *= Juice.Stretched(_look.JellyWobble * Mathf.Sin(_time * _look.JellySpeed + at.Row + at.Col));
+            var tint = Color.white.Faded(alpha);
             DrawSprite(_look.SpriteOf(type, p.Color, (float)p.Hp / type.Hp), center, scale * size, tint);
             if (_look.CracksOf(type, p.Hp) is { } cracks) DrawSprite(cracks, center, scale * size, tint);
             float light = LightOf(p, at);
-            if (light > 0) DrawSprite(_look.Of(type).Lights[(int)(p.Color ?? default)], center, scale * size, Faded(Color.white, light), light: true);
+            if (light > 0) DrawSprite(_look.Of(type).Lights[(int)(p.Color ?? default)], center, scale * size, Color.white.Faded(light), light: true);
         }
 
         // How bright the light part of a bonus or chameleon is now.
@@ -394,10 +360,10 @@ namespace Gamebox.Match3
             var at = Middle(s.At) + s.Shift * (1 - t);
             var bomb = _look.Of(_sim.Types["bomb"]);
             int color = (int)(s.Color ?? default);
-            _painter.Draw(_look.Glow, at, Vector2.one * _look.SwellGlowSize, Faded(_look.BlastGlow, t), light: true);
+            _painter.Draw(_look.Glow, at, Vector2.one * _look.SwellGlowSize, _look.BlastGlow.Faded(t), light: true);
             DrawSprite(bomb.Sprites[color], at, size, Color.white);
             DrawSprite(bomb.Lights[color], at, size, Color.white, light: true);
-            _painter.Draw(_look.Glow, at, size, Faded(_look.Core, t * t * 0.6f), light: true);
+            _painter.Draw(_look.Glow, at, size, _look.Core.Faded(t * t * 0.6f), light: true);
         }
 
         void DrawFlyer(Flyer f)
@@ -419,15 +385,6 @@ namespace Gamebox.Match3
             _painter.Draw(_look.Glow, head, Vector2.one * _look.BeamCoreHead, Color.white, light: true);
         }
 
-        void DrawFlashes(List<Flash> flashes)
-        {
-            foreach (var f in flashes)
-            {
-                float t = f.Age / f.Life;
-                _painter.Draw(f.Sprite, f.At, Vector2.one * Mathf.Lerp(f.From, f.To, Mathf.Sqrt(t)), Faded(f.Color, 1 - t * t), light: f.Light);
-            }
-        }
-
         void DrawPoints()
         {
             for (int i = 0; i < Mathf.Max(_labels.Count, _points.Labels.Count); i++)
@@ -442,15 +399,8 @@ namespace Gamebox.Match3
                 text.transform.localPosition = _painter.Place(l.At - new Vector2(0, _look.PointsRise * t * (2 - t)));
                 text.transform.localScale = Vector3.one * _look.Bounce(l.Age, -_look.PointsBounce);
                 text.SetText("{0}", l.Points);
-                text.color = Faded(l.Color, 1 - t * t * t);
+                text.color = l.Color.Faded(1 - t * t * t);
             }
-        }
-
-        // 0 to 1 for t = 0..1, going a little past 1 on the way.
-        static float PopIn(float t, float overshoot)
-        {
-            float rest = Mathf.Min(t, 1) - 1;
-            return 1 + rest * rest * ((overshoot + 1) * rest + overshoot);
         }
     }
 }

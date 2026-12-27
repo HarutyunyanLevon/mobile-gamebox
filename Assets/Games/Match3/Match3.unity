@@ -4461,7 +4461,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 20aa3bc05f591ed48b6638d26dab3667, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Gamebox.Match3::Gamebox.Match3.Match3Scope
+  m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.SceneScope
   parentReference:
     TypeName: Gamebox.Hub.RootScope
   autoRun: 1

@@ -19,20 +19,16 @@ namespace Gamebox.Match3
         const int MoreTime = 60, MoreMoves = 60;
 
         readonly GameLog _log = new();
-        readonly List<(LogEntry Entry, Label Line)> _lines = new();
         readonly List<(PieceType Type, PieceColor? Color, Button Button)> _pieces = new();
         readonly List<(PieceType Type, Label Left)> _goalLines = new();
-        int _seed, _logVersion;
-        bool _logged, _followLog, _autoplay, _limitStopped;
+        int _seed;
+        bool _logged, _autoplay, _limitStopped;
         PieceColor _color;
         (PieceType Type, PieceColor? Color)? _picked; // what a click on the board places
-        Label _framedLine;
-        string _lastProblem;
-        Font _evenFont; // keeps the columns of a printed board
         CheatSides _sides;
         TextField _seedField;
         VisualElement _candies, _bonuses, _others, _goals;
-        ScrollView _logView;
+        LogConsole _console;
 
         static string BoardFile => Path.Combine(Application.persistentDataPath, "match3-board.json");
         bool Playing => _session is { IsOver: false } && !_paused && !_windows.AnyOpen;
@@ -55,8 +51,7 @@ namespace Gamebox.Match3
 
             _sides = _cheats.Sides;
             if (_sides == null) return;
-            Application.logMessageReceived += LogProblem;
-            AddLog();
+            _console = new LogConsole(_sides, _log, LogFlag.All, () => { if (_session != null) _log.Board(_session.Sim.Board); }, () => _log.Clear(_session?.Elapsed ?? 0), SaveLog);
             AddPieces();
             _sides.MoreKeys.Add(("Right click", "Copy a piece from the board"));
             _sides.MoreKeys.Add(("Esc", "Put the piece away"));
@@ -66,33 +61,10 @@ namespace Gamebox.Match3
         {
             _cheats?.Remove(BoardCheats);
             _cheats?.Remove(LevelCheats);
-            Application.logMessageReceived -= LogProblem;
             if (_sides == null) return;
-            _sides.Left.Clear();
+            _console.Dispose();
             _sides.Game.Clear();
             _sides.MoreKeys.Clear();
-        }
-
-        void AddLog()
-        {
-            var filters = CheatSides.Section(_sides.Left, "Log");
-            foreach (var flag in new[] { LogFlag.Swaps, LogFlag.Matches, LogFlag.Bonuses, LogFlag.Board }) Filter($"{flag}", () => _log.Flags.Contains(flag), on => _log.Show(flag, on));
-            foreach (var level in new[] { LogLevel.Info, LogLevel.Warning, LogLevel.Error }) Filter($"{level}", () => _log.Levels.Contains(level), on => _log.Show(level, on));
-            _logView = new ScrollView();
-            _logView.AddToClassList("log");
-            _logView.contentContainer.RegisterCallback<GeometryChangedEvent>(_ => { if (_followLog) _logView.scrollOffset = new Vector2(0, Mathf.Max(0, _logView.contentContainer.layout.height - _logView.contentViewport.layout.height)); });
-            _sides.Left.Add(_logView);
-            var row = CheatSides.Box(_sides.Left, "row");
-            _sides.Icon(row, "board", "Print the board", () => { if (_session != null) _log.Board(_session.Sim.Board); }, Key.P);
-            _sides.Icon(row, "clear", "Clear the log", () => _log.Clear(_session?.Elapsed ?? 0), Key.C);
-            _sides.Icon(row, "savelog", "Save the log to a file", SaveLog);
-
-            void Filter(string name, Func<bool> isOn, Action<bool> show)
-            {
-                var chip = _sides.Add(filters, $"Show or hide: {name}", () => show(!isOn()), Key.None, isOn);
-                chip.text = name;
-                chip.AddToClassList("chip");
-            }
         }
 
         void AddPieces()
@@ -155,8 +127,8 @@ namespace Gamebox.Match3
             _log.Clear(_session.Elapsed);
             _log.Info($"{_session.Level.Name}, seed {seed}");
             _log.Board(_session.Sim.Board);
-            Frame(null, Array.Empty<Cell>());
             if (_sides == null) return;
+            _console.Frame();
             _seedField.SetValueWithoutNotify($"{seed}");
             ShowGoals();
         }
@@ -186,12 +158,12 @@ namespace Gamebox.Match3
         partial void CheatsTicked()
         {
             _log.Read(_session);
-            if (_framedLine == null && _board.Framed.Count > 0 && _session.Sim.Events.Any(e => e is Swapped)) Frame(null, Array.Empty<Cell>()); // the shown move is old
+            if (_console is { HasFramedLine: false, Framed: { Count: > 0 } } && _session.Sim.Events.Any(e => e is Swapped)) _console.Frame(); // the shown move is old
         }
 
         partial void CheatsFrame(ref bool taken)
         {
-            ShowLog();
+            _console?.Refresh();
             if (_session is { IsOver: true } && !_logged)
             {
                 _logged = true;
@@ -199,6 +171,7 @@ namespace Gamebox.Match3
             }
             if (_session is { IsOver: false }) _logged = false; // it goes on after the extra time
             _board.Ghost = null;
+            _board.Framed = _console?.Framed ?? Array.Empty<Cell>();
             if (_session == null) return;
             foreach (var (type, left) in _goalLines) left.text = $"{_session.GoalsLeft.First(g => g.Type == type).Left}";
             if (!Playing || _scenes.IsBusy) return;
@@ -243,7 +216,7 @@ namespace Gamebox.Match3
             if (!Playing) return;
             if (Matcher.FindMove(_session.Sim.Board) is not var (a, b)) { _log.Warning("No possible move now"); return; }
             _log.Info($"Possible move: {GameLog.At(a)} with {GameLog.At(b)}", LogFlag.None, a, b);
-            Frame(null, new[] { a, b });
+            _console?.Frame(a, b);
         }
 
         void SaveBoard()
@@ -270,54 +243,7 @@ namespace Gamebox.Match3
         void SaveLog()
         {
             if (_session == null) return;
-            string file = Path.Combine(Application.persistentDataPath, $"match3-{DateTime.Now:yyyyMMdd-HHmmss}-{_seed}.txt");
-            File.WriteAllText(file, _log.Export(_session, _seed));
-            _log.Info($"Log saved to {file}");
-        }
-
-        void LogProblem(string text, string stack, LogType type)
-        {
-            if (text == _lastProblem || type == LogType.Log) return; // one that comes every frame shows once
-            _lastProblem = text;
-            if (type == LogType.Warning) _log.Warning(text);
-            else _log.Error(text);
-        }
-
-        // Adds the new lines; a filter or a clear shows all anew. Follows the newest line unless scrolled up.
-        void ShowLog()
-        {
-            if (_logView == null || _logVersion == _log.Version) return;
-            _logVersion = _log.Version;
-            _followLog = _lines.Count == 0 || _logView.scrollOffset.y >= _logView.contentContainer.layout.height - _logView.contentViewport.layout.height - 2;
-            var visible = _log.Visible.ToList();
-            int gone = visible.Count == 0 ? -1 : _lines.FindIndex(l => ReferenceEquals(l.Entry, visible[0])); // lines at the top that are not visible any more
-            int kept = _lines.Count - gone;
-            if (gone < 0 || kept > visible.Count || !ReferenceEquals(_lines[^1].Entry, visible[kept - 1])) (gone, kept) = (_lines.Count, 0);
-            foreach (var (_, line) in _lines.Take(gone)) line.RemoveFromHierarchy();
-            _lines.RemoveRange(0, gone);
-            foreach (var entry in visible.Skip(kept)) AddLine(entry);
-        }
-
-        void AddLine(LogEntry entry)
-        {
-            var line = new Label(entry.Flag == LogFlag.Board ? entry.Text : $"{FormattableString.Invariant($"{entry.Time:0.00}")}  {entry.Text}") { enableRichText = false };
-            if (entry.Flag == LogFlag.Board) line.style.unityFontDefinition = FontDefinition.FromFont(_evenFont ??= Font.CreateDynamicFontFromOSFont(new[] { "Consolas", "Menlo", "Courier New" }, 15));
-            if (entry.Level != LogLevel.Info) line.AddToClassList(entry.Level == LogLevel.Warning ? "warning" : "error");
-            if (entry.Cells.Count > 0)
-            {
-                line.AddToClassList("cells");
-                line.RegisterCallback<ClickEvent>(_ => Frame(line == _framedLine ? null : line, line == _framedLine ? Array.Empty<Cell>() : entry.Cells));
-            }
-            _logView.Add(line);
-            _lines.Add((entry, line));
-        }
-
-        // Frames the cells of a clicked log line until it is clicked again.
-        void Frame(Label line, IReadOnlyList<Cell> cells)
-        {
-            _framedLine?.RemoveFromClassList("on");
-            line?.AddToClassList("on");
-            (_framedLine, _board.Framed) = (line, cells);
+            LogConsole.Save(_log, "match3", _log.Export(_session, _seed));
         }
     }
 }

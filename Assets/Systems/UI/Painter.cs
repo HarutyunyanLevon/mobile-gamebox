@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Gamebox.Match3
+namespace Gamebox.UI
 {
     // Draws sprites anew each frame, later ones on top, with renderers that it keeps.
     // Places are in board cells: x = column, y = row, down; (0, 0) is the middle of the top left cell.
@@ -12,13 +12,13 @@ namespace Gamebox.Match3
 
         readonly List<SpriteRenderer> _renderers = new();
         int _used, _shown;
-        float _middle;
+        Vector2 _middle;
 
         public bool Clipped { get; set; } // to the board, by its sprite mask
 
-        public void Begin(int boardSize) => (_used, _middle, Clipped) = (0, (boardSize - 1) / 2f, false);
+        public void Begin(int columns, int rows) => (_used, _middle, Clipped) = (0, new Vector2(columns - 1, rows - 1) / 2, false);
 
-        public Vector3 Place(Vector2 cell) => new(cell.x - _middle, _middle - cell.y);
+        public Vector3 Place(Vector2 cell) => new(cell.x - _middle.x, _middle.y - cell.y);
 
         // size = width and height on the board, angle in radians, clockwise.
         public void Draw(Sprite sprite, Vector2 at, Vector2 size, Color color, float angle = 0, bool light = false)

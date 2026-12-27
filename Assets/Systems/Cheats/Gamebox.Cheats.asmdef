@@ -1,6 +1,6 @@
 {
     "name": "Gamebox.Cheats",
     "rootNamespace": "Gamebox.Cheats",
-    "references": ["Gamebox.Core", "VContainer", "UnityEngine.UI", "Unity.TextMeshPro", "Unity.InputSystem"],
+    "references": ["Gamebox.Plain", "Gamebox.Core", "VContainer", "UnityEngine.UI", "Unity.TextMeshPro", "Unity.InputSystem"],
     "autoReferenced": false
 }

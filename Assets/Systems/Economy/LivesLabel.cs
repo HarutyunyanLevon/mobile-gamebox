@@ -20,7 +20,7 @@ namespace Gamebox.Economy
             else SetTime(_next, _lives.Next);
         }
 
-        internal static void SetTime(TMP_Text text, TimeSpan left)
+        public static void SetTime(TMP_Text text, TimeSpan left)
         {
             int seconds = (int)Math.Ceiling(left.TotalSeconds);
             text.SetText("{0:00}:{1:00}", (float)(seconds / 60), (float)(seconds % 60));

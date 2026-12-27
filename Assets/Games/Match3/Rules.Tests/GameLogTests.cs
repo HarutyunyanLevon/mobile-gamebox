@@ -15,7 +15,7 @@ public class GameLogTests
         return log;
     }
 
-    static LogEntry Info(LogFlag flag, string text) => new(0, LogLevel.Info, flag, text);
+    static LogEntry Info(string flag, string text) => new(0, LogLevel.Info, flag, text);
     static IEnumerable<LogEntry> Entries(GameLog log) => log.Visible.Select(e => e with { Time = 0, Cells = [] }); // for tests of the texts only
 
     [Test]
@@ -233,7 +233,7 @@ public class GameLogTests
         log.Read(s);
         for (int i = 0; i < 600; i++) log.Info($"{i}");
         foreach (var level in Missing.Values<LogLevel>()) log.Show(level, false);
-        foreach (var flag in Missing.Values<LogFlag>()) log.Show(flag, false);
+        foreach (var flag in LogFlag.All) log.Show(flag, false);
         Assert.Empty(log.Visible);
 
         var now = new GameLog();

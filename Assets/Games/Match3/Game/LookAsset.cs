@@ -1,5 +1,6 @@
 using System;
 using Gamebox.Match3.Rules;
+using Gamebox.UI;
 using UnityEngine;
 
 namespace Gamebox.Match3
@@ -66,6 +67,8 @@ namespace Gamebox.Match3
         public float PointsLife = 0.9f, PointsMergeTime = 0.15f, PointsRise = 0.55f, PointsBounce = 0.6f, PointsWhiteness = 0.6f;
         public Vector2 PointsGap = new(1.5f, 0.65f); // between two numbers
         public float BounceDamping = 11, BounceSpeed = 22;
+
+        public GrainLook Grain => new() { MinSize = GrainMinSize, MaxSize = GrainMaxSize, MinLife = GrainMinLife, MaxLife = GrainMaxLife, Spin = GrainSpin };
 
         public PieceLook Of(PieceType type)
         {

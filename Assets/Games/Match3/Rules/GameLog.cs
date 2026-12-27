@@ -2,49 +2,16 @@ using System.Text;
 
 namespace Gamebox.Match3.Rules;
 
-public enum LogLevel { Info, Warning, Error }
-
-public enum LogFlag { None, Board, Swaps, Matches, Bonuses }
-
-// Time = game seconds.
-public record LogEntry(float Time, LogLevel Level, LogFlag Flag, string Text)
+// The kinds of entries in the match-3 log.
+public static class LogFlag
 {
-    public IReadOnlyList<Cell> Cells { get; init; } = []; // that it is about
-    public string Prefix => FormattableString.Invariant($"[{Time:0.00}] {Level}:");
-    public string Line => Prefix + (Flag == LogFlag.Board ? "\n" : " ") + Text;
+    public const string None = "", Board = Log.BoardFlag, Swaps = "Swaps", Matches = "Matches", Bonuses = "Bonuses";
+    public static readonly string[] All = [Swaps, Matches, Bonuses, Board];
 }
 
-// Text log of a whole game for the debug console. Filters hide entries, never delete them.
-public class GameLog
+public class GameLog : Log
 {
-    public const int MaxVisible = 500;
-
-    readonly List<LogEntry> _entries = [];
-    float _time;
-    readonly HashSet<LogLevel> _levels = [.. Missing.Values<LogLevel>()];
-    readonly HashSet<LogFlag> _flags = [.. Missing.Values<LogFlag>()];
-
-    public int Version { get; private set; }
-    public IReadOnlyCollection<LogLevel> Levels => _levels;
-    public IReadOnlyCollection<LogFlag> Flags => _flags;
-    public IEnumerable<LogEntry> Visible =>
-        _entries.Where(e => _levels.Contains(e.Level) && (e.Flag == LogFlag.None || _flags.Contains(e.Flag))).TakeLast(MaxVisible);
-
-    public void Show(LogLevel level, bool on) { if (on ? _levels.Add(level) : _levels.Remove(level)) Version++; }
-    public void Show(LogFlag flag, bool on) { if (on ? _flags.Add(flag) : _flags.Remove(flag)) Version++; }
-
-    public void Info(string text, LogFlag flag = LogFlag.None, params Cell[] cells) => Add(LogLevel.Info, flag, text, cells);
-    public void Warning(string text, LogFlag flag = LogFlag.None, params Cell[] cells) => Add(LogLevel.Warning, flag, text, cells);
-    public void Error(string text, LogFlag flag = LogFlag.None, params Cell[] cells) => Add(LogLevel.Error, flag, text, cells);
     public void Board(Board board) => Info(BoardText(board), LogFlag.Board);
-
-    // A new game starts at time 0; clearing in the middle of a game keeps its time.
-    public void Clear(float time = 0)
-    {
-        _entries.Clear();
-        _time = time;
-        Version++;
-    }
 
     public string Export(GameSession session, int seed) => string.Join('\n', [
         $"Level: {session.Level.Name}",
@@ -53,12 +20,12 @@ public class GameLog
         FormattableString.Invariant($"Time left: {session.TimeLeft:0.00}"),
         $"Moves left: {session.MovesLeft}",
         "Board:", BoardText(session.Sim.Board), "",
-        .. _entries.Select(e => e.Line), ""]);
+        .. Lines, ""]);
 
     // Logs the events of the last tick: call once after each session.Tick.
     public void Read(GameSession session)
     {
-        _time = session.Elapsed;
+        Time = session.Elapsed;
         foreach (var e in session.Sim.Events)
             switch (e)
             {
@@ -94,15 +61,6 @@ public class GameLog
         Result.Lost => $"Level lost, still needed: {string.Join(", ", session.GoalsLeft.Where(g => g.Left > 0).Select(g => $"{g.Type.Id} {g.Left}"))}",
         _ => "Game over",
     });
-
-    void Add(LogLevel level, LogFlag flag, string text, Cell[] cells)
-    {
-        _entries.Add(new(_time, level, flag, text) { Cells = cells });
-        Version++;
-    }
-
-    // 1-based, so a person can count the cells on screen.
-    public static string At(Cell c) => $"({c.Row + 1},{c.Col + 1})";
 
     static string BoardText(Board board)
     {

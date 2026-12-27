@@ -78,25 +78,17 @@ namespace Gamebox.Match3
             {
                 int level = i;
                 var tile = Instantiate(_tile, _tile.transform.parent);
-                tile.Setup(i, _levels[i], _game, _types, () => { _windows.Click(); Run(Open(level)); });
+                tile.Setup(i, _levels[i], _game, _types, () => { _windows.Click(); Background.Run(Open(level)); });
                 _tiles.Add(tile);
             }
             _hammer.Setup(_game.Hammer, inventory, () => UseBooster(_hammer, _game.Hammer));
             _shuffle.Setup(_game.Shuffle, inventory, () => UseBooster(_shuffle, _game.Shuffle));
             _extra.Setup(_game.Extra, inventory, () => UseBooster(_extra, _game.Extra));
-            _home.onClick.AddListener(() => { _windows.Click(); Run(scenes.OpenHub()); });
-            _leave.onClick.AddListener(() => { _windows.Click(); Run(AskToLeave()); });
+            _home.onClick.AddListener(() => { _windows.Click(); Background.Run(scenes.OpenHub()); });
+            _leave.onClick.AddListener(() => { _windows.Click(); Background.Run(AskToLeave()); });
             AddCheats();
             ShowLevels();
-            Run(story.PlayOnce(_game.Intro));
-        }
-
-        // Nobody waits for these, so an error must show here.
-        static async void Run(Task task)
-        {
-            try { await task; }
-            catch (OperationCanceledException) { } // the scene was closed
-            catch (Exception e) { Debug.LogException(e); }
+            Background.Run(story.PlayOnce(_game.Intro));
         }
 
         void ShowLevels()
@@ -227,7 +219,7 @@ namespace Gamebox.Match3
         {
             if (_session is not { TakesInput: true } || _paused) return;
             _windows.Click();
-            if (_inventory.Count(item) == 0) { Run(BuyBoosters()); return; }
+            if (_inventory.Count(item) == 0) { Background.Run(BuyBoosters()); return; }
             if (button == _hammer) { _hammer.Armed = !_hammer.Armed; _selected = null; return; } // spent once it hits
             if (button == _shuffle)
             {
@@ -280,7 +272,7 @@ namespace Gamebox.Match3
             _board.Hint = _hint is { } swap ? (swap, _idleFor - _game.HintAfter) : null;
         }
 
-        void OnApplicationPause(bool paused) { if (paused && _session is { IsOver: false } && !_paused) Run(AskToLeave()); }
+        void OnApplicationPause(bool paused) { if (paused && _session is { IsOver: false } && !_paused) Background.Run(AskToLeave()); }
 
         // Events hold only the last step, so each step is read at once.
         void Simulate(float time)

@@ -1,7 +1,7 @@
 {
     "name": "Gamebox.Systems.Tests",
     "rootNamespace": "Gamebox.Tests",
-    "references": ["Gamebox.Core", "Gamebox.UI", "Gamebox.Economy", "Gamebox.Meta", "Gamebox.Cheats", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "references": ["Gamebox.Plain", "Gamebox.Core", "Gamebox.UI", "Gamebox.Economy", "Gamebox.Meta", "Gamebox.Cheats", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
     "includePlatforms": ["Editor"],
     "overrideReferences": true,
     "precompiledReferences": ["nunit.framework.dll"],

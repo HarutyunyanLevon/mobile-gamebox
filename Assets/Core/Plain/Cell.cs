@@ -1,4 +1,6 @@
-namespace Gamebox.Match3.Rules;
+using System;
+
+namespace Gamebox.Plain;
 
 public readonly record struct Cell(int Row, int Col)
 {
