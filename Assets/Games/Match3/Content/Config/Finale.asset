@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Gamebox.Match3::Gamebox.Match3.FinaleAsset
   Rules:
     SecondsPerBonus: 5
-    MaxBonuses: 10
+    MaxBonuses: 7
     TurnGap: 0.1
     Pause: 0.3
     FireGap: 0.15

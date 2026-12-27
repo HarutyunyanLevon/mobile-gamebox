@@ -105,7 +105,7 @@ public record BlockerRules
 public record FinaleRules
 {
     public float SecondsPerBonus = 5f; // with time as the limit; else each move is one
-    public int MaxBonuses = 10;
+    public int MaxBonuses = 7;
     public float TurnGap = 0.1f, Pause = 0.3f, FireGap = 0.15f; // seconds between two candies that turn, before the first goes off, between two that go off
     public Amount[] Gives = [new() { Piece = "line_h" }, new() { Piece = "line_v" }, new() { Piece = "bomb" }]; // by weight
 }
