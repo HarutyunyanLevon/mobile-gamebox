@@ -17,7 +17,20 @@ namespace Gamebox.Match3
             public int Min, Max, Step;
         }
 
-        public ConfigAsset Config;
+        [Header("One for each separate thing, in Content/Config")]
+        public GameAsset Game;
+        public ScoreAsset Score;
+        public BonusesAsset Bonuses;
+        public CombosAsset Combos;
+        public MovementAsset Movement;
+        public DestructionAsset Destruction;
+        public BlockersAsset Blockers;
+        public ScreenAsset Screen;
+        public ParticlesAsset Particles;
+        public HintsAsset Hints;
+        public FinaleAsset Finale;
+
+        [Header("Content")]
         public PiecesAsset Pieces;
         public LevelAsset[] Levels;
         public LookAsset Look;
@@ -41,8 +54,13 @@ namespace Gamebox.Match3
 
         [Header("Story")]
         public DialogAsset Intro;
-        public float HintAfter = 5; // seconds of game time without a swap until a possible one shows, 0 = never
         public string SwapHint = "Swap two candies to line up 3 of the same colour";
+
+        // The parts are the assets' own, so a change in the Inspector works while playing.
+        public GameConfig CreateConfig() => new()
+        {
+            Game = Game.Rules, Score = Score.Rules, Bonuses = Bonuses.Rules, Combos = Combos.Rules, Movement = Movement.Rules, Blockers = Blockers.Rules, Finale = Finale.Rules,
+        };
 
         // Level.Create checks the data, so a mistake shows when the game opens.
         public Dictionary<string, PieceType> CreateTypes() => PieceTypes.Table(Pieces.Types);

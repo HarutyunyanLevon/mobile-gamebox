@@ -5,12 +5,14 @@ public static class Generator
     public static PieceColor RandomColor(Random rng, int colors) => (PieceColor)rng.Next(colors);
 
     // A new piece during the game. A single type uses no random number.
-    public static Piece Next(Random rng, int colors, IReadOnlyList<(PieceType Type, int Weight)> spawn)
+    public static Piece Next(Random rng, int colors, IReadOnlyList<(PieceType Type, int Weight)> spawn) => new(Pick(rng, spawn), RandomColor(rng, colors));
+
+    internal static PieceType Pick(Random rng, IReadOnlyList<(PieceType Type, int Weight)> from)
     {
         int i = 0;
-        if (spawn.Count > 1)
-            for (long at = rng.NextLong(spawn.Sum(s => (long)s.Weight)); at >= spawn[i].Weight; i++) at -= spawn[i].Weight;
-        return new(spawn[i].Type, RandomColor(rng, colors));
+        if (from.Count > 1)
+            for (long at = rng.NextLong(from.Sum(s => (long)s.Weight)); at >= from[i].Weight; i++) at -= from[i].Weight;
+        return from[i].Type;
     }
 
     static IEnumerable<PieceColor> AllColors(int colors) => Enumerable.Range(0, colors).Select(i => (PieceColor)i);
@@ -28,20 +30,20 @@ public static class Generator
         rng.Shuffle(moves);
         foreach (var move in moves)
         {
-            if (planted == cfg.MinMoves) break;
+            if (planted == cfg.Game.MinMoves) break;
             if (!board.CanSwap(move.Gap) || !board.CanSwap(move.Gems[0])) continue;
-            if (!free.Contains(move.Gap) || !move.Gems.All(free.Contains) || !Plant(board, rng, cfg.Colors, move.Gems)) continue;
+            if (!free.Contains(move.Gap) || !move.Gems.All(free.Contains) || !Plant(board, rng, cfg.Game.Colors, move.Gems)) continue;
             free.Remove(move.Gap);
             free.ExceptWith(move.Gems);
             planted++;
         }
         foreach (var cell in board.Cells)
-            if (board[cell] is { Color: null, Type.HasColor: true }) Recolor(board, rng, cfg.Colors, cell);
-        if (bare ? planted < cfg.MinMoves : Matcher.FindMove(board) == null)
-            throw new InvalidOperationException($"Only {planted} of MinMoves {cfg.MinMoves} fit on {(bare ? "a" : "this")} {board.Size}x{board.Size} board");
+            if (board[cell] is { Color: null, Type.HasColor: true }) Recolor(board, rng, cfg.Game.Colors, cell);
+        if (bare ? planted < cfg.Game.MinMoves : Matcher.FindMove(board) == null)
+            throw new InvalidOperationException($"Only {planted} of MinMoves {cfg.Game.MinMoves} fit on {(bare ? "a" : "this")} {board.Size}x{board.Size} board");
     }
 
-    // The reshuffle: swappable pieces move to new cells with no runs and a move, recoloured only if they must; false, unchanged, if no move fits.
+    // The reshuffle: swappable pieces move to new cells with no runs and a move, recoloured only if they must; false, unchanged, if no move fits. A free bonus is a move wherever it goes.
     public static bool Rearrange(Board board, Random rng, int colors)
     {
         var cells = board.Cells.Where(cell => board.CanSwap(cell)).ToArray();
@@ -49,7 +51,7 @@ public static class Generator
         Piece[] pieces = [.. old];
         rng.Shuffle(pieces);
         foreach (var cell in cells) board[cell] = null;
-        if (PlantFrom(pieces, board, rng, colors, [.. cells]) is not { } planted)
+        if ((PlantFrom(pieces, board, rng, colors, [.. cells]) ?? (pieces.Any(p => p.Type.IsBonus) ? [] : null)) is not { } planted)
         {
             foreach (var (cell, p) in cells.Zip(old)) board[cell] = p;
             return false;
@@ -155,6 +157,6 @@ public static class Generator
         }
         bool Is(Cell c) => c == at || (board.InBounds(c) && board[c] is { Type.CanMatch: true } p && p.Color == color);
         return Same(0, -1) + 1 + Same(0, 1) >= Matcher.MinRun || Same(-1, 0) + 1 + Same(1, 0) >= Matcher.MinRun
-            || (board.Squares && Matcher.Square(new(at.Row - 1, at.Col - 1)).Any(corner => Matcher.Square(corner).All(Is)));
+            || Matcher.Square(new(at.Row - 1, at.Col - 1)).Any(corner => Matcher.Square(corner).All(Is));
     }
 }

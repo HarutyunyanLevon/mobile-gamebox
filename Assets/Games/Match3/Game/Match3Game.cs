@@ -34,15 +34,18 @@ namespace Gamebox.Match3
         [SerializeField] float _dragDistance = 0.4f; // cells: a drag this far swaps
 
         readonly List<LevelTile> _tiles = new();
+        GameConfig _config;
         Dictionary<string, PieceType> _types;
         Level[] _levels;
         GameSession _session;
         int _level;
         Cell? _selected, _pressed;
-        Piece _selectedPiece;
+        Piece _selectedPiece, _pressedPiece;
         float _selectedFor;
         int _second; // shown on the clock
         bool _paused, _teaching;
+        bool _saved, _best; // the win of this game is saved; it is a new best score
+        (string Title, ItemAmount[] Items) _reward; // given with it
         (Cell A, Cell B) _lesson; // the swap the tutorial shows
         (Cell A, Cell B)? _hint; // a possible swap that is shown
         float _idleFor; // seconds of game time since the board came to rest or was touched
@@ -75,9 +78,10 @@ namespace Gamebox.Match3
             (_windows, _scenes, _sounds, _haptics, _signals, _inventory) = (windows, scenes, sounds, haptics, signals, inventory);
             (_lives, _rewards, _story, _tutorial, _cheats, _progress) = (lives, rewards, story, tutorial, cheats, new Progress(save, _game));
 
-            _game.Config.Config.Validate();
+            _config = _game.CreateConfig();
+            _config.Validate();
             _types = _game.CreateTypes();
-            _levels = Array.ConvertAll(_game.Levels, l => Level.Create(l.Level, _game.Config.Config, _types));
+            _levels = Array.ConvertAll(_game.Levels, l => Level.Create(l.Level, _config, _types));
             for (int i = 0; i < _levels.Length; i++)
             {
                 int level = i;
@@ -133,19 +137,19 @@ namespace Gamebox.Match3
         void StartLevel(int level, int? withSeed = null)
         {
             int seed = withSeed ?? UnityEngine.Random.Range(0, int.MaxValue);
-            Begin(level, new GameSession(_game.Config.Config, new System.Random(seed), _types, _levels[level], _progress.Seconds, _progress.Moves) { Limit = _progress.Limit }, seed);
+            Begin(level, new GameSession(_config, new System.Random(seed), _types, _levels[level], _progress.Seconds, _progress.Moves) { Limit = _progress.Limit }, seed);
         }
 
         void Begin(int level, GameSession session, int seed)
         {
             (_level, _session) = (level, session);
-            (_selected, _pressed, _second, _paused, _teaching, _idleFor) = (null, null, 0, false, false, 0);
+            (_selected, _pressed, _second, _paused, _teaching, _idleFor, _saved) = (null, null, 0, false, false, 0, false);
             _hammer.Armed = _shuffle.Armed = false;
             _progress.Playing = Costs(level);
             _levelsView.SetActive(false);
             _playView.SetActive(true);
             _board.gameObject.SetActive(true);
-            _board.Show(_session.Sim, _game.Config.Config);
+            _board.Show(_session.Sim, _game);
             _hud.Show(_session, _game);
             _board.Draw(null, 0);
             CheatsStarted(seed);
@@ -206,15 +210,32 @@ namespace Gamebox.Match3
             _signals.Send(SignalKind.LevelLost, Id);
         }
 
-        // The rewards are given first, so that closing the app on the window loses nothing.
-        async Task<bool?> Finish(bool won)
+        // Once the goals are reached: closing the app in the finale or on a window loses nothing but the points still to come.
+        void SaveWin()
         {
             var level = _game.Levels[_level];
             _progress.Playing = false;
-            bool first = won && !_progress.IsWon(level), best = _progress.Record(level, _session.Score, won);
-            if (won) _signals.Send(SignalKind.LevelWon, Id);
+            _reward = _progress.IsWon(level) ? ("Reward", _game.Win) : ("First win!", _game.FirstWin);
+            _best = _progress.Record(level, _session.Score, true);
+            _rewards.Give(_reward.Items);
+            _signals.Send(SignalKind.LevelWon, Id);
+            _saved = true;
+        }
+
+        void SkipFinale()
+        {
+            _session.SkipFinale();
+            _board.Skip();
+        }
+
+        async Task<bool?> Finish(bool won)
+        {
+            if (won && !_saved) SaveWin();
+            _progress.Playing = false;
+            bool best = _progress.Record(_game.Levels[_level], _session.Score, won) | (won && _best);
             _signals.Send(SignalKind.ScoreGained, Id, _session.Score);
-            if (won || best) await _rewards.GiveAndShow(first ? "First win!" : "Reward", first ? _game.FirstWin : _game.Win);
+            if (won) await _windows.Queue<RewardWindow>(w => w.Setup(_reward.Title, _reward.Items));
+            else if (best) await _rewards.GiveAndShow("Reward", _game.Win);
             if (this == null) return null;
             var end = await _windows.Show<LevelEndWindow>(w => w.Setup(won ? "Level complete" : WhyOver, won, _session.Score, best, _level + 1 < _levels.Length));
             return end.Next ? true : end.Again ? false : null;
@@ -230,6 +251,7 @@ namespace Gamebox.Match3
         async Task AskToLeave()
         {
             if (_session is not { IsOver: false } || _windows.AnyOpen) return;
+            if (_session.IsWon) { SkipFinale(); return; } // nothing to lose any more
             _paused = true;
             bool costs = Costs(_level);
             var ask = await _windows.Show<MessageWindow>(w => w.Setup("Leave the level?", costs ? "You lose a life." : "Your score will not count.", "Leave", "Stay", mainIsNo: true));
@@ -282,15 +304,15 @@ namespace Gamebox.Match3
             _hud.Refresh(Time.deltaTime);
         }
 
-        // After a while of doing nothing a possible swap shows itself.
+        // After a while of doing nothing a possible move shows itself.
         void ShowHint(float time)
         {
-            bool idle = !_teaching && _game.HintAfter > 0 && _pressed == null && _selected == null && _session.TakesInput && _session.Sim.AllIdle();
+            bool idle = !_teaching && _game.Hints.HintAfter > 0 && _pressed == null && _selected == null && _session.TakesInput && _session.Sim.AllIdle();
             float before = _idleFor;
             _idleFor = idle ? _idleFor + time : 0;
-            if (_idleFor < _game.HintAfter || !idle) _hint = null;
-            else if (before < _game.HintAfter) _hint = Matcher.FindMove(_session.Sim.Board);
-            _board.Hint = _hint is { } swap ? (swap, _idleFor - _game.HintAfter) : null;
+            if (_idleFor < _game.Hints.HintAfter || !idle) _hint = null;
+            else if (before < _game.Hints.HintAfter) _hint = Matcher.FindMove(_session.Sim.Board);
+            _board.Hint = _hint is { } swap ? (swap, _idleFor - _game.Hints.HintAfter) : null;
         }
 
         void OnApplicationPause(bool paused) { if (paused && _session is { IsOver: false } && !_paused) Background.Run(AskToLeave()); }
@@ -298,7 +320,7 @@ namespace Gamebox.Match3
         // Events hold only the last step, so each step is read at once.
         void Simulate(float time)
         {
-            float dt = 1f / _game.Config.Config.StepsPerSecond;
+            float dt = 1f / _config.Game.StepsPerSecond;
             _session.ClockStopped = _teaching;
             for (int n = _session.Steps(time); n > 0 && !_session.IsOver; n--)
             {
@@ -308,6 +330,7 @@ namespace Gamebox.Match3
                 _board.Step(dt);
                 _hud.Step(dt);
             }
+            if (_session.IsWon && !_saved) SaveWin();
             int second = Mathf.CeilToInt(_session.TimeLeft);
             if (_session.Limit == Limit.Time && second != _second && second > 0 && second <= _game.HurrySeconds) _sounds.Play(second <= _game.LastSeconds ? _game.Sounds.LastTick : _game.Sounds.Tick);
             _second = second;
@@ -322,7 +345,12 @@ namespace Gamebox.Match3
                     _signals.Send(SignalKind.PieceCleared, k.Type.Id);
                     if (_hud.GoalPlace(k.Type) is { } goal) _flights.Fly(_game.Look.SpriteOf(k.Type, k.Color ?? default), _camera.WorldToScreenPoint(_board.WorldOf(k.Cell)), goal, _flightSize);
                     break;
-                case Fired f: _signals.Send(SignalKind.BonusFired, f.Effect.ToString()); break;
+                case Fired { By: not FiredBy.Butterfly } f: _signals.Send(SignalKind.BonusFired, f.Effect.ToString()); break; // one carried there counted in its combo
+                case ComboStarted c:
+                    _signals.Send(SignalKind.BonusFired, c.Dragged.Effect.ToString());
+                    _signals.Send(SignalKind.BonusFired, c.Other.Effect.ToString());
+                    _haptics.Play(Haptic.Tick);
+                    break;
                 case Exploded or Painted: _haptics.Play(Haptic.Heavy); break;
                 case Matched: _haptics.Play(Haptic.Tick); break;
                 case ReshuffleStarted r:
@@ -332,10 +360,12 @@ namespace Gamebox.Match3
             }
         }
 
-        // A tap selects a candy and a second tap beside it swaps; a drag from a candy swaps at once.
+        // A tap selects a candy and a second tap beside it swaps; a drag swaps at once. A bonus fires when it is let go without a drag.
         void ReadInput()
         {
-            if (Pointer.current is not { } pointer || !_session.TakesInput) return;
+            if (Pointer.current is not { } pointer) return;
+            if (_session.InFinale && pointer.press.wasPressedThisFrame && !EventSystem.current.IsPointerOverGameObject()) SkipFinale();
+            if (!_session.TakesInput) return;
             Vector2 world = _camera.ScreenToWorldPoint(pointer.position.ReadValue());
             if (pointer.press.wasPressedThisFrame)
             {
@@ -347,7 +377,9 @@ namespace Gamebox.Match3
                 // Also in the frame of the release: a quick swipe may move and end in one.
                 Vector2 way = world - (Vector2)_board.WorldOf(from);
                 bool dragged = Mathf.Max(Mathf.Abs(way.x), Mathf.Abs(way.y)) >= 0.5f + _dragDistance / 2;
-                if (dragged || !pointer.press.isPressed) _pressed = null;
+                bool released = !pointer.press.isPressed;
+                if (dragged || released) _pressed = null;
+                if (released && !dragged && _pressedPiece == _session.Sim.Board[from] && Matcher.CanFire(_session.Sim.Board, from)) Swap(from, from); // not what a candy became meanwhile
                 if (!dragged) return;
                 var to = Mathf.Abs(way.x) > Mathf.Abs(way.y) ? new Cell(from.Row, from.Col + (int)Mathf.Sign(way.x)) : new Cell(from.Row - (int)Mathf.Sign(way.y), from.Col);
                 if (_session.Sim.Board.InBounds(to)) Swap(from, to);
@@ -357,12 +389,14 @@ namespace Gamebox.Match3
         void Tap(Cell cell)
         {
             var board = _session.Sim.Board;
+            _pressedPiece = board[cell];
             if (_hammer.Armed)
             {
                 _hammer.Armed = false;
                 _pressed = null;
                 if (_session.TrySmash(cell)) Spend(_game.Hammer);
             }
+            else if (Matcher.CanFire(board, cell)) _selected = null; // once it is let go
             else if (_selected is { } s && s.IsAdjacent(cell)) Swap(s, cell);
             else if (_selected != cell && board.Top(cell) is { State: PieceState.Idle } p && p == board[cell] && board.CanSwap(cell))
             {
@@ -373,11 +407,12 @@ namespace Gamebox.Match3
             else _selected = null;
         }
 
+        // The same cell twice = a tap on a bonus.
         void Swap(Cell a, Cell b)
         {
             _selected = _pressed = null;
-            if (!_session.TrySwap(a, b)) return;
-            _sounds.Play(_game.Sounds.Swap);
+            if (!_session.TryMove(a, b)) return;
+            if (a != b) _sounds.Play(_game.Sounds.Swap);
             if (!_teaching) return;
             _teaching = false;
             _tutorial.Hide();

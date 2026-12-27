@@ -24,45 +24,21 @@ MonoBehaviour:
     Shards: []
   - Id: line_h
     Sprites:
-    - {fileID: 21300000, guid: 96d99c7164d9fe4489dfb2286f532ad6, type: 3}
-    - {fileID: 21300000, guid: d725184dc8817a44fa6581e5920380c5, type: 3}
-    - {fileID: 21300000, guid: 10df98d7837253b46b251dec3093052d, type: 3}
-    - {fileID: 21300000, guid: 1a804f6c13713c74d856a5f742089b6b, type: 3}
-    - {fileID: 21300000, guid: e0ceb517b9f2a7442bcfef533f567f84, type: 3}
+    - {fileID: 21300000, guid: 512148f1193d4e24aaf2219ac093e027, type: 3}
     Lights:
-    - {fileID: 21300000, guid: 31fa59f9e2918f04f9693ea53e5fcf72, type: 3}
-    - {fileID: 21300000, guid: 17fb99a8ca230b843a20201f75120544, type: 3}
-    - {fileID: 21300000, guid: 06a95a1fd0f72764eb47f8989903e477, type: 3}
-    - {fileID: 21300000, guid: 8e64773b255c90b43b6df036a5c2aa43, type: 3}
-    - {fileID: 21300000, guid: 87598d739cb921b4f9ab0721928c5cbf, type: 3}
+    - {fileID: 21300000, guid: ac6000f8fda7f9c48b5e9464dd3a14cf, type: 3}
     Shards: []
   - Id: line_v
     Sprites:
-    - {fileID: 21300000, guid: 8f609ec7f180b9e489e5c07a98d04803, type: 3}
-    - {fileID: 21300000, guid: a3fdf49370a993645a7d55242de3879d, type: 3}
-    - {fileID: 21300000, guid: ab597f25a3844a942b46dbef26ce3658, type: 3}
-    - {fileID: 21300000, guid: ae31452444bcbf442bc964dc5b82ab8c, type: 3}
-    - {fileID: 21300000, guid: 3187e0794c2bb2a4480e4fa8633eea36, type: 3}
+    - {fileID: 21300000, guid: f8d36c27aa629d6419c489befa64a13a, type: 3}
     Lights:
-    - {fileID: 21300000, guid: 5fd599ec3febacf44a602212d8235067, type: 3}
-    - {fileID: 21300000, guid: fa3749bf6136b03499d3f97d9b7c4318, type: 3}
-    - {fileID: 21300000, guid: 349b6bfdccc030a4999755ca0b6a858c, type: 3}
-    - {fileID: 21300000, guid: 69b799c8f6ffe9e4399ad743e10444e2, type: 3}
-    - {fileID: 21300000, guid: 4703a2b305684ee4f870524984dac92c, type: 3}
+    - {fileID: 21300000, guid: c3fa79bb50bc44d41b5455e8ae52e17b, type: 3}
     Shards: []
   - Id: bomb
     Sprites:
-    - {fileID: 21300000, guid: aeb6fc9581ddee5419f0b4aac10e4e88, type: 3}
-    - {fileID: 21300000, guid: 7a831db55e47cf4408f87ad31a9298fd, type: 3}
-    - {fileID: 21300000, guid: e1f8429c6cb62f647a9da0b2bcb302b4, type: 3}
-    - {fileID: 21300000, guid: 55175c72bbeee584083303147a26650e, type: 3}
-    - {fileID: 21300000, guid: a84d42d25f39c4f4782f90268b246c61, type: 3}
+    - {fileID: 21300000, guid: 414d2e52289e50e45bfaaf7bc53cb257, type: 3}
     Lights:
-    - {fileID: 21300000, guid: 2c203975cefd9774da42d7b17c3b7697, type: 3}
-    - {fileID: 21300000, guid: 0877b5cf901c4394aa07d4cb90f3be2c, type: 3}
-    - {fileID: 21300000, guid: 16422aed8fead4e499cbb68776563f21, type: 3}
-    - {fileID: 21300000, guid: b3ee93b2e06df3a44a5eeee0a5d3821b, type: 3}
-    - {fileID: 21300000, guid: f8de35900ae16cf4081960b7fd91ec03, type: 3}
+    - {fileID: 21300000, guid: 0c237fe8f5198e2488071057d883e598, type: 3}
     Shards: []
   - Id: ice
     Sprites:
@@ -128,7 +104,8 @@ MonoBehaviour:
   - Id: color_ball
     Sprites:
     - {fileID: 21300000, guid: 60549eab3e23e7048a6c847748fe8a82, type: 3}
-    Lights: []
+    Lights:
+    - {fileID: 21300000, guid: 1f2a873cab5d30a459d31bc11de1fc44, type: 3}
     Shards:
     - {r: 1, g: 1, b: 1, a: 1}
     - {r: 0.9607843, g: 0.25882354, b: 0.30588236, a: 1}
@@ -138,12 +115,9 @@ MonoBehaviour:
     - {r: 0.6431373, g: 0.32941177, b: 0.9098039, a: 1}
   - Id: butterfly
     Sprites:
-    - {fileID: 21300000, guid: de528ea84d2a440468745eec1f0904e0, type: 3}
-    - {fileID: 21300000, guid: a7508b2402f97bc4b93ed431fb355a5f, type: 3}
-    - {fileID: 21300000, guid: e90cff1e58b83404b9bcd78c330f3a56, type: 3}
-    - {fileID: 21300000, guid: 4137997d8f9147044b9a6d4292903893, type: 3}
-    - {fileID: 21300000, guid: c422d826f8fc50a46b4b5115fd5837ce, type: 3}
-    Lights: []
+    - {fileID: 21300000, guid: 910fda432d6e606428ca5c03d2db5b75, type: 3}
+    Lights:
+    - {fileID: 21300000, guid: 05ba747914308ee44a9846e84aed0b90, type: 3}
     Shards: []
   - Id: paint
     Sprites:
@@ -199,88 +173,7 @@ MonoBehaviour:
   SelectionMargin: 0.3
   RingRadius: 0.8
   PieceSize: 0.85
-  PulseSpeed: 10
-  PulseAmount: 0.1
-  DeathPopScale: 1.2
-  DeathPopPart: 0.3
-  GrowOvershoot: 1.3
-  FallStretch: 0.08
-  LandSquash: 0.12
-  SwapStretch: 0.05
-  WobbleTime: 0.25
-  JellyWobble: 0.035
-  JellySpeed: 3
-  SlimeWobble: 0.05
-  SlimeSpeed: 4.2
-  OozeTime: 0.45
-  OozeStretch: 0.5
-  HeatSpeed: 4
-  HeatAmount: 0.45
-  GlintTime: 2.2
-  GlintSweep: 0.4
-  GlintAlpha: 0.6
-  WarnTime: 1
-  WarnByMoves: 0.45
-  WarnSpeed: 14
   Ember: {r: 1, g: 0.47058824, b: 0.11764706, a: 1}
   Core: {r: 1, g: 0.98039216, b: 0.78431374, a: 1}
   BlastGlow: {r: 1, g: 0.627451, b: 0.15686275, a: 1}
   Gold: {r: 1, g: 0.8862745, b: 0.47058824, a: 1}
-  MatchFlashSize: 2.1
-  MatchFlashTime: 0.22
-  MatchFlashAlpha: 0.8
-  TrailLength: 3
-  BeamWidth: 1.25
-  BeamCoreWidth: 0.42
-  BeamHead: 1.5
-  BeamCoreHead: 0.6
-  BeamFlashSize: 2.4
-  BeamFlashTime: 0.2
-  SwellScale: 1.25
-  SwellGlowSize: 2.5
-  BlastTime: 0.35
-  BlastFlashSize: 4.1
-  BlastFlashTime: 0.25
-  BlastCoreSize: 2.1
-  BlastCoreTime: 0.2
-  ShakeSize: 0.05
-  ShakeTime: 0.2
-  ShakeSpeed: 110
-  ShakeTurn: 9
-  SplashTime: 0.35
-  SplashSize: 4.1
-  ZapTime: 0.22
-  FlySize: 1.2
-  FlapSpeed: 26
-  FlapNarrow: 0.35
-  FlySway: 0.11
-  FlySwaySpeed: 9
-  FlyLean: 0.4
-  FlyGlowSize: 1.6
-  DropHop: 5.2
-  DropFall: 26
-  DropScale: 1.2
-  DropDepth: 14
-  BurstCount: 12
-  BlastCount: 36
-  ChipCount: 9
-  BurstSpeed: 5.4
-  BlastSpeed: 7.75
-  SparkSpeed: 1.6
-  SparkRate: 90
-  DustSpeed: 0.75
-  DustRate: 70
-  GrainMinSize: 0.11
-  GrainMaxSize: 0.28
-  GrainMinLife: 0.3
-  GrainMaxLife: 0.6
-  GrainSpin: 700
-  MaxPoints: 16
-  PointsLife: 0.9
-  PointsMergeTime: 0.15
-  PointsRise: 0.55
-  PointsBounce: 0.6
-  PointsWhiteness: 0.6
-  PointsGap: {x: 1.5, y: 0.65}
-  BounceDamping: 11
-  BounceSpeed: 22

@@ -16,7 +16,7 @@ public class Simulation
     public bool Ending { get; set; } // the game is over once the board is at rest: no reshuffle starts any more, and no piece acts
     public Func<PieceType, bool> Wanted { get; set; } = _ => false; // what the goals still need: butterflies go there first
     public Limit Limit { get; set; }
-    public int SwapsInFlight => _swaps.Count;
+    public int MovesInFlight => _swaps.Count + _taps.Count; // each may still cost a move
 
     static readonly Layer[] Layers = Missing.Values<Layer>();
     readonly GameConfig _cfg;
@@ -26,7 +26,8 @@ public class Simulation
     readonly Bonuses _bonuses;
     readonly Reshuffler _reshuffler;
     readonly Actors _actors;
-    readonly List<Cell> _smashes = [];
+    readonly List<Cell> _smashes = [], _taps = [];
+    readonly IReadOnlyList<(PieceType Type, int Weight)> _drops, _finaleGives;
     bool _destroyAll, _reshuffle;
     bool _rested; // still since the last search for a possible move
 
@@ -38,9 +39,25 @@ public class Simulation
         _bonuses = new(this, cfg, rng, types);
         _reshuffler = new(board, rng, cfg);
         _actors = new(board, rng, cfg, Events);
+        _drops = Weights("Drops", cfg.Bonuses.Drops);
+        _finaleGives = Weights("Finale", cfg.Finale.Gives);
     }
 
-    public bool TrySwap(Cell a, Cell b) => _swaps.TryStart(a, b);
+    List<(PieceType, int)> Weights(string name, Amount[] from) => [.. from.Select(a =>
+        Types.GetValueOrDefault(a.Piece) is { Layer: Layer.Main, IsLarge: false } type && a.Count > 0 ? (type, a.Count) : throw new InvalidDataException($"{name}: '{a.Piece}' is no Main piece of one cell, or its weight is not above 0"))];
+
+    public bool TrySwap(Cell a, Cell b) => !_taps.Contains(a) && !_taps.Contains(b) && _swaps.TryStart(a, b);
+
+    // A tap on a bonus. It fires in the next Tick, because only events of a Tick are scored and logged.
+    public bool TryFire(Cell at)
+    {
+        if (Reshuffling || _taps.Contains(at) || !Matcher.CanFire(Board, at)) return false;
+        _taps.Add(at);
+        return true;
+    }
+
+    // Left over moves turn candies into bonuses that go off. False if there is nothing to turn.
+    internal bool StartFinale(int count) => _finaleGives.Count > 0 && _bonuses.StartFinale(count, _finaleGives);
 
     // Replaces the resting pieces (or fills the empty cells) on the type's layer, with the top-left cell here; the next Tick finds any match.
     public bool Place(Cell at, PieceType type, PieceColor? color)
@@ -78,6 +95,7 @@ public class Simulation
     public void Tick(float dt)
     {
         Events.Clear();
+        Tap();
         if (_destroyAll && !Reshuffling) KillAll();
         Smash();
         Deaths(dt);
@@ -86,7 +104,7 @@ public class Simulation
         _falling.Fall(dt);
         // Swaps resolve after gravity so a finished swap's match is caught by the pass below before anything can fall.
         _swaps.Tick(dt);
-        if (!_reshuffler.Tick(dt) && Matcher.FindMove(Board) == null) // a colour ball may still have one
+        if (!_reshuffler.Tick(dt) && Matcher.FindMove(Board) == null)
         {
             IsStuck = _rested = true; // no new search, so no new try, until something changes
             Events.Add(new NoMoves());
@@ -99,17 +117,40 @@ public class Simulation
         else _rested = false;
     }
 
-    // Pieces that fire by being swapped. One that is in a match now fires with that instead.
+    void Tap()
+    {
+        if (_taps.Count == 0) return;
+        foreach (var at in _taps)
+            if (Matcher.CanFire(Board, at)) Kill(at, Layer.Main, new(Source.Fired, Middle(at)), FiredBy.Tap); // a cheat may have replaced it
+        _taps.Clear();
+    }
+
+    // Two bonuses make a combo where the dragged one is now. One alone fires, unless it is in a match now and fires with that.
     void FireSwapped()
     {
+        if (_swaps.CutShort.Count > 0)
+        {
+            for (int i = 0; i < _swaps.CutShort.Count; i++) Fire(_swaps.CutShort[i], FiredBy.Swap); // may add another
+            _swaps.CutShort.Clear();
+        }
         if (_swaps.Moved.Count == 0) return;
         var runs = Matcher.FindRuns(Board);
-        for (int i = 0; i < _swaps.Moved.Count; i++)
+        for (int i = 0; i < _swaps.Moved.Count; i += 2) // pairs
         {
-            var (at, other) = (_swaps.Moved[i], _swaps.Moved[i ^ 1]); // pairs
-            if (Matcher.Fires(Board[at]!, Board[other]!) && !runs.Any(r => r.Cells.Contains(at))) Kill(at, Layer.Main, with: Board[other]);
+            var (from, to) = (_swaps.Moved[i], _swaps.Moved[i + 1]);
+            var (other, dragged) = (Board[from]!, Board[to]!);
+            if (other.Type.Combines && dragged.Type.Combines)
+            {
+                _bonuses.Combine(to, from, dragged.Type, other.Type);
+                foreach (var at in new[] { to, from }) Kill(at, Layer.Main, new(Source.Combo, Middle(to)), fires: false);
+                continue;
+            }
+            foreach (var (at, p, with) in new[] { (to, dragged, other), (from, other, dragged) })
+                if (p.Type.IsBonus && !runs.Any(r => r.Cells.Contains(at))) Kill(at, Layer.Main, new(Source.Fired, Middle(at)), FiredBy.Swap, with.Color);
         }
     }
+
+    static Vector2 Middle(Cell at) => new(at.Col, at.Row);
 
     void Collect()
     {
@@ -117,7 +158,7 @@ public class Simulation
         {
             var at = new Cell(Board.Size - 1, c);
             if (Board[at] is not { State: PieceState.Idle, Type.Collect: true } || Board.IsHeld(at)) continue;
-            Kill(at, Layer.Main, true);
+            Kill(at, Layer.Main, new(Source.Collect, Middle(at)));
         }
     }
 
@@ -126,7 +167,7 @@ public class Simulation
         _destroyAll = _rested = false;
         Chain = Math.Max(1, Chain);
         foreach (var layer in Layers)
-            foreach (var (at, _) in Board.Pieces(layer)) Kill(at, layer);
+            foreach (var (at, _) in Board.Pieces(layer)) Kill(at, layer, new(Source.Cheat, Middle(at)));
     }
 
     void Smash()
@@ -134,7 +175,7 @@ public class Simulation
         if (_smashes.Count == 0) return;
         _rested = false;
         Chain = Math.Max(1, Chain);
-        foreach (var at in _smashes) Hit(at, Cause.Bonus, []);
+        foreach (var at in _smashes) Hit(at, Cause.Bonus, [], new(Source.Hammer, Middle(at)));
         _smashes.Clear();
     }
 
@@ -143,7 +184,7 @@ public class Simulation
         foreach (var layer in Layers)
             foreach (var (at, p) in Board.Pieces(layer))
             {
-                if (p.State is not (PieceState.Dying or PieceState.Cracked) || (p.Progress += dt / _cfg.DeathTime) < 1) continue;
+                if (p.State is not (PieceState.Dying or PieceState.Cracked) || (p.Progress += dt / (p.State == PieceState.Dying ? _cfg.Movement.DeathTime : _cfg.Blockers.CrackTime)) < 1) continue;
                 if (p.State == PieceState.Cracked)
                 {
                     p.State = PieceState.Idle;
@@ -153,24 +194,25 @@ public class Simulation
                 Board[at, layer] = null;
                 Events.Add(new Destroyed(at));
                 // Only now, so that what destroyed the piece does not hit its drop too. A collected piece leaves none.
-                if (Board.Squares && layer == Layer.Main && !p.Type.Collect && p.Type.DropChance > 0 && _rng.NextSingle() < p.Type.DropChance)
+                if (layer == Layer.Main && !p.Type.Collect && p.Type.DropChance > 0 && _rng.NextSingle() < p.Type.DropChance)
                     Drop(at with { Row = at.Row + p.Type.Height - 1 }, p.Offset); // at the bottom of a large piece
             }
     }
 
     void Drop(Cell at, Vector2 offset)
     {
-        if (_cfg.Drops.Length == 0) return;
-        var type = Types[_cfg.Drops[_rng.Next(_cfg.Drops.Length)]];
+        if (_drops.Count == 0) return;
+        var type = Generator.Pick(_rng, _drops);
         Board[at] = new Piece(type) { Offset = offset, State = offset == Vector2.Zero ? PieceState.Growing : PieceState.Falling };
-        if (type.HasColor) Generator.Recolor(Board, _rng, _cfg.Colors, at);
+        if (type.HasColor) Generator.Recolor(Board, _rng, _cfg.Game.Colors, at);
         Events.Add(new Dropped(DrawnAt(at), type));
     }
 
+    internal bool IsPlain(Cell at) => !Board.IsHeld(at) && Board[at] is { State: PieceState.Idle, Type.IsPlain: true };
+
     void RewardChain()
     {
-        var plain = Board.Cells.Where(c => !Board.IsHeld(c)
-            && Board[c] is { State: PieceState.Idle, Color: not null, Type: { CanMatch: true, Effect: Effect.None, Act: Act.None, IsLarge: false } }).ToArray();
+        var plain = Board.Cells.Where(IsPlain).ToArray();
         if (plain.Length > 0) Drop(plain[_rng.Next(plain.Length)], Vector2.Zero);
     }
 
@@ -184,28 +226,30 @@ public class Simulation
             .Where(g => g.Cells.Any(c => Target(c, Cause.Match) != null)).ToList();
         if (groups.Count == 0) return false;
         int before = Chain;
-        Chain = Math.Min(Chain + 1, _cfg.MaxMultiplier);
+        Chain = Math.Min(Chain + 1, _cfg.Score.MaxMultiplier);
         var matched = new List<(PieceColor?, List<Cell>, int)>();
         var all = groups.SelectMany(g => g.Cells).ToHashSet();
         foreach (var (runs, cells) in groups)
         {
             int kills = Events.Count(e => e is Killed);
             var once = new HashSet<Piece>();
-            foreach (var cell in cells) Hit(cell, Cause.Match, once);
-            foreach (var cell in cells.SelectMany(c => c.Neighbours()).Distinct().Where(c => !all.Contains(c))) Hit(cell, Cause.Near, once);
+            var by = new Blow(Source.Match, cells.Aggregate(Vector2.Zero, (sum, c) => sum + Middle(c)) / cells.Count);
+            foreach (var cell in cells) Hit(cell, Cause.Match, once, by);
+            foreach (var cell in cells.SelectMany(c => c.Neighbours()).Distinct().Where(c => !all.Contains(c))) Hit(cell, Cause.Near, once, by);
             matched.Add((Board[cells[0]]!.Color, cells, Events.Count(e => e is Killed) - kills));
             // The candy at the bonus cell dies too (and fires if it is a bonus).
             if (_bonuses.For(runs, cells.FindAll(c => Board[c]!.State == PieceState.Dying), _swaps.Moved) is not var (at, type)) continue;
             Board[at, type.Layer] = new Piece(type, Board[at]!.Color);
-            Events.Add(new Created(at, type));
+            Events.Add(new Created(at, type, cells));
         }
         Events.Add(new Matched(matched, Chain));
-        if (Board.Squares && before < _cfg.ChainBonus && Chain >= _cfg.ChainBonus) RewardChain();
+        if (before < _cfg.Bonuses.ChainBonus && Chain >= _cfg.Bonuses.ChainBonus) RewardChain();
         return true;
     }
 
     void Rest()
     {
+        if (Ending) Chain = 0; // the finale starts anew
         if (Ending || (_rested && !_reshuffle)) return;
         _rested = true;
         Chain = 0;
@@ -253,33 +297,47 @@ public class Simulation
     }
 
     // The one way to damage: takes 1 hp. once = the pieces this match, blast or flight has already hit.
-    internal void Hit(Cell at, Cause cause, HashSet<Piece> once)
+    internal void Hit(Cell at, Cause cause, HashSet<Piece> once, Blow by)
     {
-        if (Target(at, cause) is var (from, p) && once.Add(p)) Damage(from, p, cause);
+        if (Target(at, cause) is var (from, p) && once.Add(p)) Damage(from, p, cause, by);
     }
 
     // A bonus hits this very piece, wherever it is now; a cover over all of it takes the hit.
-    internal void Strike(Piece p)
+    internal void Strike(Piece p, Blow by)
     {
         if (CellOf(p) is not { } at) return;
-        if (p.Type.Layer != Layer.Main || p.Type.CellsFrom(at).All(c => Board[c, Layer.Cover] is { Type.HitByBonus: true })) Hit(at, Cause.Bonus, []);
-        else if (p.State != PieceState.Dying && p.Type.HitByBonus) Damage(at, p, Cause.Bonus);
+        if (p.Type.Layer != Layer.Main || p.Type.CellsFrom(at).All(c => Board[c, Layer.Cover] is { Type.HitByBonus: true })) Hit(at, Cause.Bonus, [], by);
+        else if (p.State != PieceState.Dying && p.Type.HitByBonus) Damage(at, p, Cause.Bonus, by);
     }
 
-    void Damage(Cell from, Piece p, Cause cause)
+    // This very bonus goes off by itself, wherever it is now.
+    internal void Fire(Piece p, FiredBy why)
+    {
+        if (CellOf(p) is { } at) Kill(at, Layer.Main, new(Source.Fired, p.Type.Middle(at) + p.Offset), why);
+    }
+
+    // An ordinary candy that nothing holds becomes a bonus on the spot, also in the air. Returns the cell it is drawn in.
+    internal (Cell At, Piece Bonus)? Turn(Piece p, Func<PieceType> into)
+    {
+        if (!p.Type.IsPlain || p.State == PieceState.Dying || CellOf(p) is not { } at || Board.IsHeld(at)) return null;
+        var bonus = Board[at] = new Piece(into()) { State = p.State, Offset = p.Offset, Progress = p.Progress, Velocity = p.Velocity };
+        return (DrawnAt(at), bonus!);
+    }
+
+    void Damage(Cell from, Piece p, Cause cause, Blow by)
     {
         from = Board.Origin(from, p.Type.Layer);
         if (--p.Hp <= 0)
         {
-            Kill(from, p.Type.Layer);
+            Kill(from, p.Type.Layer, by, cause == Cause.Match ? FiredBy.Match : FiredBy.Hit);
             return;
         }
         if (cause == Cause.Match) p.State = PieceState.Cracked;
         Events.Add(new Damaged(p.Type.Layer == Layer.Main ? DrawnAt(from) : from, p.Type, p.Hp));
     }
 
-    // The one way a piece is destroyed: it dies, scores and fires where it is drawn (spec 19, 22, 27, 28). at = any of its cells; with = its swap partner, if that destroys it.
-    void Kill(Cell at, Layer layer, bool collected = false, Piece? with = null)
+    // The one way a piece is destroyed: it dies, scores and fires where it is drawn (spec 19, 22, 27, 28). at = any of its cells; with = the colour of its swap partner, if that fires it.
+    void Kill(Cell at, Layer layer, Blow by, FiredBy why = FiredBy.Hit, PieceColor? with = null, bool fires = true)
     {
         if (Board[at, layer] is not { } p || p.State == PieceState.Dying) return;
         var drawn = at = Board.Origin(at, layer);
@@ -293,17 +351,12 @@ public class Simulation
         p.State = PieceState.Dying;
         p.Progress = p.Velocity = 0;
         int chain = Math.Max(1, Chain); // only matches make it longer; a piece collected by a swap dies before the first one
-        Events.Add(collected ? new Collected(drawn, p.Type, p.Color, chain) : new Killed(drawn, p.Type, p.Color, chain));
-        var e = p.Type.Effect;
-        if (e != Effect.None)
-        {
-            var middle = new Cell(drawn.Row + (p.Type.Height - 1) / 2, drawn.Col + (p.Type.Width - 1) / 2);
-            Events.Add(new Fired(middle, e, p.Color));
-            _bonuses.Fire(middle, pos, p, with);
-        }
+        Events.Add(by.Source == Source.Collect ? new Collected(drawn, p.Type, p.Color, chain, by) : new Killed(drawn, p.Type, p.Color, chain, by));
+        if (fires && p.Type.Effect != Effect.None)
+            _bonuses.Fire(new(drawn.Row + (p.Type.Height - 1) / 2, drawn.Col + (p.Type.Width - 1) / 2), pos, p.Type.Effect, p.Color, why, with);
         if (layer != Layer.Main) return;
         var once = new HashSet<Piece>();
-        foreach (var cell in p.Type.CellsFrom(drawn)) Hit(cell, Cause.Above, once);
+        foreach (var cell in p.Type.CellsFrom(drawn)) Hit(cell, Cause.Above, once, new(Source.Above, pos));
     }
 
     public bool AllIdle()

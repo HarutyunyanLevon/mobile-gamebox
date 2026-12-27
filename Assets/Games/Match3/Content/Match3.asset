@@ -12,7 +12,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 38d0233873de85f4abc8c40605270cc8, type: 3}
   m_Name: Match3
   m_EditorClassIdentifier: Gamebox.Match3::Gamebox.Match3.Match3Asset
-  Config: {fileID: 11400000, guid: a8c47fa59813252458aebec5c61b10f4, type: 2}
+  Game: {fileID: 11400000, guid: a8c47fa59813252458aebec5c61b10f4, type: 2}
+  Score: {fileID: 11400000, guid: 9703e5d2223088f0ed433e1dc362ca2e, type: 2}
+  Bonuses: {fileID: 11400000, guid: 165894e17198232a8fa4ccd3f85ace4b, type: 2}
+  Combos: {fileID: 11400000, guid: 4ca8fb3fe36ea323c407ae93387ef28b, type: 2}
+  Movement: {fileID: 11400000, guid: dea26608878019f4f813e0975164a706, type: 2}
+  Destruction: {fileID: 11400000, guid: 95e888480fcaee83b8efe703296d44ef, type: 2}
+  Blockers: {fileID: 11400000, guid: 9c8515d4ddc54256b813d5c72873a8e6, type: 2}
+  Screen: {fileID: 11400000, guid: 8c86a84ea99e0ab20deff060cdc8f7b6, type: 2}
+  Particles: {fileID: 11400000, guid: 17369ecd7ddd658059892e5e6a8016c3, type: 2}
+  Hints: {fileID: 11400000, guid: 5228241161c3068d719c302772374229, type: 2}
+  Finale: {fileID: 11400000, guid: e4bd73fcd3656bdc79169bd13ecd1900, type: 2}
   Pieces: {fileID: 11400000, guid: c07f69747ed43c84d8ae370e9f3c5f46, type: 2}
   Levels:
   - {fileID: 11400000, guid: 5752a86c3b860f948b4932e7f154a99a, type: 2}

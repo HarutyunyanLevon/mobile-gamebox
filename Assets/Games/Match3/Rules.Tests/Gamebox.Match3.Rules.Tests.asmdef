@@ -1,7 +1,7 @@
 {
     "name": "Gamebox.Match3.Rules.Tests",
     "rootNamespace": "Gamebox.Match3.Rules.Tests",
-    "references": ["Gamebox.Plain", "Gamebox.Match3.Rules", "Gamebox.Match3.Data", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "references": ["Gamebox.Plain", "Gamebox.Match3.Rules", "Gamebox.Match3.Data", "Gamebox.Match3", "Gamebox.Economy", "Gamebox.Meta", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
     "includePlatforms": ["Editor"],
     "overrideReferences": true,
     "precompiledReferences": ["nunit.framework.dll"],

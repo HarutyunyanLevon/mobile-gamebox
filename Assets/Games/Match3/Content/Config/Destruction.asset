@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a768c84839d23764a045904d52e23189, type: 3}
+  m_Name: Destruction
+  m_EditorClassIdentifier: Gamebox.Match3::Gamebox.Match3.DestructionAsset
+  DeathPopScale: 1.2
+  DeathPopPart: 0.3
+  MatchFlashSize: 2.1
+  MatchFlashTime: 0.22
+  MatchFlashAlpha: 0.8

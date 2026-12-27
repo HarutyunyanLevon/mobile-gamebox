@@ -1,0 +1,11 @@
+{
+  "name": "match3-art",
+  "version": "1.0.0",
+  "scripts": {
+    "all": "node draw.js && node mock.js out/mock.png && node mock.js out/mock_small.png 270",
+    "install-art": "node draw.js --install"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2"
+  }
+}

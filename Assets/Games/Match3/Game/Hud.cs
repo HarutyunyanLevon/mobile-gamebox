@@ -86,11 +86,11 @@ namespace Gamebox.Match3
             _reshuffling.SetActive(_session.Sim.Reshuffling && !_session.IsOver);
             _combo.enabled = _chain > 1;
             if (_chain <= 1) return;
-            float heat = Mathf.Clamp01((_chain - 2f) / Mathf.Max(1, _game.Config.Config.MaxMultiplier - 2));
+            float heat = Mathf.Clamp01((_chain - 2f) / Mathf.Max(1, _game.Score.Rules.MaxMultiplier - 2));
             Write(_combo, "x{0}", _chain, ref _comboText);
             _combo.color = _game.Combo.Evaluate(heat);
             _combo.alpha = 1 - _comboQuiet / _comboFade;
-            _combo.transform.localScale = Vector3.one * (Mathf.Lerp(_comboSmall, 1, heat) * _game.Look.Bounce(_comboAge, _comboBounce));
+            _combo.transform.localScale = Vector3.one * (Mathf.Lerp(_comboSmall, 1, heat) * _game.Score.Bounce(_comboAge, _comboBounce));
         }
 
         // Shrinks towards the board where a camera hole leaves too little room. A SafeArea would move it onto the board.

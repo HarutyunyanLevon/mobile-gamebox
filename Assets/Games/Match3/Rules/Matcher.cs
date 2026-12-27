@@ -7,7 +7,7 @@ public static class Matcher
     public const int MinRun = 3; // spec 7: 3+ in a row
     static readonly Layer[] Layers = Missing.Values<Layer>();
 
-    // Runs of MinRun+ idle matchable pieces, by colour whatever the type, else by type; crossing runs share a cell. Plus 2x2 squares where on.
+    // Runs of MinRun+ idle matchable pieces, by colour whatever the type, else by type; crossing runs share a cell. Plus 2x2 squares.
     // Runs every step, so it makes a list only for a real run.
     public static IReadOnlyList<Run> FindRuns(Board board)
     {
@@ -17,14 +17,13 @@ public static class Matcher
             Scan(board, ref runs, i, true);
             Scan(board, ref runs, i, false);
         }
-        if (board.Squares)
-            for (int r = 0; r < board.Size - 1; r++)
-                for (int c = 0; c < board.Size - 1; c++)
-                {
-                    var at = new Cell(r, c);
-                    if (Color(board, at) is { } color && Color(board, new(r, c + 1)) == color && Color(board, new(r + 1, c)) == color && Color(board, new(r + 1, c + 1)) == color)
-                        (runs ??= []).Add(new Run([.. Square(at)], false, true));
-                }
+        for (int r = 0; r < board.Size - 1; r++)
+            for (int c = 0; c < board.Size - 1; c++)
+            {
+                var at = new Cell(r, c);
+                if (Color(board, at) is { } color && Color(board, new(r, c + 1)) == color && Color(board, new(r + 1, c)) == color && Color(board, new(r + 1, c + 1)) == color)
+                    (runs ??= []).Add(new Run([.. Square(at)], false, true));
+            }
         return runs ?? (IReadOnlyList<Run>)Array.Empty<Run>();
     }
 
@@ -53,25 +52,31 @@ public static class Matcher
         return groups;
     }
 
-    // Swapping it with the other fires it, no match needed. A colour ball needs a colour, or another colour ball.
-    public static bool Fires(Piece p, Piece with) => p.Type.FiresOnSwap && p.Type.Effect != Effect.None
-        && (p.Type.Effect != Effect.Color || with.Color != null || with.Type.Effect == Effect.Color);
+    // A bonus at rest that nothing holds: a tap fires it.
+    public static bool CanFire(Board board, Cell at) => board.InBounds(at) && board[at] is { State: PieceState.Idle, Type.IsBonus: true } && board.CanSwap(at);
 
-    // First adjacent swap (right or down) that does something; null if there is none.
+    // First adjacent swap (right or down) that makes a match, else a bonus to tap: then both cells are its own. Null if there is none.
     public static (Cell, Cell)? FindMove(Board board)
     {
         for (int r = 0; r < board.Size; r++)
             for (int c = 0; c < board.Size; c++)
                 foreach (var b in new[] { new Cell(r, c + 1), new Cell(r + 1, c) })
-                    if (IsMove(board, new(r, c), b)) return (new(r, c), b);
+                    if (MakesMatch(board, new(r, c), b)) return (new(r, c), b);
+        foreach (var at in board.Cells)
+            if (CanFire(board, at)) return (at, at);
         return null;
     }
 
-    // Whether swapping them would create a match that hits something, or fire a piece.
-    public static bool IsMove(Board board, Cell a, Cell b)
+    // Whether swapping them would make a match or fire a bonus; for the same cell twice, whether a tap would.
+    public static bool IsMove(Board board, Cell a, Cell b) =>
+        a == b ? CanFire(board, a) : MakesMatch(board, a, b) || (Free(board, a) && Free(board, b) && (board[a]!.Type.IsBonus || board[b]!.Type.IsBonus));
+
+    static bool Free(Board board, Cell at) => board.InBounds(at) && board.CanSwap(at);
+
+    // Whether swapping them would create a match that hits something.
+    static bool MakesMatch(Board board, Cell a, Cell b)
     {
-        if (!board.InBounds(a) || !board.InBounds(b) || !board.CanSwap(a) || !board.CanSwap(b)) return false;
-        if (Fires(board[a]!, board[b]!) || Fires(board[b]!, board[a]!)) return true;
+        if (!Free(board, a) || !Free(board, b)) return false;
         (board[a], board[b]) = (board[b], board[a]);
         bool match = FindRuns(board).Any(run => (run.Cells.Contains(a) || run.Cells.Contains(b)) && run.Cells.Any(at => Layers.Any(l => board[at, l] is { Type.HitByMatch: true })));
         (board[a], board[b]) = (board[b], board[a]);

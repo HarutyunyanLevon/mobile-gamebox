@@ -23,7 +23,7 @@ public record PieceType
     public bool CanBlock; // nothing falls through its cell; a cover also holds the piece under it
     public bool HitByMatch, HitByNear, HitByBonus, HitByAbove;
     public Effect Effect;
-    public bool FiresOnSwap;
+    public bool FiresOnSwap; // also when tapped
     public Act Act;
     public float ActSeconds; // between two turns when time is the limit, 0 = never
     public int ActMoves; // the same when moves are
@@ -37,6 +37,14 @@ public record PieceType
         Cause.Bonus => HitByBonus,
         _ => HitByAbove,
     };
+
+    // It fires when tapped or swapped; two of them that combine make a combo.
+    public bool IsBonus => FiresOnSwap && Effect != Effect.None;
+    public bool Combines => IsBonus && Effect != Effect.Paint;
+    public bool IsRocket => Effect is Effect.LineH or Effect.LineV;
+
+    // An ordinary candy, which can turn into a bonus.
+    public bool IsPlain => this is { Layer: Layer.Main, HasColor: true, CanMatch: true, Effect: Effect.None, Act: Act.None, IsLarge: false };
 
     public bool IsLarge => Width > 1 || Height > 1;
 

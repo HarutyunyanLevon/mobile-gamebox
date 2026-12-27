@@ -14,7 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Gamebox.Match3.Data::Gamebox.Match3.LevelAsset
   Level:
     Name: Colour ball
-    Squares: 1
     Shows:
     - color_ball
     - box

@@ -12,11 +12,10 @@ namespace Gamebox.Match3
         // Speeds are 0..1 of the fastest fall; Age = seconds since the last landing.
         struct Move { public float Speed, Impact, Age; }
 
-        readonly LookAsset _look;
-        readonly float _maxSpeed;
+        readonly MovementAsset _look;
         Dictionary<Piece, Move> _motions = new(), _next = new(); // only pieces that fall or wobble
 
-        public Squish(LookAsset look, float maxSpeed) => (_look, _maxSpeed) = (look, maxSpeed);
+        public Squish(MovementAsset look) => _look = look;
 
         // Call after every simulation tick.
         public void Step(Board board, float dt)
@@ -30,7 +29,7 @@ namespace Gamebox.Match3
                 _motions.TryGetValue(p, out var m);
                 if (p.State != PieceState.Dying) // a dying piece keeps its shape, so its size does not jump
                 {
-                    float speed = p.State == PieceState.Falling ? p.Velocity / _maxSpeed : 0;
+                    float speed = p.State == PieceState.Falling ? p.Velocity / _look.Rules.FallMaxSpeed : 0;
                     m = speed == 0 && m.Speed > 0 ? new Move { Impact = m.Speed } : new Move { Speed = speed, Impact = m.Impact, Age = m.Age + dt };
                 }
                 if (m.Speed > 0 || (m.Impact > 0 && m.Age < _look.WobbleTime)) _next[p] = m;

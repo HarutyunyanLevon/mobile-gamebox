@@ -42,6 +42,10 @@ public class GameLog : Log
                 case Created c: Info($"Created {c.Type.Effect} at {At(c.Cell)}", LogFlag.Bonuses, c.Cell); break;
                 case Dropped d: Info($"Dropped {d.Type.Id} at {At(d.Cell)}", LogFlag.Bonuses, d.Cell); break;
                 case Fired f: Info($"Fired {f.Effect} at {At(f.Cell)}", LogFlag.Bonuses, f.Cell); break;
+                case ComboStarted c: Info($"Combo {c.Dragged.Effect} with {c.Other.Effect} at {At(c.At)}", LogFlag.Bonuses, c.At, c.From); break;
+                case Transformed t: Info($"{At(t.Cell)} turned into {t.Type.Effect}", LogFlag.Bonuses, t.Cell); break;
+                case FinaleStarted f: Info($"Finale: {f.Count} bonuses", LogFlag.Bonuses); break;
+                case FinaleBonus f: Info($"Finale {f.Index + 1}/{f.Count}: {f.Type.Effect} at {At(f.Cell)}", LogFlag.Bonuses, f.Cell); break;
                 case Painted p: Info($"Painted {p.Color}: {string.Join(' ', p.Cells.Select(At))}", LogFlag.Bonuses, [.. p.Cells]); break;
                 case Zapped z:
                     var hit = new Cell((int)MathF.Round(z.At.Y), (int)MathF.Round(z.At.X));

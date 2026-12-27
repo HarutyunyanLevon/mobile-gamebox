@@ -43,15 +43,15 @@ MonoBehaviour:
     Hp: 1
     CanFall: 1
     CanSwap: 1
-    CanMatch: 1
-    HasColor: 1
+    CanMatch: 0
+    HasColor: 0
     CanBlock: 0
-    HitByMatch: 1
+    HitByMatch: 0
     HitByNear: 0
     HitByBonus: 1
     HitByAbove: 0
     Effect: 1
-    FiresOnSwap: 0
+    FiresOnSwap: 1
     Act: 0
     ActSeconds: 0
     ActMoves: 0
@@ -65,15 +65,15 @@ MonoBehaviour:
     Hp: 1
     CanFall: 1
     CanSwap: 1
-    CanMatch: 1
-    HasColor: 1
+    CanMatch: 0
+    HasColor: 0
     CanBlock: 0
-    HitByMatch: 1
+    HitByMatch: 0
     HitByNear: 0
     HitByBonus: 1
     HitByAbove: 0
     Effect: 2
-    FiresOnSwap: 0
+    FiresOnSwap: 1
     Act: 0
     ActSeconds: 0
     ActMoves: 0
@@ -87,15 +87,15 @@ MonoBehaviour:
     Hp: 1
     CanFall: 1
     CanSwap: 1
-    CanMatch: 1
-    HasColor: 1
+    CanMatch: 0
+    HasColor: 0
     CanBlock: 0
-    HitByMatch: 1
+    HitByMatch: 0
     HitByNear: 0
     HitByBonus: 1
     HitByAbove: 0
     Effect: 3
-    FiresOnSwap: 0
+    FiresOnSwap: 1
     Act: 0
     ActSeconds: 0
     ActMoves: 0
@@ -285,15 +285,15 @@ MonoBehaviour:
     Hp: 1
     CanFall: 1
     CanSwap: 1
-    CanMatch: 1
-    HasColor: 1
+    CanMatch: 0
+    HasColor: 0
     CanBlock: 0
-    HitByMatch: 1
+    HitByMatch: 0
     HitByNear: 0
     HitByBonus: 1
     HitByAbove: 0
     Effect: 5
-    FiresOnSwap: 0
+    FiresOnSwap: 1
     Act: 0
     ActSeconds: 0
     ActMoves: 0

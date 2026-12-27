@@ -14,7 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Gamebox.Match3.Data::Gamebox.Match3.LevelAsset
   Level:
     Name: Mix
-    Squares: 1
     Shows:
     - cake
     - jelly
@@ -31,6 +30,8 @@ MonoBehaviour:
     - Piece: gem
       Count: 40
     - Piece: cherry
+      Count: 1
+    - Piece: paint
       Count: 1
     Bottom: '...JJ...
 

@@ -18,11 +18,12 @@ namespace Gamebox.Match3
         }
 
         readonly LookAsset _look;
-        readonly GameConfig _cfg;
+        readonly ScoreAsset _score;
+        readonly int _size; // of the board
         readonly List<Label> _labels = new(); // oldest first
         Label _flight; // destroyers kill a candy at a time: their points go into one number
 
-        public FloatingPoints(LookAsset look, GameConfig cfg) => (_look, _cfg) = (look, cfg);
+        public FloatingPoints(LookAsset look, ScoreAsset score, int size) => (_look, _score, _size) = (look, score, size);
 
         public IReadOnlyList<Label> Labels => _labels;
 
@@ -32,7 +33,7 @@ namespace Gamebox.Match3
             {
                 var l = _labels[i];
                 (l.Age, l.Quiet) = (l.Age + dt, l.Quiet + dt);
-                if (l.Quiet >= _look.PointsLife) _labels.RemoveAt(i);
+                if (l.Quiet >= _score.PointsLife) _labels.RemoveAt(i);
             }
         }
 
@@ -46,18 +47,18 @@ namespace Gamebox.Match3
             var hits = kills.GetRange(0, matched);
             foreach (var x in events.OfType<Exploded>())
             {
-                bool InBlast(Killed k) => k.Type.CellsFrom(k.Cell).Any(c => Math.Abs(c.Row - x.Cell.Row) <= _cfg.BombRadius && Math.Abs(c.Col - x.Cell.Col) <= _cfg.BombRadius);
+                bool InBlast(Killed k) => k.Type.CellsFrom(k.Cell).Any(c => Math.Abs(c.Row - x.Cell.Row) <= x.Radius && Math.Abs(c.Col - x.Cell.Col) <= x.Radius);
                 Add(hits.FindAll(InBlast), _look.Core);
                 hits.RemoveAll(InBlast);
             }
-            if (_flight != null && _flight.Quiet < _look.PointsMergeTime && _labels.Contains(_flight))
+            if (_flight != null && _flight.Quiet < _score.PointsMergeTime && _labels.Contains(_flight))
             {
-                if (hits.Count > 0) (_flight.Points, _flight.Quiet) = (_flight.Points + hits.Sum(_cfg.PointsOf), 0);
+                if (hits.Count > 0) (_flight.Points, _flight.Quiet) = (_flight.Points + hits.Sum(_score.Rules.PointsOf), 0);
             }
             else _flight = Add(hits, _look.Core);
             foreach (var (color, _, count) in groups)
             {
-                Add(kills.GetRange(matched, count), Color.Lerp(_look.ColorOf(color), Color.white, _look.PointsWhiteness));
+                Add(kills.GetRange(matched, count), Color.Lerp(_look.ColorOf(color), Color.white, _score.PointsWhiteness));
                 matched += count;
             }
         }
@@ -70,17 +71,17 @@ namespace Gamebox.Match3
             // Numbers rise, so a number that would start on another one goes below it, or well above it at the bottom of the board.
             foreach (int way in new[] { 0, 1, 2, -2, -3 })
             {
-                var free = at + new Vector2(0, way * _look.PointsGap.y);
-                if (free.y < 0 || free.y > _cfg.BoardSize - 1 || _labels.Exists(l => Overlap(l.At, free))) continue;
+                var free = at + new Vector2(0, way * _score.PointsGap.y);
+                if (free.y < 0 || free.y > _size - 1 || _labels.Exists(l => Overlap(l.At, free))) continue;
                 at = free;
                 break;
             }
-            if (_labels.Count == _look.MaxPoints) _labels.RemoveAt(0);
-            var label = new Label { At = at, Points = kills.Sum(_cfg.PointsOf), Color = color };
+            if (_labels.Count == _score.MaxPoints) _labels.RemoveAt(0);
+            var label = new Label { At = at, Points = kills.Sum(_score.Rules.PointsOf), Color = color };
             _labels.Add(label);
             return label;
         }
 
-        bool Overlap(Vector2 a, Vector2 b) => Mathf.Abs(a.x - b.x) < _look.PointsGap.x && Mathf.Abs(a.y - b.y) < _look.PointsGap.y - 0.01f;
+        bool Overlap(Vector2 a, Vector2 b) => Mathf.Abs(a.x - b.x) < _score.PointsGap.x && Mathf.Abs(a.y - b.y) < _score.PointsGap.y - 0.01f;
     }
 }

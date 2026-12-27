@@ -25,7 +25,7 @@ public class GameLogTests
         s.TrySwap(new(0, 2), new(1, 2));
         Assert.Equal(
             [Info(LogFlag.Swaps, "Swapped (1,3) with (2,3)"), Info(LogFlag.Matches, "Matched Red x1: (1,1) (1,2) (1,3)")],
-            Entries(Play(s, Cfg.SwapTime + 0.02f))); // Killed adds no line
+            Entries(Play(s, Cfg.Movement.SwapTime + 0.02f))); // Killed adds no line
     }
 
     [Test]
@@ -51,8 +51,10 @@ public class GameLogTests
         Assert.Contains(Info(LogFlag.Bonuses, "Created LineV at (1,1)"), Entries(created));
 
         var b = TestBoards.Full("RRR");
-        b[0, 1] = new Piece(TestBoards.Bomb, PieceColor.Red);
-        Assert.Contains(Info(LogFlag.Bonuses, "Fired Bomb at (1,2)"), Entries(Play(Session(b), 0.01f)));
+        b[0, 1] = new Piece(TestBoards.Bomb);
+        var s = Session(b);
+        s.TryFire(new(0, 1));
+        Assert.Contains(Info(LogFlag.Bonuses, "Fired Bomb at (1,2)"), Entries(Play(s, 0.01f)));
     }
 
     [Test]
@@ -99,7 +101,7 @@ public class GameLogTests
     {
         var s = Session(TestBoards.Full("RRR"));
         var log = new GameLog();
-        s.Tick(Cfg.Duration);
+        s.Tick(Cfg.Game.Duration);
         log.Read(s);
         int version = log.Version;
         Assert.NotEmpty(log.Visible);
@@ -112,9 +114,9 @@ public class GameLogTests
     public void BoardTextShowsColoursBonusesAndEmptyCells()
     {
         var b = TestBoards.Parse("RGBYP.");
-        b[1, 0] = new Piece(TestBoards.LineH, PieceColor.Red);
-        b[1, 1] = new Piece(TestBoards.LineV, PieceColor.Green);
-        b[1, 2] = new Piece(TestBoards.Bomb, PieceColor.Blue);
+        b[1, 0] = new Piece(TestBoards.LineH);
+        b[1, 1] = new Piece(TestBoards.LineV);
+        b[1, 2] = new Piece(TestBoards.Bomb);
         b[1, 3] = new Piece(TestBoards.Gem with { HasColor = false });
         var log = new GameLog();
         log.Board(b);
@@ -123,7 +125,7 @@ public class GameLogTests
         var rows = entry.Text.Split('\n');
         Assert.Equal(TestBoards.Size, rows.Length);
         Assert.Equal("R  G  B  Y  P  .  .  . ", rows[0]);
-        Assert.Equal("R- G| B* #  .  .  .  . ", rows[1]);
+        Assert.Equal("#- #| #* #  .  .  .  . ", rows[1]);
     }
 
     [Test]

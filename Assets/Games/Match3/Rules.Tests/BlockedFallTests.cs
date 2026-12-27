@@ -254,9 +254,9 @@ public class BlockedFallTests
         {
             var b = Stones("BSSSSSSS",
                            "SSSSSSSS");
-            for (int c = 3; c < 6; c++) b[row, c] = new Piece(c == 5 ? TestBoards.LineH : TestBoards.Gem, PieceColor.Red);
+            b[row, 5] = new Piece(TestBoards.LineH);
             Piece slider = b[6, 1]!;
-            var s = TestBoards.Sim(b);
+            var s = TestBoards.Sim(b).Fire(row, 5);
             for (int i = 0; i < 100 && slider.State != PieceState.Dying; i++)
             {
                 if (i == delay) b[7, 0] = null;
@@ -264,7 +264,7 @@ public class BlockedFallTests
                 Step(s, Dt);
                 if (slider.State != PieceState.Dying || slider.Offset.X == 0) continue;
                 hits++;
-                Assert.Contains(new Killed(new(row, col), TestBoards.Stone, null, 1), s.Events);
+                Assert.Contains(new Killed(new(row, col), TestBoards.Stone, null, 1, new(Source.Rocket, new(5, row))), s.Events);
                 Assert.Equal(before, slider.Offset);
                 Assert.Equal(row == 6, slider.Offset.X > 0.5f);
             }
@@ -292,7 +292,7 @@ public class BlockedFallTests
                 {
                     var at = new Cell(rng.Next(b.Size), rng.Next(b.Size));
                     if (b[at]?.Type.HasColor == true)
-                        s.Place(at, new[] { TestBoards.Bomb, TestBoards.LineH, TestBoards.LineV }[rng.Next(3)], b[at]!.Color);
+                        s.Place(at, new[] { TestBoards.Bomb, TestBoards.LineH, TestBoards.LineV }[rng.Next(3)], null);
                 }
                 Step(s, 1 / 60f);
             }
@@ -342,7 +342,7 @@ public class BlockedFallTests
         PieceType[] types = [.. TestBoards.Types.Values.Where(t => t != TestBoards.Gem)];
         for (int game = 0; game < 4; game++)
         {
-            var b = TestBoards.WithSquares(GeneratorTests.Layout(rng, density, types));
+            var b = GeneratorTests.Layout(rng, density, types);
             try { Generator.Fill(b, rng, Cfg, TestBoards.Gem); }
             catch (InvalidOperationException) { continue; } // no move fits
             Assert.Empty(Matcher.FindRuns(b));
@@ -353,9 +353,9 @@ public class BlockedFallTests
                 if (tick % 60 == 0)
                 {
                     var at = new Cell(rng.Next(b.Size), rng.Next(b.Size));
-                    if (b[at]?.Type.HasColor == true) s.Place(at, TestBoards.Types[Cfg.Drops[rng.Next(3)]], b[at]!.Color);
+                    if (b[at]?.Type.HasColor == true) s.Place(at, Generator.Pick(rng, [.. TestBoards.Types.Values.Where(t => t.IsBonus).Select(t => (t, 1))]), null);
                 }
-                if (tick % 60 == 30 && Matcher.FindMove(b) is var (x, y)) s.TrySwap(x, y);
+                if (tick % 60 == 30 && Matcher.FindMove(b) is var (x, y)) _ = x == y ? s.TryFire(x) : s.TrySwap(x, y);
                 if (tick % 45 == 0) SimulationTests.SwapRandomMatch(s, rng);
                 int flying = s.Flyers.Count;
                 Step(s, 1 / 60f);
@@ -386,7 +386,7 @@ public class BlockedFallTests
         int placed = 0, refused = 0, killed = 0, fell = 0, games = 0;
         for (int game = 0; game < 4; game++)
         {
-            var b = TestBoards.WithSquares(GeneratorTests.Layout(rng, density, types));
+            var b = GeneratorTests.Layout(rng, density, types);
             try { Generator.Fill(b, rng, Cfg, TestBoards.Gem); }
             catch (InvalidOperationException) { continue; } // no move fits
             games++;
@@ -433,7 +433,7 @@ public class BlockedFallTests
         Assert.Equal(Vector2.Zero, b[4, 0]!.Offset);
         Assert.False(s.TrySwap(new(4, 0), new(4, 1)));
         Piece grown = b[4, 0]!;
-        for (float t = 0; t < Cfg.GrowTime + Dt; t += Dt)
+        for (float t = 0; t < Cfg.Movement.GrowTime + Dt; t += Dt)
         {
             Step(s, Dt);
             Assert.DoesNotContain(s.Events, e => e is Landed);
@@ -451,7 +451,7 @@ public class BlockedFallTests
         var b = TestBoards.Full();
         for (int c = 0; c < 3; c++) b[7, c] = new Piece(TestBoards.Gem, PieceColor.Red) { State = PieceState.Growing };
         var s = TestBoards.Sim(b);
-        Run(s, Cfg.GrowTime - 2 * Dt);
+        Run(s, Cfg.Movement.GrowTime - 2 * Dt);
         Assert.Equal(PieceState.Growing, b[7, 0]!.State);
         Run(s, 3 * Dt);
         Assert.Equal(PieceState.Dying, b[7, 0]!.State);
@@ -492,10 +492,10 @@ public class BlockedFallTests
     public void BreakingABoxLetsTheColumnFall()
     {
         var b = TestBoards.Full();
-        Put(b, TestBoards.Box, 7, 0).State = PieceState.Dying;
+        Put(b, TestBoards.Box with { DropChance = 0 }, 7, 0).State = PieceState.Dying;
         Piece above = b[6, 0]!;
         var s = TestBoards.Sim(b);
-        Run(s, Cfg.DeathTime / 2);
+        Run(s, Cfg.Movement.DeathTime / 2);
         Assert.Same(above, b[6, 0]);
         Settle(s);
         Assert.Same(above, b[7, 0]);

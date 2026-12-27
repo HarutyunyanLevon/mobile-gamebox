@@ -22,7 +22,7 @@ public class BoosterTests
         Assert.True(s.TrySmash(new(3, 3)));
         s.Tick(Dt);
         Assert.Equal(PieceState.Dying, b[3, 3]!.State);
-        Assert.Equal(Cfg.PointsPerPiece, s.Score);
+        Assert.Equal(Cfg.Score.PointsPerPiece, s.Score);
     }
 
     [Test]

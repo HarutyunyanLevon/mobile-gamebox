@@ -14,6 +14,7 @@ class Swaps(Board board, GameConfig cfg, List<SimEvent> events)
 
     public int Count => _swaps.Count;
     public IReadOnlyList<Cell> Moved => _moved; // pairs of cells a player swap moved a piece into, resolved this tick (spec 16, 24)
+    public List<Piece> CutShort { get; } = []; // bonuses whose partner was destroyed on the way: the swap costs a move, so they fire
     readonly List<Swap> _swaps = [];
     readonly List<Cell> _moved = [];
 
@@ -36,15 +37,15 @@ class Swaps(Board board, GameConfig cfg, List<SimEvent> events)
         foreach (var s in _swaps.ToList())
         {
             s.T += dt;
-            float k = Math.Max(0, 1 - s.T / cfg.SwapTime);
+            float k = Math.Max(0, 1 - s.T / cfg.Movement.SwapTime);
             board[s.A]!.Offset = Delta(s.A, s.B) * k;
             board[s.B]!.Offset = Delta(s.B, s.A) * k;
             board[s.A]!.Progress = board[s.B]!.Progress = 1 - k;
-            if (s.T < cfg.SwapTime) continue;
+            if (s.T < cfg.Movement.SwapTime) continue;
 
             board[s.A]!.State = board[s.B]!.State = PieceState.Idle;
             board[s.A]!.Progress = board[s.B]!.Progress = 0;
-            if (!s.Returning && !Matcher.Fires(board[s.A]!, board[s.B]!) && !Matcher.Fires(board[s.B]!, board[s.A]!) && !Matcher.FindRuns(board).Any(r => r.Cells.Contains(s.A) || r.Cells.Contains(s.B)))
+            if (!s.Returning && !board[s.A]!.Type.IsBonus && !board[s.B]!.Type.IsBonus && !Matcher.FindRuns(board).Any(r => r.Cells.Contains(s.A) || r.Cells.Contains(s.B)))
             {
                 s.Returning = true;
                 s.T = 0;
@@ -65,8 +66,12 @@ class Swaps(Board board, GameConfig cfg, List<SimEvent> events)
         foreach (var s in _swaps.Where(s => s.A == at || s.B == at).ToList())
         {
             _swaps.Remove(s);
-            if (!s.Returning) events.Add(new Swapped(s.A, s.B));
             var other = board[s.A == at ? s.B : s.A]!; // shortcut: the partner snaps to its cell
+            if (!s.Returning)
+            {
+                events.Add(new Swapped(s.A, s.B));
+                if (other.Type.IsBonus) CutShort.Add(other);
+            }
             other.State = PieceState.Idle;
             other.Offset = Vector2.Zero;
             other.Progress = 0;

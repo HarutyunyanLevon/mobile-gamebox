@@ -34,7 +34,7 @@ public class GameSessionTests
         Assert.Equal(0f, s.TimeLeft);
 
         var (a, b) = Matcher.FindMove(s.Sim.Board)!.Value;
-        Assert.False(s.TrySwap(a, b));
+        Assert.False(s.TryMove(a, b));
         var before = s.Sim.Board[a];
         int score = s.Score;
         s.Tick(1f);
@@ -62,7 +62,7 @@ public class GameSessionTests
         s.DestroyAll(); // still pending when the game ends
         s.End();
         Assert.True(s.IsOver);
-        Assert.False(s.TrySwap(a, b));
+        Assert.False(s.TryMove(a, b));
         s.DestroyAll();
         s.Tick(1f);
         Assert.Equal(0, s.Score);
@@ -115,8 +115,8 @@ public class GameSessionTests
         while (!s.IsOver)
             for (int n = s.Steps(1 / 60f * speed); n > 0 && !s.IsOver; n--)
             {
-                if (step++ % 60 == 0 && Matcher.FindMove(s.Sim.Board) is var (a, b)) s.TrySwap(a, b);
-                s.Tick(1f / cfg.StepsPerSecond);
+                if (step++ % 60 == 0 && Matcher.FindMove(s.Sim.Board) is var (a, b)) s.TryMove(a, b);
+                s.Tick(1f / cfg.Game.StepsPerSecond);
             }
         var log = new GameLog();
         log.Board(s.Sim.Board);
@@ -133,20 +133,20 @@ public class GameSessionTests
     }
 
     [Test]
-    public void ClassicPlaysAsBeforeLevels()
+    public void ClassicPlaysAsRecorded()
     {
         string board = string.Join('\n',
             [
-                "G  Y  B  P  Y  G  G  R ",
-                "B  G  B  R  G  B  B  B ",
-                "P  Y  B  G  P  P  R  G ",
-                "Y  R  .  Y  Y  G  R  R ",
-                "G  G  P  Y  G  P- G  G-",
-                "R  Y  Y  P  P  G  P  R ",
-                "P  P- Y  G  R  G  G* Y ",
-                "R  G  G  B  P  Y  B  Y ",
+                "P  Y  #| B  P  R  Y  Y ",
+                "P  R  B  G  Y  Y  G  G ",
+                "P  R  Y  R  G  R  Y  G ",
+                "G  R  #| R  P  G  R  G ",
+                "B  G  P  B  P  P  G  Y ",
+                "R  #| P  B  Y  #F B  Y ",
+                "B  #F R  R  #* P  B  G ",
+                "B  #- P  Y  #F G  #- Y ",
             ]);
-        Assert.Equal((14401, 92340, board), Play(1));
+        Assert.Equal((14401, 96050, board), Play(1));
     }
 
     [Test]

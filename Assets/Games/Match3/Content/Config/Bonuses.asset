@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e1c00e5aa8f3d080dc3c8cd8fe96af52, type: 3}
+  m_Name: Bonuses
+  m_EditorClassIdentifier: Gamebox.Match3::Gamebox.Match3.BonusesAsset
+  Rules:
+    RocketRun: 4
+    BallRun: 5
+    RocketSpeed: 20
+    BombDelay: 0.25
+    BombRadius: 2
+    BombStrength: 4
+    FlySpeed: 9
+    PaintRadius: 1
+    ColorTime: 0.4
+    Drops:
+    - Piece: line_h
+      Count: 3
+    - Piece: line_v
+      Count: 3
+    - Piece: bomb
+      Count: 5
+    - Piece: butterfly
+      Count: 5
+    - Piece: color_ball
+      Count: 1
+    ChainBonus: 5
+  HeatSpeed: 4
+  HeatAmount: 0.45
+  GlintTime: 2.2
+  GlintSweep: 0.4
+  GlintAlpha: 0.6
+  TrailLength: 3
+  BeamWidth: 1.25
+  BeamCoreWidth: 0.42
+  BeamHead: 1.5
+  BeamCoreHead: 0.6
+  BeamFlashSize: 2.4
+  BeamFlashTime: 0.2
+  SwellScale: 1.25
+  SwellGlowSize: 2.5
+  BlastTime: 0.35
+  BlastFlashTime: 0.25
+  BlastCoreTime: 0.2
+  BlastFlashSize: 1.37
+  BlastCoreSize: 0.7
+  FlySize: 1.2
+  FlapSpeed: 26
+  FlapNarrow: 0.35
+  FlySway: 0.11
+  FlySwaySpeed: 9
+  FlyLean: 0.4
+  FlyGlowSize: 1.6
+  SplashTime: 0.35
+  SplashSize: 4.1
+  ZapTime: 0.22

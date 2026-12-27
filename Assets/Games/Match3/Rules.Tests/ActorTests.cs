@@ -35,10 +35,10 @@ public class ActorTests
         b[7, 0] = null;
         var s = Session(b, goals: (Cherry, 1));
         var events = Run(s, 1);
-        Assert.Single(events, new Collected(new(7, 0), Cherry, null, 1));
+        Assert.Single(events, new Collected(new(7, 0), Cherry, null, 1, new(Source.Collect, new(0, 7))));
         Assert.Contains(new GoalReached(Cherry), events);
-        Assert.Equal(Result.Won, s.Result);
-        Assert.Equal(Cfg.PointsPerPiece, s.Score);
+        Assert.True(s.IsWon);
+        Assert.Equal(Cfg.Score.PointsPerPiece, s.Score);
         Assert.False(TestBoards.Contains(b, cherry));
         Assert.DoesNotContain(null, TestBoards.Pieces(b));
     }
@@ -50,8 +50,8 @@ public class ActorTests
         Put(b, Cherry, 6, 3); // the swap brings the red up and the cherry down
         var s = Session(b);
         Assert.True(s.TrySwap(new(6, 3), new(7, 3)));
-        var events = Run(s, Cfg.SwapTime + 2 * Dt);
-        Assert.Contains(new Collected(new(7, 3), Cherry, null, 1), events);
+        var events = Run(s, Cfg.Movement.SwapTime + 2 * Dt);
+        Assert.Contains(new Collected(new(7, 3), Cherry, null, 1, new(Source.Collect, new(3, 7))), events);
         Assert.Equal(1, events.OfType<Matched>().Single().Chain);
         Assert.Equal(40, s.Score);
         Assert.Equal(29, s.MovesLeft);
@@ -64,7 +64,7 @@ public class ActorTests
         var cherry = Put(b, Cherry, 6, 3);
         var s = Session(b);
         Assert.True(s.TrySwap(new(6, 3), new(7, 3)));
-        var events = Run(s, 2 * Cfg.SwapTime + Dt);
+        var events = Run(s, 2 * Cfg.Movement.SwapTime + Dt);
         Assert.Contains(new SwappedBack(new(6, 3), new(7, 3)), events);
         Assert.DoesNotContain(events, e => e is Collected);
         Assert.Same(cherry, b[6, 3]);
@@ -77,7 +77,7 @@ public class ActorTests
         Put(b, TestBoards.Box, 6, 0);
         Put(b, Cherry, 6, 1);
         b[7, 0] = null;
-        Assert.Contains(new Collected(new(7, 0), Cherry, null, 1), Run(Session(b), 1));
+        Assert.Contains(new Collected(new(7, 0), Cherry, null, 1, new(Source.Collect, new(0, 7))), Run(Session(b), 1));
     }
 
     [Test]
@@ -91,7 +91,7 @@ public class ActorTests
         Assert.Same(cherry, b[7, 0]);
         b[new Cell(7, 0), Layer.Cover] = null;
         s.Tick(Dt);
-        Assert.Contains(new Collected(new(7, 0), Cherry, null, 1), s.Sim.Events);
+        Assert.Contains(new Collected(new(7, 0), Cherry, null, 1, new(Source.Collect, new(0, 7))), s.Sim.Events);
     }
 
     [Test]
@@ -167,7 +167,7 @@ public class ActorTests
     {
         var b = TestBoards.Full();
         Put(b, Slime, 3, 3);
-        Put(b, TestBoards.Bomb, 2, 3, PieceColor.Red);
+        Put(b, TestBoards.Bomb, 2, 3);
         Put(b, Cherry, 4, 3);
         Put(b, TestBoards.Ice, 3, 2);
         Put(b, TestBoards.Stone, 3, 4);
@@ -215,7 +215,7 @@ public class ActorTests
         b[0, 1] = new Piece(TestBoards.Gem, PieceColor.Red);
         b[0, 2] = new Piece(TestBoards.Gem, PieceColor.Red);
         Assert.Single(Run(s, 2), new GoalReached(Slime));
-        Assert.Equal(Result.Won, s.Result);
+        Assert.True(s.IsWon);
     }
 
     // --- Chameleon ---
@@ -263,12 +263,12 @@ public class ActorTests
         var b = Easy();
         Put(b, Chameleon, 1, 2, PieceColor.Red);
         var s = Session(b);
-        Run(s, Chameleon.ActSeconds - Cfg.SwapTime - Dt); // the turn comes while it swaps or as it arrives
+        Run(s, Chameleon.ActSeconds - Cfg.Movement.SwapTime - Dt); // the turn comes while it swaps or as it arrives
         for (int i = 0; i < 4; i++)
         {
-            if (b[1, 2]!.Type != Chameleon || s.Sim.SwapsInFlight > 0) break;
+            if (b[1, 2]!.Type != Chameleon || s.Sim.MovesInFlight > 0) break;
             s.TrySwap(A, B);
-            Assert.Contains(Run(s, Cfg.SwapTime + 2 * Dt), e => e is Matched);
+            Assert.Contains(Run(s, Cfg.Movement.SwapTime + 2 * Dt), e => e is Matched);
         }
     }
 

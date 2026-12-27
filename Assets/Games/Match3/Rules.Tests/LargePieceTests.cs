@@ -89,9 +89,9 @@ public class LargePieceTests
     public void ABlastOrAFlightHitsItOnce(string bonus)
     {
         var b = TestBoards.Full("", "", "R", "R", "R");
-        Put(b, TestBoards.Types[bonus], 3, 0, PieceColor.Red);
+        Put(b, TestBoards.Types[bonus], 3, 0);
         var cake = Put(b, Cake with { HitByNear = false }, 3, bonus == "bomb" ? 1 : 4);
-        var s = Sim(b);
+        var s = Sim(b).Fire(3, 0);
         Run(s, 0.6f);
         Assert.Equal(7, cake.Hp);
     }
@@ -102,16 +102,16 @@ public class LargePieceTests
         int Hp(params (int, int)[] iced)
         {
             var b = TestBoards.Full("", "", "R", "R", "R");
-            Put(b, TestBoards.Bomb, 3, 0, PieceColor.Red);
-            var cake = Put(b, Cake with { HitByNear = false }, 3, 1);
+            Put(b, TestBoards.Bomb, 3, 0);
+            var cake = Put(b, Cake with { HitByNear = false }, 3, 2);
             foreach (var (r, c) in iced) Put(b, TestBoards.Ice, r, c);
-            Run(Sim(b), Cfg.BombDelay + 2 * Dt);
-            Assert.All(iced, at => Assert.Equal(at.Item2 == 1 ? 1 : 2, b[new Cell(at.Item1, at.Item2), Layer.Cover]!.Hp)); // column 2 is out of reach
+            Run(Sim(b).Fire(3, 0), Cfg.Bonuses.BombDelay + 2 * Dt);
+            Assert.All(iced, at => Assert.Equal(at.Item2 < 3 ? 1 : 2, b[new Cell(at.Item1, at.Item2), Layer.Cover]!.Hp)); // column 3 is out of reach
             return cake.Hp;
         }
-        Assert.Equal(7, Hp((3, 1)));
-        Assert.Equal(8, Hp((3, 1), (4, 1)));
-        Assert.Equal(7, Hp((3, 2), (4, 2)));
+        Assert.Equal(7, Hp((3, 2)));
+        Assert.Equal(8, Hp((3, 2), (4, 2)));
+        Assert.Equal(7, Hp((3, 3), (4, 3)));
     }
 
     // A butterfly flies to its middle, and is stopped only by covers on all its cells.
@@ -119,10 +119,10 @@ public class LargePieceTests
     public void AButterflyHitsIt(int iced)
     {
         var b = TestBoards.Full("RRR");
-        Put(b, TestBoards.Butterfly, 0, 1, PieceColor.Red);
+        Put(b, TestBoards.Butterfly, 0, 1);
         var cake = Put(b, Cake, 4, 4);
         foreach (var c in Cake.CellsFrom(new(4, 4)).Take(iced)) Put(b, TestBoards.Ice, c.Row, c.Col);
-        var s = Sim(b);
+        var s = Sim(b).Fire(0, 1);
         s.Wanted = t => t.Id == "cake";
         Run(s, Dt);
         var flyer = Assert.Single(s.Flyers);
@@ -133,7 +133,7 @@ public class LargePieceTests
             Run(s, Dt);
         }
         Assert.Equal(iced == 4 ? 8 : 7, cake.Hp);
-        if (iced == 0) Assert.True(Vector2.Distance(last, new(4.5f, 4.5f)) < 2 * Cfg.FlySpeed * Dt);
+        if (iced == 0) Assert.True(Vector2.Distance(last, new(4.5f, 4.5f)) < 2 * Cfg.Bonuses.FlySpeed * Dt);
         else if (iced == 4) Assert.Equal(3 * 2 + 1, Cake.CellsFrom(new(4, 4)).Sum(c => b[c, Layer.Cover]!.Hp));
     }
 
@@ -145,11 +145,11 @@ public class LargePieceTests
         for (int seed = 0; seed < 200; seed++)
         {
             var b = TestBoards.Full("RRR");
-            Put(b, TestBoards.Butterfly, 0, 1, PieceColor.Red);
+            Put(b, TestBoards.Butterfly, 0, 1);
             var cake = Put(b, Cake, 4, 4);
             Put(b, TestBoards.Box, 7, 0);
             var s = new Simulation(b, new Random(seed), Cfg, TestBoards.Types, TestBoards.Plain.Spawn) { Wanted = t => t.Id is "cake" or "box" };
-            s.Tick(Dt);
+            s.Fire(0, 1).Tick(Dt);
             while (s.Flyers.Count > 0) s.Tick(Dt);
             if (cake.Hp < 8) cakes++;
         }
@@ -161,25 +161,25 @@ public class LargePieceTests
     {
         var type = Cake with { Id = "big", Symbol = 'b', Width = width, Height = height, Hp = 1 };
         var types = new Dictionary<string, PieceType>(TestBoards.Types) { ["big"] = type };
-        var b = TestBoards.WithSquares(TestBoards.Full("RRR"));
+        var b = TestBoards.Full("RRR");
         Put(b, type, 1, 0);
         var covered = type.CellsFrom(new(1, 0)).ToList();
         foreach (var c in covered) Put(b, TestBoards.Jelly, c.Row, c.Col);
         Put(b, TestBoards.Jelly, 7, 7);
         var g = new GameSession(Cfg, Sim(b, types), TestBoards.Plain with { Goals = [(type, 2), (TestBoards.Jelly, Level.All)] });
         g.Tick(Dt);
-        Assert.Equal([new Killed(new(1, 0), type, null, 1)], g.Sim.Events.OfType<Killed>().Where(k => k.Type == type));
+        Assert.Equal([new Killed(new(1, 0), type, null, 1, new(Source.Match, new(1, 0)))], g.Sim.Events.OfType<Killed>().Where(k => k.Type == type));
         Assert.Equal(covered, g.Sim.Events.OfType<Killed>().Where(k => k.Type == TestBoards.Jelly).Select(k => k.Cell)); // each once
         Assert.Equal([(type, 1), (TestBoards.Jelly, 1)], g.GoalsLeft);
-        Assert.Equal((3 + 1 + covered.Count) * Cfg.PointsPerPiece, g.Score);
+        Assert.Equal((3 + 1 + covered.Count) * Cfg.Score.PointsPerPiece, g.Score);
         Assert.Equal(PieceState.Dying, b[covered[^1]]!.State);
 
         var events = new List<SimEvent>();
         for (int i = 0; b[1, 0]?.Type == type; i++)
         {
             Assert.All(covered, c => Assert.Equal(type, b[c]!.Type));
-            Assert.InRange(i * Dt, 0, Cfg.DeathTime + Dt); // not faster with more cells either
-            if (i > 0) Assert.InRange(b[1, 0]!.Progress, (i - 1) * Dt / Cfg.DeathTime, (i + 1) * Dt / Cfg.DeathTime);
+            Assert.InRange(i * Dt, 0, Cfg.Movement.DeathTime + Dt); // not faster with more cells either
+            if (i > 0) Assert.InRange(b[1, 0]!.Progress, (i - 1) * Dt / Cfg.Movement.DeathTime, (i + 1) * Dt / Cfg.Movement.DeathTime);
             g.Tick(Dt);
             events.AddRange(g.Sim.Events);
         }
@@ -232,7 +232,7 @@ public class LargePieceTests
     public void ItNeverSwapsOrMatches()
     {
         var type = TestBoards.Gem with { Width = 2, Height = 2 };
-        var b = TestBoards.WithSquares(TestBoards.Full("", "", "...R"));
+        var b = TestBoards.Full("", "", "...R");
         var big = Put(b, type, 2, 1, PieceColor.Red);
         var s = Sim(b);
         Assert.False(s.TrySwap(new(2, 2), new(2, 3)));

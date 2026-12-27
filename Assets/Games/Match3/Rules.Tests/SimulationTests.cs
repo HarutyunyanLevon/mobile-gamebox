@@ -38,7 +38,7 @@ public class SimulationTests
         Piece g = b[0, 2]!, r = b[1, 2]!;
         var s = TestBoards.Sim(b);
         Assert.True(s.TrySwap(new(0, 2), new(1, 2)));
-        Run(s, Cfg.SwapTime + 0.01f);
+        Run(s, Cfg.Movement.SwapTime + 0.01f);
         Assert.Same(r, b[0, 2]);
         Assert.Same(g, b[1, 2]);
         Assert.Equal(PieceState.Dying, r.State);
@@ -87,7 +87,7 @@ public class SimulationTests
         var s = TestBoards.Sim(b);
         s.TrySwap(new(0, 2), new(1, 2));
         Assert.Equal(new Vector2(0, 1), r.Offset); // starts drawn at its old cell (one row below)
-        s.Tick(Cfg.SwapTime / 2);
+        s.Tick(Cfg.Movement.SwapTime / 2);
         Assert.NotEqual(Vector2.Zero, r.Offset);
         Assert.True(r.Offset.Y is > 0 and < 1);
         Run(s, 0.1f);
@@ -123,7 +123,7 @@ public class SimulationTests
         Assert.Equal(PieceState.Dying, above.State); // Y row matches too
         Assert.Equal(PieceState.Idle, top.State);    // waits above dying pieces
         Assert.Same(top, b[0, 0]);
-        Run(s, Cfg.DeathTime);
+        Run(s, Cfg.Movement.DeathTime);
         Assert.False(TestBoards.Contains(b, r));
         Assert.Same(top, b[2, 0]);                   // moved down two cells in the grid at once
         Assert.Equal(PieceState.Falling, top.State);
@@ -199,7 +199,7 @@ public class SimulationTests
     [Test]
     public void MultiplierStopsAtTheCap()
     {
-        var cfg = Cfg with { MaxMultiplier = 1 };
+        var cfg = Cfg with { Score = new() { MaxMultiplier = 1 } };
         var s = new GameSession(cfg, new Simulation(TestBoards.Full("", "", "", "", "G", "R", "R", "RGG"), new Random(1), cfg, TestBoards.Types, TestBoards.Plain.Spawn), TestBoards.Plain);
         for (int i = 0; i < 1000 && s.Score <= 30; i++) s.Tick(0.01f);
         Assert.Equal(30 + 3 * 10, s.Score); // the second pass would be x2
@@ -234,7 +234,7 @@ public class SimulationTests
             for (int c = 0; c < TestBoards.Size; c++)
                 b[r, c] = fresh[r, c];
         s.Sim.TrySwap(new(0, 2), new(1, 2));
-        for (float t = 0; t < Cfg.SwapTime + 0.01f; t += 0.01f) s.Tick(0.01f);
+        for (float t = 0; t < Cfg.Movement.SwapTime + 0.01f; t += 0.01f) s.Tick(0.01f);
         Assert.Equal(before + 30, s.Score);
     }
 
@@ -245,12 +245,12 @@ public class SimulationTests
         Piece r = b[1, 2]!;
         var s = TestBoards.Sim(b);
         s.TrySwap(new(0, 2), new(1, 2));
-        s.Tick(Cfg.SwapTime / 2);
+        s.Tick(Cfg.Movement.SwapTime / 2);
         Assert.Equal(0.5f, r.Progress, 0.01f);
-        s.Tick(Cfg.SwapTime / 2);
+        s.Tick(Cfg.Movement.SwapTime / 2);
         Assert.Equal(PieceState.Dying, r.State);
         Assert.Equal(0f, r.Progress);
-        s.Tick(Cfg.DeathTime / 2);
+        s.Tick(Cfg.Movement.DeathTime / 2);
         Assert.Equal(0.5f, r.Progress, 0.01f);
     }
 
@@ -259,7 +259,7 @@ public class SimulationTests
     {
         var b = TestBoards.Full("", "", "", "", "", "", "", "RRR");
         var s = TestBoards.Sim(b);
-        Run(s, Cfg.DeathTime + 0.01f);
+        Run(s, Cfg.Movement.DeathTime + 0.01f);
         Piece p = b[7, 0]!;
         Assert.Equal(PieceState.Falling, p.State);
         float y0 = p.Offset.Y; s.Tick(0.01f);
@@ -293,7 +293,7 @@ public class SimulationTests
             for (int r = 0; r < TestBoards.Size; r++)
                 for (int c = 0; c < TestBoards.Size; c++)
                     if (b[r, c] is { State: PieceState.Dying } p && before.TryGetValue(p, out float y)) // a match may land it first, one step of falling
-                        Assert.True(Math.Abs(r + p.Offset.Y - y) < Cfg.FallMaxSpeed / 60 + 0.001f, $"tick {tick}: ({r}, {c}) jumped from row {y} when killed");
+                        Assert.True(Math.Abs(r + p.Offset.Y - y) < Cfg.Movement.FallMaxSpeed / 60 + 0.001f, $"tick {tick}: ({r}, {c}) jumped from row {y} when killed");
             foreach (var at in g.Sim.Events.OfType<Landed>().Select(e => e.Cell))
                 Assert.False(at.Row + 1 < TestBoards.Size && b[at.Row + 1, at.Col] is { State: PieceState.Falling }, $"tick {tick}: {at} landed early");
             for (int c = 0; c < TestBoards.Size; c++)
@@ -354,18 +354,19 @@ public class SimulationTests
     {
         var s = TestBoards.Sim(b);
         Assert.True(s.TrySwap(a, c));
-        Run(s, Cfg.SwapTime + 0.01f);
+        Run(s, Cfg.Movement.SwapTime + 0.01f);
         return b[a]!;
     }
 
     [TestCase(new[] { "RRGR", "..R" }, 0, 2, 1, 2, "line_v")]          // horizontal 4 -> vertical line
     [TestCase(new[] { "R", "R", "GR", "R" }, 2, 0, 2, 1, "line_h")]    // vertical 4 -> horizontal line
-    [TestCase(new[] { "RRGRR", "..R" }, 0, 2, 1, 2, "bomb")]           // 5 in a row -> bomb
+    [TestCase(new[] { "RRGRR", "..R" }, 0, 2, 1, 2, "color_ball")]     // 5 in a row -> colour ball
+    [TestCase(new[] { "RRGR", "..R", "..R" }, 0, 2, 0, 3, "bomb")]     // crossing -> bomb there
     public void SwapCreatesBonusOnTheMovedCell(string[] rows, int r1, int c1, int r2, int c2, string type)
     {
         var p = SwapAndResolve(TestBoards.Full(rows), new(r1, c1), new(r2, c2));
         Assert.Equal(type, p.Type.Id);
-        Assert.Equal(PieceColor.Red, p.Color);
+        Assert.Null(p.Color);
         Assert.Equal(PieceState.Idle, p.State);
     }
 
@@ -378,7 +379,7 @@ public class SimulationTests
         s.Tick(0.01f);
         Assert.Equal(type, b[r, c]!.Type.Id);
         Assert.Equal(PieceState.Idle, b[r, c]!.State);
-        Assert.Contains(s.Events, e => e is Created(var at, _) && at == new Cell(r, c));
+        Assert.Contains(s.Events, e => e is Created(var at, _, _) && at == new Cell(r, c));
     }
 
     [Test]
@@ -394,19 +395,19 @@ public class SimulationTests
     // Bonus firing (spec 19-22, 27-28).
     static Board WithBonus(Board b, PieceType t, int r, int c)
     {
-        b[r, c] = new Piece(t, b[r, c]!.Color);
+        b[r, c] = new Piece(t);
         return b;
     }
 
     [TestCase(false)] // line_h kills its row
     [TestCase(true)]  // line_v kills its column
-    public void MatchedLineKillsItsLineOverTime(bool vertical)
+    public void LineKillsItsLineOverTime(bool vertical)
     {
         var b = vertical ? WithBonus(TestBoards.Full("R", "R", "R"), TestBoards.LineV, 0, 0) : WithBonus(TestBoards.Full("RRR"), TestBoards.LineH, 0, 0);
         var line = Enumerable.Range(0, TestBoards.Size).Select(i => vertical ? b[i, 0]! : b[0, i]!).ToList();
-        var s = TestBoards.Sim(b);
+        var s = TestBoards.Sim(b).Fire(0, 0);
         s.Tick(0.01f);
-        Assert.Contains(s.Events, e => e is Fired(var at, _, _) && at == new Cell(0, 0));
+        Assert.Contains(s.Events, e => e is Fired { By: FiredBy.Tap } f && f.Cell == new Cell(0, 0));
         Assert.Equal(PieceState.Idle, line[^1].State); // destroyers have not reached the edge yet
         Assert.Equal(2, s.Destroyers.Count);
         Run(s, 1f);
@@ -419,19 +420,19 @@ public class SimulationTests
     {
         var b = WithBonus(WithBonus(TestBoards.Full("RRR"), TestBoards.LineH, 0, 0), TestBoards.Bomb, 0, 5);
         Piece below = b[1, 5]!;
-        var s = TestBoards.Sim(b);
+        var s = TestBoards.Sim(b).Fire(0, 0);
         bool fired = false;
-        for (int i = 0; i < 100; i++) { s.Tick(0.01f); fired |= s.Events.Any(e => e is Fired(var at, Effect.Bomb, _) && at == new Cell(0, 5)); }
+        for (int i = 0; i < 100; i++) { s.Tick(0.01f); fired |= s.Events.Any(e => e is Fired { Effect: Effect.Bomb, By: FiredBy.Hit } f && f.Cell == new Cell(0, 5)); }
         Assert.True(fired);
         Assert.False(TestBoards.Contains(b, below));
     }
 
     [Test]
-    public void BombBlasts3x3AfterDelay()
+    public void BombBlasts5x5AfterDelay()
     {
         var b = WithBonus(TestBoards.Full("", "", "", "RRR"), TestBoards.Bomb, 3, 1);
-        Piece near = b[4, 2]!, far = b[5, 1]!;
-        var s = TestBoards.Sim(b);
+        Piece near = b[5, 3]!, far = b[6, 1]!;
+        var s = TestBoards.Sim(b).Fire(3, 1);
         s.Tick(0.01f);
         Run(s, 0.19f);
         Assert.Equal(PieceState.Idle, near.State);
@@ -445,20 +446,20 @@ public class SimulationTests
     {
         var b = WithBonus(TestBoards.Full("", "", "", "RRR"), TestBoards.Bomb, 3, 1);
         Piece near = b[4, 2]!;
-        var s = TestBoards.Sim(b);
+        var s = TestBoards.Sim(b).Fire(3, 1);
         float now = 0, fired = -1;
         var exploded = new List<(Cell At, float Time)>();
         for (int i = 0; i < 100; i++)
         {
             s.Tick(0.01f);
             now += 0.01f;
-            if (s.Events.Contains(new Fired(new(3, 1), Effect.Bomb, PieceColor.Red))) fired = now;
+            if (s.Events.OfType<Fired>().Any()) fired = now;
             foreach (var e in s.Events.OfType<Exploded>()) exploded.Add((e.Cell, now));
             Assert.Equal(exploded.Count > 0, near.State == PieceState.Dying || !TestBoards.Contains(b, near));
         }
         var (at, time) = Assert.Single(exploded);
         Assert.Equal(new Cell(3, 1), at);
-        Assert.InRange(time - fired, Cfg.BombDelay - 0.001f, Cfg.BombDelay + 0.011f); // within a tick
+        Assert.InRange(time - fired, Cfg.Bonuses.BombDelay - 0.011f, Cfg.Bonuses.BombDelay + 0.011f); // within a tick
     }
 
     [Test]
@@ -466,14 +467,14 @@ public class SimulationTests
     {
         var b = WithBonus(WithBonus(TestBoards.Full("", "", "", "RRR"), TestBoards.Bomb, 3, 1), TestBoards.LineV, 4, 1);
         Piece bottom = b[7, 1]!;
-        var s = TestBoards.Sim(b);
+        var s = TestBoards.Sim(b).Fire(3, 1);
         bool fired = false;
-        for (int i = 0; i < 100; i++) { s.Tick(0.01f); fired |= s.Events.Any(e => e is Fired(_, Effect.LineV, _)); }
+        for (int i = 0; i < 100; i++) { s.Tick(0.01f); fired |= s.Events.Any(e => e is Fired { Effect: Effect.LineV }); }
         Assert.True(fired);
         Assert.False(TestBoards.Contains(b, bottom));
     }
 
-    // RRR at the row's left matches and fires its bonus (at column 2); column 3 falls, drawn `up` rows above its cells.
+    // The bonus at column 2 can be fired; column 3 falls, drawn `up` rows above its cells.
     static Board WithFallingColumn(PieceType bonus, int row, int up)
     {
         var b = WithBonus(TestBoards.Full([.. Enumerable.Repeat("", row), "RRR"]), bonus, row, 2);
@@ -485,9 +486,9 @@ public class SimulationTests
     // The second tick is long enough for the bonus to hit column 3, and hits come before falls.
     static Simulation FireAtColumn3(Board b)
     {
-        var s = TestBoards.Sim(b);
+        var s = TestBoards.Sim(b).Fire(b.Cells.First(c => c.Col == 2 && b[c]!.Type.IsBonus).Row, 2);
         s.Tick(0.001f);
-        s.Tick(Cfg.BombDelay);
+        s.Tick(Cfg.Bonuses.BombDelay);
         return s;
     }
 
@@ -510,10 +511,10 @@ public class SimulationTests
             for (int r = 0; r < 7; r++)
             {
                 var p = b[r, 3]!;
-                (p.State, p.Offset, p.Velocity) = (PieceState.Falling, new(0, -up), Cfg.FallMaxSpeed);
+                (p.State, p.Offset, p.Velocity) = (PieceState.Falling, new(0, -up), Cfg.Movement.FallMaxSpeed);
                 if (r - up >= 0) visible.Add(p);
             }
-            var s = TestBoards.Sim(b);
+            var s = TestBoards.Sim(b).Fire(7, 3);
             for (int i = 0; i < 60; i++) s.Tick(1 / 60f);
             Assert.DoesNotContain(visible, p => TestBoards.Contains(b, p));
         }
@@ -533,11 +534,11 @@ public class SimulationTests
     public void HitsThePieceDrawnInTheCellWhereItIsDrawn(string bonus)
     {
         var b = WithFallingColumn(TestBoards.Types[bonus], 5, 2);
-        Piece drawn = b[7, 3]!, assigned = b[5, 3]!;
+        Piece drawn = b[7, 3]!, assigned = b[bonus == "bomb" ? 3 : 5, 3]!; // the bomb reaches row 3
         var s = FireAtColumn3(b);
         Assert.Equal(PieceState.Dying, drawn.State);
         Assert.Equal(-2, drawn.Offset.Y, 0.01f); // no jump
-        Assert.Contains(s.Events, e => e is Killed(var at, _, _, _) && at == new Cell(5, 3));
+        Assert.Contains(s.Events, e => e is Killed k && k.Cell == new Cell(5, 3));
         Assert.NotEqual(PieceState.Dying, assigned.State);
     }
 
@@ -547,24 +548,25 @@ public class SimulationTests
     {
         var b = WithBonus(WithFallingColumn(TestBoards.LineH, 5, 2), TestBoards.Types[bonus], 7, 3);
         (b[7, 3]!.State, b[7, 3]!.Offset) = (PieceState.Falling, new(0, -2));
-        Piece inBlast = b[6, 4]!, below = b[7, 4]!;
+        Piece inBlast = b[3, 4]!, above = b[2, 4]!;
         var s = FireAtColumn3(b);
         var from = new Cell(5, 3);
-        Assert.Contains(s.Events, e => e is Fired(var at, _, _) && at == from);
+        Assert.Contains(s.Events, e => e is Fired f && f.Cell == from);
         if (bonus == "line_v")
         {
             Assert.Equal(2, s.Destroyers.Count(d => d.From == from && d.Dir.X == 0));
             return;
         }
-        s.Tick(Cfg.BombDelay);
-        Assert.Equal(PieceState.Dying, inBlast.State);
-        Assert.NotEqual(PieceState.Dying, below.State); // would be inside a blast centred on its grid cell
+        s.Tick(Cfg.Bonuses.BombDelay);
+        Assert.Equal(PieceState.Dying, inBlast.State); // would be outside of a blast centred on its grid cell
+        Assert.NotEqual(PieceState.Dying, above.State);
     }
 
     [Test]
     public void BonusKillsScore()
     {
         var s = Session(WithBonus(TestBoards.Full("RRR"), TestBoards.LineH, 0, 0));
+        s.TryFire(new(0, 0));
         for (int i = 0; i < 100; i++) s.Tick(0.01f);
         Assert.True(s.Score >= TestBoards.Size * 10, $"score {s.Score}");
     }
@@ -581,7 +583,7 @@ public class SimulationTests
     {
         var s = TestBoards.Sim(TestBoards.Full("RRG", "BBR"));
         s.TrySwap(new(0, 2), new(1, 2));
-        var events = Collect(s, Cfg.SwapTime + 0.01f);
+        var events = Collect(s, Cfg.Movement.SwapTime + 0.01f);
         Assert.Equal(new Swapped(new(0, 2), new(1, 2)), Assert.Single(events.OfType<Swapped>()));
         Assert.Empty(events.OfType<SwappedBack>());
     }
@@ -600,7 +602,7 @@ public class SimulationTests
     {
         Assert.True(s.Reshuffling);
         Assert.All(TestBoards.Pieces(s.Board), p => Assert.Equal((PieceState.Shuffling, Vector2.Zero), (p!.State, p.Offset)));
-        Assert.Empty(Collect(s, Cfg.ReshuffleTextTime + Cfg.ReshuffleSlideTime + 0.05f));
+        Assert.Empty(Collect(s, Cfg.Movement.ReshuffleTextTime + Cfg.Movement.ReshuffleSlideTime + 0.05f));
         Assert.False(s.Reshuffling);
         Assert.All(TestBoards.Pieces(s.Board), p => Assert.Equal((PieceState.Idle, Vector2.Zero, 0f), (p!.State, p.Offset, p.Progress)));
         Assert.Empty(Matcher.FindRuns(s.Board));
@@ -612,7 +614,7 @@ public class SimulationTests
     public void DeadBoardIsReshuffledOnceKeepingItsPieces(bool requested)
     {
         var b = TestBoards.Dead();
-        b[3, 3] = new Piece(TestBoards.Bomb, b[3, 3]!.Color);
+        b[3, 3] = new Piece(TestBoards.Paint, b[3, 3]!.Color);
         var before = TestBoards.Pieces(b).ToDictionary(p => p!, p => p!.Color);
         var s = TestBoards.Sim(b);
         if (requested) s.TryReshuffle();
@@ -716,7 +718,7 @@ public class SimulationTests
     [Test]
     public void ReshuffleWithZeroTimesEndsAtOnce()
     {
-        var s = new Simulation(TestBoards.Dead(), new Random(1), Cfg with { ReshuffleTextTime = 0, ReshuffleSlideTime = 0 }, TestBoards.Types, TestBoards.Plain.Spawn);
+        var s = new Simulation(TestBoards.Dead(), new Random(1), Cfg with { Movement = new() { ReshuffleTextTime = 0, ReshuffleSlideTime = 0 } }, TestBoards.Types, TestBoards.Plain.Spawn);
         for (int i = 0; i < 3; i++) s.Tick(0); // start, new cells, end
         Assert.True(AllIdle(s.Board));
         Assert.All(TestBoards.Pieces(s.Board), p => Assert.Equal(Vector2.Zero, p!.Offset));
@@ -725,15 +727,15 @@ public class SimulationTests
     [Test]
     public void MovesAreSearchedOnceAtRestAndAgainAfterPlace()
     {
-        var row1 = "RGBYRGBY"; var row2 = "BYRGBYRG";
-        var b = TestBoards.Parse(row1, row1, "BRRGBYRG", row2, row1, row1, row2, row2); // dead but for the red at (2, 1)
+        var b = TestBoards.Dead();
+        b[1, 2]!.Color = PieceColor.Red; // a move with (2, 1)
         var s = TestBoards.Sim(b);
         s.Tick(0.01f);
         Assert.Empty(s.Events);
-        b[2, 1]!.Color = PieceColor.Yellow; // behind the simulation's back: not noticed
+        b[1, 2]!.Color = PieceColor.Purple; // behind the simulation's back: not noticed
         s.Tick(0.01f);
         Assert.Empty(s.Events);
-        Assert.True(s.Place(new(2, 1), TestBoards.Gem, PieceColor.Yellow));
+        Assert.True(s.Place(new(1, 2), TestBoards.Gem, PieceColor.Purple));
         s.Tick(0.01f);
         Assert.Equal([new ReshuffleStarted(false)], s.Events);
     }
@@ -757,8 +759,8 @@ public class SimulationTests
     public void DestroyAllWaitsForTheTickThenKillsAllAndFiresBonuses()
     {
         var b = TestBoards.Full();
-        b[3, 3] = new Piece(TestBoards.Bomb, PieceColor.Red);
-        b[6, 6] = new Piece(TestBoards.LineH, PieceColor.Blue);
+        b[3, 3] = new Piece(TestBoards.Bomb);
+        b[6, 6] = new Piece(TestBoards.LineH);
         var s = TestBoards.Sim(b);
         s.DestroyAll();
         Assert.True(AllIdle(b));
@@ -766,7 +768,7 @@ public class SimulationTests
         Assert.Equal(64, CountKilled(s));
         Assert.All(s.Events.OfType<Killed>(), k => Assert.Equal(1, k.Chain));
         Assert.All(s.Events.OfType<Killed>(), k => Assert.Equal(b[k.Cell]!.Color, k.Color));
-        Assert.Equal([new Fired(new(3, 3), Effect.Bomb, PieceColor.Red), new Fired(new(6, 6), Effect.LineH, PieceColor.Blue)], s.Events.OfType<Fired>());
+        Assert.Equal([(new Cell(3, 3), Effect.Bomb), (new Cell(6, 6), Effect.LineH)], s.Events.OfType<Fired>().Select(f => (f.Cell, f.Effect)));
         Assert.Equal(2, s.Destroyers.Count);
         AssertAllDyingThenRefills(s);
     }
@@ -776,7 +778,7 @@ public class SimulationTests
     {
         var s = TestBoards.Sim(TestBoards.Full("RRG", "BBR"));
         s.TrySwap(new(0, 2), new(1, 2));
-        Run(s, Cfg.SwapTime / 2);
+        Run(s, Cfg.Movement.SwapTime / 2);
         s.DestroyAll();
         s.Tick(0.01f);
         Assert.Equal(64, CountKilled(s));
@@ -788,7 +790,7 @@ public class SimulationTests
     {
         var b = TestBoards.Full("", "", "", "", "", "", "", "RRR");
         var s = TestBoards.Sim(b);
-        Run(s, Cfg.DeathTime + 0.05f);
+        Run(s, Cfg.Movement.DeathTime + 0.05f);
         Assert.Equal(PieceState.Falling, b[7, 0]!.State);
         s.DestroyAll();
         s.Tick(0.01f);
@@ -800,14 +802,14 @@ public class SimulationTests
     public void DestroyAllWithBombAndDestroyersInFlightSkipsDyingPieces()
     {
         var b = TestBoards.Full("RRR");
-        b[0, 0] = new Piece(TestBoards.Bomb, PieceColor.Red);
-        b[0, 1] = new Piece(TestBoards.LineV, PieceColor.Red);
-        var s = TestBoards.Sim(b);
+        b[0, 0] = new Piece(TestBoards.Bomb);
+        b[0, 1] = new Piece(TestBoards.LineV);
+        var s = TestBoards.Sim(b).Fire(0, 0).Fire(0, 1);
         s.Tick(0.01f);
         s.DestroyAll();
         s.Tick(0.01f);
         Assert.NotEmpty(s.Destroyers);
-        Assert.Equal(61, CountKilled(s)); // the matched three were dying already
+        Assert.Equal(62, CountKilled(s)); // the fired two were dying already
         AssertAllDyingThenRefills(s);
     }
 
@@ -829,9 +831,9 @@ public class SimulationTests
     {
         var b = TestBoards.Parse("R.");
         var s = TestBoards.Sim(b);
-        Assert.True(s.Place(new(0, 0), TestBoards.Bomb, PieceColor.Blue));
+        Assert.True(s.Place(new(0, 0), TestBoards.Bomb, null));
         Assert.True(s.Place(new(0, 1), TestBoards.Gem, PieceColor.Green));
-        Assert.Equal(("bomb", PieceColor.Blue), (b[0, 0]!.Type.Id, b[0, 0]!.Color));
+        Assert.Equal(("bomb", (PieceColor?)null), (b[0, 0]!.Type.Id, b[0, 0]!.Color));
         Assert.Equal(("gem", PieceColor.Green), (b[0, 1]!.Type.Id, b[0, 1]!.Color));
     }
 
@@ -880,16 +882,12 @@ public class SimulationTests
     }
 
     [Test]
-    public void PlacedBombCompletingARunFires()
+    public void PlacedPaintCompletingARunFires()
     {
-        var b = TestBoards.Full("RRG");
-        Piece near = b[1, 3]!;
-        var s = TestBoards.Sim(b);
-        Assert.True(s.Place(new(0, 2), TestBoards.Bomb, PieceColor.Red));
+        var s = TestBoards.Sim(TestBoards.Full("RRG"));
+        Assert.True(s.Place(new(0, 2), TestBoards.Paint, PieceColor.Red));
         s.Tick(0.01f);
-        Assert.Contains(new Fired(new(0, 2), Effect.Bomb, PieceColor.Red), s.Events);
-        Run(s, Cfg.BombDelay + 0.01f);
-        Assert.Equal(PieceState.Dying, near.State);
+        Assert.Contains(s.Events, e => e is Fired { Effect: Effect.Paint, By: FiredBy.Match } f && f.Cell == new Cell(0, 2));
     }
 
     // It runs 4 times a frame, and the garbage collector stops the game.

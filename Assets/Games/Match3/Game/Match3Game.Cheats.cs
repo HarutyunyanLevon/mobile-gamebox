@@ -21,7 +21,7 @@ namespace Gamebox.Match3
         readonly GameLog _log = new();
         readonly List<(PieceType Type, PieceColor? Color, Button Button)> _pieces = new();
         readonly List<(PieceType Type, Label Left)> _goalLines = new();
-        int _seed;
+        int _seed, _pair;
         bool _logged, _autoplay, _limitStopped;
         PieceColor _color;
         (PieceType Type, PieceColor? Color)? _picked; // what a click on the board places
@@ -39,6 +39,7 @@ namespace Gamebox.Match3
             _cheats.Add(BoardCheats, "Destroy everything", () => _session?.DestroyAll(), "destroy", Key.X);
             _cheats.Add(BoardCheats, "Save the board", SaveBoard, "save", Key.S);
             _cheats.Add(BoardCheats, "Load the saved board", LoadBoard, "load", Key.L);
+            _cheats.Add(BoardCheats, "Place two bonuses side by side: another pair each time", PlacePair, "star", Key.B);
             foreach (var type in _types.Values) _cheats.Add(BoardCheats, $"Place {type.Id}", () => PlaceSomewhere(type));
 
             _cheats.Add(LevelCheats, "Win", () => { if (Playing) _session.ForceEnd(Result.Won); }, "win", Key.W);
@@ -77,12 +78,11 @@ namespace Gamebox.Match3
             _sides.Icon(seed, "restart", "Restart with the seed in the field", Restart, Key.R);
 
             _goals = CheatSides.Section(_sides.Game, "Goals: click one to finish it");
-            _candies = CheatSides.Section(_sides.Game, "Candies: also the colour of the bonuses");
+            _candies = CheatSides.Section(_sides.Game, "Candies: also the colour of paint and chameleons");
             _bonuses = CheatSides.Section(_sides.Game, "Bonuses");
             _others = CheatSides.Section(_sides.Game, "Other pieces");
-            for (int i = 0; i < _game.Config.Config.Colors; i++) PieceButton(_candies, _types["gem"], (PieceColor)i);
-            foreach (var type in _types.Values.Where(t => t.HasColor && t.Id != "gem")) PieceButton(_bonuses, type, _color);
-            foreach (var type in _types.Values.Where(t => !t.HasColor)) PieceButton(_others, type, null);
+            for (int i = 0; i < _config.Game.Colors; i++) PieceButton(_candies, _types["gem"], (PieceColor)i);
+            foreach (var type in _types.Values.Where(t => t.Id != "gem")) PieceButton(type.Effect != Effect.None ? _bonuses : _others, type, type.HasColor ? _color : null);
         }
 
         void PieceButton(VisualElement row, PieceType type, PieceColor? color)
@@ -96,7 +96,7 @@ namespace Gamebox.Match3
             _pieces.Add((type, color, button));
         }
 
-        // Bonuses take the colour of the last picked candy.
+        // Paint and chameleons take the colour of the last picked candy.
         void Pick(PieceType type, PieceColor? color)
         {
             _picked = (type, color);
@@ -105,10 +105,10 @@ namespace Gamebox.Match3
             _color = c;
             for (int i = 0; i < _pieces.Count; i++)
             {
-                var (bonus, _, button) = _pieces[i];
-                if (button.parent != _bonuses) continue;
-                _pieces[i] = (bonus, c, button);
-                button.Q(className: "icon").style.backgroundImage = new StyleBackground(_game.Look.SpriteOf(bonus, c));
+                var (colored, _, button) = _pieces[i];
+                if (button.parent == _candies || !colored.HasColor) continue;
+                _pieces[i] = (colored, c, button);
+                button.Q(className: "icon").style.backgroundImage = new StyleBackground(_game.Look.SpriteOf(colored, c));
             }
         }
 
@@ -158,7 +158,7 @@ namespace Gamebox.Match3
         partial void CheatsTicked()
         {
             _log.Read(_session);
-            if (_console is { HasFramedLine: false, Framed: { Count: > 0 } } && _session.Sim.Events.Any(e => e is Swapped)) _console.Frame(); // the shown move is old
+            if (_console is { HasFramedLine: false, Framed: { Count: > 0 } } && _session.Sim.Events.Any(e => e is Swapped or Fired { By: FiredBy.Tap })) _console.Frame(); // the shown move is old
         }
 
         partial void CheatsFrame(ref bool taken)
@@ -211,17 +211,38 @@ namespace Gamebox.Match3
         void PlaceSomewhere(PieceType type)
         {
             if (!Playing) return;
-            var color = type.HasColor ? (PieceColor?)UnityEngine.Random.Range(0, _game.Config.Config.Colors) : null;
+            var color = type.HasColor ? (PieceColor?)UnityEngine.Random.Range(0, _config.Game.Colors) : null;
             int size = _session.Sim.Board.Size;
             for (int tries = 0; tries < 50; tries++)
                 if (_session.Sim.Place(new Cell(UnityEngine.Random.Range(0, size), UnityEngine.Random.Range(0, size)), type, color)) return;
+        }
+
+        // Goes through every combo, in the middle of the board where it can.
+        void PlacePair()
+        {
+            if (!Playing || !_session.TakesInput) return;
+            var bonuses = _types.Values.Where(t => t.Combines && t.Effect != Effect.LineV).ToList();
+            var pairs = (from i in Enumerable.Range(0, bonuses.Count) from j in Enumerable.Range(i, bonuses.Count - i) select (bonuses[i], bonuses[j])).ToList();
+            var (left, right) = pairs[_pair % pairs.Count];
+            var board = _session.Sim.Board;
+            foreach (var at in board.Cells.OrderBy(c => Mathf.Abs(c.Row - board.Size / 2) + Mathf.Abs(c.Col + 1 - board.Size / 2)))
+            {
+                var beside = new Cell(at.Row, at.Col + 1);
+                if (!board.InBounds(beside) || !board.CanSwap(at) || !board.CanSwap(beside) || board[at].State != PieceState.Idle || board[beside].State != PieceState.Idle) continue;
+                _session.Sim.Place(at, left, null);
+                _session.Sim.Place(beside, right, null);
+                _log.Info($"Placed {left.Id} and {right.Id} at {GameLog.At(at)}", LogFlag.Bonuses, at, beside);
+                _pair++;
+                return;
+            }
+            _log.Warning("No two free cells side by side now");
         }
 
         void HintNow()
         {
             if (!Playing) return;
             if (Matcher.FindMove(_session.Sim.Board) is not var (a, b)) { _log.Warning("No possible move now"); return; }
-            _log.Info($"Possible move: {GameLog.At(a)} with {GameLog.At(b)}", LogFlag.None, a, b);
+            _log.Info(a == b ? $"Possible move: tap {GameLog.At(a)}" : $"Possible move: {GameLog.At(a)} with {GameLog.At(b)}", LogFlag.None, a, b);
             _console?.Frame(a, b);
         }
 
@@ -241,7 +262,7 @@ namespace Gamebox.Match3
                 var save = JsonUtility.FromJson<BoardSave>(File.ReadAllText(BoardFile));
                 int level = Array.FindIndex(_levels, l => l.Name == save.Level);
                 if (level < 0) { _log.Warning($"The saved level '{save.Level}' is gone"); return; }
-                Begin(level, GameSession.Load(save, _game.Config.Config, _types, _levels[level]), save.Seed);
+                Begin(level, GameSession.Load(save, _config, _types, _levels[level]), save.Seed);
             }
             catch (Exception e) when (e is IOException or InvalidDataException or ArgumentException) { _log.Error($"The saved board cannot be loaded: {e.Message}"); }
         }

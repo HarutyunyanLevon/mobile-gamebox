@@ -63,7 +63,7 @@ namespace Gamebox.PlayTests
                 var cell = Enumerable.Range(0, 64).Select(i => new Cell(i / 8, i % 8)).First(c => Session(game).Sim.Board.Top(c) is { Type: { Id: "gem" } });
                 Call(game, "Place", cell);
                 var placed = Session(game).Sim.Board[cell];
-                Assert.AreEqual(("bomb", (PieceColor?)PieceColor.Blue), (placed.Type.Id, placed.Color), "placed while stopped, in the colour of the candy");
+                Assert.AreEqual(("bomb", (PieceColor?)null), (placed.Type.Id, placed.Color), "placed while stopped, without a colour");
                 Call(game, "Copy", cell);
                 yield return Wide("cheats-stopped");
                 sides.Press(Key.Digit8);
@@ -76,7 +76,7 @@ namespace Gamebox.PlayTests
                 Click("minus", $"goal {goal.Id}");
                 Assert.LessOrEqual(Session(game).GoalsLeft.First(g => g.Type == goal).Left, left - 1);
 
-                yield return new WaitForSecondsRealtime(0.3f); // the bomb may have made a match
+                yield return new WaitForSecondsRealtime(0.3f); // the clock runs again
                 yield return Until(() => Session(game).Sim.AllIdle(), "a resting board");
                 sides.Press(Key.S);
                 string saved = Look(game);
