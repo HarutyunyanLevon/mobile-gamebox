@@ -22,8 +22,14 @@ public class GameSession
     public int Score { get; private set; }
 
     // How many of each goal are still needed. All = until none is on the board, so this can grow too.
-    public IEnumerable<(PieceType Type, int Left)> GoalsLeft =>
-        Level.Goals.Select(g => (g.Type, Math.Max(0, Needed(g.Type, g.Wanted) + _shift.GetValueOrDefault(g.Type.Id))));
+    public IEnumerable<(PieceType Type, int Left)> GoalsLeft => Level.Goals.Select((g, i) => (g.Type, LeftOf(i)));
+
+    // The same for one of Level.Goals, without garbage.
+    public int LeftOf(int goal)
+    {
+        var (type, wanted) = Level.Goals[goal];
+        return Math.Max(0, Needed(type, wanted) + _shift.GetValueOrDefault(type.Id));
+    }
 
     readonly GameConfig _cfg;
     readonly Dictionary<string, int> _killed = [];
@@ -52,15 +58,31 @@ public class GameSession
     }
 
     int Needed(PieceType type, int wanted) => wanted == Level.All ? OnBoard(type) : wanted - _killed.GetValueOrDefault(type.Id);
-    int OnBoard(PieceType type) => Sim.Board.Pieces(type.Layer).Count(p => p.Piece.State != PieceState.Dying && p.Piece.Type.Id == type.Id);
-    bool GoalsReached => Level.Goals.Count > 0 && GoalsLeft.All(g => g.Left == 0);
+    int OnBoard(PieceType type)
+    {
+        int count = 0;
+        foreach (var (_, p) in Sim.Board.Pieces(type.Layer))
+            if (p.State != PieceState.Dying && p.Type.Id == type.Id) count++;
+        return count;
+    }
+
+    bool GoalsReached
+    {
+        get
+        {
+            for (int i = 0; i < Level.Goals.Count; i++)
+                if (LeftOf(i) > 0) return false;
+            return Level.Goals.Count > 0;
+        }
+    }
 
     bool Ending => GoalsReached || (Limit == Limit.Moves && MovesLeft == 0);
 
     // With moves as the limit, every swap in flight may still cost one.
     public bool TrySwap(Cell a, Cell b) => TakesInput && (Limit == Limit.Time || MovesLeft > Sim.SwapsInFlight) && Sim.TrySwap(a, b);
     public void DestroyAll() { if (TakesInput) Sim.DestroyAll(); }
-    public void Reshuffle() { if (TakesInput) Sim.Reshuffle(); }
+    // It starts once the board is at rest, and never if the game ends before: charge for it at ReshuffleStarted.
+    public bool TryReshuffle() => TakesInput && Sim.TryReshuffle();
 
     public bool TrySmash(Cell at) => TakesInput && Sim.TrySmash(at);
 
@@ -76,6 +98,8 @@ public class GameSession
     {
         if (!IsOver) Result = GoalsReached ? Result.Won : Level.Goals.Count > 0 ? Result.Lost : Result.Finished;
     }
+
+    public bool ClockStopped { get; set; } // for a tutorial: moves still count
 
     // For cheats.
     public void ForceEnd(Result result) => Result = result;
@@ -129,16 +153,17 @@ public class GameSession
     public void Tick(float dt)
     {
         if (IsOver) { Sim.Events.Clear(); return; } // the last tick's events must not be read again
+        bool ending = Ending;
         if (!Sim.Reshuffling)
         {
             Elapsed += dt;
-            if (Limit == Limit.Time && !GoalsReached && !LimitStopped) TimeLeft = Math.Max(0, TimeLeft - dt);
+            if (Limit == Limit.Time && !ending && !LimitStopped && !ClockStopped) TimeLeft = Math.Max(0, TimeLeft - dt);
         }
-        (Sim.Ending, Sim.Limit) = (Ending, Limit);
+        (Sim.Ending, Sim.Limit) = (ending, Limit);
         Sim.Tick(dt);
-        foreach (var e in Sim.Events.ToArray())
-            if (e is Killed k) Count(k);
-            else if (e is Swapped && !LimitStopped) MovesLeft = Math.Max(0, MovesLeft - 1);
+        for (int i = 0, count = Sim.Events.Count; i < count; i++) // Count adds more
+            if (Sim.Events[i] is Killed k) Count(k);
+            else if (Sim.Events[i] is Swapped && !LimitStopped) MovesLeft = Math.Max(0, MovesLeft - 1);
         if (Ending ? Sim.AllIdle() : Sim.IsStuck || (Limit == Limit.Time && TimeLeft <= 0)) End();
     }
 

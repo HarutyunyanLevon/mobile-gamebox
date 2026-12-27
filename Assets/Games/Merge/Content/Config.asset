@@ -97,17 +97,17 @@ MonoBehaviour:
       Makes: flower
       Energy: 1
       Levels:
-      - Taps: 25
-        RestSeconds: 600
+      - Taps: 60
+        RestSeconds: 120
         LuckyChance: 0
-      - Taps: 35
-        RestSeconds: 480
-        LuckyChance: 0.08
-      - Taps: 50
-        RestSeconds: 360
-        LuckyChance: 0.16
       - Taps: 70
-        RestSeconds: 240
+        RestSeconds: 96
+        LuckyChance: 0.08
+      - Taps: 85
+        RestSeconds: 72
+        LuckyChance: 0.16
+      - Taps: 105
+        RestSeconds: 48
         LuckyChance: 0.25
     - Id: can
       Title: Watering can
@@ -115,17 +115,17 @@ MonoBehaviour:
       Makes: plant
       Energy: 1
       Levels:
-      - Taps: 25
-        RestSeconds: 600
+      - Taps: 60
+        RestSeconds: 120
         LuckyChance: 0
-      - Taps: 35
-        RestSeconds: 480
-        LuckyChance: 0.08
-      - Taps: 50
-        RestSeconds: 360
-        LuckyChance: 0.16
       - Taps: 70
-        RestSeconds: 240
+        RestSeconds: 96
+        LuckyChance: 0.08
+      - Taps: 85
+        RestSeconds: 72
+        LuckyChance: 0.16
+      - Taps: 105
+        RestSeconds: 48
         LuckyChance: 0.25
     - Id: beehive
       Title: Beehive
@@ -151,17 +151,17 @@ MonoBehaviour:
       Makes: ribbon
       Energy: 1
       Levels:
-      - Taps: 25
-        RestSeconds: 600
+      - Taps: 60
+        RestSeconds: 120
         LuckyChance: 0
-      - Taps: 35
-        RestSeconds: 480
-        LuckyChance: 0.08
-      - Taps: 50
-        RestSeconds: 360
-        LuckyChance: 0.16
       - Taps: 70
-        RestSeconds: 240
+        RestSeconds: 96
+        LuckyChance: 0.08
+      - Taps: 85
+        RestSeconds: 72
+        LuckyChance: 0.16
+      - Taps: 105
+        RestSeconds: 48
         LuckyChance: 0.25
     MaxEnergy: 100
     StartEnergy: 300
@@ -217,36 +217,36 @@ MonoBehaviour:
       Generator: 
     - Id: door
       Title: Front door
-      Price: 260
+      Price: 90
       Energy: 30
       Generator: can
     - Id: window
       Title: Window
-      Price: 300
+      Price: 180
       Energy: 40
       Generator: 
     - Id: garden
       Title: Garden
-      Price: 340
+      Price: 280
       Energy: 40
       Generator: beehive
     - Id: awning
       Title: Awning
-      Price: 400
+      Price: 380
       Energy: 50
       Generator: ribbonbox
     - Id: lamps
       Title: Lamps
-      Price: 460
+      Price: 480
       Energy: 50
       Generator: 
     - Id: cart
       Title: Flower cart
-      Price: 540
+      Price: 580
       Energy: 60
       Generator: 
     - Id: roof
       Title: Roof
-      Price: 660
+      Price: 730
       Energy: 100
       Generator: 

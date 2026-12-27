@@ -12,6 +12,7 @@ namespace Gamebox.Economy
         [SerializeField] Button _buy;
 
         Lives _lives;
+        int _shown = -1;
 
         [Inject]
         public void Construct(Lives lives, Inventory inventory, EconomyAsset config)
@@ -25,7 +26,7 @@ namespace Gamebox.Economy
         void Update()
         {
             if (_lives.Count > 0) Close();
-            else LivesLabel.SetTime(_next, _lives.Next);
+            else LivesLabel.SetTime(_next, _lives.Next, ref _shown);
         }
     }
 }

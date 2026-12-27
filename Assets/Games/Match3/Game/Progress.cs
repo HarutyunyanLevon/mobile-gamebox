@@ -9,7 +9,7 @@ namespace Gamebox.Match3
     public class Progress
     {
         [Serializable] class Entry { public string Level; public int Best; public bool Won; }
-        [Serializable] class Data { public bool ByMoves; public int Seconds, Moves; public List<Entry> Levels = new(); }
+        [Serializable] class Data { public bool ByMoves, Playing; public int Seconds, Moves; public List<Entry> Levels = new(); }
 
         readonly SaveFile _save;
         readonly Data _data;
@@ -24,6 +24,9 @@ namespace Gamebox.Match3
         public Limit Limit { get => _data.ByMoves ? Limit.Moves : Limit.Time; set { _data.ByMoves = value == Limit.Moves; _save.Changed(); } }
         public int Seconds { get => _data.Seconds; set { _data.Seconds = value; _save.Changed(); } }
         public int Moves { get => _data.Moves; set { _data.Moves = value; _save.Changed(); } }
+
+        // A level that costs a life if it is not won, also if the app is closed in it.
+        public bool Playing { get => _data.Playing; set { _data.Playing = value; _save.ChangedUrgently(); } }
 
         public int Best(LevelAsset level) => Find(level)?.Best ?? 0;
         public bool IsWon(LevelAsset level) => Find(level)?.Won ?? false;

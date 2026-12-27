@@ -65,4 +65,54 @@ public class BoosterTests
         s.Extend(10, 5);
         Assert.Equal(Result.Won, s.Result);
     }
+
+    [Test]
+    public void AHammerHitsACandyWhereItIsDrawnAndNotWhereItFallsTo()
+    {
+        var b = TestBoards.Full();
+        for (int r = 0; r < 7; r++) b[r, 0] = null;
+        var falling = b[7, 0]!;
+        (falling.State, falling.Offset) = (PieceState.Falling, new(0, -3));
+        var s = Session(b);
+        Assert.False(s.TrySmash(new(7, 0)));
+        Assert.True(s.TrySmash(new(4, 0)));
+        s.Tick(Dt);
+        Assert.Equal(PieceState.Dying, falling.State);
+    }
+
+    [Test]
+    public void AShuffleIsRefusedWhileOneWaitsOrRuns()
+    {
+        var s = Session(TestBoards.Full("RRG", "BBR"), moves: 5);
+        s.TrySwap(new(0, 2), new(1, 2));
+        Assert.True(s.TryReshuffle());
+        Assert.False(s.TryReshuffle());
+        int started = 0;
+        for (int i = 0; i < 6000 && started == 0; i++)
+        {
+            s.Tick(Dt);
+            started += s.Sim.Events.Count(e => e is ReshuffleStarted { Requested: true });
+        }
+        Assert.Equal((1, true), (started, s.Sim.Reshuffling));
+        Assert.False(s.TryReshuffle());
+        while (s.Sim.Reshuffling) s.Tick(Dt);
+        Assert.True(s.TryReshuffle());
+    }
+
+    // So that a shuffle charged for at its start costs nothing then.
+    [Test]
+    public void AShuffleThatWaitsAtTheEndStartsOnlyIfTheGameGoesOn()
+    {
+        var s = Session(TestBoards.Full("RRG", "BBR"), goals: (TestBoards.Gem, 5000));
+        s.TrySwap(new(0, 2), new(1, 2));
+        Assert.True(s.TryReshuffle());
+        while (!s.IsOver)
+        {
+            s.Tick(Dt);
+            Assert.DoesNotContain(s.Sim.Events, e => e is ReshuffleStarted);
+        }
+        s.Extend(10, 5);
+        s.Tick(Dt);
+        Assert.True(s.Sim.Reshuffling);
+    }
 }

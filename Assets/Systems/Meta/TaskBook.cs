@@ -19,6 +19,7 @@ namespace Gamebox.Meta
         List<TaskAsset> _tasks = new();
 
         public event Action<TaskAsset> Completed;
+        public event Action<TaskAsset> Missed; // done but not claimed when its day ended: the listener gives the reward
 
         public TaskBook(TaskListAsset list, SaveFile save, Signals signals, Clock clock)
         {
@@ -88,11 +89,18 @@ namespace Gamebox.Meta
 
         void StartDay()
         {
-            if (_list.PerDay == 0 || _data.Day == _clock.Today) return;
+            // shortcut: after a clock set ahead and back the quests stay until that day comes, a server's time would solve it
+            if (_list.PerDay == 0 || _data.Day >= _clock.Today) return;
+            var missed = _list.Tasks.Where(CanClaim).ToList();
             _data.Day = _clock.Today;
             _data.Entries.Clear();
             _tasks = PickFor(_data.Day);
             _save.Changed();
+            foreach (var task in missed)
+            {
+                Missed?.Invoke(task);
+                _signals.Send(SignalKind.QuestClaimed, _list.Id);
+            }
         }
 
         // The same ones all day.

@@ -167,6 +167,7 @@ public class MergeGameTests
         Assert.That(Game.Unsell());
         Assert.That((_shop.Look(1, 1), _shop.Coins), Is.EqualTo(("flower4", 1000)));
         Assert.That(Game.Unsell(), Is.False);
+        Assert.That(_shop.Spent, Is.Zero, "nothing was bought");
     }
 
     [Test]
@@ -254,6 +255,45 @@ public class MergeGameTests
         _shop.Cfg.Generators = _shop.Cfg.Generators[..1];
         _shop.Reopen();
         Assert.That((_shop.Look(1, 1), Game.Bag.Count, Game.Orders[0].Wants[0].Kind), Is.EqualTo(("", 0, "flower")));
+    }
+
+    [Test]
+    public void ALargerFirstBagGivesNoFreeSlots()
+    {
+        _ = Game;
+        (_shop.Cfg.BagSlots, _shop.Cfg.MaxBagSlots) = (4, 6);
+        _shop.Reopen();
+        Assert.That((Game.BagSlots, Game.BagPrice ?? 0), Is.EqualTo((4, 50)));
+    }
+
+    [TestCase(5, 5)]
+    [TestCase(2, 2)]
+    public void ABoardOfAnotherSizeKeepsTheShop(int columns, int rows)
+    {
+        Game.Restore();
+        Game.PlaceGift();
+        _shop.Put(1, 2, "honey", 3).Put(1, 1, "flower", 5).Put(3, 3, "flower", 4).Put(3, 0, "flower", 2).Put(3, 1, "flower");
+        Game.ToBag(new(1, 2));
+        string Pieces() => string.Join(' ', Game.Cells.Select(c => Game[c]).OfType<Piece>().Concat(Game.Gifts).Select(p => $"{p.Kind}{p.Level}").OrderBy(p => p, StringComparer.Ordinal));
+        string before = Pieces();
+        var orders = Game.Orders[0].Wants[0];
+        (_shop.Cfg.Columns, _shop.Cfg.Rows) = (columns, rows);
+        _shop.Reopen();
+        Assert.That((Game.Restored, _shop.Coins, Game.Bag.Single().Kind, Pieces()), Is.EqualTo((1, 900, "honey", before)));
+        Assert.That((Game.Orders[0].Wants[0].Kind, Game.Orders[0].Wants[0].Level), Is.EqualTo((orders.Kind, orders.Level)));
+        Assert.That(Game.Cells.Count(c => Game[c] is { } p && Game.IsGenerator(p)), Is.EqualTo(2), "generators find a cell first");
+        Game.Tick();
+    }
+
+    [Test]
+    public void ASmallerBoardLosesWeedsFirst()
+    {
+        (_shop.Cfg.OpenColumns, _shop.Cfg.OpenRows) = (2, 2);
+        _shop.Cfg.Start = [new() { Kind = "bag", Row = 1, Col = 1 }];
+        _ = Game;
+        (_shop.Cfg.Columns, _shop.Cfg.Rows) = (3, 3);
+        _shop.Reopen();
+        Assert.That((_shop.Look(1, 1), Game.FreeCells, Game.Cells.Count(c => Game.WeedsAt(c) > 0)), Is.EqualTo(("bag1", 3, 5)));
     }
 
     [Test]

@@ -1964,7 +1964,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3e28da717f226d541ac4427eb6a9c74d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Gamebox.Core::Gamebox.Core.SaveWriter
-  _delay: 1
+  _delay: 10
+  _urgentDelay: 1
 --- !u!114 &227808819938364837
 MonoBehaviour:
   m_ObjectHideFlags: 0

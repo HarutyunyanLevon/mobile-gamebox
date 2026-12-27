@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Gamebox.Core;
 using Gamebox.Meta;
@@ -72,6 +73,45 @@ namespace Gamebox.Tests
                 Signals.Send(SignalKind.LevelWon);
             }
             Assert.Greater(seen.Count, 3);
+        }
+
+        [Test]
+        public void AClockSetBackBringsNoEarlierDay()
+        {
+            var tasks = Enumerable.Range(0, 8).Select(i => Task($"{i}", SignalKind.LevelWon)).ToArray();
+            using var book = Book(tasks, 3);
+            var today = book.Tasks.ToArray();
+            book.CompleteAll();
+            foreach (var task in today) Assert.IsTrue(book.TryClaim(task));
+            Clock.Shift -= TimeSpan.FromDays(1);
+            CollectionAssert.AreEqual(today, book.Tasks);
+            Assert.IsFalse(book.AnyToClaim);
+            Clock.Shift += TimeSpan.FromDays(1);
+            foreach (var task in today) Assert.IsTrue(book.IsClaimed(task));
+        }
+
+        [Test]
+        public void ADoneQuestIsPaidWhenItsDayEnds()
+        {
+            var tasks = Enumerable.Range(0, 8).Select(i => Task($"{i}", SignalKind.LevelWon)).ToArray();
+            TaskAsset[] today;
+            using (var book = Book(tasks, 3))
+            {
+                today = book.Tasks.ToArray();
+                book.CompleteAll();
+                book.TryClaim(today[0]);
+            }
+            Restart();
+            Clock.Shift += TimeSpan.FromDays(1);
+            using var next = Book(tasks, 3);
+            var paid = new List<TaskAsset>();
+            int claimed = 0;
+            next.Missed += paid.Add;
+            Signals.Sent += s => claimed += s.Kind == SignalKind.QuestClaimed ? 1 : 0;
+            Assert.IsFalse(next.AnyToClaim);
+            Assert.IsFalse(next.AnyToClaim);
+            CollectionAssert.AreEquivalent(today.Skip(1), paid);
+            Assert.AreEqual(2, claimed);
         }
     }
 }

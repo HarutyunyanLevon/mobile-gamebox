@@ -10,7 +10,7 @@ public class OrderTests
     [Test]
     public void ServingTakesTheItemsAndPaysForTheirTaps()
     {
-        _shop.Want("flower", 4);
+        _shop.Want("flower", 4, coins: 16);
         Assert.That(Game.CanServe(0), Is.False);
         _shop.Put(1, 1, "flower", 4).Put(2, 2, "flower", 4);
         string customer = Game.Orders[0].Customer;
@@ -74,7 +74,7 @@ public class OrderTests
         _shop.Cfg.Orders[0].AsksForDaily = true;
         _shop.Cfg.Orders[0].MaxTaps = 2; // else only the second level
         Assert.That(Game.Orders[0].Wants.Single().Level, Is.EqualTo(3));
-        Assert.That(Game.CoinsFor(Game.Orders[0]), Is.EqualTo(16));
+        Assert.That(Game.Orders[0].Coins, Is.EqualTo(16));
         Game.FinishOrder(0);
         _shop.Wait(30);
         Assert.That(Game.Orders[0].Wants.Single().Level, Is.EqualTo(2));
@@ -83,6 +83,53 @@ public class OrderTests
         _shop.Wait(30);
         Assert.That(Game.Orders[0].Wants.Single().Level, Is.EqualTo(3));
         Assert.That(_shop.Events<DayChanged>().Count(), Is.EqualTo(1));
+    }
+
+    [Test]
+    public void AnOrderKeepsItsPriceWhenTheDayChanges()
+    {
+        (_shop.Cfg.Orders[0].MinTaps, _shop.Cfg.Orders[0].MaxTaps, _shop.Cfg.DailyLevels) = (4, 4, [2, 3]); // the order asks for the third level
+        while (Game.DailyLevel != 3) { _shop.Day++; Game.Tick(); }
+        Game.ReplaceOrder(0);
+        Assert.That((Game.Orders[0].Coins, Game.Orders[0].Wants[0].Daily), Is.EqualTo((16, true)));
+        while (Game.DailyLevel == 3) { _shop.Day++; Game.Tick(); }
+        _shop.Reopen();
+        Assert.That((Game.Orders[0].Coins, Game.Orders[0].Wants[0].Daily), Is.EqualTo((16, true)));
+        _shop.Put(1, 1, "flower", 3);
+        Game.Serve(0);
+        Assert.That(_shop.Coins, Is.EqualTo(1016));
+    }
+
+    [Test]
+    public void AnOldOrderWithoutAPriceGetsTodays()
+    {
+        _shop.Want("flower", 3);
+        _shop.Reopen();
+        Assert.That(Game.Orders[0].Coins, Is.EqualTo(16));
+    }
+
+    [Test]
+    public void AnOrderOfACustomerWhoLeftGoesToAnother()
+    {
+        _shop.Want("flower", 3);
+        Game.Orders[0].Customer = "Nobody";
+        _shop.Reopen();
+        Assert.That(_shop.Cfg.Customers, Does.Contain(Game.Orders[0].Customer));
+        Assert.That(Game.Orders[0].Wants[0].Level, Is.EqualTo(3));
+    }
+
+    [Test]
+    public void TheHintLeavesWhatAnOrderNeeds()
+    {
+        _shop.Want("flower", 3);
+        _shop.Put(1, 1, "flower", 3).Put(1, 2, "flower", 3);
+        Assert.That(Game.FindPair(any: false), Is.Null);
+        Assert.That(Game.FindPair(), Is.EqualTo((new Cell(1, 1), new Cell(1, 2))), "the lesson takes any");
+        _shop.Put(1, 3, "flower", 3);
+        Assert.That(Game.FindPair(any: false), Is.EqualTo((new Cell(1, 2), new Cell(1, 3))), "the order takes the first");
+        Game.ClearItems();
+        _shop.Put(1, 1, "flower", 3).Put(1, 2, "flower", 3).Put(3, 1, "flower").Put(3, 2, "flower");
+        Assert.That(Game.FindPair(), Is.EqualTo((new Cell(3, 1), new Cell(3, 2))), "others come first");
     }
 
     [Test]
@@ -102,7 +149,7 @@ public class OrderTests
     public void TheLogTellsWhatHappenedAndPrintsTheBoard()
     {
         var log = new MergeLog(_shop.Cfg);
-        _shop.Want("flower", 2);
+        _shop.Want("flower", 2, coins: 4);
         _shop.Put(0, 1, "flower").Put(0, 2, "flower");
         Game.Events.Clear();
         Game.Drop(new(0, 2), new(0, 1));

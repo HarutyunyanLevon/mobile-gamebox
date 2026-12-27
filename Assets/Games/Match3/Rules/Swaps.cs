@@ -32,6 +32,7 @@ class Swaps(Board board, GameConfig cfg, List<SimEvent> events)
     public void Tick(float dt)
     {
         _moved.Clear();
+        if (_swaps.Count == 0) return;
         foreach (var s in _swaps.ToList())
         {
             s.T += dt;

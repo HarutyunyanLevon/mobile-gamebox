@@ -20,10 +20,10 @@ class Actors(Board board, Random rng, GameConfig cfg, List<SimEvent> events)
     }
 
     // After the matches of a tick, so that no turn breaks one just made. True if a piece changed.
-    public bool Tick(float dt, IEnumerable<PieceType> types, Limit limit, bool atRest)
+    public bool Tick(float dt, Dictionary<string, PieceType> types, Limit limit, bool atRest)
     {
         bool acted = false;
-        foreach (var type in types)
+        foreach (var type in types.Values)
         {
             if (type.Act == Act.None) continue;
             if (!_clocks.TryGetValue(type.Id, out var clock)) clock = _clocks[type.Id] = new();

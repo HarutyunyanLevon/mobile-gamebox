@@ -238,7 +238,7 @@ public class LargePieceTests
         Assert.False(s.TrySwap(new(2, 2), new(2, 3)));
         Assert.DoesNotContain(Run(s, 5).OfType<Killed>(), k => k.Type == type);
         Assert.Equal((new(2, 1), Vector2.Zero), (b.Origin(new(3, 2), Layer.Main), big.Offset));
-        s.Reshuffle();
+        s.TryReshuffle();
         Run(s, 3);
         Assert.Same(big, b[3, 2]);
         Assert.True(s.AllIdle());
@@ -250,7 +250,7 @@ public class LargePieceTests
         var b = TestBoards.Dead();
         var cake = Put(b, Cake, 2, 2);
         var s = Sim(b);
-        s.Reshuffle();
+        s.TryReshuffle();
         Assert.Single(Run(s, Dt).OfType<ReshuffleStarted>());
         while (s.Reshuffling)
         {

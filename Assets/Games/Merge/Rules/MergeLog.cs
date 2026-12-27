@@ -39,7 +39,7 @@ public class MergeLog : Log
                 case Bubbled b: Info($"Bubble with {Name(b.Piece)} at {At(b.At)}", LogFlag.Merges, b.At); break;
                 case BubblePopped b: Info($"Popped the bubble at {At(b.Cell)} for {b.Coins} coins", LogFlag.Coins, b.Cell); break;
                 case BubbleGone b: Info($"The bubble at {At(b.Cell)} left {b.Coins} coins", LogFlag.Coins, b.Cell); break;
-                case OrderCame o: Info($"Order {o.Slot + 1}: {Text(o.Order)} for {game.CoinsFor(o.Order)} coins", LogFlag.Orders); break;
+                case OrderCame o: Info($"Order {o.Slot + 1}: {Text(o.Order)} for {o.Order.Coins} coins", LogFlag.Orders); break;
                 case Served s: Info($"Served order {s.Slot + 1}, {s.Order.Customer}: {Text(s.Order)}, +{s.Coins} coins", LogFlag.Orders, [.. s.Cells]); break;
                 case DayChanged d: Info($"Flower of the day: {_cfg.TitleOf(_cfg.DailyChain, d.Level)}", LogFlag.Orders); break;
                 case Sold s: Info($"Sold {Name(s.Piece)} at {At(s.Cell)} for {s.Coins} coins", LogFlag.Coins, s.Cell); break;

@@ -90,7 +90,7 @@ public class GameLogTests
     public void RequestedReshuffleIsInfo()
     {
         var s = Session(TestBoards.Full("RRG", "BBR"));
-        s.Reshuffle();
+        s.TryReshuffle();
         Assert.Equal([Info(LogFlag.None, "Reshuffling (debug)")], Entries(Play(s, 2f)));
     }
 

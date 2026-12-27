@@ -1,6 +1,6 @@
 # The flower shop's sounds: soft bells and plucks, 44.1 kHz mono.
-import math,random,struct,wave,sys
-R=44100; out=sys.argv[1]
+import os,math,random,struct,wave,sys
+R=44100; out=sys.argv[1]; os.makedirs(out,exist_ok=True)
 penta=[0,2,4,7,9]; C5=523.25
 hz=lambda i:C5*2**(i//5+penta[i%5]/12)
 sin=lambda f,t:math.sin(2*math.pi*f*t)

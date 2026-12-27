@@ -1,3 +1,5 @@
+using System.Xml.Serialization;
+
 namespace Gamebox.Merge.Rules.Tests;
 
 // A small flower shop on an open 4x4 board, with a clock and a purse the test moves.
@@ -26,6 +28,7 @@ class Shop : IPurse
     public int Day = 1, Changes;
     public uint Seed = 7;
     public int Coins { get; set; } = 1000;
+    public int Spent { get; private set; } // what an achievement would count
     MergeGame? _game;
 
     public MergeGame Game => _game ??= new MergeGame(Cfg, State, this, () => Time, () => Day, Seed, () => Changes++);
@@ -36,11 +39,27 @@ class Shop : IPurse
     {
         if (Coins < coins) return false;
         Coins -= coins;
+        Spent += coins;
         return true;
     }
 
-    // As after closing and opening the app.
-    public void Reopen() => _game = null;
+    public bool TryTakeBack(int coins)
+    {
+        if (Coins < coins) return false;
+        Coins -= coins;
+        return true;
+    }
+
+    // As after closing and opening the app: the game gets what a file would keep.
+    public void Reopen()
+    {
+        var xml = new XmlSerializer(typeof(MergeState));
+        var file = new StringWriter();
+        xml.Serialize(file, State);
+        State = (MergeState)xml.Deserialize(new StringReader(file.ToString()))!;
+        foreach (var spot in State.Spots) spot.Piece ??= new Piece(); // as Unity's JSON does
+        _game = null;
+    }
 
     public void Wait(double seconds)
     {
@@ -54,7 +73,7 @@ class Shop : IPurse
         return this;
     }
 
-    public void Want(string kind, int level) => Game.Orders[0].Wants = [new() { Kind = kind, Level = level }];
+    public void Want(string kind, int level, int coins = 0) => (Game.Orders[0].Wants, Game.Orders[0].Coins) = ([new() { Kind = kind, Level = level }], coins);
 
     public IEnumerable<T> Events<T>() => Game.Events.OfType<T>();
     public string Look(int row, int col) => Game[new(row, col)] is { } p ? $"{p.Kind}{p.Level}" : "";

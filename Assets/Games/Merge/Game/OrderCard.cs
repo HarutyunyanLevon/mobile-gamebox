@@ -19,6 +19,7 @@ namespace Gamebox.Merge
         [SerializeField] float _pop = 0.35f, _beat = 0.05f, _beatTime = 0.5f;
 
         Order _shown;
+        int _shownTime = -1; // seconds
         Tween _beating;
 
         public bool IsReady { get; private set; }
@@ -28,7 +29,7 @@ namespace Gamebox.Merge
         public void Setup(Action tap) => _button.onClick.AddListener(() => tap());
         public Vector2 PlaceOf(int want) => _wants[Mathf.Min(want, _wants.Length - 1)].Middle;
 
-        public void Show(MergeGame game, Order order, Cell?[] found, MergeAsset asset)
+        public void Show(Order order, Cell?[] found, MergeAsset asset)
         {
             bool here = order.ComesAt == 0;
             _order.SetActive(here);
@@ -43,9 +44,9 @@ namespace Gamebox.Merge
                 {
                     if (i >= order.Wants.Count) { _wants[i].gameObject.SetActive(false); continue; }
                     var want = order.Wants[i];
-                    _wants[i].Show(asset.Look.SpriteOf(want.Kind, want.Level), found[i] != null, game.IsDaily(want.Kind, want.Level));
+                    _wants[i].Show(asset.Look.SpriteOf(want.Kind, want.Level), found[i] != null, want.Daily);
                 }
-                _coins.SetText("{0}", game.CoinsFor(order));
+                _coins.SetText("{0}", order.Coins);
                 _gift.SetActive(order.Gift != "");
                 if (order.Gift != "") _giftIcon.sprite = asset.Look.SpriteOf(order.Gift, 1);
                 if (_shown != null && _shown != order) Tween.Scale(_order.transform, 0.6f, 1, _pop, Ease.OutBack);
@@ -61,7 +62,7 @@ namespace Gamebox.Merge
             if (ready) _beating = Tween.Scale(transform, 1, 1 + _beat, _beatTime, Ease.InOutSine, -1, CycleMode.Yoyo, useUnscaledTime: true);
         }
 
-        public void Tick(TimeSpan comesIn) { if (_pause.activeSelf) LivesLabel.SetTime(_time, comesIn); }
+        public void Tick(TimeSpan comesIn) { if (_pause.activeSelf) LivesLabel.SetTime(_time, comesIn, ref _shownTime); }
 
         // The things that are still missing nod.
         public void Refuse(Cell?[] found)

@@ -3,7 +3,7 @@ namespace Gamebox.Merge.Rules;
 // Plays by simple rules, like a player who looks at the orders. For the balance test and autoplay.
 public class Robot
 {
-    const int Crowded = 8; // free cells: below it pairs merge even if no order needs them
+    const int Crowded = 8; // free cells: from here down pairs merge even if no order needs them
     const int Room = 2; // free cells a generator leaves
 
     readonly MergeGame _game;
@@ -18,7 +18,7 @@ public class Robot
             if (_game.CanServe(i)) return _game.Serve(i);
         if (_game.NextPart is { } part && _game.Coins >= part.Price) return _game.Restore();
         if (_game.Gifts.Count > 0 && _game.FreeCells > 0) return _game.PlaceGift();
-        return MergePair(needed: Wants.Any()) || (_game.FreeCells < Crowded && MergePair(needed: false)) || Tap() || (_game.FreeCells <= Room && (MergePair(needed: false) || SellOne()));
+        return MergePair(needed: Wants.Any()) || (_game.FreeCells <= Crowded && MergePair(needed: false)) || Tap() || (_game.FreeCells <= Room && (MergePair(needed: false) || SellOne()));
     }
 
     IEnumerable<Want> Wants => _game.Orders.Where(o => o.ComesAt == 0).SelectMany(o => o.Wants);

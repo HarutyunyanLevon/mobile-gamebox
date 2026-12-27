@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "all": "node draw.js flowers.js items.js board.js && node boardpic.js out/board.png && node shop.js && python sounds.py out/sounds"
   },
   "keywords": [],
   "type": "commonjs",

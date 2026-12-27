@@ -29,6 +29,7 @@ public class Want
 {
     public string Kind = "";
     public int Level = 1;
+    public bool Daily; // the flower of the day when the order came: pays double
 }
 
 [Serializable]
@@ -37,6 +38,7 @@ public class Order
     public string Customer = "";
     public List<Want> Wants = [];
     public string Gift = ""; // a generator, may be empty
+    public int Coins; // what it pays, fixed when it comes
     public long ComesAt; // UTC ticks, 0 = it is here
 }
 

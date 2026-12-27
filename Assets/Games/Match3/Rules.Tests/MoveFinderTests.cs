@@ -51,4 +51,14 @@ public class MoveFinderTests
         Assert.Null(Matcher.FindMove(board));
         Assert.NotNull(Matcher.FindMove(With(board, TestBoards.Ice, 0, 0)));
     }
+
+    [Test]
+    public void AMoveIsOneOnlyWhileItMatches()
+    {
+        var b = TestBoards.Full("RRG", "BBR");
+        Assert.True(Matcher.IsMove(b, new(0, 2), new(1, 2)));
+        b[1, 2]!.Color = PieceColor.Purple;
+        Assert.False(Matcher.IsMove(b, new(0, 2), new(1, 2)));
+        Assert.False(Matcher.IsMove(b, new(0, 7), new(0, 8)));
+    }
 }

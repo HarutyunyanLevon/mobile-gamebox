@@ -14,5 +14,6 @@ namespace Gamebox.Merge
         public int Coins => _inventory.Count(_coins);
         public void Add(int coins) => _inventory.Add(_coins, coins);
         public bool TrySpend(int coins) => _inventory.TrySpend(_coins, coins);
+        public bool TryTakeBack(int coins) => _inventory.TryTakeBack(_coins, coins);
     }
 }

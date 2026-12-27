@@ -229,7 +229,7 @@ public class BlockerTests
         Put(b, TestBoards.Ice, 5, 5).State = PieceState.Dying;
         Put(b, TestBoards.Jelly, 4, 4).State = PieceState.Dying;
         var s = TestBoards.Sim(b);
-        s.Reshuffle();
+        s.TryReshuffle();
         Assert.Equal(2, Run(s, Cfg.DeathTime - Dt).Concat(Run(s, 2 * Dt)).OfType<Destroyed>().Count());
         Assert.True(s.Reshuffling); // waited for them
         Assert.Null(b[new Cell(5, 5), Layer.Cover]);

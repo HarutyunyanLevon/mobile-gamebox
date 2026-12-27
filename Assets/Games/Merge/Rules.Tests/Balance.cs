@@ -26,6 +26,7 @@ class Balance : IPurse
 
     public void Add(int coins) => Coins += coins;
     public bool TrySpend(int coins) { if (Coins < coins) return false; Coins -= coins; return true; }
+    public bool TryTakeBack(int coins) => TrySpend(coins);
 
     public void Play(int days)
     {

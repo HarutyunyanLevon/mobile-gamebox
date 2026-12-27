@@ -129,7 +129,6 @@ namespace Gamebox.Merge
                 _shop.Show(_game); // it repairs too
             }
             if (_sides == null || !_sides.IsOpen || !_sides.Fits) { _picked = null; return; }
-            if (Keyboard.current is { escapeKey: { wasPressedThisFrame: true } }) _picked = null;
             if (Mouse.current is not { } mouse) return;
             Cell? at = EventSystem.current.IsPointerOverGameObject() ? null : _board.CellAt(_camera.ScreenToWorldPoint(mouse.position.ReadValue()));
             if (at is { } copied && mouse.rightButton.wasPressedThisFrame) Copy(copied);
@@ -138,6 +137,12 @@ namespace Gamebox.Merge
             if (at is not { } cell) return;
             if (_game.WeedsAt(cell) == 0) _board.Ghost = (kind, level, cell);
             if (mouse.leftButton.wasPressedThisFrame) Place(cell);
+        }
+
+        partial void CheatsBack(ref bool taken)
+        {
+            taken = _picked != null;
+            _picked = null;
         }
 
         void Copy(Cell cell)
@@ -188,6 +193,7 @@ namespace Gamebox.Merge
                 if (!File.Exists(BoardFile)) { _log.Warning("No board is saved yet"); return; }
                 JsonUtility.FromJsonOverwrite(File.ReadAllText(BoardFile), _state);
                 Begin();
+                _save.Changed();
             }
             catch (Exception e) when (e is IOException or ArgumentException) { _log.Error($"The saved board cannot be loaded: {e.Message}"); }
         }

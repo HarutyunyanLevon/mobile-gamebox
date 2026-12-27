@@ -27,7 +27,8 @@ namespace Gamebox.Match3
         readonly List<Swell> _swells = new();
         readonly List<Drop> _drops = new();
         readonly Dictionary<Piece, Ooze> _oozes = new(); // by the new slime
-        readonly List<TextMeshPro> _labels = new();
+        readonly List<(TextMeshPro Text, int Points)> _labels = new(); // and the number each shows
+        readonly Color[] _mix2 = new Color[2], _mix3 = new Color[3], _mix4 = new Color[4]; // kept, so that a burst makes no garbage
         FloatingPoints _points;
         Squish _squish;
         GameConfig _cfg;
@@ -68,8 +69,8 @@ namespace Gamebox.Match3
             StepEffects(dt);
             if (_sim.Events.Count > 0) _points.Read(_sim.Events);
             foreach (var e in _sim.Events) Read(e);
-            foreach (var f in _sim.Flyers)
-                if (Random.value < _look.DustRate * dt) Burst(ToUnity(f.Pos), 1, _look.DustSpeed, _look.ColorOf(f.Color), Color.white, _look.Core);
+            for (int i = 0; i < _sim.Flyers.Count; i++) // a foreach over the interface makes garbage
+                if (Random.value < _look.DustRate * dt) Burst(ToUnity(_sim.Flyers[i].Pos), 1, _look.DustSpeed, Mix(_look.ColorOf(_sim.Flyers[i].Color), Color.white, _look.Core));
         }
 
         void Read(SimEvent e)
@@ -135,9 +136,9 @@ namespace Gamebox.Match3
                 var head = b.From + b.Dir * b.Length;
                 if (OnBoard(head))
                 {
-                    if (Random.value < _look.SparkRate * dt) Burst(head, 1, _look.SparkSpeed, b.Color, Color.Lerp(b.Color, Color.white, 0.6f));
+                    if (Random.value < _look.SparkRate * dt) Burst(head, 1, _look.SparkSpeed, Mix(b.Color, Color.Lerp(b.Color, Color.white, 0.6f)));
                 }
-                else if (inside) Burst(head, _look.BurstCount, _look.BurstSpeed / 2, b.Color, Color.white);
+                else if (inside) Burst(head, _look.BurstCount, _look.BurstSpeed / 2, Mix(b.Color, Color.white));
                 else if (!OnBoard(b.From + b.Dir * (b.Length - _look.TrailLength))) _beams.RemoveAt(i);
             }
         }
@@ -166,7 +167,7 @@ namespace Gamebox.Match3
         void Pop(Vector2 at, int grains, Color color)
         {
             Glow(_under, at, color.Faded(_look.MatchFlashAlpha), _look.MatchFlashSize / 2, _look.MatchFlashSize, _look.MatchFlashTime);
-            Burst(at, grains, _look.BurstSpeed, color, color, Color.Lerp(color, Color.white, 0.45f), Color.white);
+            Burst(at, grains, _look.BurstSpeed, Mix(color, color, Color.Lerp(color, Color.white, 0.45f), Color.white));
         }
 
         void Shoot(Vector2 at, Vector2 dir, Color color)
@@ -192,7 +193,7 @@ namespace Gamebox.Match3
             Glow(_over, at, _look.BlastGlow, _look.BlastFlashSize / 2, _look.BlastFlashSize, _look.BlastFlashTime);
             Glow(_over, at, _look.Core, _look.BlastCoreSize, _look.BlastCoreSize / 2, _look.BlastCoreTime);
             Ring(at, 1, 2 * _cfg.BombRadius + 1);
-            Burst(at, _look.BlastCount, _look.BlastSpeed, _look.Ember, _look.Core, _look.BlastGlow);
+            Burst(at, _look.BlastCount, _look.BlastSpeed, Mix(_look.Ember, _look.Core, _look.BlastGlow));
         }
 
         void Splash(Painted p)
@@ -200,8 +201,8 @@ namespace Gamebox.Match3
             var (at, color) = (Middle(p.Cell), _look.ColorOf(p.Color));
             Glow(_under, at, color, _look.SplashSize / 3, _look.SplashSize, _look.SplashTime, light: false);
             Glow(_over, at, color, _look.SplashSize / 3, _look.SplashSize, _look.SplashTime);
-            Burst(at, _look.BlastCount, _look.BlastSpeed, color, color, Color.Lerp(color, Color.white, 0.4f));
-            foreach (var cell in p.Cells) Burst(Middle(cell), _look.ChipCount, _look.BurstSpeed / 2, color);
+            Burst(at, _look.BlastCount, _look.BlastSpeed, Mix(color, color, Color.Lerp(color, Color.white, 0.4f)));
+            foreach (var cell in p.Cells) Burst(Middle(cell), _look.ChipCount, _look.BurstSpeed / 2, Mix(color, color));
         }
 
         // A golden flash, a ring that grows to twice the size, and sugar of all colours.
@@ -213,7 +214,12 @@ namespace Gamebox.Match3
         }
 
         // Each grain gets a random one of the colours.
-        void Burst(Vector2 at, int count, float speed, params Color[] colors) => _grains.Burst(_painter.Place(at), count, speed, _look.Grain, colors);
+        void Burst(Vector2 at, int count, float speed, Color[] colors) => _grains.Burst(_painter.Place(at), count, speed, _look.Grain, colors);
+
+        // Good until the next one of as many colours.
+        Color[] Mix(Color a, Color b) { (_mix2[0], _mix2[1]) = (a, b); return _mix2; }
+        Color[] Mix(Color a, Color b, Color c) { (_mix3[0], _mix3[1], _mix3[2]) = (a, b, c); return _mix3; }
+        Color[] Mix(Color a, Color b, Color c, Color d) { (_mix4[0], _mix4[1], _mix4[2], _mix4[3]) = (a, b, c, d); return _mix4; }
 
         // The damaged piece may be falling, with its cell further down: the nearest of its type.
         Piece Nearest(Damaged d)
@@ -270,9 +276,9 @@ namespace Gamebox.Match3
             foreach (var b in _beams) DrawBeam(b.From + b.Dir * Mathf.Max(0, b.Length - _look.TrailLength), b.From + b.Dir * b.Length, b.Color);
             foreach (var b in _bolts) // the head gets there in the first half of the time, the tail in the second
                 DrawBeam(Vector2.Lerp(b.From, b.To, 2 * b.Age / _look.ZapTime - 1), Vector2.Lerp(b.From, b.To, 2 * b.Age / _look.ZapTime), b.Color);
-            foreach (var f in _sim.Flyers) DrawFlyer(f);
+            for (int i = 0; i < _sim.Flyers.Count; i++) DrawFlyer(_sim.Flyers[i]);
 
-            foreach (var cell in Framed) _painter.Draw(_look.Selection, Middle(cell), Vector2.one * (1 + 2 * _look.SelectionMargin), Color.white);
+            for (int i = 0; i < Framed.Count; i++) _painter.Draw(_look.Selection, Middle(Framed[i]), Vector2.one * (1 + 2 * _look.SelectionMargin), Color.white);
             if (Ghost is var (type, color, over)) DrawSprite(_look.SpriteOf(type, color), Middle(over, type), new Vector2(type.Width, type.Height) * _look.PieceSize, Color.white.Faded(0.6f));
 
             _painter.Clipped = false; // bursts, flashes and points may fly over the rim
@@ -389,8 +395,8 @@ namespace Gamebox.Match3
         {
             for (int i = 0; i < Mathf.Max(_labels.Count, _points.Labels.Count); i++)
             {
-                if (i == _labels.Count) _labels.Add(Instantiate(_pointsLabel, _painter.transform));
-                var text = _labels[i];
+                if (i == _labels.Count) _labels.Add((Instantiate(_pointsLabel, _painter.transform), -1));
+                var (text, points) = _labels[i];
                 bool shown = i < _points.Labels.Count;
                 if (text.gameObject.activeSelf != shown) text.gameObject.SetActive(shown);
                 if (!shown) continue;
@@ -398,7 +404,11 @@ namespace Gamebox.Match3
                 float t = l.Quiet / _look.PointsLife;
                 text.transform.localPosition = _painter.Place(l.At - new Vector2(0, _look.PointsRise * t * (2 - t)));
                 text.transform.localScale = Vector3.one * _look.Bounce(l.Age, -_look.PointsBounce);
-                text.SetText("{0}", l.Points);
+                if (points != l.Points)
+                {
+                    text.SetText("{0}", l.Points);
+                    _labels[i] = (text, l.Points);
+                }
                 text.color = l.Color.Faded(1 - t * t * t);
             }
         }

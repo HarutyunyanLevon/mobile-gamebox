@@ -26,6 +26,7 @@ namespace Gamebox.Core
 
         string Backup => _path + ".bak";
         public bool IsDirty { get; private set; }
+        public bool IsUrgent { get; private set; }
 
         // The system's own object: it changes the fields and calls Changed.
         public T Part<T>(string key) where T : class, new()
@@ -38,6 +39,9 @@ namespace Gamebox.Core
         }
 
         public void Changed() => IsDirty = true;
+
+        // For what a crash must not lose, such as coins: written within a second or so.
+        public void ChangedUrgently() => IsDirty = IsUrgent = true;
 
         public void Write()
         {
@@ -53,7 +57,7 @@ namespace Gamebox.Core
             File.WriteAllText(fresh, JsonUtility.ToJson(_content));
             if (File.Exists(_path)) File.Replace(fresh, _path, Backup);
             else File.Move(fresh, _path);
-            IsDirty = false;
+            IsDirty = IsUrgent = false;
         }
 
         // Nothing is written until the next change. The systems keep their old objects, so restart the app after this.
@@ -63,7 +67,7 @@ namespace Gamebox.Core
             File.Delete(Backup);
             _live.Clear();
             _content = new Content();
-            IsDirty = false;
+            IsDirty = IsUrgent = false;
         }
 
         static Content Read(string path)

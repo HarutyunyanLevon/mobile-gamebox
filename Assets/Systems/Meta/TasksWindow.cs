@@ -32,8 +32,7 @@ namespace Gamebox.Meta
 
         void Claim(TaskBook book, TaskAsset task)
         {
-            if (!book.TryClaim(task)) return;
-            _rewards.Give(task.Reward);
+            if (book.TryClaim(task)) _rewards.Give(task.Reward); // else a new day has begun
             Refresh(book);
         }
 

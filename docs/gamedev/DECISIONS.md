@@ -58,3 +58,16 @@ Claude chose UI Toolkit for the panels only: scrolling, a text field and styles 
 | Time comes from the shared clock, and a clock set back never makes a wait longer | Rests and energy also run while the app is closed |
 | `Systems/UI` has the board painter, flashes, flights and the scene scope; `Core/Plain` has the log, cells and the refill timer | Both games use them |
 | Match-3 got from this work: collected pieces fly to their goal, a shared log console, errors of background tasks are shown on the hub too | Checked as Levon asked |
+
+## 2026-12-27: made after the team's review (Claude, easy to change)
+
+| Decision | Why |
+|---|---|
+| Closing the app in a level costs the life | Otherwise closing it is better than leaving |
+| Levels without goals open with 0 lives, and pay coins only for a new best score | Always something to play, but no endless coins |
+| The clock stands still until the first swap of the tutorial | Reading should not cost time |
+| Boosters are spent when they work, not when they are tapped | Nothing is lost for nothing |
+| An order keeps the price it came with | The promise on the card holds |
+| Quests of yesterday are paid at the day change | A finished quest is never lost |
+| Saves wait 10 s, important ones 1 s | Fewer writes, nothing important lost |
+| Pink is the safe or main button, purple the other | "Stay" is easier to hit than "Leave" |

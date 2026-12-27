@@ -10,6 +10,7 @@ namespace Gamebox.Match3
     public class Hud : MonoBehaviour
     {
         [SerializeField] TMP_Text _score, _limitName, _limit, _combo;
+        [SerializeField] RectTransform _top; // all that is above the board, with its pivot at the bottom
         [SerializeField] RectTransform _fill;
         [SerializeField] GameObject _calm, _hurry; // the bar's two colours
         [SerializeField] GoalView _goal; // copied for each goal
@@ -23,6 +24,7 @@ namespace Gamebox.Match3
         GameSession _session;
         float _bar, _shownScore, _comboAge, _comboQuiet, _moveAge;
         int _chain, _moves;
+        int _scoreText = -1, _limitText = -1, _comboText = -1; // the numbers the texts show
 
         public void Show(GameSession session, Match3Asset game)
         {
@@ -33,7 +35,7 @@ namespace Gamebox.Match3
             foreach (var (type, _) in session.GoalsLeft)
             {
                 var view = Instantiate(_goal, _goal.transform.parent);
-                view.Setup(game.Look, type, session.Sim.Types["gem"]);
+                view.Setup(game.Look, type);
                 _goals.Add(view);
             }
             Refresh(0);
@@ -42,9 +44,8 @@ namespace Gamebox.Match3
         // On the screen, or null if this piece counts for no open goal.
         public Vector2? GoalPlace(PieceType type)
         {
-            int i = 0;
-            foreach (var (goal, _) in _session.GoalsLeft)
-                if (_goals[i++] is { IsOpen: true } view && goal.Id == type.Id) return view.Middle;
+            for (int i = 0; i < _goals.Count; i++)
+                if (_goals[i].IsOpen && _session.Level.Goals[i].Type.Id == type.Id) return _goals[i].Middle;
             return null;
         }
 
@@ -61,17 +62,18 @@ namespace Gamebox.Match3
         // Once per frame.
         public void Refresh(float dt)
         {
+            Fit();
             bool timed = _session.Limit == Limit.Time;
             _limitName.text = timed ? "TIME" : "MOVES";
             float left = timed ? _session.TimeLeft : _session.MovesLeft;
             (_moves, _moveAge) = (_session.MovesLeft, _moves == _session.MovesLeft ? _moveAge + dt : 0);
 
             _shownScore = Mathf.MoveTowards(_shownScore, _session.Score, Mathf.Max(_slowestCount, (_session.Score - _shownScore) * _countSpeed) * dt);
-            _score.SetText("{0}", Mathf.Ceil(_shownScore));
+            Write(_score, "{0}", Mathf.CeilToInt(_shownScore), ref _scoreText);
 
             bool hurry = left <= (timed ? _game.HurrySeconds : _game.HurryMoves);
             float beat = !hurry ? 0 : timed ? left % 1 : Mathf.Max(0, 1 - 2 * _moveAge); // jumps to 1 when the number changes
-            _limit.SetText("{0}", Mathf.Ceil(left));
+            Write(_limit, "{0}", Mathf.CeilToInt(left), ref _limitText);
             _limit.color = hurry ? _game.HurryText : Color.white;
             _limit.transform.localScale = Vector3.one * (1 + _beat * beat * beat);
             _bar += (Mathf.Clamp01(left / (timed ? _session.Time : _session.Moves)) - _bar) * Mathf.Min(1, dt * _barSpeed); // a move takes a whole bite off the bar
@@ -79,17 +81,33 @@ namespace Gamebox.Match3
             _calm.SetActive(!hurry);
             _hurry.SetActive(hurry);
 
-            int i = 0;
-            foreach (var (_, wanted) in _session.GoalsLeft) _goals[i++].Show(wanted);
+            for (int i = 0; i < _goals.Count; i++) _goals[i].Show(_session.LeftOf(i));
 
             _reshuffling.SetActive(_session.Sim.Reshuffling && !_session.IsOver);
             _combo.enabled = _chain > 1;
             if (_chain <= 1) return;
             float heat = Mathf.Clamp01((_chain - 2f) / Mathf.Max(1, _game.Config.Config.MaxMultiplier - 2));
-            _combo.SetText("x{0}", _chain);
+            Write(_combo, "x{0}", _chain, ref _comboText);
             _combo.color = _game.Combo.Evaluate(heat);
             _combo.alpha = 1 - _comboQuiet / _comboFade;
             _combo.transform.localScale = Vector3.one * (Mathf.Lerp(_comboSmall, 1, heat) * _game.Look.Bounce(_comboAge, _comboBounce));
+        }
+
+        // Shrinks towards the board where a camera hole leaves too little room. A SafeArea would move it onto the board.
+        void Fit()
+        {
+            var screen = ((RectTransform)transform).rect;
+            float room = screen.yMin + screen.height * Screen.safeArea.yMax / Screen.height - _top.localPosition.y;
+            float scale = Mathf.Min(1, room / _top.rect.height);
+            if (_top.localScale.x != scale) _top.localScale = Vector3.one * scale;
+        }
+
+        // SetText builds the text anew even if it is the same.
+        static void Write(TMP_Text text, string format, int number, ref int shown)
+        {
+            if (number == shown) return;
+            shown = number;
+            text.SetText(format, number);
         }
     }
 }

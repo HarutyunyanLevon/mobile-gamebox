@@ -16,9 +16,9 @@ namespace Gamebox.Match3
         public bool Next { get; private set; }
         public bool Again { get; private set; }
 
-        public void Setup(bool won, int score, bool isBest, bool hasNext)
+        public void Setup(string title, bool won, int score, bool isBest, bool hasNext)
         {
-            _title.text = won ? "Level complete" : "Time is up";
+            _title.text = title;
             _best.gameObject.SetActive(isBest);
             _next.gameObject.SetActive(hasNext);
             _next.onClick.AddListener(() => { Next = true; Close(); });

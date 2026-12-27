@@ -75,7 +75,7 @@ public class GameSessionTests
     {
         var s = new GameSession(new GameConfig(), new Random(1), TestBoards.Types, TestBoards.Plain);
         s.Tick(0.25f);
-        s.Reshuffle();
+        s.TryReshuffle();
         s.Tick(0.25f); // starts it
         Assert.True(s.Sim.Reshuffling);
         while (s.Sim.Reshuffling)
@@ -92,7 +92,7 @@ public class GameSessionTests
     public void EndWorksDuringAReshuffleAndNoneStartsWhenOver()
     {
         var s = new GameSession(new GameConfig(), new Random(1), TestBoards.Types, TestBoards.Plain);
-        s.Reshuffle();
+        s.TryReshuffle();
         s.Tick(0.01f);
         Assert.True(s.Sim.Reshuffling);
         s.End();
@@ -100,7 +100,7 @@ public class GameSessionTests
 
         s = new GameSession(new GameConfig(), new Random(1), TestBoards.Types, TestBoards.Plain);
         s.End();
-        s.Reshuffle();
+        s.TryReshuffle();
         s.Tick(0.01f);
         s.Sim.Tick(0.01f); // not even a pending request
         Assert.False(s.Sim.Reshuffling);
@@ -163,5 +163,16 @@ public class GameSessionTests
             steps += s.Steps(frame);
             Assert.InRange(time * 240 - steps, -0.001, 1.001);
         }
+    }
+
+    [Test]
+    public void AStoppedClockGoesOnLater()
+    {
+        var s = new GameSession(new GameConfig(), new Random(1), TestBoards.Types, TestBoards.Plain) { ClockStopped = true };
+        s.Tick(0.25f);
+        Assert.Equal(60f, s.TimeLeft);
+        s.ClockStopped = false;
+        s.Tick(0.25f);
+        Assert.Equal(59.75f, s.TimeLeft);
     }
 }

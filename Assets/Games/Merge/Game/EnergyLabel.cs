@@ -9,11 +9,20 @@ namespace Gamebox.Merge
     {
         [SerializeField] TMP_Text _count, _next;
 
+        const int Full = -1;
+
+        int _shownCount = -1, _shownNext = -2; // nothing yet
+
         public void Refresh(Refill energy)
         {
-            _count.SetText("{0}", energy.Count);
-            if (energy.IsFull) _next.SetText("Full");
-            else LivesLabel.SetTime(_next, energy.Next);
+            int count = energy.Count;
+            if (count != _shownCount) _count.SetText("{0}", _shownCount = count);
+            if (!energy.IsFull) LivesLabel.SetTime(_next, energy.Next, ref _shownNext);
+            else if (_shownNext != Full)
+            {
+                _shownNext = Full;
+                _next.SetText("Full");
+            }
         }
     }
 }

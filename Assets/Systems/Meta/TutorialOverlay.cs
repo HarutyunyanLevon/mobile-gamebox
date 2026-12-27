@@ -18,13 +18,14 @@ namespace Gamebox.Meta
 
         void Awake() => (_box, _boxHome) = (_text.transform.parent, _text.transform.parent.localPosition);
 
-        // All places are in screen pixels. textAt = where the text does not hide what it is about.
+        // Without a text there is only the hand. All places are in screen pixels. textAt = where the text does not hide what it is about.
         public void Show(string text, Vector2 from, Vector2 to, Vector2? textAt = null)
         {
             Stop();
             if (textAt is { } at) _box.position = at;
             else _box.localPosition = _boxHome;
             _text.text = text;
+            _box.gameObject.SetActive(!string.IsNullOrEmpty(text));
             Tween.Alpha(_group, 1, _fade, useUnscaledTime: true);
             _hand.position = from;
             _loop = Sequence.Create(-1, useUnscaledTime: true)

@@ -37,10 +37,17 @@ namespace Gamebox.Economy
 
         public bool TrySpend(ItemAsset item, int count = 1)
         {
+            if (!TryTakeBack(item, count)) return false;
+            if (item.Is(_config.Coins)) _signals.Send(SignalKind.CoinsSpent, amount: count);
+            return true;
+        }
+
+        // For undoing an Add: does not count as spending.
+        public bool TryTakeBack(ItemAsset item, int count)
+        {
             if (count < 0) throw new ArgumentOutOfRangeException(nameof(count));
             if (Count(item) < count) return false;
             Change(item, -count);
-            if (item.Is(_config.Coins)) _signals.Send(SignalKind.CoinsSpent, amount: count);
             return true;
         }
 
@@ -56,7 +63,7 @@ namespace Gamebox.Economy
             var entry = _data.Items.Find(e => e.Id == item.Id);
             if (entry == null) _data.Items.Add(entry = new Entry { Id = item.Id });
             entry.Count = (int)Math.Min(int.MaxValue, (long)entry.Count + by);
-            _save.Changed();
+            _save.ChangedUrgently();
             Changed?.Invoke(item);
         }
     }

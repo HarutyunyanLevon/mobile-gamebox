@@ -20,9 +20,9 @@ public class ContentTests
         Assert.That(Asset.PartTalks, Has.Length.EqualTo(Cfg.Parts.Length).And.All.Not.Null);
     }
 
-    // The robot visits three times a day.
+    // The robot visits three times a day. A person takes up to four times as long.
     [Test]
-    public void TheShopIsRepairedInAboutAWeek()
+    public void TheShopIsRepairedInAFewDays()
     {
         const int days = 10, startCoins = 200;
         var runs = Enumerable.Range(1, 20).AsParallel().Select(seed =>
@@ -32,8 +32,22 @@ public class ContentTests
             return run;
         }).ToArray();
         var done = runs.Where(r => r.PartHours.Count == Cfg.Parts.Length).Select(r => r.PartHours[^1] / 24).OrderBy(d => d).ToArray();
-        Assert.That(done.Length, Is.GreaterThanOrEqualTo(17), "shops that are whole after ten days");
-        Assert.That(done[done.Length / 2], Is.InRange(3.5, 8), "days to the last part");
+        Assert.That(done.Length, Is.EqualTo(runs.Length), "shops that are whole after ten days");
+        Assert.That(done[done.Length / 2], Is.InRange(2, 8), "days to the last part");
         Assert.That(runs.Max(r => r.PartMinutes[0]), Is.LessThan(5), "minutes of play to the first part");
+    }
+
+    [Test]
+    public void ALazyPlayerHardlyWaitsInTheFirstTenMinutes()
+    {
+        const int minutes = 10, startCoins = 200;
+        var waits = Enumerable.Range(1, 200).AsParallel().Select(seed =>
+        {
+            var player = new LazyPlayer(Cfg, seed, startCoins);
+            player.Play(minutes);
+            return player.Waited;
+        }).ToArray();
+        Assert.That(waits.Average(), Is.LessThan(0.5), "minutes of waiting");
+        Assert.That(waits.Count(w => w >= 1), Is.LessThan(waits.Length * 0.15), "shops with a minute of waiting");
     }
 }

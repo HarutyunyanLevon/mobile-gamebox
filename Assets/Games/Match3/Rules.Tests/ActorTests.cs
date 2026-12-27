@@ -299,7 +299,7 @@ public class ActorTests
         Put(b, Chameleon, 2, 2, PieceColor.Red);
         var s = Session(b);
         Run(s, 2.5f);
-        s.Reshuffle();
+        s.TryReshuffle();
         s.Tick(Dt);
         Assert.True(s.Sim.Reshuffling);
         float left = s.Sim.UntilTurn(Slime);

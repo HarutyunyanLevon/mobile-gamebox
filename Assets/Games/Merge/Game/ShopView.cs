@@ -23,13 +23,14 @@ namespace Gamebox.Merge
         [SerializeField] Image _flash;
         [SerializeField] Transform _hintPlace;
         [SerializeField] float _fade = 0.25f, _pop = 0.5f, _from = 0.7f, _flashTime = 0.6f;
+        [SerializeField] Vector2 _handAt = new(150, -48); // on the repair button, from its middle: beside the price
 
         MergeGame _game;
         MergeAsset _asset;
 
         public bool IsOpen { get; private set; }
         public Vector2 HintPlace => _hintPlace.position;
-        public Vector2 RestoreButton => _restore.transform.position;
+        public Vector2 RestoreButton => _restore.transform.parent.TransformPoint(_restore.transform.localPosition + (Vector3)_handAt); // stays while the button is pressed in
 
         public void Setup(MergeAsset asset, Action restore, Action close)
         {

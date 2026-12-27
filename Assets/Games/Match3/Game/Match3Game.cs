@@ -43,6 +43,7 @@ namespace Gamebox.Match3
         float _selectedFor;
         int _second; // shown on the clock
         bool _paused, _teaching;
+        (Cell A, Cell B) _lesson; // the swap the tutorial shows
         (Cell A, Cell B)? _hint; // a possible swap that is shown
         float _idleFor; // seconds of game time since the board came to rest or was touched
 
@@ -52,6 +53,7 @@ namespace Gamebox.Match3
         partial void CheatsStarted(int seed);
         partial void CheatsFrame(ref bool taken); // taken = the pointer is not for playing
         partial void CheatsTicked();
+        partial void CheatsBack(ref bool taken); // taken = the back button was for them
 
         Windows _windows;
         Scenes _scenes;
@@ -88,7 +90,9 @@ namespace Gamebox.Match3
             _extra.Setup(_game.Extra, inventory, () => UseBooster(_extra, _game.Extra));
             _home.onClick.AddListener(() => { _windows.Click(); Background.Run(scenes.OpenHub()); });
             _leave.onClick.AddListener(() => { _windows.Click(); Background.Run(AskToLeave()); });
+            windows.BackPressed += GoBack;
             AddCheats();
+            TakeLife(); // the app was closed in a level
             ShowLevels();
             Background.Run(story.PlayOnce(_game.Intro));
         }
@@ -112,7 +116,7 @@ namespace Gamebox.Match3
                 var start = await _windows.Show<LevelStartWindow>(w => w.Setup(_game, _progress, _levels[level], _progress.Best(_game.Levels[level])));
                 if (this == null) return;
                 if (!start.Play) { ShowLevels(); return; }
-                if (_lives.Count == 0)
+                if (Costs(level) && _lives.Count == 0)
                 {
                     await _windows.Show<NoLivesWindow>();
                     if (this == null) return;
@@ -135,8 +139,9 @@ namespace Gamebox.Match3
         void Begin(int level, GameSession session, int seed)
         {
             (_level, _session) = (level, session);
-            (_selected, _pressed, _second, _paused, _idleFor) = (null, null, 0, false, 0);
-            _hammer.Armed = false;
+            (_selected, _pressed, _second, _paused, _teaching, _idleFor) = (null, null, 0, false, false, 0);
+            _hammer.Armed = _shuffle.Armed = false;
+            _progress.Playing = Costs(level);
             _levelsView.SetActive(false);
             _playView.SetActive(true);
             _board.gameObject.SetActive(true);
@@ -147,11 +152,13 @@ namespace Gamebox.Match3
             if (_story.IsNew(SwapTutorial)) Teach();
         }
 
+        bool Costs(int level) => _levels[level].Goals.Count > 0; // a life, if it is not won
+
         // The hand shows a possible swap until the player makes one.
         void Teach()
         {
             if (Matcher.FindMove(_session.Sim.Board) is not var (a, b)) return;
-            _teaching = true;
+            (_teaching, _lesson) = (true, (a, b));
             _tutorial.Show(_game.SwapHint, _camera.WorldToScreenPoint(_board.WorldOf(a)), _camera.WorldToScreenPoint(_board.WorldOf(b)));
         }
 
@@ -169,8 +176,7 @@ namespace Gamebox.Match3
                 if (!lost) return await Finish(won);
 
                 string extra = _session.Limit == Limit.Time ? $"+{_game.ExtraSeconds} seconds" : $"+{_game.ExtraMoves} moves";
-                string title = _session.Sim.IsStuck ? "No moves left" : _session.Limit == Limit.Time ? "Time is up" : "Out of moves";
-                var fail = await _windows.Show<LevelFailWindow>(w => w.Setup(title, _session.Score, _session.CanExtend, extra, _game.Extra, _inventory));
+                var fail = await _windows.Show<LevelFailWindow>(w => w.Setup(WhyOver, _session.Score, _session.CanExtend, extra, _game.Extra, _inventory));
                 if (this == null) return null;
                 if (fail.Continue)
                 {
@@ -183,9 +189,19 @@ namespace Gamebox.Match3
             }
         }
 
+        string WhyOver => _session.Sim.IsStuck ? "No moves left" : _session.Limit == Limit.Time ? "Time is up" : "Out of moves";
+
+        // Once for each level with goals that was begun and not won.
+        void TakeLife()
+        {
+            if (!_progress.Playing) return;
+            _progress.Playing = false;
+            _lives.TrySpend();
+        }
+
         void Lose()
         {
-            _lives.TrySpend();
+            TakeLife();
             _progress.Record(_game.Levels[_level], _session.Score, false);
             _signals.Send(SignalKind.LevelLost, Id);
         }
@@ -194,23 +210,29 @@ namespace Gamebox.Match3
         async Task<bool?> Finish(bool won)
         {
             var level = _game.Levels[_level];
+            _progress.Playing = false;
             bool first = won && !_progress.IsWon(level), best = _progress.Record(level, _session.Score, won);
-            var reward = first ? _game.FirstWin : _game.Win;
             if (won) _signals.Send(SignalKind.LevelWon, Id);
             _signals.Send(SignalKind.ScoreGained, Id, _session.Score);
-            var given = _rewards.GiveAndShow(first ? "First win!" : "Reward", reward);
-            await given;
+            if (won || best) await _rewards.GiveAndShow(first ? "First win!" : "Reward", first ? _game.FirstWin : _game.Win);
             if (this == null) return null;
-            var end = await _windows.Show<LevelEndWindow>(w => w.Setup(won, _session.Score, best, _level + 1 < _levels.Length));
+            var end = await _windows.Show<LevelEndWindow>(w => w.Setup(won ? "Level complete" : WhyOver, won, _session.Score, best, _level + 1 < _levels.Length));
             return end.Next ? true : end.Again ? false : null;
+        }
+
+        void GoBack()
+        {
+            bool taken = false;
+            CheatsBack(ref taken);
+            if (!taken) Background.Run(_session == null ? _scenes.OpenHub() : AskToLeave());
         }
 
         async Task AskToLeave()
         {
             if (_session is not { IsOver: false } || _windows.AnyOpen) return;
             _paused = true;
-            bool costs = _levels[_level].Goals.Count > 0;
-            var ask = await _windows.Show<MessageWindow>(w => w.Setup("Leave the level?", costs ? "You lose a life." : "Your score will not count.", "Leave", "Stay"));
+            bool costs = Costs(_level);
+            var ask = await _windows.Show<MessageWindow>(w => w.Setup("Leave the level?", costs ? "You lose a life." : "Your score will not count.", "Leave", "Stay", mainIsNo: true));
             _paused = false;
             if (this == null || !ask.Confirmed || _session is not { IsOver: false }) return;
             if (costs) Lose();
@@ -223,12 +245,8 @@ namespace Gamebox.Match3
             _windows.Click();
             if (_inventory.Count(item) == 0) { Background.Run(BuyBoosters()); return; }
             if (button == _hammer) { _hammer.Armed = !_hammer.Armed; _selected = null; return; } // spent once it hits
-            if (button == _shuffle)
-            {
-                if (_session.Sim.Reshuffling) return;
-                _session.Reshuffle();
-            }
-            else _session.Extend(_game.ExtraSeconds, _game.ExtraMoves);
+            if (button == _shuffle) { _shuffle.Armed |= _session.TryReshuffle(); return; } // spent once it starts
+            _session.Extend(_game.ExtraSeconds, _game.ExtraMoves);
             Spend(item);
         }
 
@@ -255,6 +273,7 @@ namespace Gamebox.Match3
                 Simulate(Mathf.Min(Time.deltaTime, LongestFrame));
                 if (!taken) ReadInput();
                 ShowHint(Time.deltaTime);
+                if (_teaching && _session.TakesInput && _session.Sim.AllIdle() && !Matcher.IsMove(_session.Sim.Board, _lesson.A, _lesson.B)) Teach();
             }
             else if (_session.IsOver) _board.StepEffects(Time.deltaTime);
             if (_selected is { } s && (!_session.TakesInput || _session.Sim.Board[s] != _selectedPiece || _selectedPiece.State != PieceState.Idle)) _selected = null;
@@ -280,6 +299,7 @@ namespace Gamebox.Match3
         void Simulate(float time)
         {
             float dt = 1f / _game.Config.Config.StepsPerSecond;
+            _session.ClockStopped = _teaching;
             for (int n = _session.Steps(time); n > 0 && !_session.IsOver; n--)
             {
                 _session.Tick(dt);
@@ -305,6 +325,10 @@ namespace Gamebox.Match3
                 case Fired f: _signals.Send(SignalKind.BonusFired, f.Effect.ToString()); break;
                 case Exploded or Painted: _haptics.Play(Haptic.Heavy); break;
                 case Matched: _haptics.Play(Haptic.Tick); break;
+                case ReshuffleStarted r:
+                    if (_shuffle.Armed && r.Requested) Spend(_game.Shuffle); // a board without moves is reshuffled for free
+                    _shuffle.Armed = false;
+                    break;
             }
         }
 
@@ -363,6 +387,7 @@ namespace Gamebox.Match3
         void OnDestroy()
         {
             RemoveCheats();
+            if (_windows != null) _windows.BackPressed -= GoBack;
             if (_tutorial != null) _tutorial.Hide();
         }
     }

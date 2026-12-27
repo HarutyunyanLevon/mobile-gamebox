@@ -80,6 +80,7 @@ class Bonuses(Simulation sim, GameConfig cfg, Random rng, Dictionary<string, Pie
     // Destroyers hit each cell when they reach its centre and vanish once past the edge (spec 20-22).
     void Flights(float dt)
     {
+        if (_destroyers.Count == 0) return;
         foreach (var d in _destroyers.ToList())
         {
             d.Dist += cfg.DestroyerSpeed * dt;
@@ -99,6 +100,7 @@ class Bonuses(Simulation sim, GameConfig cfg, Random rng, Dictionary<string, Pie
     // Butterflies follow their target, also while it falls, and hit it once. Without one they leave over the top edge.
     void Flutter(float dt)
     {
+        if (_flyers.Count == 0) return;
         foreach (var f in _flyers.ToList())
         {
             if (!f.Leaving && (f.Target is not { Type.HitByBonus: true } || sim.PosOf(f.Target) == null)) f.Leaving = (f.Target = Choose(f)) == null;
@@ -148,6 +150,7 @@ class Bonuses(Simulation sim, GameConfig cfg, Random rng, Dictionary<string, Pie
     // The nearest candies go first, the last one after ColorTime.
     void Zaps(float dt)
     {
+        if (_zaps.Count == 0) return;
         foreach (var z in _zaps.ToList())
         {
             if (z.Targets == null)

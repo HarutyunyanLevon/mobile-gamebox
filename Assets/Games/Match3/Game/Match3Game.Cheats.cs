@@ -35,7 +35,7 @@ namespace Gamebox.Match3
 
         partial void AddCheats()
         {
-            _cheats.Add(BoardCheats, "Reshuffle", () => _session?.Reshuffle(), "reshuffle");
+            _cheats.Add(BoardCheats, "Reshuffle", () => _session?.TryReshuffle(), "reshuffle");
             _cheats.Add(BoardCheats, "Destroy everything", () => _session?.DestroyAll(), "destroy", Key.X);
             _cheats.Add(BoardCheats, "Save the board", SaveBoard, "save", Key.S);
             _cheats.Add(BoardCheats, "Load the saved board", LoadBoard, "load", Key.L);
@@ -178,7 +178,6 @@ namespace Gamebox.Match3
             if (_autoplay && !_teaching && _session.TakesInput && _session.Sim.AllIdle() && Time.deltaTime > 0 && Matcher.FindMove(_session.Sim.Board) is var (a, b)) Swap(a, b);
             if (_sides == null || !_sides.IsOpen || !_sides.Fits) { _picked = null; return; }
 
-            if (Keyboard.current is { escapeKey: { wasPressedThisFrame: true } }) (_picked, _pressed) = (null, null);
             if (Mouse.current is not { } mouse) return;
             Cell? at = EventSystem.current.IsPointerOverGameObject() ? null : _board.CellAt(_camera.ScreenToWorldPoint(mouse.position.ReadValue()));
             if (at is { } copied && mouse.rightButton.wasPressedThisFrame) Copy(copied);
@@ -187,6 +186,13 @@ namespace Gamebox.Match3
             if (at is not { } cell) return;
             _board.Ghost = _session.Sim.Board.Fits(cell, picked.Type) ? (picked.Type, picked.Color, cell) : null;
             if (mouse.leftButton.wasPressedThisFrame) Place(cell);
+        }
+
+        // Puts the picked piece away.
+        partial void CheatsBack(ref bool taken)
+        {
+            if (_session == null || _picked == null) return;
+            (_picked, _pressed, taken) = (null, null, true);
         }
 
         void Copy(Cell cell)

@@ -18,9 +18,9 @@ namespace Gamebox.Match3
         public bool IsOpen => _left != 0;
         public Vector2 Middle => _icon.transform.position;
 
-        public void Setup(LookAsset look, PieceType type, PieceType gem)
+        public void Setup(LookAsset look, PieceType type)
         {
-            _icon.Show(look, type, default, gem);
+            _icon.Show(look, type, default); // alone: with a candy it reads as a goal for candies
             gameObject.SetActive(true);
         }
 

@@ -2,6 +2,7 @@ using System.Numerics;
 
 namespace Gamebox.Match3.Rules;
 
+// Without LINQ in what runs every step: its lambdas make garbage even on a resting board.
 class Falling(Board board, Random rng, GameConfig cfg, IReadOnlyList<(PieceType Type, int Weight)> spawn, List<SimEvent> events)
 {
     // Kept, because every step needs them.
@@ -135,11 +136,22 @@ class Falling(Board board, Random rng, GameConfig cfg, IReadOnlyList<(PieceType 
         if (board[r, c] is not { State: not PieceState.Dying } p) return false;
         if (!p.Type.CanFall) return true;
         var at = board.Origin(new(r, c), Layer.Main);
-        return p.Type.CellsFrom(at).Any(cell => IsShut(cell.Row, cell.Col))
-            || (p.State != PieceState.Falling && Enumerable.Range(at.Col, p.Type.Width).Any(col => Stays(at.Row + p.Type.Height, col)));
+        for (int y = at.Row; y < at.Row + p.Type.Height; y++)
+            for (int x = at.Col; x < at.Col + p.Type.Width; x++)
+                if (IsShut(y, x)) return true;
+        if (p.State == PieceState.Falling) return false;
+        for (int x = at.Col; x < at.Col + p.Type.Width; x++)
+            if (Stays(at.Row + p.Type.Height, x)) return true;
+        return false;
     }
 
-    bool IsHeld(Piece p, Cell at) => !p.Type.IsLarge ? board.IsHeld(at) : p.Type.CellsFrom(at).Any(board.IsHeld);
+    bool IsHeld(Piece p, Cell at)
+    {
+        for (int y = at.Row; y < at.Row + p.Type.Height; y++)
+            for (int x = at.Col; x < at.Col + p.Type.Width; x++)
+                if (board.IsHeld(new(y, x))) return true;
+        return false;
+    }
 
     // The row a piece is drawn in, and the column it is sliding out of: its own if it is not sliding. Swapping pieces count by their cell.
     static (float Row, int Old) Drawn(Piece p, int r, int c) => p.State == PieceState.Swapping ? (r, c) : (r + p.Offset.Y, c + Math.Sign(p.Offset.X));
@@ -189,11 +201,18 @@ class Falling(Board board, Random rng, GameConfig cfg, IReadOnlyList<(PieceType 
         if (p.Offset.X != 0) p.Offset.X = Math.Abs(p.Offset.Y) * Math.Sign(p.Offset.X); // a slide is a straight diagonal
         if (next < r) return next;
         p.Offset = Vector2.Zero;
-        var under = Enumerable.Range(at.Col, p.Type.Width).Select(col => new Cell(r + p.Type.Height, col));
-        if (under.All(c => board.InBounds(c) && board[c] is null or { State: PieceState.Falling } && !board.IsHeld(c))) return r;
+        if (IsFree(r + p.Type.Height, at.Col, p.Type.Width)) return r;
         p.State = PieceState.Idle;
         p.Velocity = 0;
         events.Add(new Landed(at));
         return r;
+    }
+
+    // Nothing but falling pieces in these cells of a row: what is above them goes on.
+    bool IsFree(int r, int from, int width)
+    {
+        for (int c = from; c < from + width; c++)
+            if (!board.InBounds(new(r, c)) || board[r, c] is { State: not PieceState.Falling } || board.IsHeld(new(r, c))) return false;
+        return true;
     }
 }

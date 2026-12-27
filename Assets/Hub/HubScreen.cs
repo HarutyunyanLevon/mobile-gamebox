@@ -20,15 +20,18 @@ namespace Gamebox.Hub
         [SerializeField] DialogAsset _welcome;
 
         Tasks _tasks;
+        Windows _windows;
+        Scenes _scenes;
 
         [Inject]
         public void Construct(Scenes scenes, Windows windows, Tasks tasks, Story story)
         {
-            _tasks = tasks;
+            (_tasks, _windows, _scenes) = (tasks, windows, scenes);
+            windows.BackPressed += AskToQuit;
             foreach (var module in _modules)
             {
                 var tile = Instantiate(_tile, _tile.transform.parent);
-                tile.Setup(module, () => { windows.Click(); Background.Run(scenes.Open(module.Scene)); });
+                tile.Setup(module, () => Tap(() => scenes.Open(module.Scene)));
             }
             Bind(_quests, () => windows.Show<TasksWindow>(w => w.Setup(tasks.Quests)));
             Bind(_achievements, () => windows.Show<TasksWindow>(w => w.Setup(tasks.Achievements)));
@@ -36,13 +39,37 @@ namespace Gamebox.Hub
             Bind(_settings, () => windows.Show<SettingsWindow>());
             Background.Run(story.PlayOnce(_welcome));
 
-            void Bind(Button button, Func<Task> open) => button.onClick.AddListener(() => { windows.Click(); Background.Run(open()); });
+            void Bind(Button button, Func<Task> open) => button.onClick.AddListener(() => Tap(open));
+        }
+
+        // A double tap opens only one window or game.
+        void Tap(Func<Task> open)
+        {
+            if (_windows.AnyOpen || _scenes.IsBusy) return;
+            _windows.Click();
+            Background.Run(open());
+        }
+
+        void AskToQuit()
+        {
+            if (!_scenes.IsBusy) Background.Run(Quit());
+        }
+
+        async Task Quit()
+        {
+            var ask = await _windows.Show<MessageWindow>(w => w.Setup("Quit?", "Your progress is saved.", "Quit", "Stay", mainIsNo: true));
+            if (ask.Confirmed) Application.Quit();
         }
 
         void Update()
         {
             _questsDot.SetActive(_tasks.Quests.AnyToClaim);
             _achievementsDot.SetActive(_tasks.Achievements.AnyToClaim);
+        }
+
+        void OnDestroy()
+        {
+            if (_windows != null) _windows.BackPressed -= AskToQuit;
         }
     }
 }

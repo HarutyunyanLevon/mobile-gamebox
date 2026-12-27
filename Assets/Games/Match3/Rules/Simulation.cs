@@ -58,16 +58,20 @@ public class Simulation
     // Runs inside the next Tick, because only events of a Tick are scored and logged.
     public void DestroyAll() => _destroyAll = true;
 
-    // A hit from outside on the top piece, as from a bonus. False if it cannot take one now.
+    // A hit from outside on what is drawn here, as from a bonus. False if it would hit nothing.
     public bool TrySmash(Cell at)
     {
-        if (Reshuffling || Board.Top(at) is not { State: PieceState.Idle or PieceState.Falling, Type.HitByBonus: true }) return false;
+        if (Reshuffling || Target(at, Cause.Bonus) == null) return false;
         _smashes.Add(at);
         return true;
     }
 
-    // Waits until the board is at rest; ignored while one is running.
-    public void Reshuffle() => _reshuffle |= !Reshuffling;
+    // Waits until the board is at rest. False if one waits or runs already.
+    public bool TryReshuffle()
+    {
+        if (Reshuffling || _reshuffle) return false;
+        return _reshuffle = true;
+    }
 
     public float UntilTurn(PieceType type) => _actors.Left(type, Limit); // seconds or moves, infinite if it never acts
 
@@ -90,7 +94,7 @@ public class Simulation
         FireSwapped();
         Collect();
         bool atRest = !Matches() && AllIdle();
-        if (!Ending && !Reshuffling && _actors.Tick(dt, Types.Values, Limit, atRest)) atRest = false;
+        if (!Ending && !Reshuffling && _actors.Tick(dt, Types, Limit, atRest)) atRest = false;
         if (atRest) Rest();
         else _rested = false;
     }
@@ -103,7 +107,7 @@ public class Simulation
         for (int i = 0; i < _swaps.Moved.Count; i++)
         {
             var (at, other) = (_swaps.Moved[i], _swaps.Moved[i ^ 1]); // pairs
-            if (Matcher.Fires(Board[at]!, Board[other]!) && !runs.Exists(r => r.Cells.Contains(at))) Kill(at, Layer.Main, with: Board[other]);
+            if (Matcher.Fires(Board[at]!, Board[other]!) && !runs.Any(r => r.Cells.Contains(at))) Kill(at, Layer.Main, with: Board[other]);
         }
     }
 
@@ -170,10 +174,13 @@ public class Simulation
         if (plain.Length > 0) Drop(plain[_rng.Next(plain.Length)], Vector2.Zero);
     }
 
-    bool Matches()
+    // Apart from Match, whose lambdas make garbage even when there is nothing to match.
+    bool Matches() => Matcher.FindRuns(Board) is { Count: > 0 } runs && Match(runs);
+
+    bool Match(IReadOnlyList<Run> found)
     {
         // A match that can hit nothing now, such as one under cracked ice only, waits.
-        var groups = Matcher.Groups(Matcher.FindRuns(Board)).Select(g => (Runs: g, Cells: g.SelectMany(r => r.Cells).Distinct().ToList()))
+        var groups = Matcher.Groups(found).Select(g => (Runs: g, Cells: g.SelectMany(r => r.Cells).Distinct().ToList()))
             .Where(g => g.Cells.Any(c => Target(c, Cause.Match) != null)).ToList();
         if (groups.Count == 0) return false;
         int before = Chain;
@@ -304,7 +311,11 @@ public class Simulation
         if (_bonuses.Active) return false;
         for (int r = 0; r < Board.Size; r++)
             for (int c = 0; c < Board.Size; c++)
-                if (Board[r, c] == null || Layers.Any(l => Board[r, c, l] is { State: not PieceState.Idle })) return false;
+            {
+                if (Board[r, c] == null) return false;
+                foreach (var layer in Layers)
+                    if (Board[r, c, layer] is { State: not PieceState.Idle }) return false;
+            }
         return true;
     }
 }

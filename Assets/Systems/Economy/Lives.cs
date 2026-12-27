@@ -10,7 +10,7 @@ namespace Gamebox.Economy
         readonly Refill _refill;
 
         public Lives(SaveFile save, EconomyAsset config, Clock clock) =>
-            _refill = new Refill(save.Part<RefillData>("lives"), config.MaxLives, TimeSpan.FromMinutes(config.MinutesPerLife), () => clock.UtcNow, save.Changed);
+            _refill = new Refill(save.Part<RefillData>("lives"), config.MaxLives, TimeSpan.FromMinutes(config.MinutesPerLife), () => clock.UtcNow, save.ChangedUrgently);
 
         public int Max => _refill.Max;
         public int Count => _refill.Count;

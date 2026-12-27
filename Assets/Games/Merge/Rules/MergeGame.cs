@@ -6,6 +6,7 @@ public interface IPurse
     int Coins { get; }
     void Add(int coins);
     bool TrySpend(int coins);
+    bool TryTakeBack(int coins); // what was given by mistake: does not count as spent
 }
 
 // The flower shop. Each action changes the state at once and adds what happened to Events.
@@ -25,16 +26,23 @@ public partial class MergeGame
     {
         (_cfg, _state, _purse, _utcNow, _today, _changed) = (cfg, state, purse, utcNow, today, changed ?? (() => { }));
         Cells = [.. Enumerable.Range(0, cfg.Columns * cfg.Rows).Select(i => new Cell(i / cfg.Columns, i % cfg.Columns))];
-        if (state.Started && state.Spots.Length != cfg.Columns * cfg.Rows) state.Started = false; // the board has another size now
         if (!state.Started) Start(seed);
         foreach (var spot in state.Spots)
             if (spot.Piece is { Kind: "" } || (spot.Piece is { } p && p.Level > cfg.LevelsOf(p.Kind))) spot.Piece = null; // also what has left the game
+        if (state.Spots.Length != Cells.Length) Refit();
+        state.BagSlots = Math.Max(state.BagSlots, cfg.BagSlots);
         state.Bag.RemoveAll(p => p.Level > cfg.LevelsOf(p.Kind));
         state.Gifts.RemoveAll(p => p.Level > cfg.LevelsOf(p.Kind));
         while (state.Served.Count < cfg.Customers.Length) state.Served.Add(0);
         Energy = new Refill(state.Energy, cfg.MaxEnergy, TimeSpan.FromSeconds(cfg.SecondsPerEnergy), utcNow, _changed, cfg.StartEnergy);
         _day = today();
         if (state.Orders.RemoveAll(o => o.Wants.Any(w => w.Level > cfg.LevelsOf(w.Kind))) > 0 || state.Orders.Count != cfg.Orders.Length) NewOrders();
+        for (int i = 0; i < state.Orders.Count; i++)
+        {
+            if (state.Orders[i] is not { ComesAt: 0 } order) continue;
+            if (!cfg.Customers.Contains(order.Customer)) order.Customer = NewCustomer(i);
+            if (order.Coins == 0) SetPrice(order); // from before orders kept their price
+        }
     }
 
     public MergeConfig Config => _cfg;
@@ -100,6 +108,19 @@ public partial class MergeGame
                 covered.RemoveAt(n);
             }
         foreach (var item in _cfg.Start) _state.Seen.Add(SeenKey(item.Kind, item.Level));
+        _changed();
+    }
+
+    // The board has another size now: from the middle outwards come the generators, the best items, free cells and then weeds.
+    // Weeds are left out first, and pieces that find no cell wait with the gifts.
+    void Refit()
+    {
+        var old = _state.Spots.OrderBy(s => s.Weeds).ThenByDescending(s => s.Piece is { } p ? IsGenerator(p) ? 2 : 1 : 0).ThenByDescending(s => s.Piece?.Level).ToArray();
+        _state.Spots = [.. Cells.Select(_ => new Spot())];
+        var outwards = Cells.OrderBy(c => Math.Max(Math.Abs(2 * c.Row - _cfg.Rows + 1), Math.Abs(2 * c.Col - _cfg.Columns + 1))).ToArray();
+        for (int i = 0; i < old.Length; i++)
+            if (i < outwards.Length) _state.Spots[outwards[i].Row * _cfg.Columns + outwards[i].Col] = old[i];
+            else if (old[i] is { Weeds: 0, Piece: { IsBubble: false } p }) _state.Gifts.Add(p);
         _changed();
     }
 
@@ -296,7 +317,7 @@ public partial class MergeGame
     {
         if (_sale is not var (cell, p, coins)) return false;
         if (FreeNear(cell) is not { } to) return Refuse(Refusal.NoRoom);
-        if (!_purse.TrySpend(coins)) return Refuse(Refusal.NoCoins);
+        if (!_purse.TryTakeBack(coins)) return Refuse(Refusal.NoCoins);
         At(to).Piece = p;
         _sale = null;
         Add(new Unsold(to, p, coins));
@@ -372,15 +393,32 @@ public partial class MergeGame
         if (part.Generator != "") Give(part.Generator);
     }
 
-    // Two equal pieces that can merge, for the hint.
-    public (Cell A, Cell B)? FindPair()
+    // Two equal pieces that can merge, for the hint. Those that no open order takes come first; the others only if any will do.
+    // Loops, because an idle screen asks in each frame.
+    public (Cell A, Cell B)? FindPair(bool any = true)
     {
-        var seen = new Dictionary<(string, int), Cell>();
+        (Cell, Cell)? needed = null;
+        for (int b = Cells.Length - 1; b > 0; b--) // backwards: orders take the first of a kind
+            for (int a = b - 1; a >= 0; a--)
+            {
+                if (!CanMerge(Cells[a], Cells[b])) continue;
+                if (IsSpare(this[Cells[a]]!)) return (Cells[a], Cells[b]);
+                needed ??= (Cells[a], Cells[b]);
+                break;
+            }
+        return any ? needed : null;
+    }
+
+    // Whether two of them can go and the open orders still get theirs.
+    bool IsSpare(Piece piece)
+    {
+        int left = -2;
         foreach (var c in Cells)
-        {
-            if (this[c] is not { IsBubble: false } p || p.Level >= _cfg.LevelsOf(p.Kind)) continue;
-            if (!seen.TryAdd((p.Kind, p.Level), c)) return (seen[(p.Kind, p.Level)], c);
-        }
-        return null;
+            if (this[c] is { IsBubble: false } p && p.Is(piece)) left++;
+        foreach (var order in _state.Orders)
+            if (order.ComesAt == 0)
+                foreach (var w in order.Wants)
+                    if (piece.Is(w.Kind, w.Level)) left--;
+        return left >= 0;
     }
 }

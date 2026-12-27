@@ -15,13 +15,33 @@ namespace Gamebox.Merge
         [SerializeField] GameObject _bubble;
 
         Action _action;
+        (Vector2 Min, Vector2 Max, Vector2 From, Vector2 To, TextAlignmentOptions Align) _titlePlace;
 
-        void Awake() => _button.onClick.AddListener(() => _action?.Invoke());
+        void Awake()
+        {
+            _button.onClick.AddListener(() => _action?.Invoke());
+            var t = _title.rectTransform;
+            _titlePlace = (t.anchorMin, t.anchorMax, t.offsetMin, t.offsetMax, _title.alignment);
+        }
+
+        // Only a sentence, such as a lesson: it gets the whole bar.
+        public void Say(string text)
+        {
+            Show(null, text, "");
+            PlaceTitle((Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, TextAlignmentOptions.Center));
+        }
+
+        void PlaceTitle((Vector2 Min, Vector2 Max, Vector2 From, Vector2 To, TextAlignmentOptions Align) place)
+        {
+            var t = _title.rectTransform;
+            (t.anchorMin, t.anchorMax, t.offsetMin, t.offsetMax, _title.alignment) = place;
+        }
 
         public void Show(Sprite icon, string title, string text, bool inBubble = false)
         {
             (_icon.sprite, _icon.enabled) = (icon, icon != null);
             (_title.text, _text.text) = (title, text);
+            PlaceTitle(_titlePlace);
             _bubble.SetActive(inBubble);
             Offer(null, 0, null);
         }

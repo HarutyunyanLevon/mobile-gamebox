@@ -1,3 +1,5 @@
+using System.Collections;
+
 namespace Gamebox.Match3.Rules;
 
 // Size x Size cells, 3 layers each. A piece larger than one cell is in all the cells it covers.
@@ -40,11 +42,7 @@ public class Board(int size)
     }
 
     // Each piece once, with its top-left cell. Read lazily, so the loop may change the board.
-    public IEnumerable<(Cell At, Piece Piece)> Pieces(Layer layer)
-    {
-        foreach (var at in Cells)
-            if (this[at, layer] is { } p && Origin(at, layer) == at) yield return (at, p);
-    }
+    public PieceList Pieces(Layer layer) => new(this, layer);
 
     public bool Fits(Cell at, PieceType type) => InBounds(at) && type.Height <= Size - at.Row && type.Width <= Size - at.Col;
 
@@ -55,4 +53,43 @@ public class Board(int size)
     public bool CanSwap(Cell c) => this[c] is { Type: { CanSwap: true, IsLarge: false } } && !IsHeld(c);
 
     public bool InBounds(Cell c) => c.Row >= 0 && c.Row < Size && c.Col >= 0 && c.Col < Size;
+}
+
+// Structs, so that a foreach makes no garbage: the rules and the view go over the pieces many times a frame.
+public readonly struct PieceList(Board board, Layer layer) : IEnumerable<(Cell At, Piece Piece)>
+{
+    readonly Board _board = board;
+    readonly Layer _layer = layer;
+
+    public Enumerator GetEnumerator() => new(_board, _layer);
+    IEnumerator<(Cell At, Piece Piece)> IEnumerable<(Cell At, Piece Piece)>.GetEnumerator() => GetEnumerator();
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+
+    public struct Enumerator : IEnumerator<(Cell At, Piece Piece)>
+    {
+        readonly Board _board;
+        readonly Layer _layer;
+        int _next;
+
+        internal Enumerator(Board board, Layer layer) : this() => (_board, _layer) = (board, layer);
+
+        public (Cell At, Piece Piece) Current { get; private set; }
+        readonly object IEnumerator.Current => Current;
+
+        public bool MoveNext()
+        {
+            while (_next < _board.Size * _board.Size)
+            {
+                var at = new Cell(_next / _board.Size, _next % _board.Size);
+                _next++;
+                if (_board[at, _layer] is not { } p || _board.Origin(at, _layer) != at) continue;
+                Current = (at, p);
+                return true;
+            }
+            return false;
+        }
+
+        public void Reset() => _next = 0;
+        public readonly void Dispose() { }
+    }
 }

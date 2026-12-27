@@ -54,6 +54,29 @@ namespace Gamebox.Tests
         }
 
         [Test]
+        public void TakingBackIsNotSpending()
+        {
+            var inventory = Inventory();
+            Signals.Sent += _ => Assert.Fail("no signal");
+            Assert.IsTrue(inventory.TryTakeBack(_coins, 30));
+            Assert.IsFalse(inventory.TryTakeBack(_coins, 71));
+            Assert.AreEqual(70, inventory.Coins);
+            Assert.Throws<ArgumentOutOfRangeException>(() => inventory.TryTakeBack(_coins, -1));
+        }
+
+        [Test]
+        public void CoinsAndLivesAreUrgentToSave()
+        {
+            var (inventory, lives) = (Inventory(), Lives());
+            Save.Write();
+            inventory.Add(_coins, 1);
+            Assert.IsTrue(Save.IsUrgent);
+            Save.Write();
+            lives.TrySpend();
+            Assert.IsTrue(Save.IsUrgent);
+        }
+
+        [Test]
         public void LivesComeBackOneByOneAlsoWhileTheAppIsClosed()
         {
             var lives = Lives();

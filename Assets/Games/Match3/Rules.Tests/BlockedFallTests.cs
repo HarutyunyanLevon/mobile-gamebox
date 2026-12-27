@@ -402,7 +402,7 @@ public class BlockedFallTests
                     if (s.Place(at, type, PieceColor.Red)) placed++; else refused++;
                 }
                 if (tick % 45 == 0) SimulationTests.SwapRandomMatch(s, rng);
-                var dying = Missing.Values<Layer>().SelectMany(b.Pieces).Where(p => p.Piece.State == PieceState.Dying).ToList();
+                var dying = Missing.Values<Layer>().SelectMany(layer => b.Pieces(layer)).Where(p => p.Piece.State == PieceState.Dying).ToList();
                 Step(s, 1 / 60f);
                 Assert.Equal(dying.Where(p => b[p.At, p.Piece.Type.Layer] != p.Piece).Select(p => p.At).OrderBy(c => c.Row).ThenBy(c => c.Col),
                     s.Events.OfType<Destroyed>().Select(d => d.Cell).OrderBy(c => c.Row).ThenBy(c => c.Col));

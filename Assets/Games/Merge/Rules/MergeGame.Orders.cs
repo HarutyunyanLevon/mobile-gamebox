@@ -29,7 +29,7 @@ public partial class MergeGame
         if (chains.Length == 0) chains = [_cfg.Generators[0].Makes]; // only a cheat can take all generators away
         bool pair = Chance(size.PairChance);
 
-        if (size.AsksForDaily && _state.DailyDone != _day && DailyLevel > 0 && chains.Contains(_cfg.DailyChain) && !_state.Orders.Any(o => o.Wants.Any(w => IsDaily(w.Kind, w.Level))))
+        if (size.AsksForDaily && _state.DailyDone != _day && DailyLevel > 0 && chains.Contains(_cfg.DailyChain) && !_state.Orders.Any(SellsDaily))
             order.Wants.Add(new Want { Kind = _cfg.DailyChain, Level = DailyLevel });
         else order.Wants.Add(Pick(chains, size.MinTaps, pair ? Math.Max(size.MinTaps, most * 2 / 3) : most));
 
@@ -44,9 +44,19 @@ public partial class MergeGame
             var gifts = _cfg.Generators.Where(g => g.Energy > 0 && Owned.Any(p => p.Kind == g.Id)).ToArray();
             if (gifts.Length > 0) order.Gift = gifts[Roll(gifts.Length)].Id;
         }
+        SetPrice(order);
         _state.Orders[slot] = order;
         Add(new OrderCame(slot, order));
     }
+
+    void SetPrice(Order order)
+    {
+        foreach (var w in order.Wants) w.Daily = IsDaily(w.Kind, w.Level);
+        order.Coins = order.Wants.Sum(w => _cfg.WorthOf(w.Level) * (w.Daily ? _cfg.DailyBonus : 1));
+    }
+
+    // Not the flower of another day, whose order is still open.
+    bool SellsDaily(Order order) => order.Wants.Any(w => w.Daily && IsDaily(w.Kind, w.Level));
 
     // Nobody waits twice at the counter.
     string NewCustomer(int slot)
@@ -63,8 +73,6 @@ public partial class MergeGame
         int level = fitting.Length > 0 ? fitting[Roll(fitting.Length)] : Enumerable.Range(1, _cfg.LevelsOf(kind)).Last(l => l == 1 || MergeConfig.TapsFor(l) <= most);
         return new Want { Kind = kind, Level = level };
     }
-
-    public int CoinsFor(Order order) => order.Wants.Sum(w => _cfg.WorthOf(w.Level) * (IsDaily(w.Kind, w.Level) ? _cfg.DailyBonus : 1));
 
     // A cell for each item of the order, null where it is still missing.
     public Cell?[] FindFor(Order order)
@@ -93,14 +101,13 @@ public partial class MergeGame
     void Finish(int slot, Cell[] cells)
     {
         var order = _state.Orders[slot];
-        int coins = CoinsFor(order);
-        _purse.Add(coins);
+        _purse.Add(order.Coins);
         int customer = Array.IndexOf(_cfg.Customers, order.Customer);
         if (customer >= 0) _state.Served[customer]++;
-        if (order.Wants.Any(w => IsDaily(w.Kind, w.Level))) _state.DailyDone = _day;
+        if (SellsDaily(order)) _state.DailyDone = _day;
         if (_cfg.Orders[slot].GiftEvery > 0) _state.BigServed++;
         _state.Orders[slot] = new Order { ComesAt = NoPause ? Now : Now + Seconds(_cfg.OrderPause) };
-        Add(new Served(slot, order, cells, coins));
+        Add(new Served(slot, order, cells, order.Coins));
         if (order.Gift != "") Give(order.Gift);
     }
 }

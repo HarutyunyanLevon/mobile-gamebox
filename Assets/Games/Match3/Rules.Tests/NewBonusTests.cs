@@ -347,7 +347,7 @@ public class NewBonusTests
         Put(b, Ball, 0, 0);
         Put(b, TestBoards.Gem, 0, 1, PieceColor.Red);
         var s = Sim(b);
-        s.Reshuffle();
+        s.TryReshuffle();
         Run(s, Cfg.ReshuffleTextTime + 0.1f);
         Assert.False(s.IsStuck);
         Assert.False(s.Reshuffling);

@@ -615,7 +615,7 @@ public class SimulationTests
         b[3, 3] = new Piece(TestBoards.Bomb, b[3, 3]!.Color);
         var before = TestBoards.Pieces(b).ToDictionary(p => p!, p => p!.Color);
         var s = TestBoards.Sim(b);
-        if (requested) s.Reshuffle();
+        if (requested) s.TryReshuffle();
         s.Tick(0.01f);
         Assert.Equal([new ReshuffleStarted(false)], s.Events);
         FinishReshuffle(s);
@@ -630,7 +630,7 @@ public class SimulationTests
         var s = TestBoards.Sim(TestBoards.Full("RRG", "BBR"));
         s.Tick(0.01f); // already at rest
         Assert.Empty(s.Events);
-        s.Reshuffle();
+        s.TryReshuffle();
         s.Tick(0.01f);
         Assert.Equal([new ReshuffleStarted(true)], s.Events);
         FinishReshuffle(s);
@@ -642,7 +642,7 @@ public class SimulationTests
     {
         var s = TestBoards.Sim(TestBoards.Full("RRR"));
         s.Tick(0.01f);
-        s.Reshuffle();
+        s.TryReshuffle();
         s.Tick(0.01f);
         Assert.False(s.Reshuffling);
         for (int i = 0; i < 1000 && !s.Reshuffling; i++) s.Tick(0.01f);
@@ -655,7 +655,7 @@ public class SimulationTests
     {
         var s = TestBoards.Sim(TestBoards.Dead());
         s.Tick(0.01f);
-        s.Reshuffle();
+        s.TryReshuffle();
         FinishReshuffle(s);
         Assert.Empty(Collect(s, 1f));
     }
@@ -890,5 +890,35 @@ public class SimulationTests
         Assert.Contains(new Fired(new(0, 2), Effect.Bomb, PieceColor.Red), s.Events);
         Run(s, Cfg.BombDelay + 0.01f);
         Assert.Equal(PieceState.Dying, near.State);
+    }
+
+    // It runs 4 times a frame, and the garbage collector stops the game.
+    [Test]
+    public void ARestingBoardMakesNoGarbage()
+    {
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        GC.KeepAlive(new byte[1000]);
+        if (GC.GetAllocatedBytesForCurrentThread() == before) NUnit.Framework.Assert.Ignore("this runtime does not count");
+
+        var b = TestBoards.Full();
+        b[7, 0, Layer.Bottom] = new Piece(TestBoards.Jelly);
+        b[5, 5, Layer.Cover] = new Piece(TestBoards.Ice);
+        b[7, 7] = new Piece(TestBoards.Box);
+        b[7, 3] = new Piece(TestBoards.Slime);
+        b[3, 3] = new Piece(TestBoards.Cake);
+        b[6, 1] = new Piece(TestBoards.Wafer);
+        var s = new GameSession(new GameConfig(), TestBoards.Sim(b), TestBoards.Plain with { Goals = [(TestBoards.Gem, 50), (TestBoards.Jelly, Level.All)] }) { Limit = Limit.Moves };
+        int seen = 0;
+        void Frame()
+        {
+            s.Tick(1 / 240f);
+            foreach (var (_, p) in b.Pieces(Layer.Main)) seen += p.Hp; // as the view does
+            for (int i = 0; i < s.Level.Goals.Count; i++) seen += s.LeftOf(i);
+        }
+        for (int i = 0; i < 1000; i++) Frame();
+        Assert.True(s.Sim.AllIdle());
+        before = GC.GetAllocatedBytesForCurrentThread();
+        for (int i = 0; i < 1000; i++) Frame();
+        Assert.Equal(0L, GC.GetAllocatedBytesForCurrentThread() - before);
     }
 }

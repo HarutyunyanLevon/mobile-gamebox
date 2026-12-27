@@ -14,12 +14,16 @@ namespace Gamebox.Core
         const int PredefinedSince = 29; // the Android version with VibrationEffect.createPredefined
         static readonly int[] Effects = { 2, 0, 5 }; // EFFECT_TICK, EFFECT_CLICK, EFFECT_HEAVY_CLICK
 
+        const float Gap = 0.05f; // seconds: each one is a slow call into Java
+
         AndroidJavaObject _vibrator;
         AndroidJavaObject[] _effects;
+        float _readyAt;
 
         public void Play(Haptic haptic)
         {
-            if (!_settings.Haptics) return;
+            if (!_settings.Haptics || Time.unscaledTime < _readyAt) return;
+            _readyAt = Time.unscaledTime + Gap;
             if (_effects == null) Load();
             if (_effects.Length > 0) _vibrator.Call("vibrate", _effects[(int)haptic]);
             else if (haptic == Haptic.Heavy) Handheld.Vibrate(); // old phones: only the strongest; this call also adds the permission

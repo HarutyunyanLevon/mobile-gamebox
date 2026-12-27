@@ -37,12 +37,13 @@ namespace Gamebox.Match3
 
         void ShowRange()
         {
-            int value = ByMoves ? _progress.Moves : _progress.Seconds;
+            // Read first: a new maximum clamps the slider's old value and calls Pick.
+            int step = ((ByMoves ? _progress.Moves : _progress.Seconds) - Range.Min) / Range.Step;
             _slider.wholeNumbers = true;
             _slider.minValue = 0;
             _slider.maxValue = (Range.Max - Range.Min) / Range.Step;
-            _slider.SetValueWithoutNotify((value - Range.Min) / Range.Step);
-            ShowValue(value);
+            _slider.SetValueWithoutNotify(step);
+            Pick(_slider.value);
         }
 
         void Pick(float step)
@@ -50,9 +51,7 @@ namespace Gamebox.Match3
             int value = Range.Min + (int)step * Range.Step;
             if (ByMoves) _progress.Moves = value;
             else _progress.Seconds = value;
-            ShowValue(value);
+            _value.text = ByMoves ? $"{value} moves" : $"{value} seconds";
         }
-
-        void ShowValue(int value) => _value.text = ByMoves ? $"{value} moves" : $"{value} seconds";
     }
 }
