@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Hidden scenes
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: Hidden scenes
+  m_GUID: d54e9c549288a5c458289233a8d0e5ea
+  m_SerializeEntries:
+  - m_GUID: 340dd2b064135964c8dc5c4b2b67abd1
+    m_Address: Assets/Games/Hidden/Scenes/office/office.asset
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: dba1bc4d703f52945b1e18cf75d1a14b
+    m_Address: Assets/Games/Hidden/Scenes/office/office.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: 8d64ff78615c1374abf3dfa74c01a3aa, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 45ab46155a69c0e4c8e675645b6527c6, type: 2}
+    - {fileID: 11400000, guid: 9429cf2b94513a5499a91165726d2414, type: 2}
+    m_SchemaDisplayOrder:
+    - Hidden scenes_BundledAssetGroupSchema
+    - Hidden scenes_ContentUpdateGroupSchema
+  m_IncludeInBuild: 1
+  m_IncludeInBuildMigrated: 1

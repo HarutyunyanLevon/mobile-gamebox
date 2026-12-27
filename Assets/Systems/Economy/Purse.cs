@@ -1,9 +1,8 @@
-using Gamebox.Economy;
-using Gamebox.Merge.Rules;
+using Gamebox.Plain;
 
-namespace Gamebox.Merge
+namespace Gamebox.Economy
 {
-    // The coins that all games share.
+    // The player's coins as the rules of a game see them.
     public class Purse : IPurse
     {
         readonly Inventory _inventory;

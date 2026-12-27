@@ -20,6 +20,8 @@ public static class SceneCheck
             Check(Known(l.repair, scene.repairs) && Known(l.needs, scene.repairs), $"{l.file} belongs to no known repair");
             if (l.HasThing && scene.ThingOf(l.thing) is { oddity: false }) Check(cfg.DifficultyOf(l) != Difficulty.TooHard, $"{l.file} is too hard to find");
         }
+        foreach (var p in scene.parts)
+            Check((p.at ?? []).All(a => scene.arrangements.Contains(a.arrangement)), $"{p.name} is in no known arrangement");
         foreach (var odd in scene.things.Where(t => t.oddity))
             Check(scene.arrangements.Count(a => scene.layers.Any(l => l.thing == odd.name && l.IsIn(a))) == 1, $"{odd.name} must lie in one arrangement");
 

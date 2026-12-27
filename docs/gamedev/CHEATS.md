@@ -39,6 +39,19 @@ The saved board and the logs are in `Application.persistentDataPath`; the log sh
 | Flower board | clear the weeds (X), clear the items, save (S) and load (L) one shop |
 | Log | as in match-3, with filters for merges, generators, orders and coins |
 
+## Lost property office ("Where's My Umbrella?")
+
+| Part | Cheats |
+|---|---|
+| Seed | new visit (G), restart with the seed in the field (R) |
+| A visit with | pictures, words, descriptions or outlines; arrangement A, B or C; the scene. Each begins a new visit and keeps the rest |
+| Wishes | a click on a card finds it, a right click asks for something else. Only while the sides are open: hide them (F1) to tap a card as a player does |
+| Visit | finish (W), find the next wish (N), endless sniffs (T), show where a wish is (H), autoplay with the model's times (A), break off (E), evening or day (V), open all parts (X), outline what a finger can hit (O), save (S) and load (L) one visit |
+| Office | +1 rank, all scenes, the next repair for free (on the station screen), forget the oddities, a new day for double coins and rush hour (Y) |
+| Log | filters for finds, misses, hints and coins; a click on a line frames the thing. A find shows the real time beside the model's |
+
+Outlines are green, yellow and orange for easy, middle and hard, pink for an oddity, light blue for a part that opens.
+
 ## Shared
 
 | Group | Cheats |

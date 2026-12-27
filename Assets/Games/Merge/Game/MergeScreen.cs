@@ -110,7 +110,7 @@ namespace Gamebox.Merge
         // seed is only for a new shop.
         void Begin(uint? seed = null)
         {
-            _game = new MergeGame(_asset.Config.Config, _state, new Purse(_inventory, _asset.Coins), () => _clock.UtcNow, () => _clock.Today, seed ?? (uint)UnityEngine.Random.Range(1, int.MaxValue), _save.Changed);
+            _game = new MergeGame(_asset.Config.Config, _state, new ShopPurse(_inventory, _asset.Coins), () => _clock.UtcNow, () => _clock.Today, seed ?? (uint)UnityEngine.Random.Range(1, int.MaxValue), _save.Changed);
             _found = new Cell?[_game.Orders.Count][];
             (_selected, _pressed, _refused, _hint, _idleFor, _stale) = (null, null, null, null, 0, true);
             _board.Show(_game);

@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Hidden assets
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: Hidden assets
+  m_GUID: dc809eaed1c49d543ac9dfe561fe2ae7
+  m_SerializeEntries:
+  - m_GUID: 47cd65a883c3e504591d06c516d2d308
+    m_Address: Assets/Games/Hidden/Art/Hidden.spriteatlasv2
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 88b904fb0c0b0344689cbea58823d151
+    m_Address: VisitWindow
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: 8d64ff78615c1374abf3dfa74c01a3aa, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: be993f286ace7254e8ba33f41b4ed2a8, type: 2}
+    - {fileID: 11400000, guid: 07db98fff3ab8624eae608a70c3fab1c, type: 2}
+    m_SchemaDisplayOrder:
+    - Hidden assets_BundledAssetGroupSchema
+    - Hidden assets_ContentUpdateGroupSchema
+  m_IncludeInBuild: 1
+  m_IncludeInBuildMigrated: 1

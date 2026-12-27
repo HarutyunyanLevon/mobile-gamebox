@@ -1,0 +1,59 @@
+using PrimeTween;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Gamebox.Hidden
+{
+    // Somebody who has lost things: a face, and a dot for each thing that fills when it is there.
+    public class PassengerView : MonoBehaviour
+    {
+        [SerializeField] Image _portrait;
+        [SerializeField] Image[] _dots;
+        [SerializeField] GameObject _done;
+        [SerializeField] Color _missing = new(1, 1, 1, 0.25f), _here = new Color32(255, 226, 120, 255);
+        [SerializeField] float _small = 0.7f, _bump = 0.25f, _jump = 46, _time = 0.35f; // _small = the dot of a missing thing; canvas units
+
+        int _wants, _has;
+
+        public Vector2 Middle => _portrait.transform.position;
+        public bool IsDone => _has >= _wants;
+
+        public void Show(Sprite portrait, int wants, int has)
+        {
+            (_portrait.sprite, _wants, _has) = (portrait, wants, has);
+            for (int i = 0; i < _dots.Length; i++)
+            {
+                _dots[i].gameObject.SetActive(i < wants);
+                Fill(i, i < has);
+            }
+            _done.SetActive(IsDone);
+            gameObject.SetActive(true);
+        }
+
+        void Fill(int dot, bool here)
+        {
+            _dots[dot].color = here ? _here : _missing;
+            _dots[dot].transform.localScale = Vector3.one * (here ? 1 : _small);
+        }
+
+        // A thing has arrived.
+        public void Take()
+        {
+            if (IsDone) return;
+            Fill(_has++, true);
+            var t = _portrait.transform;
+            Tween.CompleteAll(t);
+            Tween.PunchScale(t, Vector3.one * _bump, _time, 6);
+            if (!IsDone) return;
+            _done.SetActive(true);
+            Tween.PunchLocalPosition(t, new Vector3(0, _jump, 0), 2 * _time, 3);
+        }
+
+        // Says something.
+        public void Nod()
+        {
+            Tween.CompleteAll(_portrait.transform);
+            Tween.PunchLocalRotation(_portrait.transform, new Vector3(0, 0, 10), _time, 6);
+        }
+    }
+}

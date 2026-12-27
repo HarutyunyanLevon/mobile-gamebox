@@ -105,6 +105,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: c6fdacde35db07f41aa7ff19565a7140
+    m_Address: Assets/UI/People
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: d32a0ae9080441f4f87757640cbd496b
     m_Address: Assets/Systems/Economy/Content
     m_ReadOnly: 0

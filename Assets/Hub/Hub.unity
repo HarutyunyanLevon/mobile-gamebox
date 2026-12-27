@@ -539,8 +539,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Gamebox.Hub::Gamebox.Hub.HubScreen
   _modules:
   - {fileID: 11400000, guid: 4cfc33dcd939a69459b59ea40dc1100b, type: 2}
-  - {fileID: 11400000, guid: 125d9e86e05c37d45bb0080cc2456b7d, type: 2}
   - {fileID: 11400000, guid: f7569bca3cba62d4da155a23e80de44c, type: 2}
+  - {fileID: 11400000, guid: 125d9e86e05c37d45bb0080cc2456b7d, type: 2}
   - {fileID: 11400000, guid: f6f1e683e87937e4ba6a59649c1fbb37, type: 2}
   _tile: {fileID: 1048867256}
   _quests: {fileID: 1688699325}

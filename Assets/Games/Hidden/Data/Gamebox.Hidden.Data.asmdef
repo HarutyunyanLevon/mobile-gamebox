@@ -1,0 +1,6 @@
+{
+    "name": "Gamebox.Hidden.Data",
+    "rootNamespace": "Gamebox.Hidden",
+    "references": ["Gamebox.Hidden.Rules"],
+    "autoReferenced": false
+}

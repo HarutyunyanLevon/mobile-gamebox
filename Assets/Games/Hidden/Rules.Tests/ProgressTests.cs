@@ -10,8 +10,13 @@ public class ProgressTests
     [Test]
     public void TheDefaultsAreValid() => Assert.DoesNotThrow(_s.Cfg.Validate);
 
-    [TestCase(0, 1), TestCase(2, 1), TestCase(3, 2), TestCase(7, 3), TestCase(12, 4), TestCase(17, 4), TestCase(18, 5), TestCase(99, 5)]
-    public void RanksComeFromStars(int stars, int rank) => Assert.That(_s.Cfg.RankFor(stars), Is.EqualTo(rank));
+    [TestCase(2), TestCase(3), TestCase(4), TestCase(5)]
+    public void RanksComeFromStars(int rank)
+    {
+        int stars = _s.Cfg.RankStars[rank - 1];
+        Assert.That((_s.Cfg.RankFor(stars - 1), _s.Cfg.RankFor(stars)), Is.EqualTo((rank - 1, rank)));
+        Assert.That((_s.Cfg.RankFor(0), _s.Cfg.RankFor(999)), Is.EqualTo((1, 5)));
+    }
 
     [Test]
     public void ARankPaysAndIsTold()
@@ -19,7 +24,7 @@ public class ProgressTests
         _s.PlayVisit();
         var up = _s.Events<RankUp>().Single();
         Assert.That((up.Rank, up.Coins, _s.Coins), Is.EqualTo((2, 50, 200 + 60 + 50)));
-        Assert.That(Game.NextRankStars(Station.Office), Is.EqualTo(7));
+        Assert.That(Game.NextRankStars(Station.Office), Is.EqualTo(_s.Cfg.RankStars[2]));
     }
 
     [Test]
@@ -110,19 +115,20 @@ public class ProgressTests
     [Test]
     public void RepairsAreBoughtInOrder()
     {
-        _s.Coins = 185;
-        Assert.That(Game.NextRepair(Station.Office), Is.EqualTo(("wardrobe", 60)));
+        int[] prices = _s.Cfg.Prices[0].Repairs;
+        _s.Coins = prices[0] + prices[1] + 5;
+        Assert.That(Game.NextRepair(Station.Office), Is.EqualTo(("wardrobe", prices[0])));
         Assert.That(Game.TryRepair(Station.Office));
-        Assert.That((_s.Coins, Game.IsRepaired(Station.Office, "wardrobe"), Game.IsRepaired(Station.Office, "lamps")), Is.EqualTo((125, true, false)));
+        Assert.That((_s.Coins, Game.IsRepaired(Station.Office, "wardrobe"), Game.IsRepaired(Station.Office, "lamps")), Is.EqualTo((prices[1] + 5, true, false)));
         Assert.That(Game.TryRepair(Station.Office));
         Assert.That(Game.TryRepair(Station.Office), Is.False, "5 coins");
         _s.Coins = 5000;
         Assert.That(Game.TryRepair(Station.Carriage), Is.False, "a closed scene");
         Assert.That(Game.TryRepair(Station.Office));
-        Assert.That((Game.NextRepair(Station.Office), Game.TryRepair(Station.Office), _s.Coins), Is.EqualTo((((string, int)?)null, false, 4800)));
+        Assert.That((Game.NextRepair(Station.Office), Game.TryRepair(Station.Office), _s.Coins), Is.EqualTo((((string, int)?)null, false, 5000 - prices[2])));
         _s.Reopen();
         Assert.That(Game.IsRepaired(Station.Office, "clock"));
-        Assert.That(Game.NextRepair(Station.Carriage), Is.EqualTo(("wardrobe", 150)));
+        Assert.That(Game.NextRepair(Station.Carriage), Is.EqualTo(("wardrobe", _s.Cfg.Prices[1].Repairs[0])));
     }
 
     [Test]
@@ -154,7 +160,7 @@ public class ProgressTests
         _s.Wait(11);
         var end = _s.Events<RushFinished>().Single();
         Assert.That((end.Finds, end.Coins, end.Best, _s.Coins), Is.EqualTo((80, 160, true, 360)), "more finds than there are things");
-        Assert.That((Game.RushBest(Station.Office), Game.RushPays, Game.StarsOf(Station.Office)), Is.EqualTo((80, false, 12)));
+        Assert.That((Game.RushBest(Station.Office), Game.RushPays, Game.StarsOf(Station.Office)), Is.EqualTo((80, false, _s.Cfg.RankStars[3])));
 
         Game.StartRush(Station.Office);
         _s.Find(_s.Shown[0]);

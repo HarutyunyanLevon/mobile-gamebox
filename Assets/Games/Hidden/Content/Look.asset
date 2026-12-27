@@ -1,0 +1,132 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7981492b4a6848ac8cb9cad2ea4dfe3a, type: 3}
+  m_Name: Look
+  m_EditorClassIdentifier: Gamebox.Hidden::Gamebox.Hidden.HiddenLookAsset
+  Motions:
+  - Layer: anim_pendulum
+    Move: 0
+    Angle: 8
+    Seconds: 2
+  - Layer: anim_clock_hour
+    Move: 2
+    Angle: 0
+    Seconds: 1
+  - Layer: anim_clock_minute
+    Move: 3
+    Angle: 0
+    Seconds: 1
+  - Layer: anim_tail
+    Move: 0
+    Angle: 7
+    Seconds: 3.2
+  - Layer: anim_steam
+    Move: 1
+    Angle: 4
+    Seconds: 3
+  - Layer: anim_lamp
+    Move: 0
+    Angle: 1.5
+    Seconds: 4
+  Glow: {fileID: 21300000, guid: bec919864b47e9648afda60c6ded14e9, type: 3}
+  Ring: {fileID: 21300000, guid: e355b952cfe11d44aabfaf0a6e0dc124, type: 3}
+  Paw: {fileID: 21300000, guid: e2d8a9d48e4f83247841746eeeff18d8, type: 3}
+  Arrow: {fileID: 21300000, guid: ad85fe26e7390124dbd7e4cc13f9dda0, type: 3}
+  Darkness: {fileID: 21300000, guid: 6f7040a9eeb7f1d40aea60fcf1722f90, type: 3}
+  HopTime: 0.1
+  HopSize: 1.35
+  FlashTime: 0.25
+  FlashAlpha: 0.85
+  GlowSize: 1.8
+  Hop:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  FlySize: 1.2
+  SmallestFly: 90
+  StampTime: 0.3
+  StampSize: 1.6
+  CardIn: 0.3
+  CardDrop: 90
+  BurstCount: 12
+  BurstSpeed: 110
+  BurstColors:
+  - {r: 1, g: 0.8862745, b: 0.47058824, a: 1}
+  - {r: 1, g: 1, b: 1, a: 1}
+  ShakeTime: 0.4
+  ShakeAngle: 14
+  ShakeTimes: 3
+  DustCount: 7
+  DustSpeed: 45
+  DustColors:
+  - {r: 0.92156863, g: 0.84313726, b: 0.74509805, a: 0.74509805}
+  - {r: 0.78431374, g: 0.6862745, b: 0.627451, a: 0.627451}
+  Grain:
+    MinSize: 5
+    MaxSize: 11
+    MinLife: 0.3
+    MaxLife: 0.6
+    Spin: 300
+  PawSize: 24
+  PawGap: 34
+  PawSide: 9
+  PawEvery: 0.05
+  PawStay: 1.6
+  PawFade: 0.5
+  CircleGrow: 0.35
+  CircleTurn: 18
+  CirclePulse: 0.03
+  CircleBeat: 1.4
+  RingRadius: 0.86
+  ArrowSize: 46
+  ArrowEdge: 34
+  ArrowBob: 5
+  HintHopTime: 0.5
+  HintHopSize: 1.5
+  HintHops: 3
+  HintColor: {r: 1, g: 0.9254902, b: 0.5882353, a: 1}
+  Night: {r: 0.047058824, g: 0.03137255, b: 0.17254902, a: 0.88235295}
+  NightFade: 1
+  DarknessHole: 0.2
+  Lamp: {r: 1, g: 0.76862746, b: 0.43137255, a: 0.3529412}
+  LampFlicker: 0.06
+  LampSpeed: 1.7
+  PopTime: 0.35
+  PopSize: 1.08
+  RepairLook: 0.5
+  RepairStay: 1.6
+  RepairZoom: 1.5
+  RepairFlash: 0.7
+  CuckooAfter: 1.7
+  LineStay: 2.4
+  LinePop: 0.25
+  FinishPause: 1.1

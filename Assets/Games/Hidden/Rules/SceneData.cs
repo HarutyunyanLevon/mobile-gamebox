@@ -36,9 +36,19 @@ public class PartData
 {
     public string name = "";
     public float x, y, w, h;
+    public PartPlace[] at = []; // where it is in an arrangement, for a part that is not always in the same place
 
-    public bool Contains(Vector2 at) => at.X >= x && at.Y >= y && at.X <= x + w && at.Y <= y + h;
+    public bool Contains(Vector2 px, string arrangement) => Array.Find(at ?? [], p => p.arrangement == arrangement) is { } place
+        ? Contains(px, place.x, place.y, place.w, place.h) : Contains(px, x, y, w, h);
+    static bool Contains(Vector2 px, float x, float y, float w, float h) => px.X >= x && px.Y >= y && px.X <= x + w && px.Y <= y + h;
     public Vector2 Middle => new(x + w / 2, y + h / 2);
+}
+
+[Serializable]
+public class PartPlace
+{
+    public string arrangement = "";
+    public float x, y, w, h;
 }
 
 [Serializable]

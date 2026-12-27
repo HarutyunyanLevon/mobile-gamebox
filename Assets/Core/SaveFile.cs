@@ -11,6 +11,10 @@ namespace Gamebox.Core
     {
         const int Version = 1;
 
+        // Where the games keep their files. Tests play in a folder of their own.
+        public static string Folder { get => _folder ?? Application.persistentDataPath; set => _folder = value; }
+        static string _folder;
+
         [Serializable] class Section { public string Key; public string Json; }
         [Serializable] class Content { public int Version; public List<Section> Parts = new(); }
 

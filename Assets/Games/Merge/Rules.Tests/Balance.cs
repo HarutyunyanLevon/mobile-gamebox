@@ -1,7 +1,7 @@
 namespace Gamebox.Merge.Rules.Tests;
 
 // Plays a shop for days in no time: some visits a day, each until there is nothing to do.
-class Balance : IPurse
+class Balance : IShopPurse
 {
     const double SecondsPerStep = 1.1, LongestVisit = 15 * 60;
     static readonly double[] Visits = [8, 13, 20]; // hours of the day

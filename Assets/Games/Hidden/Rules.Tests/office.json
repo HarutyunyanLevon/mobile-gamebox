@@ -1,0 +1,2628 @@
+{
+ "name": "office",
+ "size": [
+  4096,
+  3072
+ ],
+ "dp": 720,
+ "arrangements": [
+  "A",
+  "B",
+  "C"
+ ],
+ "parts": [
+  {
+   "name": "drawer",
+   "x": 1779,
+   "y": 1823,
+   "w": 430,
+   "h": 168
+  },
+  {
+   "name": "trunk",
+   "x": 1144,
+   "y": 2605,
+   "w": 612,
+   "h": 318
+  },
+  {
+   "name": "curtain",
+   "x": 513,
+   "y": 786,
+   "w": 449,
+   "h": 711
+  },
+  {
+   "name": "cat",
+   "x": 1543,
+   "y": 1607,
+   "w": 299,
+   "h": 162,
+   "at": [
+    {
+     "arrangement": "A",
+     "x": 1543,
+     "y": 1607,
+     "w": 299,
+     "h": 162
+    },
+    {
+     "arrangement": "C",
+     "x": 477,
+     "y": 1819,
+     "w": 291,
+     "h": 158
+    },
+    {
+     "arrangement": "B",
+     "x": 3160,
+     "y": 2107,
+     "w": 285,
+     "h": 156
+    }
+   ]
+  }
+ ],
+ "repairs": [
+  "wardrobe",
+  "lamps",
+  "clock"
+ ],
+ "lights": [
+  {
+   "name": "lamp1",
+   "x": 1140,
+   "y": 330,
+   "r": 760,
+   "repair": "lamps"
+  },
+  {
+   "name": "lamp2",
+   "x": 2960,
+   "y": 375,
+   "r": 760,
+   "repair": "lamps"
+  },
+  {
+   "name": "lamp3",
+   "x": 3438,
+   "y": 1000,
+   "r": 620,
+   "repair": "lamps"
+  }
+ ],
+ "things": [
+  {
+   "oddity": false,
+   "name": "umbrella_red",
+   "title": "Umbrella",
+   "family": "umbrella",
+   "colour": "red",
+   "traits": [
+    "polka dots",
+    "curved handle"
+   ],
+   "clue": "Red, polka dots, curved handle"
+  },
+  {
+   "oddity": false,
+   "name": "umbrella_blue",
+   "title": "Umbrella",
+   "family": "umbrella",
+   "colour": "blue",
+   "traits": [
+    "stripes",
+    "round knob on top"
+   ],
+   "clue": "Blue, stripes, round knob on top"
+  },
+  {
+   "oddity": false,
+   "name": "umbrella_yellow",
+   "title": "Umbrella",
+   "family": "umbrella",
+   "colour": "yellow",
+   "traits": [
+    "frilly edge",
+    "duck head handle"
+   ],
+   "clue": "Yellow, frilly edge, duck head handle"
+  },
+  {
+   "oddity": false,
+   "name": "umbrella_green",
+   "title": "Umbrella",
+   "family": "umbrella",
+   "colour": "green",
+   "traits": [
+    "checks",
+    "wrist loop"
+   ],
+   "clue": "Green, checks, wrist loop"
+  },
+  {
+   "oddity": false,
+   "name": "hat_sun",
+   "title": "Hat",
+   "family": "hat",
+   "colour": "yellow",
+   "traits": [
+    "wide straw brim",
+    "a daisy"
+   ],
+   "clue": "Yellow, wide straw brim, a daisy"
+  },
+  {
+   "oddity": false,
+   "name": "hat_top",
+   "title": "Hat",
+   "family": "hat",
+   "colour": "purple",
+   "traits": [
+    "very tall",
+    "a big feather"
+   ],
+   "clue": "Purple, very tall, a big feather"
+  },
+  {
+   "oddity": false,
+   "name": "hat_beret",
+   "title": "Hat",
+   "family": "hat",
+   "colour": "red",
+   "traits": [
+    "flat and soft",
+    "a little stalk"
+   ],
+   "clue": "Red, flat and soft, a little stalk"
+  },
+  {
+   "oddity": false,
+   "name": "hat_cap",
+   "title": "Hat",
+   "family": "hat",
+   "colour": "blue",
+   "traits": [
+    "shiny peak",
+    "a round badge"
+   ],
+   "clue": "Blue, shiny peak, a round badge"
+  },
+  {
+   "oddity": false,
+   "name": "scarf_red",
+   "title": "Scarf",
+   "family": "scarf",
+   "colour": "red",
+   "traits": [
+    "stripes",
+    "fringe"
+   ],
+   "clue": "Red, stripes, fringe"
+  },
+  {
+   "oddity": false,
+   "name": "scarf_green",
+   "title": "Scarf",
+   "family": "scarf",
+   "colour": "green",
+   "traits": [
+    "dots",
+    "pompoms"
+   ],
+   "clue": "Green, dots, pompoms"
+  },
+  {
+   "oddity": false,
+   "name": "scarf_blue",
+   "title": "Scarf",
+   "family": "scarf",
+   "colour": "blue",
+   "traits": [
+    "zigzag",
+    "fringe"
+   ],
+   "clue": "Blue, zigzag, fringe"
+  },
+  {
+   "oddity": false,
+   "name": "scarf_purple",
+   "title": "Scarf",
+   "family": "scarf",
+   "colour": "purple",
+   "traits": [
+    "hearts",
+    "pompoms"
+   ],
+   "clue": "Purple, hearts, pompoms"
+  },
+  {
+   "oddity": false,
+   "name": "teddy_brown",
+   "title": "Teddy bear",
+   "family": "teddy",
+   "colour": "brown",
+   "traits": [
+    "big bow tie",
+    "wide awake"
+   ],
+   "clue": "Brown, big bow tie, wide awake"
+  },
+  {
+   "oddity": false,
+   "name": "teddy_cream",
+   "title": "Teddy bear",
+   "family": "teddy",
+   "colour": "cream",
+   "traits": [
+    "a heart on its tummy",
+    "fast asleep"
+   ],
+   "clue": "Cream, a heart on its tummy, fast asleep"
+  },
+  {
+   "oddity": false,
+   "name": "teddy_purple",
+   "title": "Teddy bear",
+   "family": "teddy",
+   "colour": "purple",
+   "traits": [
+    "a star on its tummy",
+    "a plaster on its ear"
+   ],
+   "clue": "Purple, a star on its tummy, a plaster on its ear"
+  },
+  {
+   "oddity": false,
+   "name": "teddy_blue",
+   "title": "Teddy bear",
+   "family": "teddy",
+   "colour": "blue",
+   "traits": [
+    "striped jumper",
+    "big buttons"
+   ],
+   "clue": "Blue, striped jumper, big buttons"
+  },
+  {
+   "oddity": false,
+   "name": "mitten_red",
+   "title": "Mitten",
+   "family": "mitten",
+   "colour": "red",
+   "traits": [
+    "one snowflake"
+   ],
+   "clue": "Red, one snowflake"
+  },
+  {
+   "oddity": false,
+   "name": "mitten_blue",
+   "title": "Mitten",
+   "family": "mitten",
+   "colour": "blue",
+   "traits": [
+    "wavy stripes",
+    "a ribbed cuff"
+   ],
+   "clue": "Blue, wavy stripes, a ribbed cuff"
+  },
+  {
+   "oddity": false,
+   "name": "mitten_green",
+   "title": "Mitten",
+   "family": "mitten",
+   "colour": "green",
+   "traits": [
+    "one big heart"
+   ],
+   "clue": "Green, one big heart"
+  },
+  {
+   "oddity": false,
+   "name": "mitten_orange",
+   "title": "Mitten",
+   "family": "mitten",
+   "colour": "orange",
+   "traits": [
+    "two rows of zigzag"
+   ],
+   "clue": "Orange, two rows of zigzag"
+  },
+  {
+   "oddity": false,
+   "name": "teacup_rose",
+   "title": "Teacup",
+   "family": "teacup",
+   "colour": "blue",
+   "traits": [
+    "a rose",
+    "on a saucer"
+   ],
+   "clue": "Blue, a rose, on a saucer"
+  },
+  {
+   "oddity": false,
+   "name": "teacup_stripes",
+   "title": "Teacup",
+   "family": "teacup",
+   "colour": "red",
+   "traits": [
+    "stripes",
+    "no saucer"
+   ],
+   "clue": "Red, stripes, no saucer"
+  },
+  {
+   "oddity": false,
+   "name": "teacup_stars",
+   "title": "Teacup",
+   "family": "teacup",
+   "colour": "green",
+   "traits": [
+    "stars",
+    "on a saucer"
+   ],
+   "clue": "Green, stars, on a saucer"
+  },
+  {
+   "oddity": false,
+   "name": "teacup_cat",
+   "title": "Teacup",
+   "family": "teacup",
+   "colour": "purple",
+   "traits": [
+    "a cat face",
+    "no saucer"
+   ],
+   "clue": "Purple, a cat face, no saucer"
+  },
+  {
+   "oddity": false,
+   "name": "camera",
+   "title": "Camera",
+   "family": "",
+   "colour": "black",
+   "traits": [
+    "a big lens",
+    "a little button on top"
+   ],
+   "clue": "Black, a big lens, a little button on top"
+  },
+  {
+   "oddity": false,
+   "name": "violin",
+   "title": "Violin",
+   "family": "",
+   "colour": "brown",
+   "traits": [
+    "four strings",
+    "no bow"
+   ],
+   "clue": "Brown, four strings, no bow"
+  },
+  {
+   "oddity": false,
+   "name": "toy_train",
+   "title": "Toy train",
+   "family": "",
+   "colour": "red",
+   "traits": [
+    "wooden wheels",
+    "a tall chimney"
+   ],
+   "clue": "Red, wooden wheels, a tall chimney"
+  },
+  {
+   "oddity": false,
+   "name": "snow_globe",
+   "title": "Snow globe",
+   "family": "",
+   "colour": "purple",
+   "traits": [
+    "always winter",
+    "a tiny house"
+   ],
+   "clue": "Purple, always winter, a tiny house"
+  },
+  {
+   "oddity": false,
+   "name": "pocket_watch",
+   "title": "Pocket watch",
+   "family": "",
+   "colour": "gold",
+   "traits": [
+    "a long chain",
+    "always ten past ten"
+   ],
+   "clue": "Gold, a long chain, always ten past ten"
+  },
+  {
+   "oddity": false,
+   "name": "key",
+   "title": "Key",
+   "family": "",
+   "colour": "gold",
+   "traits": [
+    "very old",
+    "three rings to hold"
+   ],
+   "clue": "Gold, very old, three rings to hold"
+  },
+  {
+   "oddity": false,
+   "name": "glasses",
+   "title": "Glasses",
+   "family": "",
+   "colour": "red",
+   "traits": [
+    "round",
+    "a little folded"
+   ],
+   "clue": "Red, round, a little folded"
+  },
+  {
+   "oddity": false,
+   "name": "binoculars",
+   "title": "Binoculars",
+   "family": "",
+   "colour": "black",
+   "traits": [
+    "two eyes",
+    "sees far"
+   ],
+   "clue": "Black, two eyes, sees far"
+  },
+  {
+   "oddity": false,
+   "name": "roller_skate",
+   "title": "Roller skate",
+   "family": "",
+   "colour": "white",
+   "traits": [
+    "laces",
+    "only one of two"
+   ],
+   "clue": "White, laces, only one of two"
+  },
+  {
+   "oddity": false,
+   "name": "rubber_duck",
+   "title": "Rubber duck",
+   "family": "",
+   "colour": "yellow",
+   "traits": [
+    "squeaks",
+    "likes the bath"
+   ],
+   "clue": "Yellow, squeaks, likes the bath"
+  },
+  {
+   "oddity": false,
+   "name": "ticket",
+   "title": "Ticket",
+   "family": "",
+   "colour": "orange",
+   "traits": [
+    "a train on it",
+    "not used yet"
+   ],
+   "clue": "Orange, a train on it, not used yet"
+  },
+  {
+   "oddity": false,
+   "name": "whistle",
+   "title": "Whistle",
+   "family": "",
+   "colour": "silver",
+   "traits": [
+    "very loud",
+    "a pea inside"
+   ],
+   "clue": "Silver, very loud, a pea inside"
+  },
+  {
+   "oddity": true,
+   "name": "odd_fish",
+   "title": "Fish with a swim ring",
+   "family": "",
+   "colour": "orange",
+   "traits": [
+    "not sure about water"
+   ],
+   "clue": "Orange, not sure about water"
+  },
+  {
+   "oddity": true,
+   "name": "odd_pineapple",
+   "title": "Mr. Pineapple",
+   "family": "",
+   "colour": "yellow",
+   "traits": [
+    "a fine moustache"
+   ],
+   "clue": "Yellow, a fine moustache"
+  },
+  {
+   "oddity": true,
+   "name": "odd_snail",
+   "title": "Snail mail",
+   "family": "",
+   "colour": "brown",
+   "traits": [
+    "on its way since spring"
+   ],
+   "clue": "Brown, on its way since spring"
+  }
+ ],
+ "layers": [
+  {
+   "file": "back",
+   "x": 0,
+   "y": 0,
+   "w": 4096,
+   "h": 3072
+  },
+  {
+   "file": "anim_pendulum",
+   "repair": "clock",
+   "done": true,
+   "x": 1105,
+   "y": 826,
+   "w": 89,
+   "h": 214,
+   "px": 1140,
+   "py": 690
+  },
+  {
+   "file": "over0",
+   "x": 960,
+   "y": 446,
+   "w": 389,
+   "h": 422
+  },
+  {
+   "file": "clock_broken",
+   "repair": "clock",
+   "done": false,
+   "x": 1079,
+   "y": 453,
+   "w": 136,
+   "h": 473
+  },
+  {
+   "file": "clock_done",
+   "repair": "clock",
+   "done": true,
+   "x": 1095,
+   "y": 524,
+   "w": 106,
+   "h": 82
+  },
+  {
+   "file": "anim_clock_hour",
+   "repair": "clock",
+   "done": true,
+   "x": 1127,
+   "y": 646,
+   "w": 30,
+   "h": 71,
+   "px": 1140,
+   "py": 690
+  },
+  {
+   "file": "anim_clock_minute",
+   "repair": "clock",
+   "done": true,
+   "x": 1129,
+   "y": 628,
+   "w": 26,
+   "h": 87,
+   "px": 1140,
+   "py": 690
+  },
+  {
+   "file": "A_umbrella_green",
+   "thing": "umbrella_green",
+   "arrangement": "A",
+   "x": 1096,
+   "y": 1124,
+   "w": 103,
+   "h": 322,
+   "visible": 1,
+   "contrast": 0.23,
+   "dp": 28,
+   "alike": 0
+  },
+  {
+   "file": "C_pocket_watch",
+   "thing": "pocket_watch",
+   "arrangement": "C",
+   "x": 1124,
+   "y": 1134,
+   "w": 124,
+   "h": 219,
+   "visible": 1,
+   "contrast": 0.3,
+   "dp": 25,
+   "alike": 0
+  },
+  {
+   "file": "A_pocket_watch",
+   "thing": "pocket_watch",
+   "arrangement": "A",
+   "x": 993,
+   "y": 1135,
+   "w": 110,
+   "h": 191,
+   "visible": 1,
+   "contrast": 0.32,
+   "dp": 22,
+   "alike": 0
+  },
+  {
+   "file": "B_snow_globe",
+   "thing": "snow_globe",
+   "arrangement": "B",
+   "inside": "curtain",
+   "x": 619,
+   "y": 1323,
+   "w": 153,
+   "h": 183,
+   "visible": 0.45,
+   "contrast": 0.25,
+   "dp": 24,
+   "alike": 0
+  },
+  {
+   "file": "C_hat_cap",
+   "thing": "hat_cap",
+   "arrangement": "C",
+   "inside": "curtain",
+   "x": 675,
+   "y": 1379,
+   "w": 201,
+   "h": 137,
+   "visible": 0.56,
+   "contrast": 0.21,
+   "dp": 24,
+   "alike": 0
+  },
+  {
+   "file": "over1",
+   "x": 541,
+   "y": 1285,
+   "w": 419,
+   "h": 218
+  },
+  {
+   "file": "B_teddy_cream",
+   "thing": "teddy_cream",
+   "arrangement": "B",
+   "inside": "curtain",
+   "x": 712,
+   "y": 1295,
+   "w": 188,
+   "h": 213,
+   "visible": 0.75,
+   "contrast": 0.23,
+   "dp": 31,
+   "alike": 0
+  },
+  {
+   "file": "C_rubber_duck",
+   "thing": "rubber_duck",
+   "arrangement": "C",
+   "inside": "curtain",
+   "x": 518,
+   "y": 1360,
+   "w": 183,
+   "h": 145,
+   "visible": 1,
+   "contrast": 0.25,
+   "dp": 25,
+   "alike": 0
+  },
+  {
+   "file": "A_snow_globe",
+   "thing": "snow_globe",
+   "arrangement": "A",
+   "x": 3883,
+   "y": 315,
+   "w": 142,
+   "h": 170,
+   "visible": 0.42,
+   "contrast": 0.25,
+   "dp": 23,
+   "alike": 0
+  },
+  {
+   "file": "over2",
+   "x": 3812,
+   "y": 341,
+   "w": 282,
+   "h": 150
+  },
+  {
+   "file": "over3",
+   "x": 42,
+   "y": 786,
+   "w": 970,
+   "h": 51
+  },
+  {
+   "file": "curtain_closed",
+   "part": "curtain",
+   "open": false,
+   "x": 513,
+   "y": 786,
+   "w": 449,
+   "h": 711
+  },
+  {
+   "file": "curtain_open",
+   "part": "curtain",
+   "open": true,
+   "x": 820,
+   "y": 786,
+   "w": 158,
+   "h": 711
+  },
+  {
+   "file": "over4",
+   "x": 78,
+   "y": 786,
+   "w": 152,
+   "h": 711
+  },
+  {
+   "file": "A_hat_top",
+   "thing": "hat_top",
+   "arrangement": "A",
+   "x": 3461,
+   "y": 227,
+   "w": 232,
+   "h": 192,
+   "visible": 1,
+   "contrast": 0.25,
+   "dp": 34,
+   "alike": 0
+  },
+  {
+   "file": "over5",
+   "x": 202,
+   "y": 1285,
+   "w": 136,
+   "h": 208
+  },
+  {
+   "file": "C_teddy_blue",
+   "thing": "teddy_blue",
+   "arrangement": "C",
+   "x": 2996,
+   "y": 381,
+   "w": 188,
+   "h": 213,
+   "visible": 0.88,
+   "contrast": 0.28,
+   "dp": 32,
+   "alike": 0
+  },
+  {
+   "file": "C_teacup_stars",
+   "thing": "teacup_stars",
+   "arrangement": "C",
+   "x": 2819,
+   "y": 423,
+   "w": 193,
+   "h": 127,
+   "visible": 0.81,
+   "contrast": 0.28,
+   "dp": 24,
+   "alike": 0
+  },
+  {
+   "file": "A_scarf_blue",
+   "thing": "scarf_blue",
+   "arrangement": "A",
+   "repair": "wardrobe",
+   "done": true,
+   "needs": "wardrobe",
+   "x": 3062,
+   "y": 983,
+   "w": 134,
+   "h": 283,
+   "visible": 1,
+   "contrast": 0.29,
+   "dp": 31,
+   "alike": 0
+  },
+  {
+   "file": "B_scarf_blue",
+   "thing": "scarf_blue",
+   "arrangement": "B",
+   "repair": "wardrobe",
+   "done": true,
+   "needs": "wardrobe",
+   "x": 3051,
+   "y": 977,
+   "w": 158,
+   "h": 335,
+   "visible": 1,
+   "contrast": 0.31,
+   "dp": 37,
+   "alike": 1
+  },
+  {
+   "file": "C_scarf_purple",
+   "thing": "scarf_purple",
+   "arrangement": "C",
+   "repair": "wardrobe",
+   "done": true,
+   "needs": "wardrobe",
+   "x": 3060,
+   "y": 982,
+   "w": 139,
+   "h": 300,
+   "visible": 1,
+   "contrast": 0.31,
+   "dp": 32,
+   "alike": 0
+  },
+  {
+   "file": "A_hat_beret",
+   "thing": "hat_beret",
+   "arrangement": "A",
+   "repair": "wardrobe",
+   "done": true,
+   "needs": "wardrobe",
+   "x": 2984,
+   "y": 861,
+   "w": 179,
+   "h": 111,
+   "visible": 1,
+   "contrast": 0.27,
+   "dp": 21,
+   "alike": 0
+  },
+  {
+   "file": "A_mitten_blue",
+   "thing": "mitten_blue",
+   "arrangement": "A",
+   "repair": "wardrobe",
+   "done": true,
+   "needs": "wardrobe",
+   "x": 2993,
+   "y": 1425,
+   "w": 179,
+   "h": 199,
+   "visible": 1,
+   "contrast": 0.35,
+   "dp": 30,
+   "alike": 0
+  },
+  {
+   "file": "A_teacup_cat",
+   "thing": "teacup_cat",
+   "arrangement": "A",
+   "repair": "wardrobe",
+   "done": true,
+   "needs": "wardrobe",
+   "x": 3016,
+   "y": 1693,
+   "w": 171,
+   "h": 119,
+   "visible": 1,
+   "contrast": 0.3,
+   "dp": 22,
+   "alike": 0
+  },
+  {
+   "file": "B_teddy_purple",
+   "thing": "teddy_purple",
+   "arrangement": "B",
+   "repair": "wardrobe",
+   "done": true,
+   "needs": "wardrobe",
+   "x": 2989,
+   "y": 1812,
+   "w": 214,
+   "h": 243,
+   "visible": 1,
+   "contrast": 0.3,
+   "dp": 37,
+   "alike": 1
+  },
+  {
+   "file": "B_binoculars",
+   "thing": "binoculars",
+   "arrangement": "B",
+   "repair": "wardrobe",
+   "done": true,
+   "needs": "wardrobe",
+   "x": 2994,
+   "y": 1452,
+   "w": 184,
+   "h": 163,
+   "visible": 1,
+   "contrast": 0.21,
+   "dp": 27,
+   "alike": 0
+  },
+  {
+   "file": "C_teddy_cream",
+   "thing": "teddy_cream",
+   "arrangement": "C",
+   "repair": "wardrobe",
+   "done": true,
+   "needs": "wardrobe",
+   "x": 2986,
+   "y": 1392,
+   "w": 200,
+   "h": 229,
+   "visible": 1,
+   "contrast": 0.35,
+   "dp": 34,
+   "alike": 0
+  },
+  {
+   "file": "C_teacup_stripes",
+   "thing": "teacup_stripes",
+   "arrangement": "C",
+   "repair": "wardrobe",
+   "done": true,
+   "needs": "wardrobe",
+   "x": 3006,
+   "y": 1919,
+   "w": 183,
+   "h": 127,
+   "visible": 1,
+   "contrast": 0.27,
+   "dp": 23,
+   "alike": 0
+  },
+  {
+   "file": "A_teddy_blue",
+   "thing": "teddy_blue",
+   "arrangement": "A",
+   "x": 2006,
+   "y": 1233,
+   "w": 160,
+   "h": 182,
+   "visible": 0.84,
+   "contrast": 0.28,
+   "dp": 27,
+   "alike": 0
+  },
+  {
+   "file": "A_teacup_stripes",
+   "thing": "teacup_stripes",
+   "arrangement": "A",
+   "x": 1415,
+   "y": 1080,
+   "w": 173,
+   "h": 121,
+   "visible": 0.52,
+   "contrast": 0.22,
+   "dp": 22,
+   "alike": 1
+  },
+  {
+   "file": "A_camera",
+   "thing": "camera",
+   "arrangement": "A",
+   "x": 1709,
+   "y": 1076,
+   "w": 142,
+   "h": 116,
+   "visible": 0.78,
+   "contrast": 0.24,
+   "dp": 18,
+   "alike": 0
+  },
+  {
+   "file": "B_mitten_green",
+   "thing": "mitten_green",
+   "arrangement": "B",
+   "x": 2434,
+   "y": 1209,
+   "w": 154,
+   "h": 159,
+   "visible": 0.42,
+   "contrast": 0.31,
+   "dp": 20,
+   "alike": 0
+  },
+  {
+   "file": "B_teacup_cat",
+   "thing": "teacup_cat",
+   "arrangement": "B",
+   "x": 2185,
+   "y": 1088,
+   "w": 162,
+   "h": 113,
+   "visible": 0.67,
+   "contrast": 0.26,
+   "dp": 20,
+   "alike": 0
+  },
+  {
+   "file": "B_toy_train",
+   "thing": "toy_train",
+   "arrangement": "B",
+   "x": 1605,
+   "y": 861,
+   "w": 196,
+   "h": 139,
+   "visible": 0.62,
+   "contrast": 0.19,
+   "dp": 24,
+   "alike": 0
+  },
+  {
+   "file": "B_whistle",
+   "thing": "whistle",
+   "arrangement": "B",
+   "x": 2125,
+   "y": 671,
+   "w": 174,
+   "h": 125,
+   "visible": 0.75,
+   "contrast": 0.29,
+   "dp": 23,
+   "alike": 0
+  },
+  {
+   "file": "C_teddy_brown",
+   "thing": "teddy_brown",
+   "arrangement": "C",
+   "x": 2144,
+   "y": 611,
+   "w": 168,
+   "h": 190,
+   "visible": 0.8,
+   "contrast": 0.23,
+   "dp": 27,
+   "alike": 0
+  },
+  {
+   "file": "C_mitten_orange",
+   "thing": "mitten_orange",
+   "arrangement": "C",
+   "x": 2489,
+   "y": 848,
+   "w": 149,
+   "h": 154,
+   "visible": 0.58,
+   "contrast": 0.26,
+   "dp": 20,
+   "alike": 0
+  },
+  {
+   "file": "C_toy_train",
+   "thing": "toy_train",
+   "arrangement": "C",
+   "x": 2237,
+   "y": 1273,
+   "w": 193,
+   "h": 137,
+   "visible": 0.71,
+   "contrast": 0.21,
+   "dp": 25,
+   "alike": 0
+  },
+  {
+   "file": "C_snow_globe",
+   "thing": "snow_globe",
+   "arrangement": "C",
+   "x": 1999,
+   "y": 1249,
+   "w": 138,
+   "h": 164,
+   "visible": 0.91,
+   "contrast": 0.3,
+   "dp": 23,
+   "alike": 0
+  },
+  {
+   "file": "C_binoculars",
+   "thing": "binoculars",
+   "arrangement": "C",
+   "x": 2324,
+   "y": 1080,
+   "w": 140,
+   "h": 125,
+   "visible": 0.77,
+   "contrast": 0.22,
+   "dp": 20,
+   "alike": 0
+  },
+  {
+   "file": "over6",
+   "x": 2227,
+   "y": 711,
+   "w": 142,
+   "h": 92
+  },
+  {
+   "file": "over7",
+   "x": 1566,
+   "y": 902,
+   "w": 295,
+   "h": 103
+  },
+  {
+   "file": "over8",
+   "x": 2539,
+   "y": 868,
+   "w": 178,
+   "h": 136
+  },
+  {
+   "file": "over9",
+   "x": 1347,
+   "y": 1065,
+   "w": 305,
+   "h": 148
+  },
+  {
+   "file": "over10",
+   "x": 1798,
+   "y": 1031,
+   "w": 208,
+   "h": 184
+  },
+  {
+   "file": "over11",
+   "x": 2205,
+   "y": 1065,
+   "w": 206,
+   "h": 353
+  },
+  {
+   "file": "over12",
+   "x": 2092,
+   "y": 1339,
+   "w": 112,
+   "h": 73
+  },
+  {
+   "file": "over13",
+   "x": 2455,
+   "y": 1225,
+   "w": 272,
+   "h": 185
+  },
+  {
+   "file": "B_umbrella_red",
+   "thing": "umbrella_red",
+   "arrangement": "B",
+   "x": 3842,
+   "y": 1404,
+   "w": 128,
+   "h": 361,
+   "visible": 1,
+   "contrast": 0.24,
+   "dp": 34,
+   "alike": 0
+  },
+  {
+   "file": "C_ticket",
+   "thing": "ticket",
+   "arrangement": "C",
+   "x": 3645,
+   "y": 1454,
+   "w": 158,
+   "h": 92,
+   "visible": 1,
+   "contrast": 0.3,
+   "dp": 18,
+   "alike": 0
+  },
+  {
+   "file": "B_odd_pineapple",
+   "thing": "odd_pineapple",
+   "arrangement": "B",
+   "x": 1510,
+   "y": 1393,
+   "w": 164,
+   "h": 234,
+   "visible": 1,
+   "contrast": 0.2,
+   "dp": 31,
+   "alike": 0
+  },
+  {
+   "file": "B_hat_cap",
+   "thing": "hat_cap",
+   "arrangement": "B",
+   "x": 2061,
+   "y": 281,
+   "w": 222,
+   "h": 151,
+   "visible": 0.94,
+   "contrast": 0.24,
+   "dp": 29,
+   "alike": 0
+  },
+  {
+   "file": "C_hat_sun",
+   "thing": "hat_sun",
+   "arrangement": "C",
+   "x": 1389,
+   "y": 271,
+   "w": 283,
+   "h": 121,
+   "visible": 1,
+   "contrast": 0.34,
+   "dp": 29,
+   "alike": 0
+  },
+  {
+   "file": "over14",
+   "x": 1658,
+   "y": 0,
+   "w": 732,
+   "h": 321
+  },
+  {
+   "file": "B_scarf_green",
+   "thing": "scarf_green",
+   "arrangement": "B",
+   "x": 2630,
+   "y": 1060,
+   "w": 125,
+   "h": 269,
+   "visible": 0.54,
+   "contrast": 0.24,
+   "dp": 29,
+   "alike": 1
+  },
+  {
+   "file": "over15",
+   "x": 2546,
+   "y": 378,
+   "w": 259,
+   "h": 1330
+  },
+  {
+   "file": "over16",
+   "x": 1141,
+   "y": 1665,
+   "w": 1703,
+   "h": 714
+  },
+  {
+   "file": "drawer_closed",
+   "part": "drawer",
+   "open": false,
+   "x": 1779,
+   "y": 1823,
+   "w": 430,
+   "h": 168
+  },
+  {
+   "file": "drawer_open",
+   "part": "drawer",
+   "open": true,
+   "x": 1745,
+   "y": 1827,
+   "w": 490,
+   "h": 344
+  },
+  {
+   "file": "over17",
+   "x": 1209,
+   "y": 1549,
+   "w": 272,
+   "h": 224
+  },
+  {
+   "file": "A_ticket",
+   "thing": "ticket",
+   "arrangement": "A",
+   "inside": "drawer",
+   "x": 1882,
+   "y": 1861,
+   "w": 208,
+   "h": 127,
+   "visible": 0.85,
+   "contrast": 0.29,
+   "dp": 22,
+   "alike": 0
+  },
+  {
+   "file": "B_mitten_red",
+   "thing": "mitten_red",
+   "arrangement": "B",
+   "inside": "drawer",
+   "x": 1812,
+   "y": 1852,
+   "w": 153,
+   "h": 171,
+   "visible": 0.63,
+   "contrast": 0.3,
+   "dp": 20,
+   "alike": 0
+  },
+  {
+   "file": "B_teacup_stars",
+   "thing": "teacup_stars",
+   "arrangement": "B",
+   "inside": "drawer",
+   "x": 1987,
+   "y": 1863,
+   "w": 200,
+   "h": 131,
+   "visible": 0.71,
+   "contrast": 0.3,
+   "dp": 21,
+   "alike": 1
+  },
+  {
+   "file": "C_mitten_blue",
+   "thing": "mitten_blue",
+   "arrangement": "C",
+   "inside": "drawer",
+   "x": 1832,
+   "y": 1856,
+   "w": 168,
+   "h": 169,
+   "visible": 0.58,
+   "contrast": 0.37,
+   "dp": 20,
+   "alike": 0
+  },
+  {
+   "file": "C_teacup_rose",
+   "thing": "teacup_rose",
+   "arrangement": "C",
+   "inside": "drawer",
+   "x": 1991,
+   "y": 1873,
+   "w": 200,
+   "h": 131,
+   "visible": 0.61,
+   "contrast": 0.29,
+   "dp": 19,
+   "alike": 0
+  },
+  {
+   "file": "B_ticket",
+   "thing": "ticket",
+   "arrangement": "B",
+   "x": 2461,
+   "y": 2055,
+   "w": 183,
+   "h": 109,
+   "visible": 0.93,
+   "contrast": 0.29,
+   "dp": 21,
+   "alike": 0
+  },
+  {
+   "file": "drawer_open_front",
+   "part": "drawer",
+   "open": true,
+   "x": 1749,
+   "y": 1948,
+   "w": 502,
+   "h": 198
+  },
+  {
+   "file": "over18",
+   "x": 1833,
+   "y": 1561,
+   "w": 431,
+   "h": 222
+  },
+  {
+   "file": "over19",
+   "x": 2228,
+   "y": 1519,
+   "w": 564,
+   "h": 280
+  },
+  {
+   "file": "A_mitten_red",
+   "thing": "mitten_red",
+   "arrangement": "A",
+   "x": 1424,
+   "y": 1864,
+   "w": 145,
+   "h": 156,
+   "visible": 1,
+   "contrast": 0.27,
+   "dp": 23,
+   "alike": 0
+  },
+  {
+   "file": "A_teacup_rose",
+   "thing": "teacup_rose",
+   "arrangement": "A",
+   "x": 1387,
+   "y": 1647,
+   "w": 182,
+   "h": 121,
+   "visible": 0.61,
+   "contrast": 0.27,
+   "dp": 20,
+   "alike": 1
+  },
+  {
+   "file": "over20",
+   "x": 1537,
+   "y": 1722,
+   "w": 322,
+   "h": 81
+  },
+  {
+   "file": "A_cat",
+   "arrangement": "A",
+   "x": 1543,
+   "y": 1607,
+   "w": 299,
+   "h": 162
+  },
+  {
+   "file": "anim_tail_A",
+   "arrangement": "A",
+   "x": 1788,
+   "y": 1710,
+   "w": 71,
+   "h": 188,
+   "px": 1799.2,
+   "py": 1727.3
+  },
+  {
+   "file": "B_teacup_stripes",
+   "thing": "teacup_stripes",
+   "arrangement": "B",
+   "x": 1616,
+   "y": 1614,
+   "w": 195,
+   "h": 134,
+   "visible": 1,
+   "contrast": 0.25,
+   "dp": 25,
+   "alike": 1
+  },
+  {
+   "file": "over21",
+   "x": 1353,
+   "y": 1711,
+   "w": 246,
+   "h": 80
+  },
+  {
+   "file": "A_glasses",
+   "thing": "glasses",
+   "arrangement": "A",
+   "x": 1995,
+   "y": 1694,
+   "w": 222,
+   "h": 105,
+   "visible": 1,
+   "contrast": 0.31,
+   "dp": 23,
+   "alike": 0
+  },
+  {
+   "file": "C_scarf_blue",
+   "thing": "scarf_blue",
+   "arrangement": "C",
+   "x": 2588,
+   "y": 1754,
+   "w": 147,
+   "h": 313,
+   "visible": 1,
+   "contrast": 0.38,
+   "dp": 34,
+   "alike": 1
+  },
+  {
+   "file": "A_umbrella_red",
+   "thing": "umbrella_red",
+   "arrangement": "A",
+   "x": 2256,
+   "y": 1775,
+   "w": 154,
+   "h": 439,
+   "visible": 1,
+   "contrast": 0.21,
+   "dp": 42,
+   "alike": 0
+  },
+  {
+   "file": "A_scarf_red",
+   "thing": "scarf_red",
+   "arrangement": "A",
+   "x": 265,
+   "y": 1622,
+   "w": 153,
+   "h": 324,
+   "visible": 0.75,
+   "contrast": 0.3,
+   "dp": 35,
+   "alike": 0
+  },
+  {
+   "file": "B_scarf_purple",
+   "thing": "scarf_purple",
+   "arrangement": "B",
+   "x": 700,
+   "y": 1627,
+   "w": 143,
+   "h": 311,
+   "visible": 0.97,
+   "contrast": 0.29,
+   "dp": 33,
+   "alike": 0
+  },
+  {
+   "file": "C_umbrella_red",
+   "thing": "umbrella_red",
+   "arrangement": "C",
+   "x": 805,
+   "y": 1623,
+   "w": 130,
+   "h": 366,
+   "visible": 0.69,
+   "contrast": 0.21,
+   "dp": 34,
+   "alike": 0
+  },
+  {
+   "file": "over22",
+   "x": 90,
+   "y": 1784,
+   "w": 216,
+   "h": 184
+  },
+  {
+   "file": "over23",
+   "x": 692,
+   "y": 1849,
+   "w": 259,
+   "h": 133
+  },
+  {
+   "file": "A_teddy_brown",
+   "thing": "teddy_brown",
+   "arrangement": "A",
+   "x": 322,
+   "y": 1733,
+   "w": 208,
+   "h": 236,
+   "visible": 1,
+   "contrast": 0.26,
+   "dp": 36,
+   "alike": 0
+  },
+  {
+   "file": "B_umbrella_blue",
+   "thing": "umbrella_blue",
+   "arrangement": "B",
+   "x": 927,
+   "y": 1845,
+   "w": 110,
+   "h": 414,
+   "visible": 0.5,
+   "contrast": 0.37,
+   "dp": 30,
+   "alike": 0
+  },
+  {
+   "file": "C_whistle",
+   "thing": "whistle",
+   "arrangement": "C",
+   "x": 307,
+   "y": 1797,
+   "w": 239,
+   "h": 171,
+   "visible": 0.89,
+   "contrast": 0.35,
+   "dp": 32,
+   "alike": 0
+  },
+  {
+   "file": "C_cat",
+   "arrangement": "C",
+   "x": 477,
+   "y": 1819,
+   "w": 291,
+   "h": 158
+  },
+  {
+   "file": "A_teacup_stars",
+   "thing": "teacup_stars",
+   "arrangement": "A",
+   "x": 665,
+   "y": 1815,
+   "w": 180,
+   "h": 118,
+   "visible": 1,
+   "contrast": 0.35,
+   "dp": 22,
+   "alike": 0
+  },
+  {
+   "file": "anim_tail_C",
+   "arrangement": "C",
+   "x": 715,
+   "y": 1919,
+   "w": 69,
+   "h": 183,
+   "px": 726.08,
+   "py": 1935.72
+  },
+  {
+   "file": "A_odd_fish",
+   "thing": "odd_fish",
+   "arrangement": "A",
+   "x": 677,
+   "y": 2012,
+   "w": 260,
+   "h": 163,
+   "visible": 0.83,
+   "contrast": 0.27,
+   "dp": 28,
+   "alike": 0
+  },
+  {
+   "file": "over24",
+   "x": 598,
+   "y": 2113,
+   "w": 420,
+   "h": 497
+  },
+  {
+   "file": "A_roller_skate",
+   "thing": "roller_skate",
+   "arrangement": "A",
+   "x": 494,
+   "y": 2071,
+   "w": 169,
+   "h": 177,
+   "visible": 1,
+   "contrast": 0.3,
+   "dp": 27,
+   "alike": 0
+  },
+  {
+   "file": "C_odd_snail",
+   "thing": "odd_snail",
+   "arrangement": "C",
+   "x": 201,
+   "y": 2067,
+   "w": 260,
+   "h": 175,
+   "visible": 0.69,
+   "contrast": 0.22,
+   "dp": 34,
+   "alike": 0
+  },
+  {
+   "file": "wardrobe_broken",
+   "repair": "wardrobe",
+   "done": false,
+   "x": 2763,
+   "y": 685,
+   "w": 625,
+   "h": 1372
+  },
+  {
+   "file": "wardrobe_done",
+   "repair": "wardrobe",
+   "done": true,
+   "x": 2745,
+   "y": 657,
+   "w": 670,
+   "h": 1439
+  },
+  {
+   "file": "over25",
+   "x": 966,
+   "y": 1782,
+   "w": 268,
+   "h": 594
+  },
+  {
+   "file": "A_hat_sun",
+   "thing": "hat_sun",
+   "arrangement": "A",
+   "x": 902,
+   "y": 1693,
+   "w": 349,
+   "h": 146,
+   "visible": 1,
+   "contrast": 0.24,
+   "dp": 36,
+   "alike": 0
+  },
+  {
+   "file": "C_scarf_red",
+   "thing": "scarf_red",
+   "arrangement": "C",
+   "x": 1010,
+   "y": 1786,
+   "w": 147,
+   "h": 313,
+   "visible": 1,
+   "contrast": 0.3,
+   "dp": 34,
+   "alike": 0
+  },
+  {
+   "file": "anim_steam",
+   "x": 2614,
+   "y": 1329,
+   "w": 96,
+   "h": 277,
+   "px": 2650,
+   "py": 1596
+  },
+  {
+   "file": "lamp1_broken",
+   "repair": "lamps",
+   "done": false,
+   "x": 1017,
+   "y": 94,
+   "w": 241,
+   "h": 293
+  },
+  {
+   "file": "anim_lamp",
+   "repair": "lamps",
+   "done": true,
+   "x": 899,
+   "y": 77,
+   "w": 482,
+   "h": 483,
+   "px": 1140,
+   "py": 100
+  },
+  {
+   "file": "lamp2_broken",
+   "repair": "lamps",
+   "done": false,
+   "x": 2874,
+   "y": 94,
+   "w": 241,
+   "h": 339
+  },
+  {
+   "file": "lamp2_done",
+   "repair": "lamps",
+   "done": true,
+   "x": 2719,
+   "y": 96,
+   "w": 482,
+   "h": 510
+  },
+  {
+   "file": "lamp3_broken",
+   "repair": "lamps",
+   "done": false,
+   "x": 3352,
+   "y": 891,
+   "w": 157,
+   "h": 198
+  },
+  {
+   "file": "lamp3_done",
+   "repair": "lamps",
+   "done": true,
+   "x": 3216,
+   "y": 778,
+   "w": 444,
+   "h": 444
+  },
+  {
+   "file": "over26",
+   "x": 3270,
+   "y": 1895,
+   "w": 182,
+   "h": 435
+  },
+  {
+   "file": "A_umbrella_blue",
+   "thing": "umbrella_blue",
+   "arrangement": "A",
+   "x": 3419,
+   "y": 1977,
+   "w": 119,
+   "h": 355,
+   "visible": 0.42,
+   "contrast": 0.28,
+   "dp": 27,
+   "alike": 0
+  },
+  {
+   "file": "B_umbrella_yellow",
+   "thing": "umbrella_yellow",
+   "arrangement": "B",
+   "x": 3321,
+   "y": 1944,
+   "w": 143,
+   "h": 389,
+   "visible": 0.49,
+   "contrast": 0.26,
+   "dp": 27,
+   "alike": 0
+  },
+  {
+   "file": "over27",
+   "x": 3191,
+   "y": 2127,
+   "w": 387,
+   "h": 392
+  },
+  {
+   "file": "C_umbrella_yellow",
+   "thing": "umbrella_yellow",
+   "arrangement": "C",
+   "x": 2751,
+   "y": 1984,
+   "w": 153,
+   "h": 375,
+   "visible": 0.77,
+   "contrast": 0.3,
+   "dp": 39,
+   "alike": 0
+  },
+  {
+   "file": "over28",
+   "x": 243,
+   "y": 2157,
+   "w": 195,
+   "h": 118
+  },
+  {
+   "file": "over29",
+   "x": 1130,
+   "y": 1996,
+   "w": 220,
+   "h": 475
+  },
+  {
+   "file": "over30",
+   "x": 1345,
+   "y": 2249,
+   "w": 582,
+   "h": 230
+  },
+  {
+   "file": "over31",
+   "x": 1867,
+   "y": 2206,
+   "w": 431,
+   "h": 258
+  },
+  {
+   "file": "B_teddy_blue",
+   "thing": "teddy_blue",
+   "arrangement": "B",
+   "x": 1499,
+   "y": 2075,
+   "w": 214,
+   "h": 245,
+   "visible": 0.72,
+   "contrast": 0.32,
+   "dp": 35,
+   "alike": 0
+  },
+  {
+   "file": "over32",
+   "x": 1408,
+   "y": 2161,
+   "w": 206,
+   "h": 162
+  },
+  {
+   "file": "A_violin",
+   "thing": "violin",
+   "arrangement": "A",
+   "x": 1964,
+   "y": 2141,
+   "w": 166,
+   "h": 333,
+   "visible": 1,
+   "contrast": 0.23,
+   "dp": 38,
+   "alike": 0
+  },
+  {
+   "file": "C_roller_skate",
+   "thing": "roller_skate",
+   "arrangement": "C",
+   "x": 1947,
+   "y": 2280,
+   "w": 194,
+   "h": 202,
+   "visible": 1,
+   "contrast": 0.3,
+   "dp": 31,
+   "alike": 0
+  },
+  {
+   "file": "A_teddy_purple",
+   "thing": "teddy_purple",
+   "arrangement": "A",
+   "x": 2600,
+   "y": 2110,
+   "w": 176,
+   "h": 199,
+   "visible": 0.43,
+   "contrast": 0.28,
+   "dp": 29,
+   "alike": 0
+  },
+  {
+   "file": "B_rubber_duck",
+   "thing": "rubber_duck",
+   "arrangement": "B",
+   "x": 2570,
+   "y": 2104,
+   "w": 197,
+   "h": 155,
+   "visible": 0.48,
+   "contrast": 0.27,
+   "dp": 25,
+   "alike": 0
+  },
+  {
+   "file": "over33",
+   "x": 2223,
+   "y": 2151,
+   "w": 559,
+   "h": 341
+  },
+  {
+   "file": "C_scarf_green",
+   "thing": "scarf_green",
+   "arrangement": "C",
+   "x": 2374,
+   "y": 2261,
+   "w": 121,
+   "h": 258,
+   "visible": 1,
+   "contrast": 0.29,
+   "dp": 28,
+   "alike": 1
+  },
+  {
+   "file": "A_key",
+   "thing": "key",
+   "arrangement": "A",
+   "x": 2822,
+   "y": 2489,
+   "w": 171,
+   "h": 129,
+   "visible": 0.78,
+   "contrast": 0.16,
+   "dp": 23,
+   "alike": 0
+  },
+  {
+   "file": "over34",
+   "x": 2682,
+   "y": 2222,
+   "w": 289,
+   "h": 409
+  },
+  {
+   "file": "B_teddy_brown",
+   "thing": "teddy_brown",
+   "arrangement": "B",
+   "x": 2747,
+   "y": 2089,
+   "w": 230,
+   "h": 261,
+   "visible": 1,
+   "contrast": 0.25,
+   "dp": 40,
+   "alike": 1
+  },
+  {
+   "file": "C_mitten_red",
+   "thing": "mitten_red",
+   "arrangement": "C",
+   "x": 2788,
+   "y": 2157,
+   "w": 200,
+   "h": 196,
+   "visible": 1,
+   "contrast": 0.31,
+   "dp": 32,
+   "alike": 0
+  },
+  {
+   "file": "A_scarf_purple",
+   "thing": "scarf_purple",
+   "arrangement": "A",
+   "x": 712,
+   "y": 2328,
+   "w": 139,
+   "h": 300,
+   "visible": 1,
+   "contrast": 0.3,
+   "dp": 32,
+   "alike": 0
+  },
+  {
+   "file": "B_hat_sun",
+   "thing": "hat_sun",
+   "arrangement": "B",
+   "x": 762,
+   "y": 2150,
+   "w": 344,
+   "h": 150,
+   "visible": 1,
+   "contrast": 0.31,
+   "dp": 36,
+   "alike": 1
+  },
+  {
+   "file": "C_umbrella_green",
+   "thing": "umbrella_green",
+   "arrangement": "C",
+   "x": 1890,
+   "y": 2459,
+   "w": 391,
+   "h": 172,
+   "visible": 1,
+   "contrast": 0.26,
+   "dp": 42,
+   "alike": 0
+  },
+  {
+   "file": "B_roller_skate",
+   "thing": "roller_skate",
+   "arrangement": "B",
+   "x": 290,
+   "y": 2267,
+   "w": 250,
+   "h": 257,
+   "visible": 0.74,
+   "contrast": 0.32,
+   "dp": 41,
+   "alike": 0
+  },
+  {
+   "file": "over35",
+   "x": 508,
+   "y": 2414,
+   "w": 228,
+   "h": 239
+  },
+  {
+   "file": "C_violin",
+   "thing": "violin",
+   "arrangement": "C",
+   "x": 347,
+   "y": 2278,
+   "w": 169,
+   "h": 321,
+   "visible": 0.44,
+   "contrast": 0.19,
+   "dp": 37,
+   "alike": 0
+  },
+  {
+   "file": "over36",
+   "x": 415,
+   "y": 2349,
+   "w": 126,
+   "h": 235
+  },
+  {
+   "file": "A_binoculars",
+   "thing": "binoculars",
+   "arrangement": "A",
+   "x": 54,
+   "y": 2250,
+   "w": 160,
+   "h": 143,
+   "visible": 0.63,
+   "contrast": 0.18,
+   "dp": 22,
+   "alike": 0
+  },
+  {
+   "file": "over37",
+   "x": 0,
+   "y": 2302,
+   "w": 167,
+   "h": 248
+  },
+  {
+   "file": "B_teacup_rose",
+   "thing": "teacup_rose",
+   "arrangement": "B",
+   "x": 16,
+   "y": 2217,
+   "w": 214,
+   "h": 140,
+   "visible": 1,
+   "contrast": 0.28,
+   "dp": 27,
+   "alike": 0
+  },
+  {
+   "file": "C_mitten_green",
+   "thing": "mitten_green",
+   "arrangement": "C",
+   "x": 27,
+   "y": 2161,
+   "w": 179,
+   "h": 199,
+   "visible": 1,
+   "contrast": 0.3,
+   "dp": 30,
+   "alike": 0
+  },
+  {
+   "file": "B_hat_top",
+   "thing": "hat_top",
+   "arrangement": "B",
+   "x": 3685,
+   "y": 2245,
+   "w": 218,
+   "h": 202,
+   "visible": 1,
+   "contrast": 0.26,
+   "dp": 34,
+   "alike": 0
+  },
+  {
+   "file": "B_key",
+   "thing": "key",
+   "arrangement": "B",
+   "x": 2313,
+   "y": 2593,
+   "w": 197,
+   "h": 148,
+   "visible": 1,
+   "contrast": 0.27,
+   "dp": 27,
+   "alike": 0
+  },
+  {
+   "file": "B_mitten_blue",
+   "thing": "mitten_blue",
+   "arrangement": "B",
+   "x": 508,
+   "y": 2507,
+   "w": 163,
+   "h": 185,
+   "visible": 0.5,
+   "contrast": 0.31,
+   "dp": 27,
+   "alike": 0
+  },
+  {
+   "file": "over38",
+   "x": 44,
+   "y": 2500,
+   "w": 695,
+   "h": 283
+  },
+  {
+   "file": "over39",
+   "x": 896,
+   "y": 2428,
+   "w": 244,
+   "h": 393
+  },
+  {
+   "file": "B_violin",
+   "thing": "violin",
+   "arrangement": "B",
+   "x": 955,
+   "y": 2418,
+   "w": 127,
+   "h": 275,
+   "visible": 1,
+   "contrast": 0.4,
+   "dp": 29,
+   "alike": 0
+  },
+  {
+   "file": "B_pocket_watch",
+   "thing": "pocket_watch",
+   "arrangement": "B",
+   "x": 3534,
+   "y": 2090,
+   "w": 128,
+   "h": 226,
+   "visible": 0.97,
+   "contrast": 0.31,
+   "dp": 26,
+   "alike": 0
+  },
+  {
+   "file": "A_scarf_green",
+   "thing": "scarf_green",
+   "arrangement": "A",
+   "x": 3554,
+   "y": 2066,
+   "w": 125,
+   "h": 269,
+   "visible": 0.96,
+   "contrast": 0.3,
+   "dp": 28,
+   "alike": 0
+  },
+  {
+   "file": "B_scarf_red",
+   "thing": "scarf_red",
+   "arrangement": "B",
+   "x": 3480,
+   "y": 2338,
+   "w": 153,
+   "h": 324,
+   "visible": 0.61,
+   "contrast": 0.27,
+   "dp": 35,
+   "alike": 0
+  },
+  {
+   "file": "over40",
+   "x": 3503,
+   "y": 2278,
+   "w": 171,
+   "h": 239
+  },
+  {
+   "file": "A_hat_cap",
+   "thing": "hat_cap",
+   "arrangement": "A",
+   "x": 3212,
+   "y": 2135,
+   "w": 220,
+   "h": 149,
+   "visible": 1,
+   "contrast": 0.35,
+   "dp": 28,
+   "alike": 0
+  },
+  {
+   "file": "B_mitten_orange",
+   "thing": "mitten_orange",
+   "arrangement": "B",
+   "x": 2753,
+   "y": 2639,
+   "w": 218,
+   "h": 196,
+   "visible": 1,
+   "contrast": 0.25,
+   "dp": 33,
+   "alike": 0
+  },
+  {
+   "file": "B_cat",
+   "arrangement": "B",
+   "x": 3160,
+   "y": 2107,
+   "w": 285,
+   "h": 156
+  },
+  {
+   "file": "anim_tail_B",
+   "arrangement": "B",
+   "x": 3393,
+   "y": 2206,
+   "w": 68,
+   "h": 180,
+   "px": 3404,
+   "py": 2222
+  },
+  {
+   "file": "A_rubber_duck",
+   "thing": "rubber_duck",
+   "arrangement": "A",
+   "x": 1024,
+   "y": 2632,
+   "w": 197,
+   "h": 155,
+   "visible": 0.53,
+   "contrast": 0.3,
+   "dp": 25,
+   "alike": 0
+  },
+  {
+   "file": "over41",
+   "x": 734,
+   "y": 2644,
+   "w": 467,
+   "h": 394
+  },
+  {
+   "file": "A_teddy_cream",
+   "thing": "teddy_cream",
+   "arrangement": "A",
+   "x": 3869,
+   "y": 2148,
+   "w": 210,
+   "h": 239,
+   "visible": 1,
+   "contrast": 0.28,
+   "dp": 36,
+   "alike": 0
+  },
+  {
+   "file": "trunk_closed",
+   "part": "trunk",
+   "open": false,
+   "x": 1144,
+   "y": 2605,
+   "w": 612,
+   "h": 318
+  },
+  {
+   "file": "trunk_open",
+   "part": "trunk",
+   "open": true,
+   "x": 1144,
+   "y": 2397,
+   "w": 612,
+   "h": 526
+  },
+  {
+   "file": "B_umbrella_green",
+   "thing": "umbrella_green",
+   "arrangement": "B",
+   "inside": "trunk",
+   "x": 1547,
+   "y": 2410,
+   "w": 202,
+   "h": 372,
+   "visible": 0.86,
+   "contrast": 0.27,
+   "dp": 40,
+   "alike": 0
+  },
+  {
+   "file": "B_hat_beret",
+   "thing": "hat_beret",
+   "arrangement": "B",
+   "inside": "trunk",
+   "x": 1229,
+   "y": 2595,
+   "w": 219,
+   "h": 134,
+   "visible": 0.89,
+   "contrast": 0.29,
+   "dp": 25,
+   "alike": 1
+  },
+  {
+   "file": "C_umbrella_blue",
+   "thing": "umbrella_blue",
+   "arrangement": "C",
+   "inside": "trunk",
+   "x": 1136,
+   "y": 2424,
+   "w": 189,
+   "h": 376,
+   "visible": 0.41,
+   "contrast": 0.26,
+   "dp": 32,
+   "alike": 0
+  },
+  {
+   "file": "C_teddy_purple",
+   "thing": "teddy_purple",
+   "arrangement": "C",
+   "inside": "trunk",
+   "x": 1442,
+   "y": 2580,
+   "w": 208,
+   "h": 237,
+   "visible": 0.48,
+   "contrast": 0.3,
+   "dp": 24,
+   "alike": 0
+  },
+  {
+   "file": "trunk_open_front",
+   "part": "trunk",
+   "open": true,
+   "x": 1180,
+   "y": 2697,
+   "w": 544,
+   "h": 216
+  },
+  {
+   "file": "A_umbrella_yellow",
+   "thing": "umbrella_yellow",
+   "arrangement": "A",
+   "x": 71,
+   "y": 2448,
+   "w": 351,
+   "h": 132,
+   "visible": 1,
+   "contrast": 0.26,
+   "dp": 34,
+   "alike": 0
+  },
+  {
+   "file": "B_camera",
+   "thing": "camera",
+   "arrangement": "B",
+   "x": 100,
+   "y": 2355,
+   "w": 196,
+   "h": 161,
+   "visible": 1,
+   "contrast": 0.23,
+   "dp": 28,
+   "alike": 0
+  },
+  {
+   "file": "A_mitten_orange",
+   "thing": "mitten_orange",
+   "arrangement": "A",
+   "x": 929,
+   "y": 2672,
+   "w": 213,
+   "h": 212,
+   "visible": 1,
+   "contrast": 0.32,
+   "dp": 34,
+   "alike": 0
+  },
+  {
+   "file": "C_camera",
+   "thing": "camera",
+   "arrangement": "C",
+   "x": 829,
+   "y": 2683,
+   "w": 214,
+   "h": 173,
+   "visible": 1,
+   "contrast": 0.3,
+   "dp": 30,
+   "alike": 0
+  },
+  {
+   "file": "C_hat_beret",
+   "thing": "hat_beret",
+   "arrangement": "C",
+   "x": 1949,
+   "y": 2815,
+   "w": 231,
+   "h": 148,
+   "visible": 1,
+   "contrast": 0.2,
+   "dp": 29,
+   "alike": 0
+  },
+  {
+   "file": "A_mitten_green",
+   "thing": "mitten_green",
+   "arrangement": "A",
+   "x": 3693,
+   "y": 2684,
+   "w": 143,
+   "h": 166,
+   "visible": 0.67,
+   "contrast": 0.22,
+   "dp": 24,
+   "alike": 0
+  },
+  {
+   "file": "B_glasses",
+   "thing": "glasses",
+   "arrangement": "B",
+   "x": 2262,
+   "y": 2822,
+   "w": 248,
+   "h": 115,
+   "visible": 1,
+   "contrast": 0.26,
+   "dp": 26,
+   "alike": 0
+  },
+  {
+   "file": "C_key",
+   "thing": "key",
+   "arrangement": "C",
+   "x": 3725,
+   "y": 2726,
+   "w": 184,
+   "h": 139,
+   "visible": 0.65,
+   "contrast": 0.18,
+   "dp": 24,
+   "alike": 0
+  },
+  {
+   "file": "over42",
+   "x": 3787,
+   "y": 2423,
+   "w": 261,
+   "h": 384
+  },
+  {
+   "file": "C_glasses",
+   "thing": "glasses",
+   "arrangement": "C",
+   "x": 2116,
+   "y": 2942,
+   "w": 240,
+   "h": 113,
+   "visible": 1,
+   "contrast": 0.22,
+   "dp": 26,
+   "alike": 0
+  },
+  {
+   "file": "over43",
+   "x": 1147,
+   "y": 2742,
+   "w": 301,
+   "h": 318
+  },
+  {
+   "file": "A_whistle",
+   "thing": "whistle",
+   "arrangement": "A",
+   "x": 2376,
+   "y": 2836,
+   "w": 213,
+   "h": 153,
+   "visible": 1,
+   "contrast": 0.32,
+   "dp": 28,
+   "alike": 0
+  },
+  {
+   "file": "A_toy_train",
+   "thing": "toy_train",
+   "arrangement": "A",
+   "x": 1469,
+   "y": 2845,
+   "w": 267,
+   "h": 186,
+   "visible": 1,
+   "contrast": 0.23,
+   "dp": 36,
+   "alike": 0
+  },
+  {
+   "file": "C_hat_top",
+   "thing": "hat_top",
+   "arrangement": "C",
+   "x": 1121,
+   "y": 2603,
+   "w": 230,
+   "h": 205,
+   "visible": 1,
+   "contrast": 0.28,
+   "dp": 35,
+   "alike": 0
+  },
+  {
+   "file": "C_teacup_cat",
+   "thing": "teacup_cat",
+   "arrangement": "C",
+   "x": 1435,
+   "y": 2912,
+   "w": 213,
+   "h": 142,
+   "visible": 1,
+   "contrast": 0.31,
+   "dp": 28,
+   "alike": 0
+  },
+  {
+   "file": "over44",
+   "x": 3541,
+   "y": 2728,
+   "w": 226,
+   "h": 318
+  }
+ ]
+}

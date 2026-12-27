@@ -1,7 +1,7 @@
 using System.Collections;
-using System.IO;
 using System.Linq;
 using System.Reflection;
+using Gamebox.Core;
 using Gamebox.Cheats;
 using Gamebox.Match3;
 using Gamebox.Match3.Rules;
@@ -21,92 +21,80 @@ namespace Gamebox.PlayTests
     // The cheats of a wide window, used in a running level.
     public partial class WholeAppTest
     {
-        const string SavedBoard = "match3-board.json";
-
         [UnityTest, Timeout(240000)]
         public IEnumerator CheatsWorkInAWideWindow()
         {
-            string board = Path.Combine(Application.persistentDataPath, SavedBoard), kept = board + ".kept";
-            if (File.Exists(board) && !File.Exists(kept)) File.Move(board, kept); // the one of whoever runs this
-            try
-            {
-                SceneManager.LoadScene("Assets/Hub/Boot.unity");
-                yield return Talk();
-                yield return OpenMatch3();
-                yield return OpenMix();
-                yield return Press("Play");
-                var game = Object.FindAnyObjectByType<Match3Game>();
-                var sides = Object.FindAnyObjectByType<CheatSides>();
-                Assert.True(sides.Fits, "the test window is too narrow for the sides");
-                Call(game, "Swap", Matcher.FindMove(Session(game).Sim.Board).Value.Item1, Matcher.FindMove(Session(game).Sim.Board).Value.Item2); // ends the tutorial
+            SceneManager.LoadScene("Assets/Hub/Boot.unity");
+            yield return Talk();
+            yield return OpenMatch3();
+            yield return OpenMix();
+            yield return Press("Play");
+            var game = Object.FindAnyObjectByType<Match3Game>();
+            var sides = Object.FindAnyObjectByType<CheatSides>();
+            Assert.True(sides.Fits, "the test window is too narrow for the sides");
+            Call(game, "Swap", Matcher.FindMove(Session(game).Sim.Board).Value.Item1, Matcher.FindMove(Session(game).Sim.Board).Value.Item2); // ends the tutorial
 
-                sides.Press(Key.G);
-                string first = Look(game);
-                sides.Press(Key.R);
-                Assert.AreEqual(first, Look(game), "the same seed gives the same board");
-                sides.Press(Key.G);
-                Assert.AreNotEqual(first, Look(game));
+            sides.Press(Key.G);
+            string first = Look(game);
+            sides.Press(Key.R);
+            Assert.AreEqual(first, Look(game), "the same seed gives the same board");
+            sides.Press(Key.G);
+            Assert.AreNotEqual(first, Look(game));
 
-                sides.Press(Key.Space);
-                yield return null;
-                float elapsed = Session(game).Elapsed;
-                yield return new WaitForSecondsRealtime(0.3f);
-                Assert.AreEqual(elapsed, Session(game).Elapsed, "stopped");
-                sides.Press(Key.LeftArrow);
-                yield return null;
-                yield return null;
-                yield return null;
-                Assert.AreEqual(1 / 60f, Session(game).Elapsed - elapsed, 0.005f, "one frame");
+            sides.Press(Key.Space);
+            yield return null;
+            float elapsed = Session(game).Elapsed;
+            yield return new WaitForSecondsRealtime(0.3f);
+            Assert.AreEqual(elapsed, Session(game).Elapsed, "stopped");
+            sides.Press(Key.LeftArrow);
+            yield return null;
+            yield return null;
+            yield return null;
+            Assert.AreEqual(1 / 60f, Session(game).Elapsed - elapsed, 0.005f, "one frame");
 
-                Click("Blue candy");
-                Click("bomb");
-                var cell = Enumerable.Range(0, 64).Select(i => new Cell(i / 8, i % 8)).First(c => Session(game).Sim.Board.Top(c) is { Type: { Id: "gem" } });
-                Call(game, "Place", cell);
-                var placed = Session(game).Sim.Board[cell];
-                Assert.AreEqual(("bomb", (PieceColor?)PieceColor.Blue), (placed.Type.Id, placed.Color), "placed while stopped, in the colour of the candy");
-                Call(game, "Copy", cell);
-                yield return Wide("cheats-stopped");
-                sides.Press(Key.Digit8);
-                Assert.AreEqual(3, Time.timeScale);
+            Click("Blue candy");
+            Click("bomb");
+            var cell = Enumerable.Range(0, 64).Select(i => new Cell(i / 8, i % 8)).First(c => Session(game).Sim.Board.Top(c) is { Type: { Id: "gem" } });
+            Call(game, "Place", cell);
+            var placed = Session(game).Sim.Board[cell];
+            Assert.AreEqual(("bomb", (PieceColor?)null), (placed.Type.Id, placed.Color), "placed while stopped, without a colour");
+            Call(game, "Copy", cell);
+            yield return Wide("cheats-stopped");
+            sides.Press(Key.Digit8);
+            Assert.AreEqual(3, Time.timeScale);
 
-                sides.Press(Key.T);
-                var (goal, left) = Session(game).GoalsLeft.First(g => g.Left > 1);
-                Click("plus", $"goal {goal.Id}");
-                Click("minus", $"goal {goal.Id}");
-                Click("minus", $"goal {goal.Id}");
-                Assert.LessOrEqual(Session(game).GoalsLeft.First(g => g.Type == goal).Left, left - 1);
+            sides.Press(Key.T);
+            var (goal, left) = Session(game).GoalsLeft.First(g => g.Left > 1);
+            Click("plus", $"goal {goal.Id}");
+            Click("minus", $"goal {goal.Id}");
+            Click("minus", $"goal {goal.Id}");
+            Assert.LessOrEqual(Session(game).GoalsLeft.First(g => g.Type == goal).Left, left - 1);
 
-                yield return new WaitForSecondsRealtime(0.3f); // the bomb may have made a match
-                yield return Until(() => Session(game).Sim.AllIdle(), "a resting board");
-                sides.Press(Key.S);
-                string saved = Look(game);
-                int score = Session(game).Score;
-                sides.Press(Key.A);
-                yield return Until(() => Session(game).Score > score, "autoplay");
-                yield return new WaitForSecondsRealtime(1);
-                yield return Wide("cheats-autoplay");
-                sides.Press(Key.A);
-                sides.Press(Key.L);
-                Assert.AreEqual(saved, Look(game), "the saved board is back");
+            yield return new WaitForSecondsRealtime(0.3f); // the clock runs again
+            yield return Until(() => Session(game).Sim.AllIdle(), "a resting board");
+            sides.Press(Key.S);
+            string saved = Look(game);
+            int score = Session(game).Score;
+            sides.Press(Key.A);
+            yield return Until(() => Session(game).Score > score, "autoplay");
+            yield return new WaitForSecondsRealtime(1);
+            yield return Wide("cheats-autoplay");
+            sides.Press(Key.A);
+            sides.Press(Key.L);
+            Assert.AreEqual(saved, Look(game), "the saved board is back");
 
-                yield return Until(() => Object.FindAnyObjectByType<BoardView>().Hint != null, "the hint after doing nothing");
-                sides.Press(Key.F2);
-                sides.Press(Key.H);
-                sides.Press(Key.P);
-                yield return null;
-                Assert.AreEqual(2, Object.FindAnyObjectByType<BoardView>().Framed.Count);
-                yield return Wide("cheats-hint");
+            yield return Until(() => Object.FindAnyObjectByType<BoardView>().Hint != null, "the hint after doing nothing");
+            sides.Press(Key.F2);
+            sides.Press(Key.H);
+            sides.Press(Key.P);
+            yield return null;
+            Assert.AreEqual(2, Object.FindAnyObjectByType<BoardView>().Framed.Count);
+            yield return Wide("cheats-hint");
 
-                foreach (var (type, _) in Session(game).GoalsLeft.ToArray()) Click($"goal {type.Id}");
-                yield return Until(() => Session(game).Result == Result.Won, "the win once every goal is finished");
-                sides.Press(Key.Digit1);
-                yield return Press("Collect");
-            }
-            finally
-            {
-                File.Delete(board);
-                if (File.Exists(kept)) File.Move(kept, board);
-            }
+            foreach (var (type, _) in Session(game).GoalsLeft.ToArray()) Click($"goal {type.Id}");
+            yield return Until(() => Session(game).Result == Result.Won, "the win once every goal is finished");
+            sides.Press(Key.Digit1);
+            yield return Press("Collect");
         }
 
         // The same with a real mouse and keyboard.

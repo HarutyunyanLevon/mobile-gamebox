@@ -8,14 +8,14 @@ public partial class HiddenGame
     bool _over, _touched;
     readonly float[] _wait; // seconds until a slot takes its next wish
     readonly List<float> _misses = [];
-    float _bar, _quiet, _pause; // seconds: since the combo bar was full, since the last find, left without taps
+    float _bar, _quiet; // seconds: since the combo bar was full, since the last find
     int _chosen, _helped; // slots, -1 = none
     Lesson? _lesson;
 
     public Visit? Visit => _visit; // also when it is over, until Leave or the next one
     public bool IsPlaying => _visit != null && !_over;
     public float ComboBar => _visit is { Combo: > 0 } ? 1 - _bar / _cfg.ComboSeconds : 0; // 1 = full
-    public float PauseLeft => _pause;
+    public float PauseLeft => _visit?.Pause ?? 0;
     public int Chosen => _chosen;
     public float RushLeft => _visit is { Rush: true } v ? Math.Max(0, _cfg.RushSeconds - v.Seconds) : 0;
 
@@ -45,7 +45,7 @@ public partial class HiddenGame
     void Enter(Visit visit)
     {
         (_visit, _scene, _over, _touched, _lesson) = (visit, SceneOf(visit.Scene), false, false, null);
-        (_bar, _quiet, _pause, _chosen, _helped) = (0, 0, 0, -1, -1);
+        (_bar, _quiet, _chosen, _helped) = (0, 0, -1, -1);
         _misses.Clear();
         Array.Clear(_wait, 0, _wait.Length);
         foreach (var w in visit.Wishes)
@@ -116,7 +116,7 @@ public partial class HiddenGame
         var v = _visit;
         v.Seconds += dt;
         if (v.Rush && v.Seconds >= _cfg.RushSeconds) { FinishRush(v); return; }
-        _pause = Math.Max(0, _pause - dt);
+        v.Pause = Math.Max(0, v.Pause - dt);
 
         _bar += dt;
         while (_bar >= _cfg.ComboSeconds)
@@ -161,8 +161,8 @@ public partial class HiddenGame
     {
         if (!IsPlaying) return TapResult.Nothing;
         Touch();
-        if (_pause > 0) return TapResult.Paused;
         var v = _visit!;
+        if (v.Pause > 0) return TapResult.Paused;
         var layers = _scene.layers;
 
         for (int i = layers.Length - 1; i >= 0; i--)
@@ -173,7 +173,7 @@ public partial class HiddenGame
 
         foreach (var part in _scene.parts)
         {
-            if (!part.Contains(at) || v.Open.Contains(part.name)) continue;
+            if (!part.Contains(at, v.Arrangement) || v.Open.Contains(part.name)) continue;
             return part.name == _cfg.CatPart ? Stroke(v) : Open(v, part.name);
         }
 
@@ -286,8 +286,8 @@ public partial class HiddenGame
         _misses.Add(v.Seconds);
         if (_misses.Count < _cfg.SpamMisses) return;
         _misses.Clear();
-        _pause = Math.Min(_cfg.SpamPauseMost, _cfg.SpamPause + _cfg.SpamPauseMore * v.Calms++);
-        Events.Add(new Calmed(OldestSlot() is var slot && WishAt(slot) is { } wish ? OwnerOf(wish) : v.Passengers[0], _pause));
+        v.Pause = Math.Min(_cfg.SpamPauseMost, _cfg.SpamPause + _cfg.SpamPauseMore * v.Calms++);
+        Events.Add(new Calmed(OldestSlot() is var slot && WishAt(slot) is { } wish ? OwnerOf(wish) : v.Passengers[0], v.Pause));
         SetCombo(0);
         _changed();
     }

@@ -1,0 +1,79 @@
+using System;
+using System.Threading.Tasks;
+using Gamebox.Core;
+using Gamebox.Hidden.Rules;
+using PrimeTween;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+using VContainer;
+
+namespace Gamebox.Hidden
+{
+    // How a visit or a rush hour went. All of it is paid and saved before.
+    public class VisitWindow : UI.Window
+    {
+        [SerializeField] TMP_Text _title, _points, _coins, _rank, _rankStars;
+        [SerializeField] GameObject _stars, _people, _double, _best, _rankRow, _dog;
+        [SerializeField] Image[] _star, _portraits;
+        [SerializeField] RectTransform _fill;
+        [SerializeField] Color _missing = new(0.1f, 0.05f, 0.25f, 0.6f);
+        [SerializeField] float _delay = 0.35f, _step = 0.3f, _pop = 0.4f, _big = 1.8f, _count = 0.8f;
+
+        SoundPlayer _sounds;
+        Haptics _haptics;
+
+        [Inject] public void Construct(SoundPlayer sounds, Haptics haptics) => (_sounds, _haptics) = (sounds, haptics);
+
+        public void Setup(VisitFinished e, HiddenGame game, HiddenAsset asset)
+        {
+            var visit = e.Visit;
+            _title.text = "Everyone is happy!";
+            Common(asset, e.Coins, visit.Points, "{0} points");
+            _double.SetActive(e.Double);
+            _best.SetActive(false);
+            _dog.SetActive(false);
+            for (int i = 0; i < _portraits.Length; i++)
+            {
+                _portraits[i].gameObject.SetActive(i < visit.Passengers.Count);
+                if (i < visit.Passengers.Count) _portraits[i].sprite = asset.Words.Of(visit.Passengers[i]).Portrait;
+            }
+            _rank.SetText("Rank {0}", game.RankOf(visit.Scene));
+            if (game.NextRankStars(visit.Scene) is { } next) _rankStars.SetText("{0}/{1}", (float)game.StarsOf(visit.Scene), next);
+            else _rankStars.SetText("{0}", game.StarsOf(visit.Scene));
+            Tween.Custom(_fill, 0f, PlaceCard.RankPart(game, visit.Scene), _count, (fill, part) => fill.SetPart(part), startDelay: _delay, useUnscaledTime: true);
+            Background.Run(ShowStars(e.Stars, asset.Sounds.Star));
+        }
+
+        public void Setup(RushFinished e, HiddenAsset asset)
+        {
+            _title.text = "Rush hour is over";
+            Common(asset, e.Coins, e.Finds, e.Finds == 1 ? "{0} thing found" : "{0} things found");
+            foreach (var part in new[] { _stars, _people, _double, _rankRow }) part.SetActive(false);
+            _best.SetActive(e.Best && e.Finds > 0);
+            _dog.SetActive(true);
+        }
+
+        void Common(HiddenAsset asset, int coins, int count, string text)
+        {
+            _sounds.Play(asset.Sounds.Finish);
+            Tween.Custom(_points, 0f, count, _count, (label, value) => label.SetText(text, Mathf.RoundToInt(value)), startDelay: _delay, useUnscaledTime: true);
+            _coins.SetText("+{0}", coins);
+        }
+
+        async Task ShowStars(int stars, AudioClip sound)
+        {
+            foreach (var star in _star) star.color = _missing;
+            await Tween.Delay(_delay, useUnscaledTime: true);
+            for (int i = 0; i < stars && i < _star.Length; i++)
+            {
+                if (this == null) return;
+                _star[i].color = Color.white;
+                _sounds.Play(sound);
+                _haptics.Play(Haptic.Click);
+                Tween.Scale(_star[i].transform, _big, 1, _pop, Ease.OutBack, useUnscaledTime: true);
+                await Tween.Delay(_step, useUnscaledTime: true);
+            }
+        }
+    }
+}

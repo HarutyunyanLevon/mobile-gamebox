@@ -23,23 +23,25 @@ public class SceneTests
                        { "file": "wardrobe_done", "repair": "wardrobe", "done": true, "x": 0, "y": 0, "w": 0, "h": 0 } ] }
         """;
 
-    // Like Unity's JSON: what the file leaves out keeps its default. But a name that the class lacks is an error here.
-    static object Read(Type type, XElement json)
+    public static SceneData Parse(string json, bool strict = true) => (SceneData)Read(typeof(SceneData), XElement.Load(JsonReaderWriterFactory.CreateJsonReader(System.Text.Encoding.UTF8.GetBytes(json), new())), strict);
+
+    // Like Unity's JSON: what the file leaves out keeps its default. But if strict, a name that the class lacks is an error.
+    static object Read(Type type, XElement json, bool strict)
     {
         if (!type.IsArray && (type.IsPrimitive || type == typeof(string))) return Convert.ChangeType(json.Value, type, System.Globalization.CultureInfo.InvariantCulture);
         var parts = json.Elements().ToArray();
         if (type.IsArray)
         {
             var array = Array.CreateInstance(type.GetElementType()!, parts.Length);
-            for (int i = 0; i < parts.Length; i++) array.SetValue(Read(type.GetElementType()!, parts[i]), i);
+            for (int i = 0; i < parts.Length; i++) array.SetValue(Read(type.GetElementType()!, parts[i], strict), i);
             return array;
         }
         object made = Activator.CreateInstance(type)!;
         foreach (var part in parts)
         {
             var field = type.GetField(part.Name.LocalName);
-            Assert.That(field, Is.Not.Null, $"{type.Name} has no {part.Name}");
-            field!.SetValue(made, Read(field.FieldType, part));
+            Assert.That(field != null || !strict, $"{type.Name} has no {part.Name}");
+            field?.SetValue(made, Read(field.FieldType, part, strict));
         }
         return made;
     }
@@ -47,7 +49,7 @@ public class SceneTests
     [Test]
     public void TheFileOfTheDesignCanBeRead()
     {
-        var scene = (SceneData)Read(typeof(SceneData), XElement.Load(JsonReaderWriterFactory.CreateJsonReader(System.Text.Encoding.UTF8.GetBytes(Example), new())));
+        var scene = Parse(Example);
         Assert.That((scene.PxPerDp, scene.lights[0].repair, scene.things[0].traits[1], scene.layers[1].alike), Is.EqualTo((4096 / 720f, "lamps", "wooden handle", 2f)));
         Assert.That((scene.layers[2].open, scene.layers[3].done, scene.layers[0].HasThing, scene.layers[0].IsIn("B")), Is.EqualTo((true, true, false, true)));
         Assert.That(SceneCheck.Problems(scene, _cfg), Is.Empty);

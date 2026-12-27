@@ -1,0 +1,7 @@
+{
+    "name": "Gamebox.Hidden.Editor",
+    "rootNamespace": "Gamebox.Hidden.Editor",
+    "references": ["Gamebox.Hidden.Rules", "Gamebox.Hidden.Data", "Unity.Addressables", "Unity.Addressables.Editor"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}

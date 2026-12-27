@@ -44,6 +44,14 @@ public class PanZoom
         MoveTo(Middle);
     }
 
+    // At once, as near to the middle as the edges let it.
+    public void LookAt(Vector2 px, float zoom)
+    {
+        Stop();
+        Zoom = Math.Clamp(zoom, 1, _cfg.MaxZoom);
+        MoveTo(px);
+    }
+
     public void Drag(Vector2 by)
     {
         Stop();

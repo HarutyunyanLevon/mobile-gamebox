@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ee6590ab6f44faf9ec41bab98ebcca1, type: 3}
+  m_Name: Sounds
+  m_EditorClassIdentifier: Gamebox.Hidden::Gamebox.Hidden.HiddenSoundsAsset
+  Finds:
+  - {fileID: 8300000, guid: 73a3302c75844b54b7eba0d58799f5a1, type: 3}
+  - {fileID: 8300000, guid: 1f09008fe9ee45c3a7f94d70dc0acf85, type: 3}
+  - {fileID: 8300000, guid: babd214f1bb542b4bd36263f40c9bf5e, type: 3}
+  - {fileID: 8300000, guid: f10e36f226f24349840c161a3e9f02af, type: 3}
+  - {fileID: 8300000, guid: eaa6fe7e77624f5eb7892475475d9902, type: 3}
+  Misses:
+  - {fileID: 8300000, guid: 84c7bc5efe004771a2a6da9b90d24a45, type: 3}
+  - {fileID: 8300000, guid: 2364fe35940e4532a8ca73a880c51ae8, type: 3}
+  - {fileID: 8300000, guid: 0f815f5cc1ce42f1b8f55139d22dc6a8, type: 3}
+  Parts:
+  - Name: drawer
+    Clip: {fileID: 8300000, guid: 5ebb2e49b29b4a519f02a18fe7d6321d, type: 3}
+  - Name: curtain
+    Clip: {fileID: 8300000, guid: 83abc98432884a69ab844165a92dacbf, type: 3}
+  - Name: trunk
+    Clip: {fileID: 8300000, guid: 14bd4976df534db29ac998035baaec48, type: 3}
+  Fly: {fileID: 8300000, guid: 420b6d4b06ce4647bb9d722750b2fac6, type: 3}
+  Stamp: {fileID: 8300000, guid: 0c86097e96ae43e3a222f2ca2a065a60, type: 3}
+  Thanks: {fileID: 8300000, guid: ff2ad4d521e548509d2bc5a58b0c7904, type: 3}
+  Close: {fileID: 8300000, guid: 69902bbc31844a469a86953036f42cda, type: 3}
+  Whistle: {fileID: 8300000, guid: 2b2dc49f35154bc3a56454ffaaa48dbf, type: 3}
+  ComboDown: {fileID: 8300000, guid: 793d5e6ad4be4738b7ab6b6194885bd9, type: 3}
+  Sniff: {fileID: 8300000, guid: 06da5d62c3f9415ca7b3db02d7334dcc, type: 3}
+  Bark: {fileID: 8300000, guid: 07981412ca3148939da1d935641be52b, type: 3}
+  Purr: {fileID: 8300000, guid: 7c67a1d14dce45058d776cde19770d6b, type: 3}
+  Oddity: {fileID: 8300000, guid: 8160f50b871f4427be5d2633e1523fd6, type: 3}
+  Cuckoo: {fileID: 8300000, guid: 755bb41665a84b74aa28ec0199a4cd49, type: 3}
+  Restore: {fileID: 8300000, guid: f613e5fee2397044086c2b729ea68065, type: 3}
+  Finish: {fileID: 8300000, guid: fb75f12b72150d149acc43226de9b1d1, type: 3}
+  Star: {fileID: 8300000, guid: d681f1ab9b9ffcb45a54477927289d2c, type: 3}
+  Rank: {fileID: 8300000, guid: b43ae32c9d14ad54c93942218abfe006, type: 3}
+  Day: {fileID: 8300000, guid: d72c541db61f4d7196ca7544ea7ef2b9, type: 3}
+  Evening: {fileID: 8300000, guid: af3b521c4b4c4e47bb228f152d8a9d28, type: 3}
+  CuckooRepair: clock

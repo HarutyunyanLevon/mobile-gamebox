@@ -177,8 +177,9 @@ public class TapTests
     public void SingleMissesCostNothing()
     {
         _s.WithWishes("t0", "t3", "t6");
+        _s.Cfg.ComboSeconds = 99;
         _s.Tap("t0");
-        for (int i = 0; i < 8; i++) { _s.Miss(); _s.Wait(1.1); }
+        for (int i = 0; i < 8; i++) { _s.Miss(); _s.Wait(_s.Cfg.SpamSeconds / (_s.Cfg.SpamMisses - 1) + 0.1); }
         Assert.That((_s.Visit.Points, _s.Visit.Combo, _s.Events<Calmed>().Length), Is.EqualTo((100, 1, 0)));
     }
 
@@ -196,6 +197,20 @@ public class TapTests
             Assert.That(_s.Tap("t3"), Is.EqualTo(TapResult.Paused));
             _s.Wait(0.2);
         }
+        Assert.That(_s.Tap("t3"), Is.EqualTo(TapResult.Found));
+    }
+
+    [Test]
+    public void LeavingDoesNotEndThePause()
+    {
+        _s.WithWishes("t0", "t3", "t6");
+        for (int i = 0; i < 4; i++) _s.Miss();
+        _s.Wait(0.5);
+        _s.Game.Leave();
+        _s.Reopen();
+        Assert.That(_s.Game.Start(Station.Office));
+        Assert.That(_s.Tap("t3"), Is.EqualTo(TapResult.Paused));
+        _s.Wait(2);
         Assert.That(_s.Tap("t3"), Is.EqualTo(TapResult.Found));
     }
 

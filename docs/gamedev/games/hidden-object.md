@@ -102,8 +102,9 @@ Things covered by a closed part cannot be tapped. A found thing leaves the scene
 
 ### Wrong taps and spam
 - A single miss costs nothing: no points, no combo, no red cross.
-- **4 misses within 3 s**: the passenger says "Easy, it is fragile!", the combo goes to 0 and taps do nothing for 2 s. Each further time in the visit it lasts 1 s longer, up to 4 s. Dragging and zooming still work.
-- Check: tapping a net over the scene needs about 200 taps, so about 50 pauses: over 4 minutes for one star. Looking is quicker.
+- **4 misses within 6 s**: the passenger says "Easy, it is fragile!", the combo goes to 0 and taps do nothing for 2 s. Each further time in the visit it lasts 1 s longer, up to 4 s. Dragging and zooming still work.
+- Leaving and coming back does not end the pause.
+- Check, simulated: tapping a net over the scene takes 6 to 10 minutes for one star. One tap a second on each thing in turn, without a look at the list, brings one star too; with 3 s instead of 6 it brought three.
 
 ### The list
 - 3 passengers, 4 things each. **4 wishes** are shown at once, each with the small face of its owner. 4, because a fifth saves only about 4% of the time and makes each picture smaller.
@@ -159,19 +160,19 @@ Order at the last find: thing flies, passenger thanks, **save**, result window (
 | Rank | Stars in this scene | Opens |
 |---|---|---|
 | 2 | 3 | words, arrangement B, things inside parts |
-| 3 | 7 | descriptions, **the next scene** |
-| 4 | 12 | outlines, arrangement C, Rush hour here |
-| 5 | 18 | mastered: gold frame |
+| 3 | 9 | descriptions, **the next scene** |
+| 4 | 18 | outlines, arrangement C, Rush hour here |
+| 5 | 30 | mastered: gold frame |
 
 - Each new rank: 50 coins and a bell. Visit: 15 coins + 5 per star, first 3 visits a day double. Station cat, in another place each visit: 5 coins once per visit. Oddity (below): 25 coins once.
-- **Coins buy repairs**, 3 per scene, in order: a new corner that opens (hall: kiosk), lamps (evening), and one that moves (hall: the clock). Prices 60, 120, 200 / 150, 220, 300 / 220, 300, 380, together 1950. A new player has 200 coins, so the first repair is possible after the first visit.
+- **Coins buy repairs**, 3 per scene, in order: a new corner that opens (hall: kiosk), lamps (evening), and one that moves (hall: the clock). Prices 120, 300, 400 / 150, 220, 300 / 220, 300, 380, together 2390. A new player has 200 coins, so the first repair is possible after the first visit.
 - **Oddities**: each arrangement holds one silly thing that no list mentions (a fish with a ticket). Found once, it stands on the office shelf. 9 in all.
 
 ### What a visit costs
 Nothing. No energy, no lives: there is no way to fail, so a life could only punish leaving. Endless play is slowed by the double tips ending, not by a wall.
 
 ### Interrupted
-Saved after every find: arrangement, kind, wishes, what was found, points, combo, sniffs, open parts, seed. Coming back shows "Go on" and the same picture; the combo bar starts full. Leaving is free. Starting another scene ends the old visit after a question.
+Saved after every find: arrangement, kind, wishes, what was found, points, combo, sniffs, open parts, seed, what is left of a pause for wrong taps. Coming back shows "Go on" and the same picture; the combo bar starts full. Leaving is free. Starting another scene ends the old visit after a question.
 
 ## 5. Rush hour (the only clock)
 A choice, from rank 4: 90 s, pictures, endless wishes, daylight. Counts finds and saves the best. Once a day it pays 2 coins per find, else only the record. The clock starts with the first touch and stops in pauses. If the app is killed the run is lost, but not the day's payment.
@@ -191,6 +192,8 @@ The first visit has 8 things, always the same places, no spam rule, no combo bar
 
 ## 7. Numbers, model and targets
 
+**This section is about one scene, the office**, because only that one exists. Scenes 2 and 3 are not in any number below.
+
 **Time to find one thing, looking for it alone** (mean, seconds), from the scene tool's numbers for the thing at the widest zoom:
 ```
 m = 10 x (30 / dp) x (0.8 / visible) x sqrt(0.3 / contrast) x (1 + 0.2 x look-alikes near it)
@@ -200,31 +203,35 @@ m = 10 x (30 / dp) x (0.8 / visible) x sqrt(0.3 / contrast) x (1 + 0.2 x look-al
 ```
 Easy: under 8. Middle: 8 to 18. Hard: 18 to 35. Above 35 the thing is moved or taken off the list. Searching for n things at once is taken as sqrt(n) times as quick, plus 1.5 s to move and tap. The formula's shape follows what is known ([things are missed more in clutter far from where one looks](https://arxiv.org/pdf/1608.04042)); **its numbers are invented**. The game logs real times to correct them.
 
-20,000 simulated visits for each case (easy 6 s, middle 12 s, hard 24 s). The players sniff after 25 s, never tap wrong and always do the double-tip visits first:
+The robot plays the real rules and the office of 2026-12-27: 60 players of each sort, 30 days. They sniff after 25 s, tap wrong before 5 / 10 / 30% of their taps, and buy each repair as soon as they can. The first visit is a tutorial with the 8 easiest things.
 
-| | quick | normal | slow |
+| | quick (8 visits a day) | normal (5) | slow (5) |
 |---|---|---|---|
-| First visit, pictures: middle / slowest tenth | 71 / 98 s | 93 / 126 s | 130 / 171 s |
-| Descriptions | 90 / 122 s | 117 / 156 s | 161 / 206 s |
-| 3 stars, pictures / descriptions | 88 / 58% | 62 / 26% | 22 / 4% |
-| 2 stars or more, pictures / descriptions | 100 / 98% | 99 / 90% | 87 / 58% |
-| Longest wait for a find, average visit (the free sniff at 25 s caps it) | 18 s | 23 s | 29 s |
-| Rush hour, finds | 20 | 16 | 11 |
-| Everything mastered and repaired | 34 visits, 5 days (8 a day) | 31 visits, 7 days (5 a day) | 34 visits, 7 days (5 a day) |
-| Play time until then | 60 min | 69 min | 95 min |
+| Pictures by day: middle / slowest tenth | 57 / 77 s | 72 / 98 s | 103 / 136 s |
+| Descriptions by day | 74 / 99 s | 94 / 126 s | 132 / 174 s |
+| 3 stars, pictures / descriptions, by day | 98 / 86% | 88 / 60% | 46 / 16% |
+| 3 stars, first 20 visits | 81% | 54% | 15% |
+| First find, middle | 3.7 s | 4.6 s | 6.6 s |
+| Longest wait for a find, average visit, pictures / descriptions | 13 / 17 s | 17 / 22 s | 24 / 29 s |
+| Visits with a wait over 40 s, first 20 visits | 0% | 0.5% | 6.4% |
+| Rush hour, finds | 21 | 16 | 12 |
+| Rank 2 / 3 / 4 / 5 after visit | 1 / 3 / 7 / 11 | 1 / 4 / 8 / 13 | 1 / 5 / 10 / 17 |
+| Repair 1 / 2 / 3 after visit | 1 / 3 / 10 | 1 / 4 / 11 | 1 / 4 / 12 |
+| Play time until the office is mastered | 15 min | 22 min | 40 min |
+| Coins a minute, from day 6 (without cat, oddities, Rush hour) | 34 | 30 | 18 |
 
 | Target | Value |
 |---|---|
 | First find | under 5 s |
 | First repair | first visit, at most the second |
-| Second scene | visit 3 or 4, day 1 |
-| Something new (rank, repair, scene) | at least every 3 visits until all is mastered |
+| Second scene | not yet: it would open at rank 3, visit 3 to 5, day 1 |
+| Something new (rank, repair, kind, arrangement, evening) | at least every 3 visits until all is mastered |
 | Longest time without a find | under 40 s for 9 of 10 slow players |
 | 3 stars, normal player | 40 to 65% |
 
-**What this says:** the content is about one hour of play. That is right for a portfolio, not for a store. The cheapest way to more is a fourth arrangement, not a fourth scene.
+**What this says:** the targets are met, except the first find of slow players (6.6 s) and something new for them (up to 4 visits without, 5 in the slowest tenth). One scene holds about 15 to 40 minutes of new things, on day 1 to 4. After that only visits, the cat and Rush hour are left, and coins pile up: a normal player has about 7300 after 30 days. More needs the next scene. The times are a model; nobody has played it.
 
-Robot test: plays with this model, seeded, three players, 30 days; fails if a target drifts. Tunables go to `Games/Hidden/Content/Config.asset`: tap limits, spam limits, combo time and top, star points, hint times, slots, mix, ranks, prices, evening share.
+Robot test (`Rules.Tests/BalanceTests.cs`): plays with this model, seeded, three players, 4 days, and one normal player for 30; fails if a target drifts. After a new export of the scene, copy its `scene.json` to `Rules.Tests/office.json`. Tunables go to `Games/Hidden/Content/Config.asset`: tap limits, spam limits, combo time and top, star points, hint times, slots, mix, ranks, prices, evening share.
 
 ## 8. Dead ends and holes, checked
 - Not found for a long time: the 40 s and 60 s help. No coins: visits are free. All mastered: visits, Rush hour, cat and coins go on.

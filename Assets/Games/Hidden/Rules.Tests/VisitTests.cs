@@ -136,7 +136,8 @@ public class VisitTests
         var asked = new HashSet<string>();
         void Ask() { for (uint seed = 1; seed < 200; seed++) { Game.StartAs(Station.Office, WishKind.Pictures, "A", false, seed); asked.UnionWith(_s.Visit.Wishes.Select(w => w.Thing)); } }
         Ask();
-        Assert.That(asked, Has.Count.EqualTo(36 - 4).And.None.AnyOf("t0", "t32", "t33", "t35", "fish"));
+        Assert.That(asked, Has.Count.EqualTo(36 - 4));
+        Assert.That(asked.Intersect(new[] { "t0", "t32", "t33", "t35", "fish" }), Is.Empty);
         _s.WithRank(2);
         Game.RepairFree(Station.Office);
         Ask();
@@ -173,7 +174,9 @@ public class VisitTests
         var v = _s.Visit;
         Assert.That(v, Is.Not.SameAs(before));
         Assert.That((v.Kind, v.Arrangement, v.Points, v.Combo, v.Sniffs, v.Seed, v.Random), Is.EqualTo((WishKind.Words, "B", 600, 3, 1, before.Seed, before.Random)));
-        Assert.That((v.Open, v.Found, v.Passengers), Is.EqualTo((before.Open, before.Found, before.Passengers)));
+        Assert.That(v.Open, Is.EqualTo(before.Open));
+        Assert.That(v.Found, Is.EqualTo(before.Found));
+        Assert.That(v.Passengers, Is.EqualTo(before.Passengers));
         Assert.That(_s.Shown.Select(w => (w.Slot, w.Thing, w.Owner, w.Help)), Is.EqualTo(shown));
         Assert.That(_s.Events<WishShown>().Length, Is.EqualTo(shown.Length));
         Assert.That(Game.ComboBar, Is.EqualTo(1), "it starts full");

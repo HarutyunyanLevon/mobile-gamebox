@@ -1,0 +1,6 @@
+{
+    "name": "Gamebox.Hidden",
+    "rootNamespace": "Gamebox.Hidden",
+    "references": ["Gamebox.Plain", "Gamebox.Hidden.Rules", "Gamebox.Hidden.Data", "Gamebox.Core", "Gamebox.UI", "Gamebox.Economy", "Gamebox.Meta", "Gamebox.Cheats", "VContainer", "PrimeTween.Runtime", "Unity.Addressables", "Unity.ResourceManager", "UnityEngine.UI", "Unity.TextMeshPro", "Unity.InputSystem"],
+    "autoReferenced": false
+}

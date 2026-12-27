@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using Gamebox.Core;
 using Gamebox.Cheats;
 using Gamebox.Merge.Rules;
 using UnityEngine;
@@ -28,7 +29,7 @@ namespace Gamebox.Merge
         float _robotWaits;
         (string Kind, int Level)? _picked; // what a click on the board places
 
-        static string BoardFile => Path.Combine(Application.persistentDataPath, "merge-board.json");
+        static string BoardFile => Path.Combine(SaveFile.Folder, "merge-board.json");
 
         partial void AddCheats()
         {

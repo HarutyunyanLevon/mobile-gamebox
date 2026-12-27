@@ -26,6 +26,7 @@ public class Visit
     public List<string> Open = []; // parts
     public int Finds, Points, Combo, Sniffs, Calms;
     public float SniffWait, Seconds; // play time
+    public float Pause; // seconds left without taps, after too many wrong ones
 }
 
 [Serializable]

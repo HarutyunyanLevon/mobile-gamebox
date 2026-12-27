@@ -3,7 +3,7 @@ using System.Xml.Serialization;
 namespace Gamebox.Merge.Rules.Tests;
 
 // A small flower shop on an open 4x4 board, with a clock and a purse the test moves.
-class Shop : IPurse
+class Shop : IShopPurse
 {
     public MergeConfig Cfg = new()
     {

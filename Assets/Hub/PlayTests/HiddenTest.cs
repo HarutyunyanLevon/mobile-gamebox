@@ -1,0 +1,297 @@
+using System;
+using System.Collections;
+using System.Linq;
+using System.Reflection;
+using Gamebox.Cheats;
+using Gamebox.Economy;
+using Gamebox.Hidden;
+using Gamebox.Hidden.Rules;
+using Gamebox.Hub;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using UnityEngine.TestTools.Constraints;
+using AllocatesNothing = UnityEngine.TestTools.Constraints.Is;
+using Object = UnityEngine.Object;
+
+namespace Gamebox.PlayTests
+{
+    public partial class WholeAppTest
+    {
+        const int OfficeTile = 2;
+
+        HiddenScreen _office;
+        HiddenGame _lost;
+        VisitView _visit;
+
+        IEnumerator OpenOffice()
+        {
+            SceneManager.LoadScene("Assets/Hub/Boot.unity");
+            yield return Talk();
+            yield return Open<HiddenScreen>(OfficeTile, talks: false);
+            _office = Object.FindAnyObjectByType<HiddenScreen>();
+            (_lost, _visit) = (Get<HiddenGame>(_office, "_game"), Get<VisitView>(_office, "_view"));
+            yield return Until(() => Get<SceneAsset>(_office, "_pictures") != null, "the pictures of the scene");
+            yield return new WaitForSecondsRealtime(2 * Settle);
+            Object.FindAnyObjectByType<CheatSides>().IsOpen = false; // they lie on the scene in the test's window
+        }
+
+        Vector2 ScreenOf(System.Numerics.Vector2 px) => _visit.ScreenOf(px);
+        bool Within(System.Numerics.Vector2 px) => _visit.View.ToView(px) is var at && at.X > 20 && at.Y > 20 && at.X < _visit.View.View.X - 20 && at.Y < _visit.View.View.Y - 20;
+        LayerData[] Layers => _lost.SceneOf(_lost.Visit.Scene).layers;
+        Wish[] Wishes => Enumerable.Range(0, _lost.Config.Slots).Select(_lost.WishAt).Where(w => w != null).ToArray();
+        static System.Numerics.Vector2 PlaceOn(LayerData l) => l.Contains(l.Middle) ? l.Middle : new(l.outlines[0].points[0], l.outlines[0].points[1]);
+
+        // Drags the scene until the place can be tapped, then taps it.
+        IEnumerator TapScene(Hands hands, System.Numerics.Vector2 px)
+        {
+            Vector2 middle = _visit.Pointer.transform.TransformPoint(_visit.Pointer.rectTransform.rect.center);
+            for (int i = 0; i < 12 && !Within(px); i++)
+            {
+                var way = Vector2.ClampMagnitude(ScreenOf(px) - middle, 0.25f * Screen.height);
+                yield return hands.Drag(middle + way / 2, middle - way / 2);
+                for (var last = new System.Numerics.Vector2(); last != _visit.View.Middle;) // it glides
+                {
+                    last = _visit.View.Middle;
+                    yield return null;
+                }
+            }
+            Assert.True(Within(px), $"{px} cannot be reached");
+            yield return hands.ClickAt(ScreenOf(px));
+        }
+
+        IEnumerator FindByHand(Hands hands, Wish wish)
+        {
+            var layer = _lost.TargetOf(wish);
+            if (!_lost.IsShown(layer))
+            {
+                yield return TapScene(hands, _lost.SceneOf(_lost.Visit.Scene).PartOf(layer.inside).Middle);
+                Assert.Contains(layer.inside, _lost.Visit.Open, "a tap opens a part");
+                yield return new WaitForSecondsRealtime(Settle);
+            }
+            yield return TapScene(hands, PlaceOn(layer));
+            Assert.True(wish.Found, $"a tap finds {wish.Thing} at {PlaceOn(layer)}, view {_visit.View.Middle} x{_visit.View.Zoom}");
+        }
+
+        IEnumerator SkipResult(string shot)
+        {
+            yield return Until(() => Find("Collect"), "the result");
+            yield return new WaitForSecondsRealtime(4 * Settle);
+            Shoot(shot);
+            while (!Get<StationView>(_office, "_station").IsOpen)
+            {
+                if (Find("Collect") != null) yield return Press("Collect");
+                yield return null;
+            }
+            yield return new WaitForSecondsRealtime(Settle);
+        }
+
+        // As a new player: the first visit by hand, the repairs, a visit in the evening, one that waits, rush hour, and back.
+        [UnityTest, Timeout(400000)]
+        public IEnumerator PlaysTheLostPropertyOffice()
+        {
+            using var hands = new Hands();
+            yield return OpenOffice();
+            Shoot("office-station-new");
+            yield return Press("Start");
+            Assert.True(_lost.Visit.Tutorial);
+            Shoot("office-lesson-first");
+            var card = Object.FindObjectsByType<WishCard>().First(c => c.IsShown);
+            card.OnPointerDown(new(null));
+            yield return new WaitForSecondsRealtime(1);
+            Shoot("office-card-held");
+            card.OnPointerUp(new(null));
+            for (Lesson? shown = Lesson.First; _lost.IsPlaying;)
+            {
+                yield return Until(() => !_lost.IsPlaying || Wishes.Length > 0, "the next wish");
+                if (!_lost.IsPlaying) break;
+                yield return new WaitForSecondsRealtime(Settle);
+                var wish = Wishes[0];
+                if (wish.Lesson != shown)
+                {
+                    yield return new WaitForSecondsRealtime(3); // the thanks
+                    Screenshots.Take($"office-hand-{wish.Lesson}", Screen.width, Screen.height);
+                    Shoot($"office-lesson-{wish.Lesson}");
+                    yield return null; // the window has its size again
+                }
+                if (wish.Lesson != shown && wish.Lesson == Lesson.Dog)
+                {
+                    yield return hands.ClickAt(_visit.Dog);
+                    yield return new WaitForSecondsRealtime(Settle);
+                    Assert.AreEqual(wish.Thing, Object.FindAnyObjectByType<HintView>().Thing, "Biscuit helps");
+                    Screenshots.Take("office-paws", Screen.width, Screen.height);
+                }
+                shown = wish.Lesson;
+                yield return FindByHand(hands, wish);
+                if (shown == Lesson.First) Screenshots.Take("office-found");
+            }
+            yield return SkipResult("office-result-first");
+            Assert.AreEqual(2, _lost.RankOf("office"), "three stars bring the second rank");
+
+            Get<Inventory>(_office, "_inventory").Add(Get<HiddenAsset>(_office, "_asset").Coins, 2000);
+            yield return new WaitForSecondsRealtime(2 * Settle);
+            Shoot("office-station");
+            foreach (string repair in new[] { "wardrobe", "lamps", "clock" })
+            {
+                yield return Press("Repair");
+                yield return Until(() => _lost.IsRepaired("office", repair), repair);
+                yield return new WaitForSecondsRealtime(0.4f);
+                Screenshots.Take($"office-repair-{repair}");
+                yield return Until(() => Get<StationView>(_office, "_station").IsOpen && !Get<bool>(_office, "_busy"), "the station");
+            }
+            yield return new WaitForSecondsRealtime(4 * Settle); // the toasts
+            Shoot("office-station-repaired");
+
+            yield return Press("Start");
+            Assert.True(_lost.Visit.Evening, "the lamps bring an evening");
+            yield return new WaitForSecondsRealtime(2 * Settle);
+            Shoot("office-evening");
+            yield return FindByHand(hands, Wishes[0]);
+            yield return Press("Pause");
+            Screenshots.Take("office-pause");
+            yield return Press("Yes");
+            Assert.True(Get<StationView>(_office, "_station").IsOpen);
+            Assert.AreEqual(1, _lost.Saved.Finds);
+            Shoot("office-station-go-on");
+            yield return Press("Start");
+            Assert.AreEqual((1, true), (_lost.Visit.Finds, _lost.Visit.Evening), "it goes on where it was");
+            _lost.FinishNow();
+            yield return SkipResult("office-result");
+
+            Assert.False(_lost.CanRush("office"));
+            while (!_lost.CanRush("office")) _lost.AddRank("office");
+            yield return Press("Rush");
+            Assert.True(_lost.Visit.Rush);
+            float full = _lost.RushLeft;
+            yield return new WaitForSecondsRealtime(Settle);
+            Assert.AreEqual(full, _lost.RushLeft, "the clock waits for the first touch");
+            Shoot("office-rush");
+            yield return FindByHand(hands, Wishes[0]);
+            yield return new WaitForSecondsRealtime(Settle);
+            Assert.Less(_lost.RushLeft, full);
+            _lost.FinishNow();
+            yield return SkipResult("office-result-rush");
+            yield return Press("Home");
+            yield return Until(() => Object.FindAnyObjectByType<HubScreen>(), "the hub");
+            yield return new WaitForSecondsRealtime(Settle);
+            Shoot("hub-with-office");
+        }
+
+        // A visit with every kind of touch, and the cheats of a wide window.
+        [UnityTest, Timeout(400000)]
+        public IEnumerator OfficeTakesFingersAndCheats()
+        {
+            using var hands = new Hands();
+            yield return OpenOffice();
+            var sides = Object.FindAnyObjectByType<CheatSides>();
+            while (_lost.NextRankStars("office") != null) _lost.AddRank("office");
+            foreach (var _ in new int[3]) _lost.RepairFree("office");
+            yield return null;
+            Click("Pictures");
+            Click("A");
+            yield return new WaitForSecondsRealtime(2 * Settle);
+            uint seed = _lost.Visit.Seed;
+            string first = Asked();
+            sides.Press(Key.G);
+            Assert.AreNotEqual(first, Asked());
+            Get<UnityEngine.UIElements.TextField>(_office, "_seedField").value = $"{seed}";
+            yield return null;
+            sides.Press(Key.R);
+            Assert.AreEqual((seed, first), (_lost.Visit.Seed, Asked()), "the same seed asks for the same things");
+            yield return new WaitForSecondsRealtime(2 * Settle);
+            Shoot("office-pictures");
+
+            var view = _visit.View;
+            Vector2 middle = _visit.Pointer.transform.TransformPoint(_visit.Pointer.rectTransform.rect.center);
+            yield return hands.Pinch(middle, 0.1f * Screen.height, 0.2f * Screen.height);
+            Assert.AreEqual(2, view.Zoom, 0.3f, "two fingers come closer");
+            var before = view.Middle;
+            yield return hands.Drag(middle, middle + new Vector2(0.15f * Screen.height, 0));
+            Assert.Less(view.Middle.X, before.X, "the scene follows the finger");
+            Shoot("office-near");
+            yield return Press("Zoom");
+            Assert.AreEqual(1, view.Zoom, 0.01f, "the button shows all again");
+            Assert.AreEqual((0, 0), (_lost.Visit.Finds, _lost.Visit.Calms), "no gesture was a tap");
+
+            var update = (Action)Delegate.CreateDelegate(typeof(Action), _office, typeof(HiddenScreen).GetMethod("Update", BindingFlags.NonPublic | BindingFlags.Instance));
+            var console = typeof(HiddenScreen).GetField("_console", BindingFlags.NonPublic | BindingFlags.Instance);
+            object shown = console.GetValue(_office);
+            console.SetValue(_office, null); // it makes a closure each frame, but no released game has it
+            update();
+            Assert.That(() => update(), AllocatesNothing.Not.AllocatingGCMemory(), "a frame at rest");
+            Assert.That(() => { view.Drag(new(3, 0)); update(); }, AllocatesNothing.Not.AllocatingGCMemory(), "a frame of a drag");
+            console.SetValue(_office, shown);
+
+            // One that looks like a wanted thing, but is not.
+            LayerData Twin() => Wishes.Select(w => Layers.FirstOrDefault(l => l.HasThing && _lost.IsShown(l) && string.IsNullOrEmpty(l.inside) && Wishes.All(o => o.Thing != l.thing) && Alike(l.thing, w.Thing))).FirstOrDefault(l => l != null);
+            for (int i = 0; i < 40 && Twin() == null; i++) { sides.Press(Key.G); yield return null; }
+            var twin = Twin();
+            int points = _lost.Visit.Points;
+            yield return TapScene(hands, PlaceOn(twin));
+            Assert.AreEqual(points, _lost.Visit.Points);
+            Assert.True(_lost.IsShown(twin), "it stays");
+            yield return new WaitForSecondsRealtime(0.2f);
+            Shoot("office-close");
+
+            int sniffs = _lost.Visit.Sniffs;
+            Find("Dog").onClick.Invoke();
+            Assert.AreEqual(sniffs - 1, _lost.Visit.Sniffs);
+            yield return new WaitForSecondsRealtime(1);
+            Shoot("office-sniff");
+            yield return FindByHand(hands, Wishes[0]);
+            yield return new WaitForSecondsRealtime(0.15f);
+            Screenshots.Take("office-hop");
+            yield return new WaitForSecondsRealtime(0.4f);
+            Screenshots.Take("office-stamp");
+            for (int i = 0; i < 4; i++) _lost.FindNext();
+            yield return new WaitForSecondsRealtime(1.2f);
+            Screenshots.Take("office-thanks");
+
+            foreach (string kind in new[] { "Words", "Descriptions", "Outlines" })
+            {
+                Click(kind);
+                yield return new WaitForSecondsRealtime(2 * Settle);
+                Shoot($"office-{kind}");
+                yield return new WaitForSecondsRealtime(5);
+                Screenshots.Take($"office-{kind}-quiet");
+            }
+            foreach (string arrangement in new[] { "A", "B", "C" })
+            {
+                Click(arrangement);
+                sides.Press(Key.X);
+                yield return new WaitForSecondsRealtime(2 * Settle);
+                Screenshots.Take($"office-scene-{arrangement}", 2400, 2400);
+            }
+
+            sides.Press(Key.S);
+            string saved = Asked();
+            sides.Press(Key.O);
+            sides.Press(Key.H);
+            yield return new WaitForSecondsRealtime(Settle);
+            sides.IsOpen = true;
+            yield return null;
+            yield return Wide("office-cheats");
+            sides.IsOpen = false;
+            sides.Press(Key.O);
+            sides.Press(Key.V);
+            Assert.True(_lost.Visit.Evening);
+            yield return new WaitForSecondsRealtime(3 * Settle);
+            Shoot("office-dark");
+            sides.Press(Key.Digit8);
+            sides.Press(Key.A);
+            int finds = _lost.Visit.Finds;
+            yield return Until(() => _lost.Visit.Finds > finds, "autoplay");
+            sides.Press(Key.A);
+            sides.Press(Key.Digit1);
+            sides.Press(Key.L);
+            Assert.AreEqual(saved, Asked(), "the saved visit is back");
+            sides.Press(Key.W);
+            yield return SkipResult("office-result-cheat");
+
+            string Asked() => string.Join(' ', _lost.Visit.Wishes.Select(w => w.Thing));
+            bool Alike(string a, string b) => _lost.SceneOf("office").ThingOf(a).IsAlike(_lost.SceneOf("office").ThingOf(b));
+        }
+    }
+}

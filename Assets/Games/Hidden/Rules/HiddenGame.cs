@@ -1,13 +1,5 @@
 namespace Gamebox.Hidden.Rules;
 
-// The coins are shared with the other games.
-public interface IPurse
-{
-    int Coins { get; }
-    void Add(int coins);
-    bool TrySpend(int coins);
-}
-
 public enum TapResult { Nothing, Paused, Found, Oddity, Opened, Cat, Close, Missed } // Paused = after too many wrong taps
 
 // What the next visit of a scene is, for the card before it. New = this kind, or an evening, comes for the first time.
@@ -53,6 +45,7 @@ public partial class HiddenGame
     public int? NextRankStars(string scene) => RankOf(scene) < _cfg.RankStars.Length ? _cfg.RankStars[RankOf(scene)] : null;
     public int RushBest(string scene) => StateOf(scene).RushBest;
     public IReadOnlyList<string> Oddities(string scene) => StateOf(scene).Oddities;
+    public bool HasOddity(string scene, string thing) => StateOf(scene).Oddities.Contains(thing);
 
     public bool IsOpen(string scene)
     {
@@ -263,6 +256,10 @@ public partial class HiddenGame
             && (string.IsNullOrEmpty(layer.part) || v.Open.Contains(layer.part) == layer.open)
             && !(layer.HasThing && (v.Found.Contains(layer.thing) || StateOf(v.Scene).Oddities.Contains(layer.thing)));
     }
+
+    // Whether it is in the picture while nobody plays: the first arrangement, untouched. For a look at a repair.
+    public bool IsShownAtRest(string scene, LayerData layer) => IsPlaced(scene, SceneOf(scene).arrangements[0], layer)
+        && string.IsNullOrEmpty(layer.inside) && (string.IsNullOrEmpty(layer.part) || !layer.open) && !(layer.HasThing && StateOf(scene).Oddities.Contains(layer.thing));
 
     // ---- Numbers by chance. Xorshift: its state is one number that can be saved.
 

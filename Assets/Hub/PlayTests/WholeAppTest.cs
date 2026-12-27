@@ -3,6 +3,7 @@ using System.Collections;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using Gamebox.Core;
 using Gamebox.Hub;
 using Gamebox.Match3;
 using Gamebox.Match3.Rules;
@@ -21,11 +22,15 @@ namespace Gamebox.PlayTests
         const float Patience = 20, Settle = 0.6f; // seconds
         const int Mix = 13; // the last level: every kind of piece
 
-        static readonly string[] Saves = { "save.json", "save.json.bak" };
-
-        // The save of whoever runs this is moved away and comes back after it.
+        // A new player's empty folder, inside the project: the save of whoever runs this is never touched, and two copies of the project can be tested at once.
         [SetUp]
-        public void HideSave() => Move("", ".kept");
+        public void UseOwnSave()
+        {
+            string folder = Path.GetFullPath("Temp/TestSave");
+            if (Directory.Exists(folder)) Directory.Delete(folder, true);
+            Directory.CreateDirectory(folder);
+            SaveFile.Folder = folder;
+        }
 
         // The tests also run in the background of somebody's work.
         [SetUp]
@@ -42,18 +47,7 @@ namespace Gamebox.PlayTests
             var played = Enumerable.Range(0, SceneManager.sceneCount).Select(SceneManager.GetSceneAt).ToArray();
             SceneManager.SetActiveScene(SceneManager.CreateScene($"Empty {Time.frameCount}"));
             foreach (var scene in played) yield return SceneManager.UnloadSceneAsync(scene);
-            Move(".kept", "");
-        }
-
-        static void Move(string from, string to)
-        {
-            foreach (string name in Saves)
-            {
-                string source = Path.Combine(Application.persistentDataPath, name + from), target = Path.Combine(Application.persistentDataPath, name + to);
-                if (from == "" && File.Exists(target)) { File.Delete(source); continue; } // a run that was cut off left the real one there
-                File.Delete(target);
-                if (File.Exists(source)) File.Move(source, target);
-            }
+            SaveFile.Folder = null;
         }
 
         [UnityTest, Timeout(240000)]
@@ -116,11 +110,11 @@ namespace Gamebox.PlayTests
         static IEnumerator OpenMatch3() => Open<Match3Game>(0);
 
         // The tiles of the games that can be played, in the hub's order.
-        static IEnumerator Open<T>(int tile) where T : MonoBehaviour
+        static IEnumerator Open<T>(int tile, bool talks = true) where T : MonoBehaviour
         {
             Object.FindObjectsByType<ModuleTile>(FindObjectsInactive.Exclude).OrderBy(t => t.transform.GetSiblingIndex()).Select(t => t.GetComponent<Button>()).Where(b => b.interactable).ElementAt(tile).onClick.Invoke();
             yield return Until(() => Object.FindAnyObjectByType<T>(), typeof(T).Name);
-            yield return Talk();
+            if (talks) yield return Talk();
         }
 
         static IEnumerator OpenMix()

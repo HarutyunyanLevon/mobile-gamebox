@@ -1,11 +1,8 @@
 namespace Gamebox.Merge.Rules;
 
 // The coins are shared with the other games.
-public interface IPurse
+public interface IShopPurse : IPurse
 {
-    int Coins { get; }
-    void Add(int coins);
-    bool TrySpend(int coins);
     bool TryTakeBack(int coins); // what was given by mistake: does not count as spent
 }
 
@@ -15,14 +12,14 @@ public partial class MergeGame
 {
     readonly MergeConfig _cfg;
     readonly MergeState _state;
-    readonly IPurse _purse;
+    readonly IShopPurse _purse;
     readonly Func<DateTime> _utcNow;
     readonly Func<int> _today;
     readonly Action _changed;
     int _day;
     (Cell Cell, Piece Piece, int Coins)? _sale;
 
-    public MergeGame(MergeConfig cfg, MergeState state, IPurse purse, Func<DateTime> utcNow, Func<int> today, uint seed, Action? changed = null)
+    public MergeGame(MergeConfig cfg, MergeState state, IShopPurse purse, Func<DateTime> utcNow, Func<int> today, uint seed, Action? changed = null)
     {
         (_cfg, _state, _purse, _utcNow, _today, _changed) = (cfg, state, purse, utcNow, today, changed ?? (() => { }));
         Cells = [.. Enumerable.Range(0, cfg.Columns * cfg.Rows).Select(i => new Cell(i / cfg.Columns, i % cfg.Columns))];

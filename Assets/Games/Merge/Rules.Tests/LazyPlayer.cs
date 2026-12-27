@@ -1,7 +1,7 @@
 namespace Gamebox.Merge.Rules.Tests;
 
 // Plays like a person who is in no hurry: something every 2 to 4 seconds, sees half of the merges, and taps bags without counting.
-class LazyPlayer : IPurse
+class LazyPlayer : IShopPurse
 {
     const double SeesMerge = 0.5, SeesOrder = 0.8, SeesRepair = 0.5, SeesGift = 0.5, SpoilsOrder = 0.2, LooksAtOrders = 0.7;
     const double RepairTime = 10; // seconds, with its talk

@@ -1,0 +1,111 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 84c2d95087ca47a1bb6746bf29e9bc3c, type: 3}
+  m_Name: Words
+  m_EditorClassIdentifier: Gamebox.Hidden::Gamebox.Hidden.HiddenWordsAsset
+  Passengers:
+  - Name: Rosa
+    Portrait: {fileID: 21300000, guid: 93a5c637cb78ae9448a9868b5fa8570c, type: 3}
+    Thanks:
+    - Oh, you found it! You are a treasure.
+    - There it is! Tea and cake for you.
+    - Everything back! My knees thank you too.
+    Close:
+    - 'Oh, so close! But mine has this: {0}.'
+    - 'Almost, dear. Look for: {0}.'
+    Easy:
+    - Gently, dear! It is fragile.
+    - Slowly, slowly. We have time.
+  - Name: Theo
+    Portrait: {fileID: 21300000, guid: d9f7edbac2910094e8d6969f6d2b8f6e, type: 3}
+    Thanks:
+    - Yes! I owe you a sandwich.
+    - You are quicker than my train!
+    - All there! I will never lose a thing again. Until Monday.
+    Close:
+    - 'Nice try! Mine has this: {0}.'
+    - 'Its twin! But I need: {0}.'
+    Easy:
+    - Whoa! It is fragile!
+    - Easy! That was somebody's lunch.
+  - Name: Mina
+    Portrait: {fileID: 21300000, guid: d0de62ad477987d4e89fe30b89af55eb, type: 3}
+    Thanks:
+    - You did it! High five!
+    - Wow, you have eagle eyes!
+    - Yay! They missed me, I can tell.
+    Close:
+    - 'Close! But mine has this: {0}.'
+    - 'Not that one, silly. It has: {0}.'
+    Easy:
+    - Easy! It is fragile!
+    - Hey, no poking! It tickles.
+  - Name: Mr. Finch
+    Portrait: {fileID: 21300000, guid: 05efd9d42c557e04caf3c5edb996268e, type: 3}
+    Thanks:
+    - Splendid! Simply splendid.
+    - Remarkable work, my friend.
+    - Everything in order. How soothing.
+    Close:
+    - 'Very close. Mine, however: {0}.'
+    - 'A good guess! I recall: {0}.'
+    Easy:
+    - Careful, please. It is fragile!
+    - One tap at a time, if you please.
+  - Name: Lily
+    Portrait: {fileID: 21300000, guid: 258bb94cf5508c2499de5492bd04dc13, type: 3}
+    Thanks:
+    - Thank you! I could hug you.
+    - Oh, that smells like home.
+    - All mine again! You are the best.
+    Close:
+    - 'Nearly! Mine has this: {0}.'
+    - 'So similar! But look for: {0}.'
+    Easy:
+    - Easy, it is fragile!
+    - Softly, like with petals.
+  Kinds:
+  - Of: 0
+    Title: By picture
+    FirstTime: 
+  - Of: 1
+    Title: By name
+    FirstTime: I only know what they are called. Any of that name will do!
+  - Of: 2
+    Title: By description
+    FirstTime: We forgot the names! Here is what we remember.
+  - Of: 3
+    Title: By shape
+    FirstTime: Only the shapes are left on the list. Can you guess?
+  Lessons:
+  - Of: 0
+    Text: My umbrella! Do you see it?
+  - Of: 1
+    Text: Wonderful! Two more things, right here somewhere.
+  - Of: 2
+    Text: The office is bigger than it looks. Drag it to look around.
+  - Of: 3
+    Text: My watch is tiny! Look closer with two fingers.
+  - Of: 4
+    Text: My ticket was in the desk. Try the drawer!
+  - Of: 5
+    Text: That is Biscuit. Tap him if you are lost, he can smell anything.
+  FirstEvening: It is dark already! Move the light around, the lamps help a little.
+  NoSniffs: Biscuit needs a little rest.
+  CatFound: The cat looks pleased. It was sitting on some coins!
+  OddityFound: '{0}! Nobody has asked for that. It goes on the shelf.'
+  RushStart: Three trains at once! Find all you can. The clock starts with your first touch.
+  RankOpens:
+  - 'New: lists by name, and things in drawers'
+  - 'New: lists by description'
+  - 'New: lists by shape, and rush hour'
+  - You know this office like nobody else!

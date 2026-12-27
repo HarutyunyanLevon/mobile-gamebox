@@ -1,0 +1,104 @@
+using System;
+using Gamebox.Hidden.Rules;
+using PrimeTween;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace Gamebox.Hidden
+{
+    // What one wish looks like, by the kind of the list.
+    public struct WishLook
+    {
+        public WishKind Kind;
+        public Sprite Picture; // descriptions: of the family
+        public string Text;
+        public Sprite Owner;
+    }
+
+    // A place on the list. A tap chooses the wish for the dog, holding it shows it large.
+    public class WishCard : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
+    {
+        [SerializeField] RectTransform _body;
+        [SerializeField] CanvasGroup _group;
+        [SerializeField] Image _picture, _small, _face, _ground; // the ground is light, so that a shadow is seen on it
+        [SerializeField] TMP_Text _word, _clue;
+        [SerializeField] GameObject _found, _chosen;
+        [SerializeField] Transform _check; // in _found
+        [SerializeField] Color _shadow = new(0.05f, 0.02f, 0.14f, 0.85f);
+
+        const float Ground = 1.2f; // sizes of the shadow on it
+
+        HiddenLookAsset _look;
+
+        public WishLook Look { get; private set; }
+        public bool IsShown { get; private set; }
+        public Vector2 Middle => transform.position;
+
+        public event Action<bool> Held; // true = the finger is down
+        public event Action<PointerEventData.InputButton> Tapped;
+
+        public void Setup(HiddenLookAsset look) => _look = look;
+
+        public void Show(WishLook wish)
+        {
+            (Look, IsShown) = (wish, true);
+            Fill(wish, _picture, _small, _ground, _word, _clue, _shadow);
+            _face.sprite = wish.Owner;
+            _found.SetActive(false);
+            _body.gameObject.SetActive(true);
+            Tween.StopAll(_body);
+            Tween.StopAll(_group);
+            _body.localScale = Vector3.one;
+            Tween.Alpha(_group, 0, 1, _look.CardIn);
+            Tween.UIAnchoredPosition(_body, new Vector2(0, _look.CardDrop), Vector2.zero, _look.CardIn, Ease.OutBack);
+        }
+
+        // Pictures and shadows in the middle, words alone, a description beside the shadow of its family.
+        public static void Fill(WishLook wish, Image picture, Image small, Image ground, TMP_Text word, TMP_Text clue, Color shadow)
+        {
+            picture.gameObject.SetActive(wish.Kind is WishKind.Pictures or WishKind.Outlines);
+            picture.sprite = wish.Picture;
+            picture.color = wish.Kind == WishKind.Outlines ? shadow : Color.white;
+            word.gameObject.SetActive(wish.Kind == WishKind.Words);
+            small.gameObject.SetActive(wish.Kind == WishKind.Descriptions);
+            (small.sprite, small.color) = (wish.Picture, shadow);
+            clue.gameObject.SetActive(wish.Kind == WishKind.Descriptions);
+            var shade = wish.Kind == WishKind.Outlines ? picture : small;
+            ground.gameObject.SetActive(wish.Kind is WishKind.Outlines or WishKind.Descriptions);
+            (ground.transform.position, ground.rectTransform.sizeDelta) = (shade.transform.position, shade.rectTransform.sizeDelta * Ground);
+            (word.text, clue.text) = (wish.Text, wish.Text);
+        }
+
+        // "Found": the card stays with a check mark until the next wish slides in.
+        public void Stamp()
+        {
+            IsShown = false;
+            _chosen.SetActive(false);
+            _found.SetActive(true);
+            Tween.StopAll(_group);
+            _group.alpha = 1;
+            Tween.Scale(_check, _look.StampSize, 1, _look.StampTime, Ease.OutBounce);
+        }
+
+        public void Empty()
+        {
+            IsShown = false;
+            _body.gameObject.SetActive(false);
+        }
+
+        public void Choose(bool chosen)
+        {
+            if (_chosen.activeSelf != chosen) _chosen.SetActive(chosen);
+        }
+
+        public void OnPointerDown(PointerEventData e) { if (IsShown && e.button == PointerEventData.InputButton.Left) Held?.Invoke(true); }
+
+        public void OnPointerUp(PointerEventData e)
+        {
+            if (IsShown && !e.dragging) Tapped?.Invoke(e.button);
+            Held?.Invoke(false);
+        }
+    }
+}

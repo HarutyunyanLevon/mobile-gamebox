@@ -1,0 +1,124 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30bd360e6ec44b50bbba10066a0df35d, type: 3}
+  m_Name: Config
+  m_EditorClassIdentifier: Gamebox.Hidden.Data::Gamebox.Hidden.HiddenConfigAsset
+  Config:
+    TapDp: 10
+    TapSeconds: 0.4
+    ReachDp: 12
+    MaxZoom: 2.5
+    ButtonZoom: 2
+    ZoomSeconds: 0.25
+    GlideBrake: 6
+    GlideStopDp: 8
+    GlideSmooth: 0.03
+    SpamMisses: 4
+    SpamSeconds: 6
+    SpamPause: 2
+    SpamPauseMore: 1
+    SpamPauseMost: 4
+    Passengers:
+    - Rosa
+    - Theo
+    - Mina
+    - Mr. Finch
+    - Lily
+    PassengersPerVisit: 3
+    Slots: 4
+    SlotPause: 0.6
+    Mixes:
+    - FromRank: 1
+      Easy: 5
+      Middle: 5
+      Hard: 2
+    - FromRank: 3
+      Easy: 4
+      Middle: 5
+      Hard: 3
+    EasyEnds: 2
+    Kinds:
+    - Kind: 0
+      FromRank: 1
+      Slower: 1
+    - Kind: 1
+      FromRank: 2
+      Slower: 1.3
+    - Kind: 2
+      FromRank: 3
+      Slower: 1.5
+    - Kind: 3
+      FromRank: 4
+      Slower: 1.4
+    ArrangementRanks: 010000000200000004000000i
+    InsideFromRank: 2
+    EveningRepair: lamps
+    EveningEvery: 3
+    LightDp: 130
+    Sniffs: 2
+    SniffSeconds: 45
+    CircleDp: 90
+    CircleOff: 0.5
+    WagSeconds: 25
+    HelpSeconds: 40
+    HopSeconds: 60
+    MaxCombo: 5
+    PointsPerCombo: 100
+    HelpedPoints: 100
+    ComboSeconds: 10
+    StarPoints: 00000000b80b000094110000i
+    RankStars: 000000000300000009000000120000001e000000i
+    NextSceneRank: 3
+    RankCoins: 50
+    VisitCoins: 15
+    StarCoins: 5
+    DoubleVisits: 3
+    CatPart: cat
+    CatCoins: 5
+    OddityCoins: 25
+    Prices:
+    - Repairs: 780000002c01000090010000i
+    - Repairs: 96000000dc0000002c010000i
+    - Repairs: dc0000002c0100007c010000i
+    RushFromRank: 4
+    RushCoins: 2
+    RushSeconds: 90
+    Tutorial:
+    - Thing: umbrella_red
+      Lesson: 0
+    - Thing: violin
+      Lesson: 1
+    - Thing: glasses
+      Lesson: 1
+    - Thing: hat_cap
+      Lesson: 2
+    - Thing: pocket_watch
+      Lesson: 3
+    - Thing: ticket
+      Lesson: 4
+    - Thing: scarf_purple
+      Lesson: 5
+    - Thing: hat_sun
+      Lesson: 5
+    TutorialStars: 3
+    TutorialCoins: 50
+    EasySeconds: 8
+    MiddleSeconds: 18
+    HardSeconds: 35
+    ModelSeconds: 10
+    ModelDp: 30
+    ModelVisible: 0.8
+    ModelContrast: 0.3
+    ModelAlike: 0.2
+    ModelEvening: 1.3
+    ModelKnown: 0.9
+    ModelKnownLeast: 0.6

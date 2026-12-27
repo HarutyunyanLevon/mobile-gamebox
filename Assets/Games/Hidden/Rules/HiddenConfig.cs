@@ -46,7 +46,7 @@ public class HiddenConfig
 
     // Wrong taps
     public int SpamMisses = 4;
-    public float SpamSeconds = 3, SpamPause = 2, SpamPauseMore = 1, SpamPauseMost = 4;
+    public float SpamSeconds = 6, SpamPause = 2, SpamPauseMore = 1, SpamPauseMost = 4;
 
     // The list
     public string[] Passengers = ["Rosa", "Theo", "Mina", "Mr. Finch"];
@@ -81,12 +81,12 @@ public class HiddenConfig
     public int[] StarPoints = [0, 3000, 4500];
 
     // Progress and coins
-    public int[] RankStars = [0, 3, 7, 12, 18]; // of a scene, for rank 1, 2, ...
+    public int[] RankStars = [0, 3, 9, 18, 30]; // of a scene, for rank 1, 2, ...
     public int NextSceneRank = 3, RankCoins = 50;
     public int VisitCoins = 15, StarCoins = 5, DoubleVisits = 3; // a day
     public string CatPart = "cat";
     public int CatCoins = 5, OddityCoins = 25;
-    public ScenePrices[] Prices = [new() { Repairs = [60, 120, 200] }, new() { Repairs = [150, 220, 300] }, new() { Repairs = [220, 300, 380] }]; // by scene
+    public ScenePrices[] Prices = [new() { Repairs = [120, 300, 400] }, new() { Repairs = [150, 220, 300] }, new() { Repairs = [220, 300, 380] }]; // by scene
 
     // Rush hour
     public int RushFromRank = 4, RushCoins = 2;

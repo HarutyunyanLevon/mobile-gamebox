@@ -19,4 +19,4 @@ MonoBehaviour:
     Text: Hi, I'm Poppy! Welcome to the Gamebox.
   - Speaker: Poppy
     Portrait: {fileID: 21300000, guid: 1841c36ae4dd0164bb87886f6af6383c, type: 3}
-    Text: Each tile here is a game. The candies and the flower shop are open!
+    Text: Each tile here is a game. Pop candies, run the flower shop, or find lost umbrellas!
