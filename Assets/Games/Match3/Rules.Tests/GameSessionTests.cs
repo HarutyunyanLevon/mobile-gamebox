@@ -43,6 +43,36 @@ public class GameSessionTests
         Assert.Equal(0f, s.TimeLeft);
     }
 
+    // What was set off in the last moment is played to its end and counts, as with the last move.
+    [TestCase(Limit.Time, true), TestCase(Limit.Time, false), TestCase(Limit.Moves, true), TestCase(Limit.Moves, false)]
+    public void ALastComboStillCounts(Limit limit, bool goals)
+    {
+        var b = TestBoards.Full();
+        b[7, 7] = new Piece(TestBoards.Stone);
+        (b[0, 0], b[0, 1]) = (new Piece(TestBoards.ColorBall), new Piece(TestBoards.ColorBall));
+        var level = goals ? TestBoards.Plain with { Goals = [(TestBoards.Stone, 1)] } : TestBoards.Plain;
+        var s = new GameSession(new GameConfig(), TestBoards.Sim(b), level, 0.2f, 1) { Limit = limit };
+        Assert.True(s.TrySwap(new(0, 0), new(0, 1)));
+        while (s.TakesInput) s.Tick(1 / 240f);
+        Assert.Equal((0f, false), (limit == Limit.Time ? s.TimeLeft : s.MovesLeft, s.IsOver));
+        Assert.False(s.TrySmash(new(3, 3)));
+        for (int i = 0; i < 240 * 30 && !s.IsOver; i++) s.Tick(1 / 240f);
+        Assert.Equal((goals ? Result.Won : Result.Finished, true), (s.Result, s.Sim.AllIdle()));
+        Assert.True(s.Score >= 640);
+    }
+
+    // A board without moves is not reshuffled any more, unless the game goes on.
+    [Test]
+    public void AtZeroNoReshuffleStarts()
+    {
+        var s = new GameSession(new GameConfig(), TestBoards.Sim(TestBoards.Dead()), TestBoards.Plain with { Goals = [(TestBoards.Stone, 1)] }, 1 / 240f);
+        s.Tick(1 / 240f);
+        Assert.Equal((Result.Lost, false, true), (s.Result, s.Sim.Reshuffling, s.CanExtend));
+        s.Extend(10, 5);
+        s.Tick(1 / 240f);
+        Assert.True(s.Sim.Reshuffling);
+    }
+
     [Test]
     public void DestroyAllScoresEveryPiece()
     {
@@ -137,16 +167,16 @@ public class GameSessionTests
     {
         string board = string.Join('\n',
             [
-                "G  R  Y  G  G  R  G  P ",
-                "B  R  R  #F R  Y  #F R ",
-                "G  Y  B  G  R  R  R  G ",
-                "B  B  P  P  G  P  Y  G ",
-                "Y  R  Y  P  Y  P  P  P ",
-                "B  P  #| R  Y  R  R  Y ",
-                "P  B  R  Y  R  G  R  Y ",
-                "R  R  R  P  Y  P  #- R ",
+                "Y  B  G  R  Y  R  G  P ",
+                "P  R  Y  G  G  P  Y  R ",
+                "Y  R  Y  R  B  Y  R  Y ",
+                "Y  P  B  B  Y  Y  B  Y ",
+                "R  G  P  B  G  R  G  G ",
+                "B  Y  P  R  P  #F R  R ",
+                "G  B  Y  P  Y  #F P  G ",
+                "G  Y  R  G  G  R  R  B ",
             ]);
-        Assert.Equal((14401, 106420, board), Play(1));
+        Assert.Equal((14788, 101360, board), Play(1));
     }
 
     [Test]

@@ -38,6 +38,7 @@ public class GameSession
     readonly Dictionary<string, int> _killed = [];
     readonly HashSet<string> _reached = [];
     readonly Dictionary<string, int> _shift = []; // what cheats added to a goal
+    float _skipped; // seconds of the finale
     double _due; // steps not run yet, less than one between frames
 
     public GameSession(GameConfig cfg, Random rng, Dictionary<string, PieceType> types, Level level, float? time = null, int? moves = null)
@@ -77,7 +78,8 @@ public class GameSession
         }
     }
 
-    bool Ending => InFinale || GoalsReached || (Limit == Limit.Moves && MovesLeft == 0);
+    // Nothing new begins, but what the player set off still counts: the game is judged once the board is at rest.
+    bool Ending => InFinale || GoalsReached || (Limit == Limit.Moves ? MovesLeft == 0 : TimeLeft <= 0);
 
     // With moves as the limit, every swap in flight may still cost one.
     bool HasMove => TakesInput && (Limit == Limit.Time || MovesLeft > Sim.MovesInFlight);
@@ -153,17 +155,16 @@ public class GameSession
         return steps;
     }
 
-    // Hard stop when time runs out or at End: once over, the simulation is frozen mid-cascade.
+    // Once over, the simulation stands still: at rest, unless End stopped it.
     public void Tick(float dt)
     {
         if (IsOver) { Sim.Events.Clear(); return; } // the last tick's events must not be read again
-        bool ending = Ending;
         if (!Sim.Reshuffling)
         {
             Elapsed += dt;
-            if (Limit == Limit.Time && !ending && !LimitStopped && !ClockStopped) TimeLeft = Math.Max(0, TimeLeft - dt);
+            if (Limit == Limit.Time && !Ending && !LimitStopped && !ClockStopped) TimeLeft = Math.Max(0, TimeLeft - dt);
         }
-        (Sim.Ending, Sim.Limit) = (ending, Limit);
+        (Sim.Ending, Sim.Limit) = (Ending, Limit);
         Sim.Tick(dt);
         for (int i = 0, count = Sim.Events.Count; i < count; i++) // Count adds more
             if (Sim.Events[i] is Killed k) Count(k);
@@ -171,7 +172,7 @@ public class GameSession
             else if (Sim.Events[i] is FinaleBonus) PayForBonus();
         if (!Ending)
         {
-            if (Sim.IsStuck || (Limit == Limit.Time && TimeLeft <= 0)) End();
+            if (Sim.IsStuck) End();
             return;
         }
         if (!Sim.AllIdle() || (IsWon && !InFinale && StartFinale())) return;
@@ -191,13 +192,18 @@ public class GameSession
         else TimeLeft = Math.Max(0, TimeLeft - _cfg.Finale.SecondsPerBonus);
     }
 
-    // Plays the rest of a won game at once, so the score is the same as for one who watches. Does nothing while the goals are open.
-    public void SkipFinale()
+    // Plays the rest of a won game fast, so the score is the same as for one who watches. Does nothing while the goals are open.
+    // read = gets each event; enough = stop for now, call again to go on.
+    public void SkipFinale(Action<SimEvent>? read = null, Func<bool>? enough = null)
     {
         if (!IsWon) return;
         float dt = 1f / _cfg.Game.StepsPerSecond;
-        for (float t = 0; !IsOver && t < _cfg.Game.Duration; t += dt) Tick(dt); // a limit, because it blocks the game
-        End();
+        while (!IsOver && enough?.Invoke() != true)
+        {
+            Tick(dt);
+            for (int i = 0; i < Sim.Events.Count; i++) read?.Invoke(Sim.Events[i]);
+            if ((_skipped += dt) >= _cfg.Game.Duration) End(); // a limit, because the player waits
+        }
     }
 
     void Count(Killed k)

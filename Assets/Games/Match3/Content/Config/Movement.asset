@@ -15,6 +15,7 @@ MonoBehaviour:
   Rules:
     SwapTime: 0.15
     DeathTime: 0.2
+    BlastDeathTime: 0.1
     FallAcceleration: 60
     FallMaxSpeed: 15
     GrowTime: 0.2

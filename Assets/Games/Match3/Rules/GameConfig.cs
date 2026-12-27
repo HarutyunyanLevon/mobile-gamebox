@@ -19,7 +19,22 @@ public record GameConfig
         if (Game.StepsPerSecond < 1) throw Bad(nameof(Game.StepsPerSecond), "at least 1", Game.StepsPerSecond);
         if (!(Game.Duration > 0 && float.IsFinite(Game.Duration))) throw Bad(nameof(Game.Duration), "above 0", Game.Duration);
         if (Game.Moves < 1) throw Bad(nameof(Game.Moves), "at least 1", Game.Moves);
-        if (!(Finale.SecondsPerBonus > 0)) throw Bad(nameof(Finale.SecondsPerBonus), "above 0", Finale.SecondsPerBonus);
+        Above0(nameof(Finale.SecondsPerBonus), Finale.SecondsPerBonus);
+        // Without speed nothing arrives, and the board never comes to rest. The times are divided by.
+        Above0(nameof(Bonuses.RocketSpeed), Bonuses.RocketSpeed);
+        Above0(nameof(Bonuses.FlySpeed), Bonuses.FlySpeed);
+        Above0(nameof(Movement.FallAcceleration), Movement.FallAcceleration);
+        Above0(nameof(Movement.FallMaxSpeed), Movement.FallMaxSpeed);
+        Above0(nameof(Movement.SwapTime), Movement.SwapTime);
+        Above0(nameof(Movement.DeathTime), Movement.DeathTime);
+        Above0(nameof(Movement.GrowTime), Movement.GrowTime);
+        Above0(nameof(Movement.ReshuffleSlideTime), Movement.ReshuffleSlideTime);
+        Above0(nameof(Blockers.CrackTime), Blockers.CrackTime);
+    }
+
+    static void Above0(string name, float value)
+    {
+        if (!(value > 0 && float.IsFinite(value))) throw Bad(name, "above 0", value);
     }
 
     static InvalidDataException Bad(string name, string wanted, object value) => new($"{name} must be {wanted}, not {value}");
@@ -86,7 +101,8 @@ public record ComboRules
 public record MovementRules
 {
     public float SwapTime = 0.15f; // seconds
-    public float DeathTime = 0.2f; // seconds
+    public float DeathTime = 0.2f; // seconds a destroyed piece keeps its cell
+    public float BlastDeathTime = 0.1f; // the same in a blast: less, or the board stands empty after a large one
     public float FallAcceleration = 60f; // cells/s^2: 1-cell fall ~0.18 s
     public float FallMaxSpeed = 15f; // cells/s
     public float GrowTime = 0.2f; // seconds a new piece grows in a gap nothing can fall into

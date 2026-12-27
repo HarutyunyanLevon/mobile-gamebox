@@ -11,6 +11,9 @@ public class GameConfigTests
     [
         With(new() { Colors = 4 }), With(new() { Colors = 6 }), With(new() { MinMoves = 0 }), With(new() { MinMoves = 9 }), With(new() { StepsPerSecond = 0 }),
         With(new() { Moves = 0 }), With(new() { Duration = 0 }), With(new() { Duration = -5 }), With(new() { Duration = float.NaN }),
+        new() { Bonuses = new() { RocketSpeed = 0 } }, new() { Bonuses = new() { FlySpeed = 0 } }, new() { Blockers = new() { CrackTime = 0 } },
+        new() { Movement = new() { FallAcceleration = 0 } }, new() { Movement = new() { FallMaxSpeed = -1 } }, new() { Movement = new() { SwapTime = 0 } },
+        new() { Movement = new() { DeathTime = 0 } }, new() { Movement = new() { GrowTime = float.NaN } }, new() { Movement = new() { ReshuffleSlideTime = 0 } },
         new() { Finale = new() { SecondsPerBonus = 0 } }, new() { Finale = new() { SecondsPerBonus = float.NaN } },
     ];
 

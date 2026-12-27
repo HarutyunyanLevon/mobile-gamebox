@@ -350,7 +350,9 @@ public class Simulation
         var pos = p.Type.Middle(at) + p.Offset;
         p.State = PieceState.Dying;
         p.Velocity = 0;
-        p.Progress = -(fires ? _bonuses.WaitOf(p.Type.Effect) : wait) / _cfg.Movement.DeathTime;
+        if (fires) wait = _bonuses.WaitOf(p.Type.Effect);
+        if (by.Source == Source.Blast && wait == 0) wait = _cfg.Movement.BlastDeathTime - _cfg.Movement.DeathTime;
+        p.Progress = -wait / _cfg.Movement.DeathTime;
         int chain = Math.Max(1, Chain); // only matches make it longer; a piece collected by a swap dies before the first one
         Events.Add(by.Source == Source.Collect ? new Collected(drawn, p.Type, p.Color, chain, by) : new Killed(drawn, p.Type, p.Color, chain, by));
         if (fires && p.Type.Effect != Effect.None)
