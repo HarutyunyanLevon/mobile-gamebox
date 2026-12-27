@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "all": "node scene.js office.js && node preview.js"
+    "all": "node scene.js office.js && node extras.js && node check.js"
   },
   "keywords": [],
   "type": "commonjs",

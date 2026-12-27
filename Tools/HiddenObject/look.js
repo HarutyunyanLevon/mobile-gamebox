@@ -1,0 +1,4 @@
+// node look.js in.png out.png x y w h [scale]   cuts a piece out of a picture, to look at it. A list of files as in.png,in2.png puts them side by side.
+const {Resvg}=require('@resvg/resvg-js');const fs=require('fs');const [,,a,out,x=0,y=0,w=4096,h=3072,k=1]=process.argv,f=a.split(',');
+const b=n=>'data:image/png;base64,'+fs.readFileSync(n).toString('base64'),size=n=>{const d=fs.readFileSync(n);return [d.readUInt32BE(16),d.readUInt32BE(20)];};
+fs.writeFileSync(out,new Resvg(`<svg xmlns="http://www.w3.org/2000/svg" width="${w*k*f.length}" height="${h*k}" viewBox="0 0 ${w*f.length} ${h}">${f.map((n,i)=>{const [W,H]=size(n);return `<svg x="${i*w}" width="${w}" height="${h}" viewBox="${x} ${y} ${w} ${h}"><image width="${W}" height="${H}" href="${b(n)}"/></svg>`;}).join('')}</svg>`).render().asPng());
