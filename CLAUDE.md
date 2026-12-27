@@ -25,6 +25,7 @@ Platform: mobile
 - EditMode: rules (`Gamebox.Match3.Rules.Tests`, `Gamebox.Merge.Rules.Tests`), systems (`Gamebox.Systems.Tests`). PlayMode: `Gamebox.PlayTests`, the whole app.
 - Editor closed: `Unity.exe -batchmode -projectPath . -runTests -testPlatform EditMode -testResults Logs/edit.xml` (no `-quit`). PlayMode screenshots need graphics, so no `-nographics`; they land in `Logs/shots`.
 - Runs in the background stay silent (Levon): the play tests mute themselves, the Android emulator starts with `-no-audio`.
+- Android emulator without a window: add `-gpu host`, and start a development build with `am start -n com.levon.mobilegamebox/com.unity3d.player.UnityPlayerGameActivity -e unity '-force-gles'`. The emulator's Vulkan driver crashes on development builds.
 
 Decisions and their reasons: `docs/gamedev/DECISIONS.md`.
 
