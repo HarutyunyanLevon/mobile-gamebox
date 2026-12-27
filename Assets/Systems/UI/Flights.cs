@@ -1,0 +1,47 @@
+using System;
+using System.Collections.Generic;
+using PrimeTween;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Gamebox.UI
+{
+    // Pictures that fly over the screen, as coins to their label. Places are in screen pixels, sizes in canvas units.
+    public class Flights : MonoBehaviour
+    {
+        [SerializeField] Image _image; // copied for each picture
+        [SerializeField] float _time = 0.55f, _pop = 0.15f, _bend = 0.25f, _endSize = 0.5f; // bend = to the side, as part of the way
+
+        readonly Stack<Image> _free = new();
+
+        public void Fly(Sprite sprite, Vector2 from, Vector2 to, float size, float delay = 0, Action landed = null)
+        {
+            if (!_free.TryPop(out var image)) image = Instantiate(_image, transform);
+            image.sprite = sprite;
+            image.rectTransform.sizeDelta = Vector2.one * size;
+            image.transform.position = from;
+            image.transform.localScale = Vector3.zero;
+            image.gameObject.SetActive(true);
+            var way = to - from;
+            var middle = from + way / 2 + new Vector2(-way.y, way.x) * (_bend * (UnityEngine.Random.value < 0.5f ? 1 : -1));
+            Sequence.Create(useUnscaledTime: true)
+                .ChainDelay(delay)
+                .Chain(Tween.Scale(image.transform, 1, _pop, Ease.OutBack, useUnscaledTime: true))
+                .Chain(Tween.Custom(0f, 1f, _time, t => image.transform.position = Vector2.Lerp(Vector2.Lerp(from, middle, t), Vector2.Lerp(middle, to, t), t), Ease.InQuad, useUnscaledTime: true))
+                .Group(Tween.Scale(image.transform, _endSize, _time, Ease.InQuad, useUnscaledTime: true))
+                .ChainCallback(() =>
+                {
+                    image.gameObject.SetActive(false);
+                    _free.Push(image);
+                    landed?.Invoke();
+                });
+        }
+
+        // Several of one picture, one after another.
+        public void Shower(Sprite sprite, int count, Vector2 from, Vector2 to, float size, Action landed = null)
+        {
+            const float gap = 0.06f, spread = 40;
+            for (int i = 0; i < count; i++) Fly(sprite, from + UnityEngine.Random.insideUnitCircle * spread, to, size, i * gap, i == 0 ? landed : null);
+        }
+    }
+}

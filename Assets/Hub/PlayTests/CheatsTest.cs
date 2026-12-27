@@ -113,79 +113,44 @@ namespace Gamebox.PlayTests
         [UnityTest, Timeout(240000)]
         public IEnumerator CheatsTakeTheMouseAndTheKeyboard()
         {
-            var old = (InputSystem.settings.backgroundBehavior, InputSystem.settings.editorInputBehaviorInPlayMode);
-            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus; // a batch run has no focus
-            InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
-            var mouse = InputSystem.AddDevice<Mouse>();
-            var keyboard = InputSystem.AddDevice<Keyboard>();
-            try
-            {
-                SceneManager.LoadScene("Assets/Hub/Boot.unity");
-                yield return Talk();
-                yield return OpenMatch3();
-                yield return OpenMix();
-                yield return Press("Play");
-                var game = Object.FindAnyObjectByType<Match3Game>();
-                var sides = Object.FindAnyObjectByType<CheatSides>();
-                var view = Object.FindAnyObjectByType<BoardView>();
-                var root = Object.FindAnyObjectByType<UIDocument>().rootVisualElement;
-                var board = Session(game).Sim.Board;
-                Call(game, "Swap", Matcher.FindMove(board).Value.Item1, Matcher.FindMove(board).Value.Item2); // ends the tutorial
-                yield return new WaitForSecondsRealtime(0.5f);
-                yield return Until(() => Session(game).Sim.AllIdle(), "a resting board");
+            using var hands = new Hands();
+            SceneManager.LoadScene("Assets/Hub/Boot.unity");
+            yield return Talk();
+            yield return OpenMatch3();
+            yield return OpenMix();
+            yield return Press("Play");
+            var game = Object.FindAnyObjectByType<Match3Game>();
+            var sides = Object.FindAnyObjectByType<CheatSides>();
+            var view = Object.FindAnyObjectByType<BoardView>();
+            var root = Object.FindAnyObjectByType<UIDocument>().rootVisualElement;
+            var board = Session(game).Sim.Board;
+            Call(game, "Swap", Matcher.FindMove(board).Value.Item1, Matcher.FindMove(board).Value.Item2); // ends the tutorial
+            yield return new WaitForSecondsRealtime(0.5f);
+            yield return Until(() => Session(game).Sim.AllIdle(), "a resting board");
 
-                yield return Key(UnityEngine.InputSystem.Key.Space);
-                Assert.True(sides.IsStopped, "Space");
-                var box = board.Pieces(Layer.Main).First(p => p.Piece.Type.Id == "box").At;
-                var gem = board.Cells.First(c => board.Top(c) is { Type: { Id: "gem" } });
-                yield return Mouse(view.WorldOf(box), MouseButton.Right);
-                yield return Mouse(view.WorldOf(gem), MouseButton.Left);
-                Assert.AreEqual("box", board[gem].Type.Id, "right click copies, left click places");
-                yield return Key(UnityEngine.InputSystem.Key.Escape);
-                var other = board.Cells.First(c => board.Top(c) is { Type: { Id: "gem" } });
-                yield return Mouse(view.WorldOf(other), MouseButton.Left);
-                Assert.AreEqual("gem", board[other].Type.Id, "Esc puts the piece away");
+            yield return hands.Press(Key.Space);
+            Assert.True(sides.IsStopped, "Space");
+            var box = board.Pieces(Layer.Main).First(p => p.Piece.Type.Id == "box").At;
+            var gem = board.Cells.First(c => board.Top(c) is { Type: { Id: "gem" } });
+            yield return hands.Click(view.WorldOf(box), MouseButton.Right);
+            yield return hands.Click(view.WorldOf(gem), MouseButton.Left);
+            Assert.AreEqual("box", board[gem].Type.Id, "right click copies, left click places");
+            yield return hands.Press(Key.Escape);
+            var other = board.Cells.First(c => board.Top(c) is { Type: { Id: "gem" } });
+            yield return hands.Click(view.WorldOf(other), MouseButton.Left);
+            Assert.AreEqual("gem", board[other].Type.Id, "Esc puts the piece away");
 
-                yield return MouseAt(ScreenOf(root.Q<Button>("pause")), MouseButton.Left);
-                Assert.False(sides.IsStopped, "the button under the mouse");
-                yield return Key(UnityEngine.InputSystem.Key.Digit4);
-                Assert.AreEqual(0.25f, Time.timeScale);
-                root.Q<TextField>().Focus();
-                yield return null;
-                yield return Key(UnityEngine.InputSystem.Key.Digit8);
-                Assert.AreEqual(0.25f, Time.timeScale, "typing a seed presses no hotkey");
-                root.Q<TextField>().Blur();
-                yield return Key(UnityEngine.InputSystem.Key.F1);
-                Assert.False(sides.IsOpen, "F1");
-            }
-            finally
-            {
-                InputSystem.RemoveDevice(mouse);
-                InputSystem.RemoveDevice(keyboard);
-                (InputSystem.settings.backgroundBehavior, InputSystem.settings.editorInputBehaviorInPlayMode) = old;
-            }
-
-            IEnumerator Key(Key key)
-            {
-                InputSystem.QueueStateEvent(keyboard, new KeyboardState(key));
-                yield return null;
-                yield return null;
-                InputSystem.QueueStateEvent(keyboard, new KeyboardState());
-                yield return null;
-                yield return null;
-            }
-
-            IEnumerator Mouse(Vector3 world, MouseButton button) => MouseAt(Camera.main.WorldToScreenPoint(world), button);
-
-            IEnumerator MouseAt(Vector2 at, MouseButton button)
-            {
-                foreach (bool down in new[] { false, true, false })
-                {
-                    InputSystem.QueueStateEvent(mouse, new MouseState { position = at }.WithButton(button, down));
-                    yield return null;
-                    yield return null;
-                }
-            }
+            yield return hands.ClickAt(ScreenOf(root.Q<Button>("pause")), MouseButton.Left);
+            Assert.False(sides.IsStopped, "the button under the mouse");
+            yield return hands.Press(Key.Digit4);
+            Assert.AreEqual(0.25f, Time.timeScale);
+            root.Q<TextField>().Focus();
+            yield return null;
+            yield return hands.Press(Key.Digit8);
+            Assert.AreEqual(0.25f, Time.timeScale, "typing a seed presses no hotkey");
+            root.Q<TextField>().Blur();
+            yield return hands.Press(Key.F1);
+            Assert.False(sides.IsOpen, "F1");
         }
 
         static Vector2 ScreenOf(VisualElement element)

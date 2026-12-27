@@ -2,7 +2,7 @@
 
 Only in the editor and in development builds.
 
-- **Wide window** (width at least 1.2 × height, such as a 16:9 Game view): the cheats are on the right of the game and the match-3 log on the left. They start open, F1 hides them. Every icon shows its name and hotkey when the mouse is over it, F2 lists all hotkeys. Hotkeys work while the cheats are open and no text is typed.
+- **Wide window** (width at least 1.2 × height, such as a 16:9 Game view): the cheats are on the right of the game and the game's log on the left. They start open, F1 hides them. Every icon shows its name and hotkey when the mouse is over it, F2 lists all hotkeys. Hotkeys work while the cheats are open and no text is typed.
 - **Phone**: three fingers open a plain list. F1 opens it in a narrow window.
 
 ## Time (every game)
@@ -28,6 +28,17 @@ Stopping freezes everything, effects and windows too. Cheats still work.
 
 The saved board and the logs are in `Application.persistentDataPath`; the log shows the path.
 
+## Flower shop
+
+| Part | Cheats |
+|---|---|
+| Seed | new shop (G), restart with the seed in the field (R). Coins stay, they belong to all games |
+| Orders | a click on the number finishes the order, the arrows bring another one |
+| Pieces | as in match-3: click one, click the board to place it, right click copies, Esc puts it away |
+| Shop | finish all orders (W), +100 energy (E), endless energy (T), end all rests and pauses (Y), orders come at once, repair the next part for free, possible merge (H), autoplay (A) |
+| Flower board | clear the weeds (X), clear the items, save (S) and load (L) one shop |
+| Log | as in match-3, with filters for merges, generators, orders and coins |
+
 ## Shared
 
 | Group | Cheats |
@@ -40,4 +51,4 @@ Levels played with cheats still give coins, best scores and quest progress.
 
 ## Adding one
 
-`CheatList.Add(group, name, run, icon, key, isOn)`. `icon` is a file name in `Systems/Cheats/Icons` that `Sides` in `Root.prefab` lists; without an icon the cheat is only in the phone's list. A game puts more than icons into `CheatList.Sides.Left` and `.Game`, as `Match3Game.Cheats.cs` does.
+`CheatList.Add(group, name, run, icon, key, isOn)`. `icon` is a file name in `Systems/Cheats/Icons` that `Sides` in `Root.prefab` lists; without an icon the cheat is only in the phone's list. A game puts more than icons into `CheatList.Sides.Left` and `.Game`, as `Match3Game.Cheats.cs` does. `LogConsole` shows a game's `Log`.

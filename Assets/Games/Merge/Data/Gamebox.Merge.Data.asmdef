@@ -1,0 +1,6 @@
+{
+    "name": "Gamebox.Merge.Data",
+    "rootNamespace": "Gamebox.Merge",
+    "references": ["Gamebox.Merge.Rules"],
+    "autoReferenced": false
+}

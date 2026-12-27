@@ -29,6 +29,8 @@ namespace Gamebox.Match3
         [SerializeField] Hud _hud;
         [SerializeField] BoosterButton _hammer, _shuffle, _extra;
         [SerializeField] Button _leave, _home;
+        [SerializeField] Flights _flights; // what counts for a goal flies there
+        [SerializeField] float _flightSize = 110;
         [SerializeField] float _dragDistance = 0.4f; // cells: a drag this far swaps
 
         readonly List<LevelTile> _tiles = new();
@@ -296,7 +298,10 @@ namespace Gamebox.Match3
             _sounds.Play(_game.Sounds.Of(e), e is Landed ? _game.Sounds.LandGap : 0);
             switch (e)
             {
-                case Killed k: _signals.Send(SignalKind.PieceCleared, k.Type.Id); break;
+                case Killed k:
+                    _signals.Send(SignalKind.PieceCleared, k.Type.Id);
+                    if (_hud.GoalPlace(k.Type) is { } goal) _flights.Fly(_game.Look.SpriteOf(k.Type, k.Color ?? default), _camera.WorldToScreenPoint(_board.WorldOf(k.Cell)), goal, _flightSize);
+                    break;
                 case Fired f: _signals.Send(SignalKind.BonusFired, f.Effect.ToString()); break;
                 case Exploded or Painted: _haptics.Play(Haptic.Heavy); break;
                 case Matched: _haptics.Play(Haptic.Tick); break;

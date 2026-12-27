@@ -4,7 +4,7 @@ using VContainer.Unity;
 
 namespace Gamebox.UI
 {
-    // Hands the shared systems to what is in a game's scene.
+    // Hands the shared systems to what is in the hub's or a game's scene.
     public class SceneScope : LifetimeScope
     {
         [SerializeField] GameObject[] _roots;

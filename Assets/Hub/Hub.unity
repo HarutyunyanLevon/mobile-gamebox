@@ -145,14 +145,15 @@ MonoBehaviour:
   m_GameObject: {fileID: 94340299}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 879f02cd716aaa741897db5b7d817172, type: 3}
+  m_Script: {fileID: 11500000, guid: 20aa3bc05f591ed48b6638d26dab3667, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Gamebox.Hub::Gamebox.Hub.HubScope
+  m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.SceneScope
   parentReference:
     TypeName: Gamebox.Hub.RootScope
   autoRun: 1
   autoInjectGameObjects: []
-  _canvas: {fileID: 423318381}
+  _roots:
+  - {fileID: 423318381}
 --- !u!4 &94340301
 Transform:
   m_ObjectHideFlags: 0

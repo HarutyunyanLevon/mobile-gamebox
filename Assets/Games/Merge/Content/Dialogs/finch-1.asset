@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7ec9886a79b23af43bdfaf4e77e1311a, type: 3}
+  m_Name: finch-1
+  m_EditorClassIdentifier: Gamebox.Meta::Gamebox.Meta.DialogAsset
+  Id: merge.finch-1
+  Lines:
+  - Speaker: Mr. Finch
+    Portrait: {fileID: 21300000, guid: 05efd9d42c557e04caf3c5edb996268e, type: 3}
+    Text: I write about shops for the newspaper. Pretend that I am not here.

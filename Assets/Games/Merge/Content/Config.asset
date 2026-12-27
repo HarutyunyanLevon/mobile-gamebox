@@ -1,0 +1,252 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ce732dc0a73123c4db3c7aedd69ec6d9, type: 3}
+  m_Name: Config
+  m_EditorClassIdentifier: Gamebox.Merge.Data::Gamebox.Merge.MergeConfigAsset
+  Config:
+    Columns: 7
+    Rows: 9
+    OpenColumns: 3
+    OpenRows: 4
+    ThickWeedsFrom: 2
+    Start:
+    - Kind: seedbag
+      Level: 1
+      Row: 3
+      Col: 3
+    - Kind: flower
+      Level: 1
+      Row: 5
+      Col: 2
+    - Kind: flower
+      Level: 1
+      Row: 5
+      Col: 4
+    Hidden:
+    - Kind: flower
+      Level: 1
+      Count: 4
+    - Kind: flower
+      Level: 2
+      Count: 5
+    - Kind: flower
+      Level: 3
+      Count: 3
+    - Kind: flower
+      Level: 4
+      Count: 1
+    - Kind: seedbag
+      Level: 1
+      Count: 1
+    Chains:
+    - Id: flower
+      Title: Flowers
+      Symbol: f
+      Items:
+      - Seeds
+      - Sprout
+      - Bud
+      - Daisy
+      - Tulip
+      - Rose
+      - Bouquet
+      - Grand bouquet
+    - Id: plant
+      Title: Potted plants
+      Symbol: p
+      Items:
+      - Clay pot
+      - Pot with soil
+      - Young cactus
+      - Blooming cactus
+      - Fern
+      - Monstera
+      - Orange tree
+    - Id: honey
+      Title: Honey
+      Symbol: h
+      Items:
+      - Honey drop
+      - Honeycomb
+      - Small jar
+      - Honey jar
+      - Honey basket
+    - Id: ribbon
+      Title: Gift wrap
+      Symbol: r
+      Items:
+      - Thread
+      - Spool
+      - Bow
+      - Paper roll
+      - Gift box
+      - Gift tower
+    Generators:
+    - Id: seedbag
+      Title: Seed bag
+      Symbol: S
+      Makes: flower
+      Energy: 1
+      Levels:
+      - Taps: 25
+        RestSeconds: 600
+        LuckyChance: 0
+      - Taps: 35
+        RestSeconds: 480
+        LuckyChance: 0.08
+      - Taps: 50
+        RestSeconds: 360
+        LuckyChance: 0.16
+      - Taps: 70
+        RestSeconds: 240
+        LuckyChance: 0.25
+    - Id: can
+      Title: Watering can
+      Symbol: W
+      Makes: plant
+      Energy: 1
+      Levels:
+      - Taps: 25
+        RestSeconds: 600
+        LuckyChance: 0
+      - Taps: 35
+        RestSeconds: 480
+        LuckyChance: 0.08
+      - Taps: 50
+        RestSeconds: 360
+        LuckyChance: 0.16
+      - Taps: 70
+        RestSeconds: 240
+        LuckyChance: 0.25
+    - Id: beehive
+      Title: Beehive
+      Symbol: B
+      Makes: honey
+      Energy: 0
+      Levels:
+      - Taps: 4
+        RestSeconds: 600
+        LuckyChance: 0
+      - Taps: 6
+        RestSeconds: 540
+        LuckyChance: 0.08
+      - Taps: 8
+        RestSeconds: 480
+        LuckyChance: 0.16
+      - Taps: 12
+        RestSeconds: 420
+        LuckyChance: 0.25
+    - Id: ribbonbox
+      Title: Ribbon box
+      Symbol: R
+      Makes: ribbon
+      Energy: 1
+      Levels:
+      - Taps: 25
+        RestSeconds: 600
+        LuckyChance: 0
+      - Taps: 35
+        RestSeconds: 480
+        LuckyChance: 0.08
+      - Taps: 50
+        RestSeconds: 360
+        LuckyChance: 0.16
+      - Taps: 70
+        RestSeconds: 240
+        LuckyChance: 0.25
+    MaxEnergy: 100
+    StartEnergy: 300
+    SecondsPerEnergy: 120
+    EnergyPack: 50
+    EnergyPrice: 150
+    Orders:
+    - MinTaps: 2
+      MaxTaps: 8
+      MoreTapsPerPart: 0
+      PairChance: 0.25
+      FreeItems: 0
+      AsksForDaily: 0
+      GiftEvery: 0
+    - MinTaps: 8
+      MaxTaps: 16
+      MoreTapsPerPart: 3
+      PairChance: 0.4
+      FreeItems: 0
+      AsksForDaily: 1
+      GiftEvery: 0
+    - MinTaps: 16
+      MaxTaps: 32
+      MoreTapsPerPart: 12
+      PairChance: 0.5
+      FreeItems: 1
+      AsksForDaily: 0
+      GiftEvery: 3
+    OrderPause: 30
+    Customers:
+    - Rosa
+    - Theo
+    - Mina
+    - Mr. Finch
+    CoinsPerTap: 2
+    DailyChain: flower
+    DailyLevels: 040000000500000006000000i
+    DailyBonus: 2
+    BubbleFrom: 4
+    BubbleChance: 0.05
+    BubbleSeconds: 60
+    BubblePrice: 0.5
+    BubbleRest: 0.125
+    SalePrice: 0.25
+    BagSlots: 4
+    MaxBagSlots: 8
+    BagPrice: 150
+    Parts:
+    - Id: sign
+      Title: Shop sign
+      Price: 240
+      Energy: 30
+      Generator: 
+    - Id: door
+      Title: Front door
+      Price: 260
+      Energy: 30
+      Generator: can
+    - Id: window
+      Title: Window
+      Price: 300
+      Energy: 40
+      Generator: 
+    - Id: garden
+      Title: Garden
+      Price: 340
+      Energy: 40
+      Generator: beehive
+    - Id: awning
+      Title: Awning
+      Price: 400
+      Energy: 50
+      Generator: ribbonbox
+    - Id: lamps
+      Title: Lamps
+      Price: 460
+      Energy: 50
+      Generator: 
+    - Id: cart
+      Title: Flower cart
+      Price: 540
+      Energy: 60
+      Generator: 
+    - Id: roof
+      Title: Roof
+      Price: 660
+      Energy: 100
+      Generator: 

@@ -15,6 +15,9 @@ namespace Gamebox.Match3
 
         int _left = -1;
 
+        public bool IsOpen => _left != 0;
+        public Vector2 Middle => _icon.transform.position;
+
         public void Setup(LookAsset look, PieceType type, PieceType gem)
         {
             _icon.Show(look, type, default, gem);

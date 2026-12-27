@@ -1,3 +1,5 @@
+using System;
+using System.Threading.Tasks;
 using Gamebox.Core;
 using Gamebox.Economy;
 using Gamebox.Meta;
@@ -26,15 +28,15 @@ namespace Gamebox.Hub
             foreach (var module in _modules)
             {
                 var tile = Instantiate(_tile, _tile.transform.parent);
-                tile.Setup(module, () => { windows.Click(); _ = scenes.Open(module.Scene); });
+                tile.Setup(module, () => { windows.Click(); Background.Run(scenes.Open(module.Scene)); });
             }
             Bind(_quests, () => windows.Show<TasksWindow>(w => w.Setup(tasks.Quests)));
             Bind(_achievements, () => windows.Show<TasksWindow>(w => w.Setup(tasks.Achievements)));
             Bind(_inventory, () => windows.Show<InventoryWindow>());
             Bind(_settings, () => windows.Show<SettingsWindow>());
-            _ = story.PlayOnce(_welcome);
+            Background.Run(story.PlayOnce(_welcome));
 
-            void Bind(Button button, System.Action open) => button.onClick.AddListener(() => { windows.Click(); open(); });
+            void Bind(Button button, Func<Task> open) => button.onClick.AddListener(() => { windows.Click(); Background.Run(open()); });
         }
 
         void Update()

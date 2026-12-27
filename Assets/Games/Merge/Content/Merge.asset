@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a881bc33ef0f95448b47f6a48518d48, type: 3}
+  m_Name: Merge
+  m_EditorClassIdentifier: Gamebox.Merge::Gamebox.Merge.MergeAsset
+  Config: {fileID: 11400000, guid: fe1d89113f1c3454ea273956fff33616, type: 2}
+  Look: {fileID: 11400000, guid: 14da88d20937cab489a5d7d594ba200c, type: 2}
+  Sounds: {fileID: 11400000, guid: b710f9ce822051c4ba3678084a47ada6, type: 2}
+  Coins: {fileID: 11400000, guid: 326d5f70baa1ccd4a8cd6b88fbbda37a, type: 2}
+  EnergyIcon: {fileID: 21300000, guid: 783b2340b42031049a8d8b6e7bec06ad, type: 3}
+  Intro: {fileID: 11400000, guid: 866821597ef35ec48bf0f0d4c961647a, type: 2}
+  PartTalks:
+  - {fileID: 11400000, guid: f4aa75831a93a34458575f6f30c2fdef, type: 2}
+  - {fileID: 11400000, guid: b7dde3b47ce981845a5a6371d81fbea2, type: 2}
+  - {fileID: 11400000, guid: ae2af81d3ed65064cabafc7ccad8a341, type: 2}
+  - {fileID: 11400000, guid: 4013113132aee1d47a5bc090cedeac7c, type: 2}
+  - {fileID: 11400000, guid: 3c1d3ba4c86e5b4419f81719c66cfe22, type: 2}
+  - {fileID: 11400000, guid: 8ac24c950b5675141a46fec3597a2d14, type: 2}
+  - {fileID: 11400000, guid: 83b64d53dbf751148bba023a9f201f26, type: 2}
+  - {fileID: 11400000, guid: f2eabc7ab6af2634e8d1f429652f6261, type: 2}
+  Customers:
+  - Name: Rosa
+    Portrait: {fileID: 21300000, guid: 93a5c637cb78ae9448a9868b5fa8570c, type: 3}
+    Talks:
+    - After: 2
+      Dialog: {fileID: 11400000, guid: 2ce3607e9eb57f74a8962e20df0bbab8, type: 2}
+    - After: 8
+      Dialog: {fileID: 11400000, guid: 3975f6cd1d9e0a84ea068139a4432431, type: 2}
+  - Name: Theo
+    Portrait: {fileID: 21300000, guid: d9f7edbac2910094e8d6969f6d2b8f6e, type: 3}
+    Talks:
+    - After: 2
+      Dialog: {fileID: 11400000, guid: 2571d4d81d070f049afe8a6c98c03e02, type: 2}
+    - After: 8
+      Dialog: {fileID: 11400000, guid: 1d4e540adfd71f44186b354c7eef97a1, type: 2}
+  - Name: Mina
+    Portrait: {fileID: 21300000, guid: d0de62ad477987d4e89fe30b89af55eb, type: 3}
+    Talks:
+    - After: 2
+      Dialog: {fileID: 11400000, guid: c3ee8b17c59a78c43a932872e2566aac, type: 2}
+    - After: 8
+      Dialog: {fileID: 11400000, guid: 78323adcf0dc5c8468b211ab8b604bfa, type: 2}
+  - Name: Mr. Finch
+    Portrait: {fileID: 21300000, guid: 05efd9d42c557e04caf3c5edb996268e, type: 3}
+    Talks:
+    - After: 2
+      Dialog: {fileID: 11400000, guid: d392aaf385852824a84c0cad78e7f4f3, type: 2}
+    - After: 8
+      Dialog: {fileID: 11400000, guid: d509af6e4e6615d45b7f81548137f035, type: 2}
+  HintAfter: 5
+  TapHint: Tap the seed bag
+  MergeHint: Drag equal ones together
+  ServeHint: 'The order is ready: tap it'
+  ShopHint: Repair the shop with your coins

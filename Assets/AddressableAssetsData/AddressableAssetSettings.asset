@@ -75,7 +75,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 8b3f5dd4d6e7bce40ba1f314f1a3e7ac, type: 2}
   - {fileID: 11400000, guid: 6ca60e927006f9d42a9bd96aa930d519, type: 2}
   - {fileID: 11400000, guid: 1a725142299d5c84b9490db52d643a75, type: 2}
+  - {fileID: 11400000, guid: 5a68e56bf0040ff4aa672381b727fcbb, type: 2}
   - {fileID: 11400000, guid: c70534cea95ae9947a4802dd84bd09bd, type: 2}
+  - {fileID: 11400000, guid: 65cc8618364596a41b5d89b993ff45bb, type: 2}
   m_BuildSettings:
     m_LogResourceManagerExceptions: 1
     m_BundleBuildPath: Temp/com.unity.addressables/AssetBundles

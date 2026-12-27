@@ -1,0 +1,39 @@
+using System.Linq;
+using NUnit.Framework;
+using UnityEditor;
+
+namespace Gamebox.Merge.Rules.Tests;
+
+// The shipped settings: they fit together, and the shop is repaired in about the planned time.
+public class ContentTests
+{
+    static readonly MergeAsset Asset = AssetDatabase.LoadAssetAtPath<MergeAsset>("Assets/Games/Merge/Content/Merge.asset");
+    static MergeConfig Cfg => Asset.Config.Config;
+
+    [Test]
+    public void EveryPieceHasPicturesAndEveryCustomerAFace()
+    {
+        Cfg.Validate();
+        foreach (var chain in Cfg.Chains) Assert.That(Asset.Look.Of(chain.Id).Sprites, Has.Length.EqualTo(chain.Items.Length).And.All.Not.Null, chain.Id);
+        foreach (var generator in Cfg.Generators) Assert.That(Asset.Look.SpriteOf(generator.Id, 1), Is.Not.Null, generator.Id);
+        foreach (string name in Cfg.Customers) Assert.That(Asset.CustomerOf(name).Portrait, Is.Not.Null, name);
+        Assert.That(Asset.PartTalks, Has.Length.EqualTo(Cfg.Parts.Length).And.All.Not.Null);
+    }
+
+    // The robot visits three times a day.
+    [Test]
+    public void TheShopIsRepairedInAboutAWeek()
+    {
+        const int days = 10, startCoins = 200;
+        var runs = Enumerable.Range(1, 20).AsParallel().Select(seed =>
+        {
+            var run = new Balance(Cfg, (uint)seed * 7919, startCoins);
+            run.Play(days);
+            return run;
+        }).ToArray();
+        var done = runs.Where(r => r.PartHours.Count == Cfg.Parts.Length).Select(r => r.PartHours[^1] / 24).OrderBy(d => d).ToArray();
+        Assert.That(done.Length, Is.GreaterThanOrEqualTo(17), "shops that are whole after ten days");
+        Assert.That(done[done.Length / 2], Is.InRange(3.5, 8), "days to the last part");
+        Assert.That(runs.Max(r => r.PartMinutes[0]), Is.LessThan(5), "minutes of play to the first part");
+    }
+}

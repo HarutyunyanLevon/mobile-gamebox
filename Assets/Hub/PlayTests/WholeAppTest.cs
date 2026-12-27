@@ -27,6 +27,13 @@ namespace Gamebox.PlayTests
         [SetUp]
         public void HideSave() => Move("", ".kept");
 
+        // The tests also run in the background of somebody's work.
+        [SetUp]
+        public void Mute() => AudioListener.volume = 0;
+
+        [TearDown]
+        public void Unmute() => AudioListener.volume = 1;
+
         // The played game goes away first: nothing of it may write any more, or run beside the next test.
         [UnityTearDown]
         public IEnumerator RestoreSave()
@@ -71,7 +78,7 @@ namespace Gamebox.PlayTests
             Shoot("board");
 
             var swap = typeof(Match3Game).GetMethod("Swap", BindingFlags.NonPublic | BindingFlags.Instance);
-            for (int i = 0; i < 20 && !Session(game).IsOver; i++)
+            for (int i = 0; i < 5 && !Session(game).IsOver; i++) // too few to win
             {
                 if (Session(game).TakesInput && Matcher.FindMove(Session(game).Sim.Board) is var (a, b)) swap.Invoke(game, new object[] { a, b });
                 yield return new WaitForSecondsRealtime(0.35f);
@@ -106,10 +113,13 @@ namespace Gamebox.PlayTests
             yield return new WaitForSecondsRealtime(Settle);
         }
 
-        static IEnumerator OpenMatch3()
+        static IEnumerator OpenMatch3() => Open<Match3Game>(0);
+
+        // The tiles of the games that can be played, in the hub's order.
+        static IEnumerator Open<T>(int tile) where T : MonoBehaviour
         {
-            Object.FindObjectsByType<ModuleTile>(FindObjectsInactive.Exclude).Select(t => t.GetComponent<Button>()).First(b => b.interactable).onClick.Invoke();
-            yield return Until(() => Object.FindAnyObjectByType<Match3Game>(), "match-3");
+            Object.FindObjectsByType<ModuleTile>(FindObjectsInactive.Exclude).OrderBy(t => t.transform.GetSiblingIndex()).Select(t => t.GetComponent<Button>()).Where(b => b.interactable).ElementAt(tile).onClick.Invoke();
+            yield return Until(() => Object.FindAnyObjectByType<T>(), typeof(T).Name);
             yield return Talk();
         }
 
@@ -138,7 +148,8 @@ namespace Gamebox.PlayTests
             }
         }
 
-        static Button Find(string name) => Object.FindObjectsByType<Button>(FindObjectsInactive.Exclude).FirstOrDefault(b => b.name == name && b.interactable);
+        // The first of its row, where several have the name.
+        static Button Find(string name) => Object.FindObjectsByType<Button>(FindObjectsInactive.Exclude).OrderBy(b => b.transform.GetSiblingIndex()).FirstOrDefault(b => b.name == name && b.interactable);
 
         static IEnumerator Press(string name)
         {

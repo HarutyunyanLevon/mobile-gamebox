@@ -2,9 +2,14 @@
 
 A playable portfolio of modern mobile gaming in Unity: small games in the main casual genres, the systems they share, and one hub that ties them together.
 
-**Playable now: Candy Match**, a match-3 with 14 levels, goals, time or moves, bonuses, blockers and boosters. Hidden objects, merge and cooking come next.
+**Playable now:**
 
-![Hub](docs/images/hub.png) ![Match-3](docs/images/match3.png) ![Win](docs/images/win.png)
+- **Candy Match**, a match-3 with 14 levels, goals, time or moves, bonuses, blockers and boosters.
+- **Flower Shop**, a merge-2 with orders: 4 item chains, generators, energy, and coins that repair the shop part by part.
+
+Hidden objects and cooking come next.
+
+![Hub](docs/images/hub.png) ![Match-3](docs/images/match3.png) ![Win](docs/images/win.png) ![Flower shop](docs/images/flowershop.png) ![The repaired shop](docs/images/flowershop-done.png)
 
 ## Run it
 
@@ -27,12 +32,12 @@ Core                      save, clock, signals, sound, haptics, scenes
 - Games tell the shared systems what happened with signals ("level won", "piece cleared"), so quests and achievements need no code in a game.
 - A game shows up on the hub through a `ModuleAsset`. An empty scene address means "Coming soon".
 - All settings, levels, items, quests and texts are assets that are edited in the Inspector.
-- `Games/Match3/Rules` is plain C# without Unity. It is ticked in fixed steps with one seeded random source, so its tests play whole games.
+- `Games/<name>/Rules` is plain C# without Unity, with one seeded random source, so its tests play whole games. In the flower shop a robot plays 40 shops for days in two seconds to check the balance.
 
 Unity 6 · URP 2D · uGUI · Addressables · VContainer · PrimeTween · TextMeshPro · Input System. Android first, portrait only.
 
 ## Tests
 
-`Window > General > Test Runner`. EditMode covers the match-3 rules, the level data and the shared systems. PlayMode plays the app from the hub through a won level and back.
+`Window > General > Test Runner`. EditMode covers the rules of both games, their data and the shared systems. PlayMode plays the app from the hub through a won level, and through the flower shop up to a repaired part. The tests are silent.
 
 The match-3 rules come from [Match3](https://github.com/HarutyunyanLevon/Match3), written for MonoGame first.

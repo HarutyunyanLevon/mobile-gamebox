@@ -37,3 +37,24 @@
 | After 5 s of doing nothing a possible move shows itself, in every build | Helps a player who is stuck |
 
 Claude chose UI Toolkit for the panels only: scrolling, a text field and styles come with it. The game's own UI stays uGUI.
+
+## 2026-12-27: flower shop merge-2 (Levon)
+
+| Decision | Why |
+|---|---|
+| Flower shop theme | Stays apart from the later cooking game |
+| Board, generators, orders, energy, and coins that repair the shop with short dialogs. No timed event yet | One full loop first |
+| 100 energy, 1 back every 2 minutes, x2 mode, a big starting gift, no real payments | Like the big games of the genre |
+| Pictures drawn by code and kept as image files | Same look as the candies |
+| Weeds cover most of the start board, a merge beside them clears them | Goals on the board from the first minute |
+| Shared code wherever both games need it | Improvements reach both |
+
+## 2026-12-27: made while building the flower shop (Claude, easy to change)
+
+| Decision | Why |
+|---|---|
+| Orders only ask for what the player's generators can make | No order is impossible |
+| The beehive needs no energy, one flower a day pays double, a sale can be undone | There is always something to do, and no regret |
+| Time comes from the shared clock, and a clock set back never makes a wait longer | Rests and energy also run while the app is closed |
+| `Systems/UI` has the board painter, flashes, flights and the scene scope; `Core/Plain` has the log, cells and the refill timer | Both games use them |
+| Match-3 got from this work: collected pieces fly to their goal, a shared log console, errors of background tasks are shown on the hub too | Checked as Levon asked |

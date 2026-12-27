@@ -1,0 +1,146 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 03d697e6ba84e10499e804bedb6aa744, type: 3}
+  m_Name: Look
+  m_EditorClassIdentifier: Gamebox.Merge::Gamebox.Merge.MergeLookAsset
+  Kinds:
+  - Kind: flower
+    Sprites:
+    - {fileID: 21300000, guid: b96d9c9e58998274eb66d43fc7fe1a76, type: 3}
+    - {fileID: 21300000, guid: e6e68e60cc7d017469cf0bb88e5e251a, type: 3}
+    - {fileID: 21300000, guid: e0aca446d9cd1114a944e2fa4b7699ea, type: 3}
+    - {fileID: 21300000, guid: 92066cc1d6cce234ea0254ec43d1d6bb, type: 3}
+    - {fileID: 21300000, guid: eac7a5bfde9d08f4a9b23f22a3d629a0, type: 3}
+    - {fileID: 21300000, guid: 4adeb8763b57dd74a8dc96ae6eafe07b, type: 3}
+    - {fileID: 21300000, guid: fec07e14fa3a59e428240f33ed267498, type: 3}
+    - {fileID: 21300000, guid: 674cc323eb172854cbcbe54092e50a7b, type: 3}
+    Shards:
+    - {r: 1, g: 0.56078434, b: 0.72156864, a: 1}
+    - {r: 1, g: 0.9490196, b: 0.627451, a: 1}
+    - {r: 0.54509807, g: 0.8901961, b: 0.41568628, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+  - Kind: plant
+    Sprites:
+    - {fileID: 21300000, guid: c320d662ef205c542825af6fa4bf467e, type: 3}
+    - {fileID: 21300000, guid: c313f3063e45efa48982e8593dc275d2, type: 3}
+    - {fileID: 21300000, guid: 93eb9461b2afbeb4697cb6252bd5cdd7, type: 3}
+    - {fileID: 21300000, guid: 3b638e8abe200bc45bc82bc91833132f, type: 3}
+    - {fileID: 21300000, guid: cf91027b6c5fba94c9293861596ec913, type: 3}
+    - {fileID: 21300000, guid: 6759074123dd66b47a1ca91998a7f113, type: 3}
+    - {fileID: 21300000, guid: 50d5c5a9bf650364c8395935de9ae862, type: 3}
+    Shards:
+    - {r: 0.54509807, g: 0.8901961, b: 0.41568628, a: 1}
+    - {r: 0.30980393, g: 0.73333335, b: 0.34509805, a: 1}
+    - {r: 1, g: 0.8235294, b: 0.47843137, a: 1}
+  - Kind: honey
+    Sprites:
+    - {fileID: 21300000, guid: 50f5188b22d30554e86a0ea019185ee8, type: 3}
+    - {fileID: 21300000, guid: 627405733a3c9f748854c5a0e21d1f3b, type: 3}
+    - {fileID: 21300000, guid: a19b5bf49e6eb9b458554b0050d21b19, type: 3}
+    - {fileID: 21300000, guid: ca9a2d0ab3889c9459e9d2e6d455b2c7, type: 3}
+    - {fileID: 21300000, guid: 7472dcbd226d0074ebf246370c63eaa1, type: 3}
+    Shards:
+    - {r: 1, g: 0.70980394, b: 0.16862746, a: 1}
+    - {r: 1, g: 0.9098039, b: 0.5411765, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+  - Kind: ribbon
+    Sprites:
+    - {fileID: 21300000, guid: ad0b7a383f8e99443b68e2befb93c347, type: 3}
+    - {fileID: 21300000, guid: 661211c18cf34a74a857275070bbf7d4, type: 3}
+    - {fileID: 21300000, guid: 5035c0277356d7f44acf50ef459e8dff, type: 3}
+    - {fileID: 21300000, guid: d00119f5fc5703e409f679e56211e3e8, type: 3}
+    - {fileID: 21300000, guid: 56c2b8935b504a14aa17c3ed19a5040f, type: 3}
+    - {fileID: 21300000, guid: 51141f09bea428f4d804040a35955cfe, type: 3}
+    Shards:
+    - {r: 0.4862745, g: 0.8784314, b: 1, a: 1}
+    - {r: 1, g: 0.6117647, b: 0.7607843, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+  - Kind: seedbag
+    Sprites:
+    - {fileID: 21300000, guid: 4638af4823e463a4384c84c674a855ee, type: 3}
+    Shards:
+    - {r: 1, g: 0.8784314, b: 0.65882355, a: 1}
+    - {r: 0.54509807, g: 0.8901961, b: 0.41568628, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+  - Kind: can
+    Sprites:
+    - {fileID: 21300000, guid: 76c90a84ab64d6945b27fb83841e36d6, type: 3}
+    Shards:
+    - {r: 0.56078434, g: 0.8156863, b: 1, a: 1}
+    - {r: 1, g: 1, b: 1, a: 1}
+  - Kind: beehive
+    Sprites:
+    - {fileID: 21300000, guid: 3a9cd17a5fb830a459df8f7b638371ae, type: 3}
+    Shards:
+    - {r: 1, g: 0.88235295, b: 0.5372549, a: 1}
+    - {r: 1, g: 0.70980394, b: 0.16862746, a: 1}
+  - Kind: ribbonbox
+    Sprites:
+    - {fileID: 21300000, guid: 16fd5e86bc5186e419a4edf53622799f, type: 3}
+    Shards:
+    - {r: 0.78039217, g: 0.6313726, b: 1, a: 1}
+    - {r: 1, g: 0.9137255, b: 0.627451, a: 1}
+  Board: {fileID: 21300000, guid: 889e41742684f1c428ea58b8702650dc, type: 3}
+  Selection: {fileID: 21300000, guid: 6a258e915ec7b524d8e2f0b951e30da7, type: 3}
+  Glow: {fileID: 21300000, guid: 2a5743a7b57e0de489566d5a2ed10fd2, type: 3}
+  Ring: {fileID: 21300000, guid: 2587a4c6e07394e438f956610e3e62b8, type: 3}
+  Bubble: {fileID: 21300000, guid: 2d80e60c65b4e30449e72188d0b2ff48, type: 3}
+  Clock: {fileID: 21300000, guid: 5fd76734e7acf594594a1a95e46e31e0, type: 3}
+  Weeds:
+  - {fileID: 21300000, guid: c8d231d38852e1e4c947a93a6d3484c8, type: 3}
+  - {fileID: 21300000, guid: 7774823153cba524d9588d11892d13c6, type: 3}
+  BoardMargin: 0.45
+  SelectionMargin: 0.3
+  RingRadius: 0.8
+  PieceSize: 0.98
+  HeldSize: 1.18
+  HeldLift: 0.25
+  FlyTime: 0.32
+  FlyHeight: 0.9
+  SlideTime: 0.16
+  PopTime: 0.28
+  PopOvershoot: 2.2
+  WobbleTime: 0.28
+  WobbleDepth: 0.14
+  Resting: {r: 0.54901963, g: 0.50980395, b: 0.6666667, a: 1}
+  ClockSize: 0.42
+  BubbleSize: 1.06
+  BubbleBob: 0.04
+  BubbleSpeed: 2.4
+  BreathSize: 1.25
+  BreathAlpha: 0.35
+  BreathSpeed: 2.6
+  WantedAlpha: 0.55
+  MatchAlpha: 0.75
+  MatchSpeed: 7
+  LevelDot: 0.2
+  HintLean: 0.16
+  HintLeanTime: 0.7
+  HintPause: 0.9
+  Gold: {r: 1, g: 0.8862745, b: 0.47058824, a: 1}
+  Leaf: {r: 0.47058824, g: 0.78431374, b: 0.3529412, a: 1}
+  Ready: {r: 0.47058824, g: 1, b: 0.5882353, a: 1}
+  Match: {r: 1, g: 0.9411765, b: 0.627451, a: 1}
+  Air: {r: 0.78431374, g: 0.92156863, b: 1, a: 1}
+  FlashSize: 2.1
+  FlashTime: 0.25
+  RingTime: 0.35
+  BurstCount: 10
+  BurstPerLevel: 3
+  WeedCount: 12
+  BurstSpeed: 4.6
+  Grain:
+    MinSize: 0.1
+    MaxSize: 0.24
+    MinLife: 0.3
+    MaxLife: 0.6
+    Spin: 500

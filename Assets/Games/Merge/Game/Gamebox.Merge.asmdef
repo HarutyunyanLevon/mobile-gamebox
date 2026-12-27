@@ -1,0 +1,6 @@
+{
+    "name": "Gamebox.Merge",
+    "rootNamespace": "Gamebox.Merge",
+    "references": ["Gamebox.Plain", "Gamebox.Merge.Rules", "Gamebox.Merge.Data", "Gamebox.Core", "Gamebox.UI", "Gamebox.Economy", "Gamebox.Meta", "Gamebox.Cheats", "VContainer", "PrimeTween.Runtime", "UnityEngine.UI", "Unity.TextMeshPro", "Unity.InputSystem"],
+    "autoReferenced": false
+}

@@ -13,11 +13,17 @@ namespace Gamebox.Meta
         [SerializeField] float _fade = 0.25f, _move = 0.8f, _rest = 0.4f;
 
         Sequence _loop;
+        Transform _box;
+        Vector3 _boxHome;
 
-        // from and to are in screen pixels.
-        public void Show(string text, Vector2 from, Vector2 to)
+        void Awake() => (_box, _boxHome) = (_text.transform.parent, _text.transform.parent.localPosition);
+
+        // All places are in screen pixels. textAt = where the text does not hide what it is about.
+        public void Show(string text, Vector2 from, Vector2 to, Vector2? textAt = null)
         {
             Stop();
+            if (textAt is { } at) _box.position = at;
+            else _box.localPosition = _boxHome;
             _text.text = text;
             Tween.Alpha(_group, 1, _fade, useUnscaledTime: true);
             _hand.position = from;

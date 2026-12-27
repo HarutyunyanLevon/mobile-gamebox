@@ -39,6 +39,15 @@ namespace Gamebox.Match3
             Refresh(0);
         }
 
+        // On the screen, or null if this piece counts for no open goal.
+        public Vector2? GoalPlace(PieceType type)
+        {
+            int i = 0;
+            foreach (var (goal, _) in _session.GoalsLeft)
+                if (_goals[i++] is { IsOpen: true } view && goal.Id == type.Id) return view.Middle;
+            return null;
+        }
+
         // Call after each simulation step; its events are gone after the next one.
         public void Step(float dt)
         {
