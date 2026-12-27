@@ -71,3 +71,18 @@ Claude chose UI Toolkit for the panels only: scrolling, a text field and styles 
 | Quests of yesterday are paid at the day change | A finished quest is never lost |
 | Saves wait 10 s, important ones 1 s | Fewer writes, nothing important lost |
 | Pink is the safe or main button, purple the other | "Stay" is easier to hit than "Leave" |
+
+## 2026-12-27: match-3 remake (Levon)
+
+The whole design is in `games/match3.md`.
+
+| Decision | Why |
+|---|---|
+| Bonuses without colour, fired by a tap, a swap or a hit; bomb 5x5; colour ball from five in a line | Like modern match-3 games |
+| Two bonuses swapped with each other make a combo | Same |
+| Paint only on its own level and Mix, without combos | Modern games don't have it |
+| Small matches light, bonuses and combos dramatic | Big moments need quiet ones around them |
+| Left over moves become bonuses, freeze and shake by strength, a setting for reduced motion, more shaders | Game feel |
+| One asset for each separate thing, with curves | Levon tunes them in the Inspector |
+| Goals of all levels are tuned again | Stronger bonuses make them easier |
+| A home button inside a level | Straight to the hub, as in the flower shop |
