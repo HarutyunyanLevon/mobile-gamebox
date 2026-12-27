@@ -1,0 +1,10 @@
+{
+    "name": "Gamebox.Hidden.Rules.Tests",
+    "rootNamespace": "Gamebox.Hidden.Rules.Tests",
+    "references": ["Gamebox.Plain", "Gamebox.Hidden.Rules", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "includePlatforms": ["Editor"],
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

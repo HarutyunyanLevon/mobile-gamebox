@@ -1,0 +1,8 @@
+{
+    "name": "Gamebox.Hidden.Rules",
+    "rootNamespace": "Gamebox.Hidden.Rules",
+    "references": ["Gamebox.Plain"],
+    "overrideReferences": false,
+    "autoReferenced": false,
+    "noEngineReferences": true
+}
