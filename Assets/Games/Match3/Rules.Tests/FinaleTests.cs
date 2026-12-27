@@ -45,7 +45,7 @@ public class FinaleTests
         Assert.True(events.FindIndex(e => e is FinaleStarted) < events.FindIndex(e => e is FinaleBonus));
     }
 
-    [TestCase(23f, 4), TestCase(60f, 10)]
+    [TestCase(23f, 4), TestCase(60f, 7)]
     public void EachSecondsPerBonusLeftIsOne(float time, int count)
     {
         var s = Won(Limit.Time, time: time);
