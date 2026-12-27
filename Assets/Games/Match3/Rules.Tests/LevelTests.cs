@@ -42,7 +42,6 @@ public class LevelTests
     {
         var level = Create(new() { Name = "Plain" });
         Assert.Equal([(TestBoards.Gem, 1)], level.Spawn);
-        Assert.True(level.Squares);
         Assert.Empty(level.Shows);
         Assert.Empty(level.Goals);
         Assert.Empty(level.Layout);
@@ -115,22 +114,27 @@ public class LevelTests
     [TestCase("gem")]
     [TestCase("stone")]
     [TestCase("line_h")]
+    [TestCase("butterfly")]
     [TestCase("slime")]
     public void AGoalCanWantMoreThanTheLayoutHas(string piece) =>
         Assert.Equal(500, Create(Good with { Goals = Amounts((piece, 500)), Main = Grid("......S.") }).Goals.Single().Wanted);
 
     [Test]
-    public void NewBonusesCanOnlyBeAGoalWhereTheyCome()
+    public void PaintCanOnlyBeAGoalWhereItFallsIn()
     {
-        var data = new LevelData { Name = "x", Goals = Amounts(("butterfly", 6)) };
-        Assert.Equal(6, Create(data).Goals.Single().Wanted);
-        Assert.Contains("6 butterfly wanted", Error(data with { Squares = false }));
+        var data = new LevelData { Name = "x", Goals = Amounts(("paint", 6)) };
+        Assert.Contains("6 paint wanted", Error(data));
+        Assert.Equal(6, Create(data with { Spawn = Amounts(("gem", 9), ("paint", 1)) }).Goals.Single().Wanted);
     }
 
     [TestCase("snow")]
     [TestCase("ice")]
-    public void BadDropsStopTheGame(string id) => Assert.Contains($"'{id}'", Assert.Throws<InvalidDataException>(() =>
-        new GameSession(Cfg with { Drops = [id] }, new Random(1), TestBoards.Types, TestBoards.Plain)).Message);
+    public void BadDropsStopTheGame(string id)
+    {
+        Amount[] bad = [new() { Piece = id }];
+        foreach (var cfg in new[] { Cfg with { Bonuses = new() { Drops = bad } }, Cfg with { Finale = new() { Gives = bad } } })
+            Assert.Contains($"'{id}'", Assert.Throws<InvalidDataException>(() => new GameSession(cfg, new Random(1), TestBoards.Types, TestBoards.Plain)).Message);
+    }
 
     [Test]
     public void AGoalCanBeAllOfAPiece() =>
@@ -147,10 +151,10 @@ public class LevelTests
     [Test]
     public void ColouredLayoutPiecesMakeNoReadyMatch()
     {
-        var level = Create(new() { Name = "x", Main = string.Join("\n", Enumerable.Repeat("GG*G.GGG", 8)) });
+        var level = Create(new() { Name = "x", Main = string.Join("\n", Enumerable.Repeat("GGPG.GGG", 8)) });
         for (int seed = 0; seed < 200; seed++)
         {
-            var b = new Board(Cfg.BoardSize);
+            var b = new Board(Cfg.Game.BoardSize);
             foreach (var (cell, type) in level.Layout) b[cell] = new Piece(type);
             try { Generator.Fill(b, new Random(seed), Cfg, TestBoards.Gem); }
             catch (InvalidOperationException) { continue; } // no move by chance: nothing could be planted
@@ -163,7 +167,7 @@ public class LevelTests
     public void SpawnWeightsAreRespected()
     {
         var rng = new Random(1);
-        int stones = Enumerable.Range(0, 10_000).Count(_ => Generator.Next(rng, Cfg.Colors, [(TestBoards.Gem, 3), (TestBoards.Stone, 1)]).Type == TestBoards.Stone);
+        int stones = Enumerable.Range(0, 10_000).Count(_ => Generator.Next(rng, Cfg.Game.Colors, [(TestBoards.Gem, 3), (TestBoards.Stone, 1)]).Type == TestBoards.Stone);
         Assert.InRange(stones, 2300, 2700);
     }
 
@@ -201,10 +205,10 @@ public class LimitAndGoalTests
     {
         var s = Session(Easy(), Limit.Moves, 5);
         Assert.True(s.TrySwap(new(7, 0), new(7, 1)));
-        Run(s, 2 * Cfg.SwapTime + 2 * Dt);
+        Run(s, 2 * Cfg.Movement.SwapTime + 2 * Dt);
         Assert.Equal((5, 0), (s.MovesLeft, s.Score));
         Assert.True(s.TrySwap(A, B));
-        Run(s, Cfg.SwapTime + 2 * Dt);
+        Run(s, Cfg.Movement.SwapTime + 2 * Dt);
         Assert.Equal(4, s.MovesLeft);
         Assert.Equal(60, s.TimeLeft); // the clock does not run
         Assert.True(s.Elapsed > 0);
@@ -218,20 +222,20 @@ public class LimitAndGoalTests
         s.Tick(Dt);
         s.DestroyAll();
         s.Tick(Dt);
-        Assert.Equal((4, 0), (s.MovesLeft, s.Sim.SwapsInFlight));
+        Assert.Equal((4, 0), (s.MovesLeft, s.Sim.MovesInFlight));
 
         s = Session(Easy(), Limit.Moves, 5);
         s.TrySwap(new(7, 0), new(7, 1));
-        Run(s, Cfg.SwapTime + 3 * Dt); // on the way back
+        Run(s, Cfg.Movement.SwapTime + 3 * Dt); // on the way back
         s.DestroyAll();
         s.Tick(Dt);
-        Assert.Equal((5, 0), (s.MovesLeft, s.Sim.SwapsInFlight));
+        Assert.Equal((5, 0), (s.MovesLeft, s.Sim.MovesInFlight));
     }
 
     [TestCase(Limit.Moves, 1, false)]
     [TestCase(Limit.Moves, 2, true)]
     [TestCase(Limit.Time, 1, true)]
-    public void SwapsInFlightNeedAMoveEach(Limit limit, int moves, bool second)
+    public void MovesInFlightNeedAMoveEach(Limit limit, int moves, bool second)
     {
         var s = Session(Easy(), limit, moves);
         Assert.True(s.TrySwap(A, B));
@@ -249,7 +253,7 @@ public class LimitAndGoalTests
         var b = Cascade();
         var s = Session(b, Limit.Moves, 1, goals: wanted == 0 ? [] : [(TestBoards.Gem, wanted)]);
         Assert.True(s.TrySwap(new(7, 0), new(7, 1)));
-        Run(s, Cfg.SwapTime + 2 * Dt);
+        Run(s, Cfg.Movement.SwapTime + 2 * Dt);
         Assert.Equal((0, 30, false), (s.MovesLeft, s.Score, s.IsOver));
         Assert.False(s.TakesInput);
         Finish(s);
@@ -262,7 +266,7 @@ public class LimitAndGoalTests
     public void WinningStopsInputAndClockAndEndsAtRest()
     {
         // The goal is reached just before time runs out; the board needs longer to settle.
-        var s = Session(Easy(), Limit.Time, time: Cfg.SwapTime + 5 * Dt, goals: (TestBoards.Gem, 3));
+        var s = Session(Easy(), Limit.Time, time: Cfg.Movement.SwapTime + 5 * Dt, goals: (TestBoards.Gem, 3));
         s.TrySwap(A, B);
         while (!s.Sim.Events.Contains(new GoalReached(TestBoards.Gem))) s.Tick(Dt);
         Assert.Equal([(TestBoards.Gem, 0)], s.GoalsLeft);
@@ -293,9 +297,10 @@ public class LimitAndGoalTests
     public void BonusKillsCountForTheGoal()
     {
         var b = TestBoards.Full("RRR");
-        b[0, 1] = new Piece(TestBoards.Bomb, PieceColor.Red);
+        b[0, 1] = new Piece(TestBoards.Bomb);
         b[1, 1] = new Piece(TestBoards.Stone);
         var s = Session(b, Limit.Time, goals: [(TestBoards.Stone, 1), (TestBoards.Bomb, 1)]);
+        Assert.True(s.TryFire(new(0, 1)));
         Finish(s);
         Assert.Equal(Result.Won, s.Result);
     }

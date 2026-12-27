@@ -14,7 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Gamebox.Match3.Data::Gamebox.Match3.LevelAsset
   Level:
     Name: Slime
-    Squares: 1
     Shows:
     - slime
     - box
@@ -27,15 +26,15 @@ MonoBehaviour:
 
       S......S
 
-      S.BBBB.S
+      S..BB..S
 
-      S.B..B.S
+      ..B..B..
 
-      S.B..B.S
+      ..B..B..
 
-      S.BBBB.S
+      S..BB..S
 
       S......S
 
-      SSS..SSS'
+      SS....SS'
     Cover: 

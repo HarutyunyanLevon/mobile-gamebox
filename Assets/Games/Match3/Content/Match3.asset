@@ -12,7 +12,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 38d0233873de85f4abc8c40605270cc8, type: 3}
   m_Name: Match3
   m_EditorClassIdentifier: Gamebox.Match3::Gamebox.Match3.Match3Asset
-  Config: {fileID: 11400000, guid: a8c47fa59813252458aebec5c61b10f4, type: 2}
+  Game: {fileID: 11400000, guid: a8c47fa59813252458aebec5c61b10f4, type: 2}
+  Score: {fileID: 11400000, guid: 9703e5d2223088f0ed433e1dc362ca2e, type: 2}
+  Bonuses: {fileID: 11400000, guid: 165894e17198232a8fa4ccd3f85ace4b, type: 2}
+  Combos: {fileID: 11400000, guid: 4ca8fb3fe36ea323c407ae93387ef28b, type: 2}
+  Movement: {fileID: 11400000, guid: dea26608878019f4f813e0975164a706, type: 2}
+  Destruction: {fileID: 11400000, guid: 95e888480fcaee83b8efe703296d44ef, type: 2}
+  Blockers: {fileID: 11400000, guid: 9c8515d4ddc54256b813d5c72873a8e6, type: 2}
+  Screen: {fileID: 11400000, guid: 8c86a84ea99e0ab20deff060cdc8f7b6, type: 2}
+  Particles: {fileID: 11400000, guid: 17369ecd7ddd658059892e5e6a8016c3, type: 2}
+  Hints: {fileID: 11400000, guid: 5228241161c3068d719c302772374229, type: 2}
+  Finale: {fileID: 11400000, guid: e4bd73fcd3656bdc79169bd13ecd1900, type: 2}
+  Hud: {fileID: 11400000, guid: f206301c0a86f514aba66d56812ba3e2, type: 2}
   Pieces: {fileID: 11400000, guid: c07f69747ed43c84d8ae370e9f3c5f46, type: 2}
   Levels:
   - {fileID: 11400000, guid: 5752a86c3b860f948b4932e7f154a99a, type: 2}
@@ -52,39 +63,7 @@ MonoBehaviour:
   Extra: {fileID: 11400000, guid: 803591497a667724999df634802c7d10, type: 2}
   ExtraSeconds: 15
   ExtraMoves: 5
-  HurrySeconds: 10
-  LastSeconds: 3
-  HurryMoves: 5
-  HurryText: {r: 1, g: 0.36078432, b: 0.39215687, a: 1}
-  Combo:
-    serializedVersion: 2
-    key0: {r: 1, g: 0.9254902, b: 0.5882353, a: 1}
-    key1: {r: 1, g: 0.6901961, b: 0.15686275, a: 1}
-    key2: {r: 1, g: 0.40784314, b: 0.15686275, a: 0}
-    key3: {r: 1, g: 0.19607843, b: 0.3529412, a: 0}
-    key4: {r: 0, g: 0, b: 0, a: 0}
-    key5: {r: 0, g: 0, b: 0, a: 0}
-    key6: {r: 0, g: 0, b: 0, a: 0}
-    key7: {r: 0, g: 0, b: 0, a: 0}
-    ctime0: 0
-    ctime1: 21627
-    ctime2: 43253
-    ctime3: 65535
-    ctime4: 0
-    ctime5: 0
-    ctime6: 0
-    ctime7: 0
-    atime0: 0
-    atime1: 65535
-    atime2: 0
-    atime3: 0
-    atime4: 0
-    atime5: 0
-    atime6: 0
-    atime7: 0
-    m_Mode: 0
-    m_ColorSpace: -1
-    m_NumColorKeys: 4
-    m_NumAlphaKeys: 2
   Intro: {fileID: 11400000, guid: 63f6e3fdf337fc040b597b2608447924, type: 2}
   SwapHint: Swap two candies to line up 3 of the same colour
+  BonusHint: Tap it, or swap it with a neighbour
+  ComboHint: Swap two bonuses for a combo

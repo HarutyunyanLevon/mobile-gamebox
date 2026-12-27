@@ -179,10 +179,10 @@ public class LargeFallTests
         for (int delay = 0; delay < 40; delay++)
         {
             var b = Stones();
-            for (int c = 4; c < 7; c++) b[5, c] = new Piece(c == 6 ? TestBoards.LineH : TestBoards.Gem, PieceColor.Red);
+            b[5, 6] = new Piece(TestBoards.LineH);
             var wafer = Put(b, Wafer with { HitByNear = false }, 3, 1);
             wafer.Hp = hp;
-            var s = TestBoards.Sim(b);
+            var s = TestBoards.Sim(b).Fire(5, 6);
             for (int i = 0; i < 100 && wafer.Hp == hp; i++)
             {
                 if (i == delay)
@@ -196,7 +196,7 @@ public class LargeFallTests
                 if (hp == 2) Assert.Contains(new Damaged(new(5, 1), wafer.Type, 1), s.Events);
                 else
                 {
-                    Assert.Contains(new Killed(new(5, 1), wafer.Type, null, 1), s.Events);
+                    Assert.Contains(new Killed(new(5, 1), wafer.Type, null, 1, new(Source.Rocket, new(6, 5))), s.Events);
                     Assert.Equal(before, wafer.Offset); // it breaks on the spot
                 }
             }

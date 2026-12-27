@@ -30,7 +30,7 @@ namespace Gamebox.PlayTests
         {
             SceneManager.LoadScene("Assets/Hub/Boot.unity");
             yield return Talk();
-            yield return Open<HiddenScreen>(OfficeTile, talks: false);
+            yield return Open<HiddenScreen>(OfficeTile, talk: false);
             _office = Object.FindAnyObjectByType<HiddenScreen>();
             (_lost, _visit) = (Get<HiddenGame>(_office, "_game"), Get<VisitView>(_office, "_view"));
             yield return Until(() => Get<SceneAsset>(_office, "_pictures") != null, "the pictures of the scene");

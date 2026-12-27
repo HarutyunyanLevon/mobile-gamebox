@@ -14,12 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Gamebox.Match3.Data::Gamebox.Match3.LevelAsset
   Level:
     Name: Ice
-    Squares: 1
     Shows:
     - ice
     Goals:
     - Piece: ice
-      Count: 15
+      Count: 11
     Spawn: []
     Bottom: 
     Main: 

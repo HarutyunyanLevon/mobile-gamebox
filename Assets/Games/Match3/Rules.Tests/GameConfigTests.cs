@@ -5,10 +5,16 @@ public class GameConfigTests
     [Test]
     public void TheDefaultsAreValid() => new GameConfig().Validate();
 
+    static GameConfig With(GameRules game) => new() { Game = game };
+
     static readonly GameConfig[] Bad =
     [
-        new() { Colors = 4 }, new() { Colors = 6 }, new() { MinMoves = 0 }, new() { MinMoves = 9 }, new() { StepsPerSecond = 0 },
-        new() { Moves = 0 }, new() { Duration = 0 }, new() { Duration = -5 }, new() { Duration = float.NaN },
+        With(new() { Colors = 4 }), With(new() { Colors = 6 }), With(new() { MinMoves = 0 }), With(new() { MinMoves = 9 }), With(new() { StepsPerSecond = 0 }),
+        With(new() { Moves = 0 }), With(new() { Duration = 0 }), With(new() { Duration = -5 }), With(new() { Duration = float.NaN }),
+        new() { Bonuses = new() { RocketSpeed = 0 } }, new() { Bonuses = new() { FlySpeed = 0 } }, new() { Blockers = new() { CrackTime = 0 } },
+        new() { Movement = new() { FallAcceleration = 0 } }, new() { Movement = new() { FallMaxSpeed = -1 } }, new() { Movement = new() { SwapTime = 0 } },
+        new() { Movement = new() { DeathTime = 0 } }, new() { Movement = new() { GrowTime = float.NaN } }, new() { Movement = new() { ReshuffleSlideTime = 0 } },
+        new() { Finale = new() { SecondsPerBonus = 0 } }, new() { Finale = new() { SecondsPerBonus = float.NaN } },
     ];
 
     [TestCaseSource(nameof(Bad))]
@@ -57,7 +63,7 @@ public class BoardTests
     [Test]
     public void SessionBoardSizeComesFromConfig()
     {
-        var s = new GameSession(new GameConfig { BoardSize = 6, Colors = 5 }, new Random(1), TestBoards.Types, TestBoards.Plain);
+        var s = new GameSession(new GameConfig { Game = new() { BoardSize = 6 } }, new Random(1), TestBoards.Types, TestBoards.Plain);
         Assert.Equal(6, s.Sim.Board.Size);
         Assert.False(s.Sim.Board.InBounds(new(6, 0)));
     }

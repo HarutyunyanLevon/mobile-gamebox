@@ -14,12 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Gamebox.Match3.Data::Gamebox.Match3.LevelAsset
   Level:
     Name: Box
-    Squares: 1
     Shows:
     - box
     Goals:
     - Piece: box
-      Count: 32
+      Count: 26
     Spawn: []
     Bottom: 
     Main: 'BBB..BBB

@@ -14,13 +14,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: Gamebox.Match3.Data::Gamebox.Match3.LevelAsset
   Level:
     Name: Butterfly
-    Squares: 1
     Shows:
     - butterfly
     Goals:
     - Piece: butterfly
-      Count: 7
-    Spawn: []
+      Count: 5
+    Spawn:
+    - Piece: gem
+      Count: 75
+    - Piece: butterfly
+      Count: 1
     Bottom: 
     Main: 
     Cover: 

@@ -14,12 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Gamebox.Match3.Data::Gamebox.Match3.LevelAsset
   Level:
     Name: Stone
-    Squares: 1
     Shows:
     - stone
     Goals:
     - Piece: stone
-      Count: 16
+      Count: 18
     Spawn:
     - Piece: gem
       Count: 60
@@ -36,7 +35,7 @@ MonoBehaviour:
 
       .TT..TT.
 
-      .-T**T-.
+      .-T..T-.
 
       .TT..TT.
 

@@ -34,13 +34,43 @@ public class GameSessionTests
         Assert.Equal(0f, s.TimeLeft);
 
         var (a, b) = Matcher.FindMove(s.Sim.Board)!.Value;
-        Assert.False(s.TrySwap(a, b));
+        Assert.False(s.TryMove(a, b));
         var before = s.Sim.Board[a];
         int score = s.Score;
         s.Tick(1f);
         Assert.Same(before, s.Sim.Board[a]);
         Assert.Equal(score, s.Score);
         Assert.Equal(0f, s.TimeLeft);
+    }
+
+    // What was set off in the last moment is played to its end and counts, as with the last move.
+    [TestCase(Limit.Time, true), TestCase(Limit.Time, false), TestCase(Limit.Moves, true), TestCase(Limit.Moves, false)]
+    public void ALastComboStillCounts(Limit limit, bool goals)
+    {
+        var b = TestBoards.Full();
+        b[7, 7] = new Piece(TestBoards.Stone);
+        (b[0, 0], b[0, 1]) = (new Piece(TestBoards.ColorBall), new Piece(TestBoards.ColorBall));
+        var level = goals ? TestBoards.Plain with { Goals = [(TestBoards.Stone, 1)] } : TestBoards.Plain;
+        var s = new GameSession(new GameConfig(), TestBoards.Sim(b), level, 0.2f, 1) { Limit = limit };
+        Assert.True(s.TrySwap(new(0, 0), new(0, 1)));
+        while (s.TakesInput) s.Tick(1 / 240f);
+        Assert.Equal((0f, false), (limit == Limit.Time ? s.TimeLeft : s.MovesLeft, s.IsOver));
+        Assert.False(s.TrySmash(new(3, 3)));
+        for (int i = 0; i < 240 * 30 && !s.IsOver; i++) s.Tick(1 / 240f);
+        Assert.Equal((goals ? Result.Won : Result.Finished, true), (s.Result, s.Sim.AllIdle()));
+        Assert.True(s.Score >= 640);
+    }
+
+    // A board without moves is not reshuffled any more, unless the game goes on.
+    [Test]
+    public void AtZeroNoReshuffleStarts()
+    {
+        var s = new GameSession(new GameConfig(), TestBoards.Sim(TestBoards.Dead()), TestBoards.Plain with { Goals = [(TestBoards.Stone, 1)] }, 1 / 240f);
+        s.Tick(1 / 240f);
+        Assert.Equal((Result.Lost, false, true), (s.Result, s.Sim.Reshuffling, s.CanExtend));
+        s.Extend(10, 5);
+        s.Tick(1 / 240f);
+        Assert.True(s.Sim.Reshuffling);
     }
 
     [Test]
@@ -62,7 +92,7 @@ public class GameSessionTests
         s.DestroyAll(); // still pending when the game ends
         s.End();
         Assert.True(s.IsOver);
-        Assert.False(s.TrySwap(a, b));
+        Assert.False(s.TryMove(a, b));
         s.DestroyAll();
         s.Tick(1f);
         Assert.Equal(0, s.Score);
@@ -115,8 +145,8 @@ public class GameSessionTests
         while (!s.IsOver)
             for (int n = s.Steps(1 / 60f * speed); n > 0 && !s.IsOver; n--)
             {
-                if (step++ % 60 == 0 && Matcher.FindMove(s.Sim.Board) is var (a, b)) s.TrySwap(a, b);
-                s.Tick(1f / cfg.StepsPerSecond);
+                if (step++ % 60 == 0 && Matcher.FindMove(s.Sim.Board) is var (a, b)) s.TryMove(a, b);
+                s.Tick(1f / cfg.Game.StepsPerSecond);
             }
         var log = new GameLog();
         log.Board(s.Sim.Board);
@@ -133,20 +163,20 @@ public class GameSessionTests
     }
 
     [Test]
-    public void ClassicPlaysAsBeforeLevels()
+    public void ClassicPlaysAsRecorded()
     {
         string board = string.Join('\n',
             [
-                "G  Y  B  P  Y  G  G  R ",
-                "B  G  B  R  G  B  B  B ",
-                "P  Y  B  G  P  P  R  G ",
-                "Y  R  .  Y  Y  G  R  R ",
-                "G  G  P  Y  G  P- G  G-",
-                "R  Y  Y  P  P  G  P  R ",
-                "P  P- Y  G  R  G  G* Y ",
-                "R  G  G  B  P  Y  B  Y ",
+                "Y  B  G  R  Y  R  G  P ",
+                "P  R  Y  G  G  P  Y  R ",
+                "Y  R  Y  R  B  Y  R  Y ",
+                "Y  P  B  B  Y  Y  B  Y ",
+                "R  G  P  B  G  R  G  G ",
+                "B  Y  P  R  P  #F R  R ",
+                "G  B  Y  P  Y  #F P  G ",
+                "G  Y  R  G  G  R  R  B ",
             ]);
-        Assert.Equal((14401, 92340, board), Play(1));
+        Assert.Equal((14788, 101360, board), Play(1));
     }
 
     [Test]

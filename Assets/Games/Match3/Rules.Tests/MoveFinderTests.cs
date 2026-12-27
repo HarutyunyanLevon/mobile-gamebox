@@ -61,4 +61,24 @@ public class MoveFinderTests
         Assert.False(Matcher.IsMove(b, new(0, 2), new(1, 2)));
         Assert.False(Matcher.IsMove(b, new(0, 7), new(0, 8)));
     }
+
+    [TestCase("bomb", true), TestCase("line_h", true), TestCase("line_v", true), TestCase("butterfly", true), TestCase("color_ball", true), TestCase("paint", false)]
+    public void AFreeBonusIsAMove(string id, bool move)
+    {
+        Cell at = new(3, 3), beside = new(3, 4);
+        var b = TestBoards.Dead();
+        Assert.Null(Matcher.FindMove(b));
+        b[at] = new Piece(TestBoards.Types[id], id == "paint" ? b[at]!.Color : null);
+        Assert.Equal(move ? (at, at) : null, Matcher.FindMove(b));
+        Assert.Equal((move, move), (Matcher.IsMove(b, at, at), Matcher.IsMove(b, beside, at)));
+        With(b, TestBoards.Ice, 3, 3);
+        Assert.Null(Matcher.FindMove(b));
+    }
+
+    [Test]
+    public void AMatchIsFoundBeforeABonus()
+    {
+        var b = With(TestBoards.Parse("", "RRGR"), TestBoards.Bomb, 0, 0);
+        Assert.Equal((new Cell(1, 2), new Cell(1, 3)), Matcher.FindMove(b));
+    }
 }

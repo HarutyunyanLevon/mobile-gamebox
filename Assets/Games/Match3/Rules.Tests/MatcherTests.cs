@@ -14,11 +14,16 @@ public class MatcherTests
     }
 
     [Test]
-    public void BonusMatchesGemsOfItsColour()
+    public void OnlyPaintOfTheBonusesMatches()
     {
         var board = TestBoards.Parse("GRRRB");
-        board[0, 2] = new Piece(TestBoards.LineV, PieceColor.Red);
+        board[0, 2] = new Piece(TestBoards.Paint, PieceColor.Red);
         Assert.Equal([new(0, 1), new(0, 2), new(0, 3)], Assert.Single(Matcher.FindRuns(board)).Cells);
+        foreach (var bonus in TestBoards.Types.Values.Where(t => t.IsBonus))
+        {
+            for (int c = 0; c < 5; c++) board[0, c] = new Piece(bonus);
+            Assert.Empty(Matcher.FindRuns(board));
+        }
     }
 
     [Test]

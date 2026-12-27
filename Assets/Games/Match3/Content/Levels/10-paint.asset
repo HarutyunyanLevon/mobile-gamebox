@@ -14,18 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Gamebox.Match3.Data::Gamebox.Match3.LevelAsset
   Level:
     Name: Paint
-    Squares: 1
     Shows:
     - paint
     - box
     Goals:
     - Piece: paint
-      Count: 9
+      Count: 7
     - Piece: box
       Count: 18
     Spawn:
     - Piece: gem
-      Count: 60
+      Count: 38
     - Piece: paint
       Count: 1
     Bottom: 

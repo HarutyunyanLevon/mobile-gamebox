@@ -53,7 +53,7 @@ class Falling(Board board, Random rng, GameConfig cfg, IReadOnlyList<(PieceType 
             float top = below < board.Size ? Math.Min(0, below + (board[below, c]?.Offset.Y ?? 0)) : 0;
             for (int r = empty[c]; r >= 0; r--)
             {
-                var p = board[r, c] = Generator.Next(rng, cfg.Colors, spawn);
+                var p = board[r, c] = Generator.Next(rng, cfg.Game.Colors, spawn);
                 p.State = PieceState.Falling;
                 p.Offset = new(0, --top - r);
             }
@@ -83,7 +83,7 @@ class Falling(Board board, Random rng, GameConfig cfg, IReadOnlyList<(PieceType 
                 {
                     // Unless it is held, it waits for what is still drawn in it, and for the gap below, so that they grow together.
                     if (!Closed(r, c) && (top[c] < r + 1 || (r + 1 < board.Size && board[r + 1, c] == null && !fed[r + 1, c]))) continue;
-                    (board[r, c] = Generator.Next(rng, cfg.Colors, spawn)).State = PieceState.Growing;
+                    (board[r, c] = Generator.Next(rng, cfg.Game.Colors, spawn)).State = PieceState.Growing;
                     top[c] = Math.Min(top[c], r);
                 }
                 else if (r > 0 && Closed(r - 1, c) && !board.IsHeld(new(r, c)) && top[c] >= r) Slide(r, c, top);
@@ -171,7 +171,7 @@ class Falling(Board board, Random rng, GameConfig cfg, IReadOnlyList<(PieceType 
                 if (board[r, c] is not { } p) continue;
                 var at = board.Origin(new(r, c), Layer.Main);
                 if (c != at.Col || r != at.Row + p.Type.Height - 1) continue;
-                if (p.State == PieceState.Growing && (p.Progress += dt / cfg.GrowTime) >= 1)
+                if (p.State == PieceState.Growing && (p.Progress += dt / cfg.Movement.GrowTime) >= 1)
                 {
                     p.State = PieceState.Idle;
                     p.Progress = 0;
@@ -190,7 +190,7 @@ class Falling(Board board, Random rng, GameConfig cfg, IReadOnlyList<(PieceType 
     float Move(Piece p, Cell at, float rest, float restSpeed, float dt)
     {
         int r = at.Row;
-        p.Velocity = Math.Min(cfg.FallMaxSpeed, p.Velocity + cfg.FallAcceleration * dt);
+        p.Velocity = Math.Min(cfg.Movement.FallMaxSpeed, p.Velocity + cfg.Movement.FallAcceleration * dt);
         float y = r + p.Offset.Y, next = y + p.Velocity * dt, limit = Math.Min(r, rest);
         if (next > limit)
         {

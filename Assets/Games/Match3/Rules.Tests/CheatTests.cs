@@ -7,7 +7,7 @@ namespace Gamebox.Match3.Rules.Tests;
 public class CheatTests
 {
     static readonly GameConfig Cfg = new();
-    static readonly float Dt = 1f / Cfg.StepsPerSecond;
+    static readonly float Dt = 1f / Cfg.Game.StepsPerSecond;
 
     static GameSession New(int seed = 1, Limit limit = Limit.Time) => new(Cfg, new Random(seed), TestBoards.Types, new Level("Test", [(TestBoards.Gem, 1)])
     {
@@ -21,7 +21,7 @@ public class CheatTests
     {
         for (int i = 0; i < ticks && !s.IsOver; i++)
         {
-            if (i % 100 == 0 && Matcher.FindMove(s.Sim.Board) is var (a, b)) s.TrySwap(a, b);
+            if (i % 100 == 0 && Matcher.FindMove(s.Sim.Board) is var (a, b)) s.TryMove(a, b);
             s.Tick(Dt);
         }
     }
@@ -57,7 +57,9 @@ public class CheatTests
     {
         var s = New();
         foreach (var (type, _) in s.GoalsLeft.ToArray()) s.SetGoal(type, 0);
-        for (int i = 0; i < 1000 && !s.IsOver; i++) s.Tick(Dt);
+        s.Tick(Dt);
+        Assert.True(s.IsWon);
+        for (int i = 0; i < 6000 && !s.IsOver; i++) s.Tick(Dt);
         Assert.Equal(Result.Won, s.Result);
     }
 

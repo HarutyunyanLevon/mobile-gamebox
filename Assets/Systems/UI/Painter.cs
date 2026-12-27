@@ -1,5 +1,8 @@
 using System.Collections.Generic;
+using Unity.Collections;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.U2D;
 
 namespace Gamebox.UI
 {
@@ -11,6 +14,7 @@ namespace Gamebox.UI
         [SerializeField] int _firstOrder;
 
         readonly List<SpriteRenderer> _renderers = new();
+        readonly HashSet<Sprite> _known = new(); // drawn with an effect before
         int _used, _shown;
         Vector2 _middle;
 
@@ -21,7 +25,29 @@ namespace Gamebox.UI
         public Vector3 Place(Vector2 cell) => new(cell.x - _middle.x, _middle.y - cell.y);
 
         // size = width and height on the board, angle in radians, clockwise.
-        public void Draw(Sprite sprite, Vector2 at, Vector2 size, Color color, float angle = 0, bool light = false)
+        public void Draw(Sprite sprite, Vector2 at, Vector2 size, Color color, float angle = 0, bool light = false) =>
+            Draw(light ? _additive : _normal, sprite, at, size, color, angle, 0);
+
+        // With an effect's material, whose values are in the color: see Fx. The sprite's mesh must be its full rect.
+        public void DrawFx(Material material, Sprite sprite, Vector2 at, Vector2 size, Color values, float angle = 0, float depth = 0)
+        {
+            if (_known.Add(sprite)) TellCorners(sprite);
+            Draw(material, sprite, at, size, values, angle, depth);
+        }
+
+        // The effects need to know where in the sprite they are. The mesh of a batched sprite no longer tells, so it gets a second uv.
+        static void TellCorners(Sprite sprite)
+        {
+            var (places, uvs) = (sprite.vertices, sprite.uv);
+            Vector2 low = uvs[0], high = uvs[0];
+            foreach (var uv in uvs) (low, high) = (Vector2.Min(low, uv), Vector2.Max(high, uv));
+            var half = (high - low) / 2;
+            using var corners = new NativeArray<Vector2>(places.Length, Allocator.Temp);
+            for (int i = 0; i < places.Length; i++) corners.AsSpan()[i] = new Vector2(Mathf.Sign(places[i].x), Mathf.Sign(places[i].y)) * half;
+            sprite.SetVertexAttribute(VertexAttribute.TexCoord1, corners);
+        }
+
+        void Draw(Material material, Sprite sprite, Vector2 at, Vector2 size, Color color, float angle, float depth)
         {
             if (_used == _renderers.Count)
             {
@@ -34,10 +60,10 @@ namespace Gamebox.UI
             if (!r.enabled) r.enabled = true;
             r.sprite = sprite;
             r.color = color;
-            r.sharedMaterial = light ? _additive : _normal;
+            r.sharedMaterial = material;
             r.maskInteraction = Clipped ? SpriteMaskInteraction.VisibleInsideMask : SpriteMaskInteraction.None;
             var natural = sprite.bounds.size;
-            r.transform.SetLocalPositionAndRotation(Place(at), angle == 0 ? Quaternion.identity : Quaternion.Euler(0, 0, -angle * Mathf.Rad2Deg));
+            r.transform.SetLocalPositionAndRotation(Place(at) + new Vector3(0, 0, depth), angle == 0 ? Quaternion.identity : Quaternion.Euler(0, 0, -angle * Mathf.Rad2Deg));
             r.transform.localScale = new Vector3(size.x / natural.x, size.y / natural.y, 1);
         }
 

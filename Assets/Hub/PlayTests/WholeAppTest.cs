@@ -1,12 +1,16 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
 using Gamebox.Core;
+using Gamebox.Economy;
 using Gamebox.Hub;
 using Gamebox.Match3;
 using Gamebox.Match3.Rules;
+using Gamebox.Plain;
+using Gamebox.UI;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -107,14 +111,118 @@ namespace Gamebox.PlayTests
             yield return new WaitForSecondsRealtime(Settle);
         }
 
+        // The tips about bonuses, and the way from inside a level to the hub: when it is lost by that, and when it is won already.
+        [UnityTest, Timeout(240000)]
+        public IEnumerator TellsAboutBonusesAndGoesHomeFromALevel()
+        {
+            SceneManager.LoadScene("Assets/Hub/Boot.unity");
+            yield return Talk();
+            yield return Press("Settings");
+            Toggle Motion() => Object.FindObjectsByType<Toggle>(FindObjectsInactive.Exclude).Single(t => t.name == "Reduce motion");
+            Assert.False(Motion().isOn, "off at first");
+            Motion().isOn = true;
+            yield return new WaitForSecondsRealtime(Settle);
+            Shoot("reduce-motion");
+            yield return Press("Close");
+            yield return Press("Settings");
+            Assert.True(Motion().isOn, "remembered");
+            Motion().isOn = false;
+            yield return Press("Close");
+
+            yield return OpenMatch3();
+            yield return OpenMix();
+            yield return Press("Play");
+            var game = Object.FindAnyObjectByType<Match3Game>();
+            var session = Session(game);
+            var board = session.Sim.Board;
+            session.Extend(200, 200);
+            foreach (var (type, _) in session.GoalsLeft.ToArray()) session.SetGoal(type, 999); // the bonuses below must not win it
+            string Lesson() => Get<(string Id, Cell, Cell)?>(game, "_lesson")?.Id;
+            IEnumerator Rest() => Until(() => session.Sim.AllIdle(), "a resting board");
+            (Cell, Cell) PlacePair(string left, string right)
+            {
+                bool Free(Cell c) => board.InBounds(c) && board.CanSwap(c) && board[c].Type.IsPlain;
+                var a = board.Cells.Where(c => c.Col is > 0 and < 6 && Free(c) && Free(new Cell(c.Row, c.Col + 1))).OrderBy(c => Mathf.Abs(c.Row - 4)).First();
+                var b = new Cell(a.Row, a.Col + 1);
+                var types = Get<Dictionary<string, PieceType>>(game, "_types");
+                Assert.True(session.Sim.Place(a, types[left], null));
+                if (right != null) Assert.True(session.Sim.Place(b, types[right], null));
+                return (a, b);
+            }
+
+            Assert.AreEqual("match3.swap", Lesson());
+            var (from, to) = Matcher.FindMove(board).Value;
+            Call(game, "Swap", from, to);
+            yield return Rest();
+            var (rocket, _) = PlacePair("line_h", null);
+            yield return Until(() => Lesson() == "match3.bonus", "the tip about a bonus");
+            float left = session.TimeLeft;
+            yield return new WaitForSecondsRealtime(Settle);
+            Assert.AreEqual(left, session.TimeLeft, "the clock waits");
+            Shoot("tip-bonus");
+            Call(game, "Swap", rocket, rocket);
+            Assert.Null(Lesson(), "a move ends it");
+            yield return new WaitForSecondsRealtime(Settle);
+            yield return Rest();
+            var (one, two) = PlacePair("bomb", "line_v");
+            yield return Until(() => Lesson() == "match3.combo", "the tip about combos");
+            yield return new WaitForSecondsRealtime(Settle);
+            Shoot("tip-combo");
+            Call(game, "Swap", one, two);
+            yield return new WaitForSecondsRealtime(Settle);
+            yield return Rest();
+            PlacePair("bomb", "butterfly");
+            yield return new WaitForSecondsRealtime(Settle);
+            Assert.Null(Lesson(), "once each");
+
+            var lives = Get<Lives>(game, "_lives");
+            int before = lives.Count, lost = 0, won = 0;
+            void Count(Signal signal)
+            {
+                if (signal.Kind == SignalKind.LevelLost) lost++;
+                if (signal.Kind == SignalKind.LevelWon) won++;
+            }
+            var signals = Get<Signals>(game, "_signals");
+            signals.Sent += Count;
+            yield return Press("Hub");
+            Shoot("leave-hub");
+            Find("Hub").onClick.Invoke();
+            Find("Leave").onClick.Invoke();
+            yield return new WaitForSecondsRealtime(Settle);
+            Assert.AreEqual(1, Object.FindObjectsByType<MessageWindow>(FindObjectsInactive.Exclude).Length, "one question");
+            yield return Press("No");
+            Assert.AreEqual((session, before), (Session(game), lives.Count), "it goes on");
+            yield return Press("Hub");
+            yield return Press("Yes");
+            yield return Until(() => Object.FindAnyObjectByType<HubScreen>(), "the hub");
+            yield return new WaitForSecondsRealtime(Settle);
+            Assert.AreEqual((before - 1, 1), (lives.Count, lost), "a life, once");
+
+            yield return Open<Match3Game>(0, talk: false);
+            yield return OpenMix();
+            yield return Press("Play");
+            game = Object.FindAnyObjectByType<Match3Game>();
+            foreach (var (type, _) in Session(game).GoalsLeft.ToArray()) Session(game).SetGoal(type, 0);
+            yield return Until(() => Session(game).InFinale, "the finale");
+            Find("Hub").onClick.Invoke();
+            yield return new WaitForSecondsRealtime(Settle);
+            Assert.Null(Object.FindAnyObjectByType<MessageWindow>(), "nothing to lose");
+            yield return Press("Collect");
+            yield return Until(() => Object.FindAnyObjectByType<HubScreen>(), "the hub");
+            yield return new WaitForSecondsRealtime(Settle);
+            signals.Sent -= Count;
+            Assert.AreEqual((before - 1, 1, 1), (lives.Count, lost, won), "the win is kept");
+        }
+
         static IEnumerator OpenMatch3() => Open<Match3Game>(0);
 
         // The tiles of the games that can be played, in the hub's order.
-        static IEnumerator Open<T>(int tile, bool talks = true) where T : MonoBehaviour
+        static IEnumerator Open<T>(int tile, bool talk = true) where T : MonoBehaviour
         {
             Object.FindObjectsByType<ModuleTile>(FindObjectsInactive.Exclude).OrderBy(t => t.transform.GetSiblingIndex()).Select(t => t.GetComponent<Button>()).Where(b => b.interactable).ElementAt(tile).onClick.Invoke();
             yield return Until(() => Object.FindAnyObjectByType<T>(), typeof(T).Name);
-            if (talks) yield return Talk();
+            if (talk) yield return Talk();
+            else yield return new WaitForSecondsRealtime(Settle);
         }
 
         static IEnumerator OpenMix()

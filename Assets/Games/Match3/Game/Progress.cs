@@ -17,8 +17,8 @@ namespace Gamebox.Match3
         public Progress(SaveFile save, Match3Asset game)
         {
             (_save, _data) = (save, save.Part<Data>("match3"));
-            if (_data.Seconds == 0) _data.Seconds = (int)game.Config.Config.Duration;
-            if (_data.Moves == 0) _data.Moves = game.Config.Config.Moves;
+            if (_data.Seconds == 0) _data.Seconds = (int)game.Game.Rules.Duration;
+            if (_data.Moves == 0) _data.Moves = game.Game.Rules.Moves;
         }
 
         public Limit Limit { get => _data.ByMoves ? Limit.Moves : Limit.Time; set { _data.ByMoves = value == Limit.Moves; _save.Changed(); } }

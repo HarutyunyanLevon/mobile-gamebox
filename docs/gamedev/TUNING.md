@@ -2,12 +2,16 @@
 
 | What | Where | Now |
 |---|---|---|
-| Match-3 rules: speeds, bomb size, points, multiplier, steps per second | `Games/Match3/Content/Config.asset` | as in the original |
+| Match-3 bonuses: size, speed, delays (rules) and how each looks | `Games/Match3/Content/Config/Bonuses.asset` | rocket pulls back 0.08 s, bomb charges 0.3 s, colour ball 0.4 s charge + 0.4 s lightning + 0.12 s hold |
+| Match-3 combos | `Games/Match3/Content/Config/Combos.asset` | the two melt for 0.28 s |
+| Match-3 shake, freeze, wave, flash, vibration and volume, by strength 0-6; hurry edge | `Games/Match3/Content/Config/Screen.asset`, `Strengths` | bomb 0.16 cells and 55 ms, combo 0.24 and 75 ms, two colour balls 0.3 and 90 ms |
+| Match-3 swap, fall, landing, press | `Games/Match3/Content/Config/Movement.asset` | curves |
+| Match-3 how pieces go, grains and shards | `Games/Match3/Content/Config/Destruction.asset`, `Particles.asset` | |
 | Pieces and what they do | `Games/Match3/Content/Pieces.asset` | 16 types |
 | Levels and goals | `Games/Match3/Content/Levels/` | tuned in the original for 60 s / 30 moves |
 | Time and moves the player can pick | `Games/Match3/Content/Match3.asset` | 30–180 s, 10–60 moves |
 | When the hint shows a possible move | same, `HintAfter` | 5 s without a swap, 0 = never |
-| How the hint moves | `Games/Match3/Content/Look.asset`, `Hint…` | leans 0.16 cells, twice in 0.7 s, then rests 0.9 s |
+| How the hint moves | `Games/Match3/Content/Config/Hints.asset` | leans 0.16 cells, twice in 0.7 s, then rests 0.9 s |
 | Win rewards | same | first win 50 coins and a hammer, later wins 20 coins |
 | Extra | same | +15 s or +5 moves |
 | Flower shop: chains, generators, orders, prices, energy, bubbles, start board | `Games/Merge/Content/Config.asset` | 100 energy, 1 back every 2 min, 300 at the start |

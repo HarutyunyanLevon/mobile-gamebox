@@ -28,7 +28,7 @@ class Actors(Board board, Random rng, GameConfig cfg, List<SimEvent> events)
             if (type.Act == Act.None) continue;
             if (!_clocks.TryGetValue(type.Id, out var clock)) clock = _clocks[type.Id] = new();
             foreach (var e in events)
-                if (e is Swapped && limit == Limit.Moves) clock.Moves++;
+                if (e.IsMove && limit == Limit.Moves) clock.Moves++;
                 else if (e is Killed k && k.Type.Id == type.Id || e is Damaged d && d.Type.Id == type.Id) clock.Hit = true;
             if (limit == Limit.Time) clock.Time += dt;
             if (Left(type, limit) > 0 || (limit == Limit.Moves && !atRest)) continue;
@@ -46,7 +46,7 @@ class Actors(Board board, Random rng, GameConfig cfg, List<SimEvent> events)
         var cells = Ready(type).Where(c => board[c]!.Color != null).ToList();
         foreach (var cell in cells)
         {
-            var color = (PieceColor)(((int)board[cell]!.Color! + 1 + rng.Next(cfg.Colors - 1)) % cfg.Colors); // any but its own
+            var color = (PieceColor)(((int)board[cell]!.Color! + 1 + rng.Next(cfg.Game.Colors - 1)) % cfg.Game.Colors); // any but its own
             board[cell]!.Color = color;
             events.Add(new Recolored(cell, color));
         }

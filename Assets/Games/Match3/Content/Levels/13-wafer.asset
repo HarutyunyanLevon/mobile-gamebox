@@ -14,15 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Gamebox.Match3.Data::Gamebox.Match3.LevelAsset
   Level:
     Name: Wafer
-    Squares: 1
     Shows:
     - wafer
     - box
     Goals:
     - Piece: wafer
-      Count: 6
+      Count: 5
     - Piece: box
-      Count: 17
+      Count: 13
     Spawn: []
     Bottom: 
     Main: 'WWWWWWWW

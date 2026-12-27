@@ -22,7 +22,7 @@ public class BoosterTests
         Assert.True(s.TrySmash(new(3, 3)));
         s.Tick(Dt);
         Assert.Equal(PieceState.Dying, b[3, 3]!.State);
-        Assert.Equal(Cfg.PointsPerPiece, s.Score);
+        Assert.Equal(Cfg.Score.PointsPerPiece, s.Score);
     }
 
     [Test]
@@ -46,7 +46,7 @@ public class BoosterTests
         var s = Session(TestBoards.Full("RRG", "BBR"), limit, moves: 1, time: 1, goals: (TestBoards.Gem, 5000));
         s.TrySwap(new(0, 2), new(1, 2));
         for (int i = 0; i < 6000 && !s.IsOver; i++) s.Tick(Dt);
-        Assert.Equal(Result.Lost, s.Result);
+        Assert.Equal((Result.Lost, true), (s.Result, s.Sim.AllIdle())); // nothing is half gone when it goes on
         Assert.True(s.CanExtend);
         s.Extend(10, 5);
         Assert.Equal((Result.None, true), (s.Result, s.TakesInput));

@@ -14,18 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Gamebox.Match3.Data::Gamebox.Match3.LevelAsset
   Level:
     Name: Colour ball
-    Squares: 1
     Shows:
     - color_ball
     - box
     Goals:
     - Piece: color_ball
-      Count: 8
+      Count: 7
     - Piece: box
       Count: 21
     Spawn:
     - Piece: gem
-      Count: 100
+      Count: 65
     - Piece: color_ball
       Count: 1
     Bottom: 

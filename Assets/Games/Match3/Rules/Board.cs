@@ -6,7 +6,6 @@ namespace Gamebox.Match3.Rules;
 public class Board(int size)
 {
     public int Size { get; } = size;
-    public bool Squares { get; init; } // 2x2 squares match too, and new bonuses drop
     public IReadOnlyList<Cell> Cells { get; } = [.. from r in Enumerable.Range(0, size) from c in Enumerable.Range(0, size) select new Cell(r, c)];
     readonly Piece?[,,] _cells = new Piece?[size, size, Missing.Values<Layer>().Length];
 

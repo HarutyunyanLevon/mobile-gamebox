@@ -21,9 +21,9 @@ class Reshuffler(Board board, Random rng, GameConfig cfg)
     {
         if (!Active) return true;
         _t += dt;
-        if (_slides.Count == 0) return _t < cfg.ReshuffleTextTime || Rearrange();
+        if (_slides.Count == 0) return _t < cfg.Movement.ReshuffleTextTime || Rearrange();
 
-        float k = _t < cfg.ReshuffleSlideTime ? 1 - _t / cfg.ReshuffleSlideTime : 0;
+        float k = _t < cfg.Movement.ReshuffleSlideTime ? 1 - _t / cfg.Movement.ReshuffleSlideTime : 0;
         Active = k > 0;
         foreach (var (p, from) in _slides)
         {
@@ -38,7 +38,7 @@ class Reshuffler(Board board, Random rng, GameConfig cfg)
     bool Rearrange()
     {
         var old = board.Pieces(Layer.Main).ToDictionary(p => p.Piece, p => p.At);
-        if (!Generator.Rearrange(board, rng, cfg.Colors))
+        if (!Generator.Rearrange(board, rng, cfg.Game.Colors))
         {
             Active = false;
             foreach (var p in old.Keys) p.State = PieceState.Idle;

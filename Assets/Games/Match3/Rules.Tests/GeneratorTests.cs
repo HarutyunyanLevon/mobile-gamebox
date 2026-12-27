@@ -4,10 +4,10 @@ namespace Gamebox.Match3.Rules.Tests;
 
 public class GeneratorTests
 {
-    static Board New(int seed, int minMoves = 5, bool squares = false)
+    static Board New(int seed, int minMoves = 5)
     {
-        var board = new Board(TestBoards.Size) { Squares = squares };
-        Generator.Fill(board, new Random(seed), new GameConfig { MinMoves = minMoves }, TestBoards.Gem);
+        var board = new Board(TestBoards.Size);
+        Generator.Fill(board, new Random(seed), new GameConfig { Game = new() { MinMoves = minMoves } }, TestBoards.Gem);
         return board;
     }
 
@@ -31,16 +31,14 @@ public class GeneratorTests
         return moves;
     }
 
-    [TestCase(5, false)]
-    [TestCase(8, false)]
-    [TestCase(5, true)]
-    [TestCase(8, true)]
-    public void NewBoardIsFullWithNoRunsAndMinMoves(int minMoves, bool squares)
+    [TestCase(5)]
+    [TestCase(8)]
+    public void NewBoardIsFullWithNoRunsAndMinMoves(int minMoves)
     {
         var seen = new int[5];
         for (int seed = 0; seed < 300; seed++)
         {
-            var board = New(seed, minMoves, squares);
+            var board = New(seed, minMoves);
             Assert.DoesNotContain(null, Colors(board));
             Assert.Empty(Matcher.FindRuns(board));
             Assert.InRange(CountMoves(board), minMoves, int.MaxValue);
@@ -75,15 +73,13 @@ public class GeneratorTests
     static (Piece? Piece, PieceColor? Color)[] Layers(Board board) =>
         [.. from layer in Missing.Values<Layer>() from cell in board.Cells select (board[cell, layer], board[cell, layer]?.Color)];
 
-    [TestCase(0.05, 5, false), TestCase(0.15, 1, false), TestCase(0.3, 1, false)]
-    [TestCase(0.05, 5, true), TestCase(0.15, 1, true), TestCase(0.3, 1, true)]
-    public void FillWorksAroundBlockers(double density, int minMoves, bool squares)
+    [TestCase(0.05, 5), TestCase(0.15, 1), TestCase(0.3, 1)]
+    public void FillWorksAroundBlockers(double density, int minMoves)
     {
         int filled = 0;
         for (int seed = 0; seed < 120; seed++)
         {
             var board = Layout(new Random(seed), density);
-            if (squares) board = TestBoards.WithSquares(board);
             var before = Layers(board);
             try { Generator.Fill(board, new Random(seed), new GameConfig(), TestBoards.Gem); }
             catch (InvalidOperationException e)
@@ -123,16 +119,14 @@ public class GeneratorTests
         Assert.Contains("MinMoves", Assert.Throws<InvalidOperationException>(() => Generator.Fill(board, new Random(1), new GameConfig(), TestBoards.Gem)).Message);
     }
 
-    [TestCase(0.05, false), TestCase(0.15, false), TestCase(0.3, false)]
-    [TestCase(0.05, true), TestCase(0.15, true), TestCase(0.3, true)]
-    public void RearrangeMovesOnlyFreePieces(double density, bool squares)
+    [TestCase(0.05), TestCase(0.15), TestCase(0.3)]
+    public void RearrangeMovesOnlyFreePieces(double density)
     {
         int done = 0;
         for (int seed = 0; seed < 120; seed++)
         {
             var rng = new Random(seed);
             var board = Layout(rng, density);
-            if (squares) board = TestBoards.WithSquares(board);
             foreach (var cell in board.Cells.Where(cell => board[cell] == null)) // no runs, but maybe no moves either
                 do board[cell] = new Piece(TestBoards.Gem, Generator.RandomColor(rng, 5));
                 while (Matcher.FindRuns(board).Count > 0);
@@ -185,12 +179,11 @@ public class GeneratorTests
         return board;
     }
 
-    [TestCase(false)]
-    [TestCase(true)]
-    public void RearrangeKeepsEveryPieceAndColour(bool squares)
+    [Test]
+    public void RearrangeKeepsEveryPieceAndColour()
     {
         for (int seed = 0; seed < 1000; seed++)
-            foreach (var board in new[] { New(seed, squares: squares), squares ? TestBoards.WithSquares(TestBoards.Dead()) : TestBoards.Dead() })
+            foreach (var board in new[] { New(seed), TestBoards.Dead() })
             {
                 var before = TestBoards.Pieces(board).ToDictionary(p => p!, p => p!.Color);
                 Rearranged(board, seed);
@@ -216,9 +209,9 @@ public class GeneratorTests
     {
         for (int seed = 0; seed < 500; seed++)
         {
-            var board = new Board(size) { Squares = seed % 2 == 1 };
+            var board = new Board(size);
             for (int i = 0; i < size * size; i++)
-                board[i / size, i % size] = new Piece(i % 2 == 0 ? TestBoards.Bomb : TestBoards.LineH,
+                board[i / size, i % size] = new Piece(i % 2 == 0 ? TestBoards.Paint : TestBoards.Gem,
                     Missing.Values<PieceColor>().First(color => color.ToString()[0] == pattern[i % pattern.Length]));
             var before = TestBoards.Pieces(board).ToHashSet();
             AssertPlayable(Rearranged(board, seed));
