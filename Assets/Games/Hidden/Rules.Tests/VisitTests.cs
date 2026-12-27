@@ -136,7 +136,8 @@ public class VisitTests
         var asked = new HashSet<string>();
         void Ask() { for (uint seed = 1; seed < 200; seed++) { Game.StartAs(Station.Office, WishKind.Pictures, "A", false, seed); asked.UnionWith(_s.Visit.Wishes.Select(w => w.Thing)); } }
         Ask();
-        Assert.That(asked, Has.Count.EqualTo(36 - 4).And.None.AnyOf("t0", "t32", "t33", "t35", "fish"));
+        Assert.That(asked, Has.Count.EqualTo(36 - 4));
+        Assert.That(asked.Intersect(new[] { "t0", "t32", "t33", "t35", "fish" }), Is.Empty);
         _s.WithRank(2);
         Game.RepairFree(Station.Office);
         Ask();
