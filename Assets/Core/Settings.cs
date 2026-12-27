@@ -4,7 +4,7 @@ namespace Gamebox.Core
 {
     public class Settings
     {
-        [Serializable] class Data { public bool Sound = true, Haptics = true; }
+        [Serializable] class Data { public bool Sound = true, Haptics = true, ReduceMotion; }
 
         readonly SaveFile _save;
         readonly Data _data;
@@ -13,5 +13,6 @@ namespace Gamebox.Core
 
         public bool Sound { get => _data.Sound; set { _data.Sound = value; _save.Changed(); } }
         public bool Haptics { get => _data.Haptics; set { _data.Haptics = value; _save.Changed(); } }
+        public bool ReduceMotion { get => _data.ReduceMotion; set { _data.ReduceMotion = value; _save.Changed(); } } // no shake, wave, freeze or full screen flash
     }
 }

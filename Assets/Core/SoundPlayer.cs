@@ -5,7 +5,7 @@ namespace Gamebox.Core
 {
     public class SoundPlayer : MonoBehaviour
     {
-        [SerializeField] int _voices = 12;
+        [SerializeField] int _voices = 20;
         [SerializeField] float _gap = 0.045f; // seconds before the same sound may play again
         [SerializeField] float _pitchSpread = 0.014f; // up or down, so that repeats do not sound mechanical
 
@@ -26,15 +26,24 @@ namespace Gamebox.Core
         }
 
         // gap = seconds before this sound may play again, 0 = the usual.
-        public void Play(AudioClip clip, float gap = 0)
+        public void Play(AudioClip clip, float gap = 0, float volume = 1, float pitch = 1)
         {
             float now = Time.unscaledTime;
             if (clip == null || !_settings.Sound || (_readyAt.TryGetValue(clip, out float ready) && now < ready)) return;
-            _readyAt[clip] = now + Mathf.Max(gap, _gap);
-            var source = _sources[_next++ % _voices];
-            source.pitch = 1 + Random.Range(-_pitchSpread, _pitchSpread);
+            _readyAt[clip] = now + (gap > 0 ? gap : _gap);
+            var source = Free();
+            source.pitch = pitch + Random.Range(-_pitchSpread, _pitchSpread);
+            source.volume = volume;
             source.clip = clip;
             source.Play();
+        }
+
+        // A silent voice, or else the next one in turn: many small sounds must not cut off a big one.
+        AudioSource Free()
+        {
+            for (int i = 0; i < _voices; i++)
+                if (!_sources[++_next % _voices].isPlaying) return _sources[_next % _voices];
+            return _sources[++_next % _voices];
         }
     }
 }
