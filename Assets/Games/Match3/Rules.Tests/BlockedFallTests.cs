@@ -384,7 +384,7 @@ public class BlockedFallTests
         var all = new Dictionary<string, PieceType>(TestBoards.Types) { ["cake"] = cake, ["tall"] = tall, ["wide"] = wide, ["high"] = high, ["square"] = square, ["plank"] = plank };
         PieceType[] large = [cake, tall, wide, wafer, high, square, plank], types = [.. all.Values.Where(t => t != TestBoards.Gem)];
         int placed = 0, refused = 0, killed = 0, fell = 0, games = 0;
-        for (int game = 0; game < 4; game++)
+        for (int game = 0; game < 6; game++)
         {
             var b = GeneratorTests.Layout(rng, density, types);
             try { Generator.Fill(b, rng, Cfg, TestBoards.Gem); }

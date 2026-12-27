@@ -21,6 +21,7 @@ namespace Gamebox.Match3
         readonly ScoreAsset _score;
         readonly int _size; // of the board
         readonly List<Label> _labels = new(); // oldest first
+        int _held; // points of bonuses at work: a number on top of them would hide them, so what they hit shows them
         Label _flight; // destroyers kill a candy at a time: their points go into one number
 
         public FloatingPoints(LookAsset look, ScoreAsset score, int size) => (_look, _score, _size) = (look, score, size);
@@ -45,6 +46,11 @@ namespace Gamebox.Match3
             var groups = events.OfType<Matched>().SelectMany(m => m.Groups).ToList();
             int matched = kills.Count - groups.Sum(g => g.Kills); // the matches' kills are a step's last ones, group by group
             var hits = kills.GetRange(0, matched);
+            if (hits.TrueForAll(k => k.Type.IsBonus))
+            {
+                _held += hits.Sum(_score.Rules.PointsOf);
+                hits.Clear();
+            }
             foreach (var x in events.OfType<Exploded>())
             {
                 bool InBlast(Killed k) => k.Type.CellsFrom(k.Cell).Any(c => Math.Abs(c.Row - x.Cell.Row) <= x.Radius && Math.Abs(c.Col - x.Cell.Col) <= x.Radius);
@@ -53,9 +59,9 @@ namespace Gamebox.Match3
             }
             if (_flight != null && _flight.Quiet < _score.PointsMergeTime && _labels.Contains(_flight))
             {
-                if (hits.Count > 0) (_flight.Points, _flight.Quiet) = (_flight.Points + hits.Sum(_score.Rules.PointsOf), 0);
+                if (hits.Count > 0) (_flight.Points, _flight.Quiet, _held) = (_flight.Points + hits.Sum(_score.Rules.PointsOf) + _held, 0, 0);
             }
-            else _flight = Add(hits, _look.Core);
+            else if (hits.Count > 0) _flight = Add(hits, _look.Core);
             foreach (var (color, _, count) in groups)
             {
                 Add(kills.GetRange(matched, count), Color.Lerp(_look.ColorOf(color), Color.white, _score.PointsWhiteness));
@@ -77,7 +83,8 @@ namespace Gamebox.Match3
                 break;
             }
             if (_labels.Count == _score.MaxPoints) _labels.RemoveAt(0);
-            var label = new Label { At = at, Points = kills.Sum(_score.Rules.PointsOf), Color = color };
+            var label = new Label { At = at, Points = kills.Sum(_score.Rules.PointsOf) + _held, Color = color };
+            _held = 0;
             _labels.Add(label);
             return label;
         }

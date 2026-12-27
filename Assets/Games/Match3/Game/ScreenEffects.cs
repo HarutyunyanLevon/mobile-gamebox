@@ -61,13 +61,14 @@ namespace Gamebox.Match3
                 _next = (_next + 1) % _shakes.Length;
             }
             float freeze = Look.FreezeOf(strength);
-            if (freeze > 0 && (_sinceFreeze > Look.FreezeRest || strength > _frozenBy))
+            bool first = _sinceFreeze > Look.FreezeRest || strength > _frozenBy;
+            if (freeze > 0 && first)
             {
                 _freeze = Mathf.Max(_freeze, freeze); // never one after another
                 (_sinceFreeze, _frozenBy) = (0, strength);
             }
-            if (hit.Wave > 0) ShockWaves.Add(_fx.World(at), Look.Wave, hit.Wave);
-            if (hit.Flash > 0) _fx.Flash(at, Look.FlashColor.Faded(hit.Flash), Look.Flash);
+            if (hit.Wave > 0 && first) ShockWaves.Add(_fx.World(at), Look.Wave, hit.Wave);
+            if (hit.Flash > 0 && first) _fx.Flash(at, Look.FlashColor.Faded(hit.Flash), Look.Flash);
         }
 
         // All but a spot gets dark.

@@ -9,7 +9,7 @@ namespace Gamebox.Match3
     // Bonuses at work: rockets, bombs, butterflies, colour balls, and two that melt together. The rules decide what they hit and when; this shows it.
     public class BonusView
     {
-        struct Rocket { public Vector2 From, Dir; public float Age, Edge; } // Age is below 0 while it pulls back; Edge = cells to the edge of the board
+        struct Rocket { public Vector2 From, Dir; public float Age, Edge; public bool Leads; } // Age is below 0 while it pulls back; Edge = cells to the edge of the board; Leads = the one of its launch that flashes
         struct Fuse { public Vector2 At, Shift; public int Id; public float Age; } // a bomb; Shift = cells from At to where it was hit
         struct Ball { public Vector2 At, Shift; public float Age, Turns; public bool Alone; } // Alone = not in a combo
         struct Bolt { public Vector2 From, To; public Piece Target; public Color Color; public float Age, Life; }
@@ -33,12 +33,14 @@ namespace Gamebox.Match3
         readonly List<Form> _forms = new();
         readonly Dictionary<Piece, Mark> _marks = new();
         readonly PieceType _bomb, _ball, _butterfly;
-        float _time;
+        readonly PieceType _row, _column;
+        float _time, _glare; // _glare = blasts just now
 
         public BonusView(BoardFx fx, Motion motion, ScreenEffects screen, SoundPlayer sounds)
         {
             (_fx, _motion, _screen, _sounds) = (fx, motion, screen, sounds);
             (_bomb, _ball, _butterfly) = (fx.Sim.Types["bomb"], fx.Sim.Types["color_ball"], fx.Sim.Types["butterfly"]);
+            (_row, _column) = (fx.Sim.Types["line_h"], fx.Sim.Types["line_v"]);
         }
 
         BonusesAsset Look => _fx.Game.Bonuses;
@@ -107,8 +109,8 @@ namespace Gamebox.Match3
             var at = BoardFx.Middle(l.Cell);
             for (int side = -l.Reach; side <= l.Reach; side++)
             {
-                if (l.Row) Shoot(at + new Vector2(0, side), Vector2.right);
-                if (l.Column) Shoot(at + new Vector2(side, 0), Vector2.up);
+                if (l.Row) Shoot(at + new Vector2(0, side), Vector2.right, side == 0);
+                if (l.Column) Shoot(at + new Vector2(side, 0), Vector2.up, side == 0 && !l.Row);
             }
             if (!Melting(l.Id)) _screen.Hit(_fx.Game.Screen.StrengthOf(l), at); // a combo hits as it bursts
         }
@@ -120,14 +122,13 @@ namespace Gamebox.Match3
             return false;
         }
 
-        void Shoot(Vector2 at, Vector2 dir)
+        void Shoot(Vector2 at, Vector2 dir, bool leads)
         {
             float last = _fx.Sim.Board.Size - 1;
             if (at.x < 0 || at.y < 0 || at.x > last || at.y > last) return;
             float before = Vector2.Dot(at, dir), after = last - before;
-            _rockets.Add(new Rocket { From = at, Dir = dir, Age = -Look.Rules.RocketDelay, Edge = after + 0.5f });
+            _rockets.Add(new Rocket { From = at, Dir = dir, Age = -Look.Rules.RocketDelay, Edge = after + 0.5f, Leads = leads });
             _rockets.Add(new Rocket { From = at, Dir = -dir, Age = -Look.Rules.RocketDelay, Edge = before + 0.5f });
-            _fx.Flash(at, _fx.Look.Gold, Look.LaunchFlash);
         }
 
         void Explode(Exploded x)
@@ -136,17 +137,33 @@ namespace Gamebox.Match3
                 if (_fuses[i].Id == x.Id) _fuses.RemoveAt(i);
             var at = BoardFx.Middle(x.Cell);
             float width = Mathf.Min(2 * x.Radius + 1, _fx.Sim.Board.Size + 1), part = width / (2 * Look.Rules.BombRadius + 1);
-            _fx.Flash(at, _fx.Look.BlastGlow, Look.BlastGlow, width);
-            _fx.Flash(at, _fx.Look.Core, Look.BlastCore, width);
-            _fx.Ring(at, _fx.Look.Core, Look.BlastRing, width);
+            float light = Mathf.Max(Look.CrowdLeast, 1 / (1 + _glare * Look.CrowdDims)), inner = light / part; // a large blast would be a white disc
+            _glare++;
+            bool all = x.Strength >= Combos.Rules.BoardStrength; // two colour balls
+            _fx.Flash(at, (all ? _fx.Look.Charged : _fx.Look.BlastGlow).Faded(inner), Look.BlastGlow, width);
+            _fx.Flash(at, _fx.Look.Core.Faded(inner), Look.BlastCore, width);
+            _fx.Ring(at, _fx.Look.Core.Faded(light), Look.BlastRing, width);
+            if (all) ClearBoard(at, width);
             for (int i = 0; i < Look.Smokes; i++)
             {
                 float angle = (i + Random.value) * 2 * Mathf.PI / Look.Smokes;
-                _fx.Over.Add(_fx.Look.Smoke, at + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (Look.SmokeAt * width), _fx.Look.Smokes, Look.BlastSmoke, width, false, angle);
+                _fx.Over.Add(_fx.Look.Smoke, at + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (Look.SmokeAt * width), _fx.Look.Smokes.Faded(light), Look.BlastSmoke, width, false, angle);
             }
             _fx.Burst(at, Mathf.RoundToInt(_fx.Game.Particles.BlastPerCell * width), _fx.Game.Particles.BlastSpeed * Mathf.Sqrt(part), _fx.Mix(_fx.Look.Ember, _fx.Look.BlastGlow, _fx.Look.Core));
             _motion.Shove(at, Look.BlastPush, _screen.Push, part);
             _screen.Hit(x.Strength, at);
+        }
+
+        void ClearBoard(Vector2 at, float width)
+        {
+            var colors = _fx.Look.Colors;
+            for (int i = 0; i < colors.Length; i++) _fx.Ring(at, colors[i], Look.BlastRing, width * (1 - (i + 1) * Combos.BoardRings));
+            int last = _fx.Sim.Board.Size - 1;
+            for (int i = 0; i < last; i += 2) // around the rim
+            {
+                Bolt(new Vector2(i, 0)); Bolt(new Vector2(last, i)); Bolt(new Vector2(last - i, last)); Bolt(new Vector2(0, last - i));
+            }
+            void Bolt(Vector2 to) => _bolts.Add(new Bolt { From = at, To = to, Color = Color.Lerp(colors[_bolts.Count % colors.Length], Color.white, 0.25f), Life = Combos.BoardBolts });
         }
 
         void Zap(Zapped z)
@@ -181,6 +198,7 @@ namespace Gamebox.Match3
         public void Step(float dt)
         {
             _time += dt;
+            _glare = Mathf.Max(0, _glare - Look.CrowdRest * dt);
             for (int i = _forms.Count - 1; i >= 0; i--)
             {
                 var f = _forms[i];
@@ -269,7 +287,7 @@ namespace Gamebox.Match3
             bool ball = a == Effect.Color || b == Effect.Color, fly = a == Effect.Fly || b == Effect.Fly;
             if (a == b && a is Effect.Color or Effect.Bomb) return; // Exploded shows it
             _fx.Flash(at, ball ? _fx.Look.Charged : _fx.Look.BlastGlow, Combos.Burst);
-            _fx.Flash(at, _fx.Look.Core, Look.LaunchFlash, 1.5f);
+            _fx.Flash(at, _fx.Look.Core, Combos.Core);
             _fx.Ring(at, _fx.Look.Core, Combos.Ring);
             _fx.Burst(at, _fx.Game.Particles.BonusCount * 2, _fx.Game.Particles.BlastSpeed, _fx.Mix(_fx.Look.Gold, _fx.Look.Core, Color.white));
             _motion.Shove(at, Combos.Push, _screen.Push);
@@ -284,6 +302,7 @@ namespace Gamebox.Match3
             for (int i = _rockets.Count - 1; i >= 0; i--)
             {
                 var r = _rockets[i];
+                if (r.Leads && r.Age < 0 && r.Age + dt >= 0) _fx.Flash(r.From, _fx.Look.Gold, Look.LaunchFlash);
                 r.Age += dt;
                 _rockets[i] = r;
                 float way = r.Age * speed;
@@ -385,7 +404,8 @@ namespace Gamebox.Match3
             }
             foreach (var b in _bolts) _fx.Painter.DrawBetween(_fx.Look.Lightning, _fx.Look.Glow, b.From, b.To, Look.BoltWidth, b.Color.Faded(Look.BoltFade.Evaluate(b.Age / b.Life)));
             foreach (var b in _balls) DrawBall(b);
-            foreach (var r in _rockets) DrawTrail(r);
+            foreach (var r in _rockets) DrawTrail(r); // in this order they are few draw calls
+            foreach (var r in _rockets) DrawHead(r);
             foreach (var r in _rockets) DrawRocket(r);
             foreach (var f in _flights) DrawFlight(f);
         }
@@ -442,17 +462,31 @@ namespace Gamebox.Match3
         {
             float way = r.Age * Look.Rules.RocketSpeed;
             if (way <= 0.05f) return;
-            var head = r.From + r.Dir * (way + _fx.Look.RocketHalfAt);
+            var (from, dir) = (r.From, r.Dir);
             float left = LeftOf(r);
-            _fx.Painter.DrawBetween(_fx.Look.Trail, _fx.Look.Glow, r.From + r.Dir * Mathf.Max(0, way - Look.TrailLength), head, Look.TrailWidth, _fx.Look.Flame.Faded(left));
-            _fx.Glow(head, Look.HeadGlow, _fx.Look.Gold.Faded(left * Look.HeadGlowAlpha));
+            Trail(Look.TrailLength, Look.TrailWidth, _fx.Look.Flame);
+            Trail(Look.TrailLength * Look.TrailCoreLength, Look.TrailCore, _fx.Look.Core);
+            void Trail(float length, float width, Color color) =>
+                _fx.Painter.DrawBetween(_fx.Look.Trail, _fx.Look.Glow, from + dir * Mathf.Max(0, way - length), from + dir * (way + _fx.Look.RocketHalfAt), width, color.Faded(left));
+        }
+
+        void DrawHead(in Rocket r)
+        {
+            float way = r.Age * Look.Rules.RocketSpeed;
+            if (way > 0.05f) _fx.Glow(r.From + r.Dir * (way + _fx.Look.RocketHalfAt), Look.HeadGlow, _fx.Look.Gold.Faded(LeftOf(r) * Look.HeadGlowAlpha));
         }
 
         void DrawRocket(in Rocket r)
         {
             float left = LeftOf(r), way = r.Age * Look.Rules.RocketSpeed, picture = _fx.Look.PieceSize * _fx.Look.SpriteReach * Look.RocketSize;
             if (left <= 0) return;
-            if (way < 0) way = Look.RocketPullBack.Evaluate(1 + r.Age / Look.Rules.RocketDelay);
+            if (way < 0) // still in one piece: its halves press together
+            {
+                if (r.Dir.x + r.Dir.y < 0) return; // drawn with the other half
+                float along = 1 + 2 * Look.RocketPullBack.Evaluate(1 + r.Age / Look.Rules.RocketDelay);
+                DrawBonus(r.Dir.x > 0 ? _row : _column, r.From, new Pose { Size = r.Dir.x > 0 ? new Vector2(along, 2 - along) : new Vector2(2 - along, along), Light = Mathf.Clamp01(1 + r.Age / Look.Rules.RocketDelay) * 0.5f }, 1);
+                return;
+            }
             float stretch = Look.RocketStretch.Evaluate(Mathf.Max(0, r.Age));
             var size = new Vector2(1 + stretch, 1 / (1 + stretch)) * picture; // the picture points to the right
             _fx.Painter.Draw(_fx.Look.RocketHalf, r.From + r.Dir * (way + _fx.Look.RocketHalfAt * picture), size, Color.white.Faded(left), Mathf.Atan2(r.Dir.y, r.Dir.x));

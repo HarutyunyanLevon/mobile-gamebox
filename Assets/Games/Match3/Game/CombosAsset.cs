@@ -25,9 +25,14 @@ namespace Gamebox.Match3
         public AnimationCurve Dark = Curves.Through((0, 0), (0.25f, 0.62f), (0.5f, 0.66f), (1, 0));
 
         [Header("Then it bursts")]
-        public FlashLook Burst = new() { Time = 0.34f, From = 3, To = 7.5f };
+        public FlashLook Burst = new() { Time = 0.28f, From = 2.2f, To = 6.5f, Alpha = 0.6f };
+        [Tooltip("Its white middle")] public FlashLook Core = new() { Time = 0.16f, From = 1.6f, To = 3, Alpha = 0.9f };
         public FlashLook Ring = new() { Time = 0.45f, From = 0.6f, To = 9 };
         [Tooltip("Not of a bomb with a bomb: that has the push of its blast")] public PushLook Push = new() { Size = 0.42f, Reach = 6, Time = 0.6f, Later = 0.025f };
+
+        [Header("Two colour balls clear the board")]
+        [Tooltip("Rings in the colours of the candies: each is smaller than the one before by this part")] public float BoardRings = 0.13f;
+        [Tooltip("Seconds of the lightning to the rim of the board")] public float BoardBolts = 0.4f;
 
         [Header("What a butterfly carries")]
         [Tooltip("Size, and how far below the butterfly")] public float CargoSize = 0.8f;

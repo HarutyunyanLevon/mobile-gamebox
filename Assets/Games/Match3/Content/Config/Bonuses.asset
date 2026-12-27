@@ -805,7 +805,9 @@ MonoBehaviour:
     m_RotationOrder: 4
   RocketSize: 1.12
   TrailLength: 3.4
-  TrailWidth: 1.15
+  TrailWidth: 1.25
+  TrailCore: 0.55
+  TrailCoreLength: 0.6
   HeadGlow: 1.7
   HeadGlowAlpha: 0.6
   RocketOut: 2.5
@@ -1388,9 +1390,9 @@ MonoBehaviour:
       m_PostInfinity: 2
       m_RotationOrder: 4
   BlastCore:
-    Time: 0.2
-    From: 0.95
-    To: 1.15
+    Time: 0.17
+    From: 0.7
+    To: 0.95
     Alpha: 1
     Grow:
       serializedVersion: 2
@@ -1478,9 +1480,9 @@ MonoBehaviour:
       m_RotationOrder: 4
   BlastGlow:
     Time: 0.42
-    From: 0.8
-    To: 1.65
-    Alpha: 0.9
+    From: 0.7
+    To: 1.6
+    Alpha: 0.75
     Grow:
       serializedVersion: 2
       m_Curve:
@@ -1736,6 +1738,9 @@ MonoBehaviour:
       m_RotationOrder: 4
   Smokes: 6
   SmokeAt: 0.3
+  CrowdDims: 1
+  CrowdRest: 4
+  CrowdLeast: 0.3
   TakeOff:
     Time: 0.4
     Size:

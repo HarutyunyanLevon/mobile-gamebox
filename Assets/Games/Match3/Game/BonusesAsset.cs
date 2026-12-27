@@ -27,7 +27,8 @@ namespace Gamebox.Match3
         [Tooltip("Longer on the way, over the first second of its flight")] public AnimationCurve RocketStretch = Curves.Through((0, -0.12f), (0.08f, 0.3f), (0.3f, 0.18f), (1, 0.1f));
         [Tooltip("Size of a half")] public float RocketSize = 1.12f;
         [Tooltip("Burning trail, in cells")] public float TrailLength = 3.4f;
-        public float TrailWidth = 1.15f;
+        public float TrailWidth = 1.25f;
+        [Tooltip("The white hot part inside of it: width in cells, and its part of the length")] public float TrailCore = 0.55f, TrailCoreLength = 0.6f;
         [Tooltip("The light around its head, in cells")] public float HeadGlow = 1.7f;
         [Range(0, 1)] public float HeadGlowAlpha = 0.6f;
         [Tooltip("Flies on this far past the edge of the board and fades")] public float RocketOut = 2.5f;
@@ -45,12 +46,15 @@ namespace Gamebox.Match3
         [Tooltip("And pushed away by the blast. Its reach is for a blast of 5x5, a larger one reaches further")] public PushLook BlastPush = new() { Size = 0.5f, Reach = 5.5f, Time = 0.6f, Later = 0.022f };
 
         [Header("Blast, sizes as part of its width")]
-        public FlashLook BlastCore = new() { Time = 0.2f, From = 0.95f, To = 1.15f };
-        public FlashLook BlastGlow = new() { Time = 0.42f, From = 0.8f, To = 1.65f, Alpha = 0.9f };
+        public FlashLook BlastCore = new() { Time = 0.17f, From = 0.7f, To = 0.95f };
+        public FlashLook BlastGlow = new() { Time = 0.42f, From = 0.7f, To = 1.6f, Alpha = 0.75f };
         public FlashLook BlastRing = new() { Time = 0.36f, From = 0.2f, To = 1.35f };
         public FlashLook BlastSmoke = new() { Time = 0.55f, From = 0.22f, To = 0.5f, Alpha = 0.38f, Fade = Curves.Through((0, 0.6f), (0.2f, 1), (1, 0)) };
         [Tooltip("Puffs of smoke, and how far from the middle they are, as part of the width")] public int Smokes = 6;
         public float SmokeAt = 0.3f;
+        [Tooltip("Many blasts together must not hide the board: how much light each one takes from the next")] public float CrowdDims = 1;
+        [Tooltip("So many blasts are forgotten each second")] public float CrowdRest = 4;
+        [Range(0, 1), Tooltip("A blast keeps at least this much of its light")] public float CrowdLeast = 0.3f;
 
         [Header("Butterfly")]
         [Tooltip("As it takes off")] public Gesture TakeOff = new(0.4f, size: [(0, 0.8f), (0.2f, 0.75f), (0.6f, 1.5f), (1, 1.25f)], light: [(0, 0.8f), (0.4f, 0.3f), (1, 0)]);

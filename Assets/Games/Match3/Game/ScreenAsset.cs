@@ -50,7 +50,7 @@ namespace Gamebox.Match3
         [Tooltip("How much of a shake is left over its time")] public AnimationCurve ShakeFade = Curves.Through((0, 1), (0.2f, 0.72f), (0.5f, 0.28f), (1, 0));
 
         [Header("Freeze")]
-        [Tooltip("Seconds after a freeze without another one, unless it is a stronger hit")] public float FreezeRest = 0.35f;
+        [Tooltip("Seconds after a freeze without another freeze, wave or flash, unless it is a stronger hit")] public float FreezeRest = 0.3f;
 
         [Header("Wave")]
         public WaveLook Wave = new();
@@ -65,7 +65,7 @@ namespace Gamebox.Match3
 
         [Header("Red edge in the last seconds or moves")]
         public Color HurryColor = new Color32(255, 26, 56, 255);
-        [Tooltip("Strength over the second after each tick or move")] public AnimationCurve HurryBeat = Curves.Through((0, 0.34f), (0.08f, 0.46f), (0.4f, 0.36f), (1, 0.34f));
+        [Tooltip("Strength over the second after each tick or move")] public AnimationCurve HurryBeat = Curves.Through((0, 0.24f), (0.08f, 0.36f), (0.4f, 0.26f), (1, 0.24f));
         [Tooltip("Times that, where moves are the limit: they last longer than seconds")] public float HurryByMoves = 0.7f;
         [Tooltip("Seconds until it is all there, or gone")] public float HurryFade = 0.5f;
 
