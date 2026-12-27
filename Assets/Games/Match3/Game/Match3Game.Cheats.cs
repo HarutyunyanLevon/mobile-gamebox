@@ -175,7 +175,7 @@ namespace Gamebox.Match3
             if (_session == null) return;
             foreach (var (type, left) in _goalLines) left.text = $"{_session.GoalsLeft.First(g => g.Type == type).Left}";
             if (!Playing || _scenes.IsBusy) return;
-            if (_autoplay && !_teaching && _session.TakesInput && _session.Sim.AllIdle() && Time.deltaTime > 0 && Matcher.FindMove(_session.Sim.Board) is var (a, b)) Swap(a, b);
+            if (_autoplay && _session.TakesInput && _session.Sim.AllIdle() && Time.deltaTime > 0 && Matcher.FindMove(_session.Sim.Board) is var (a, b)) Swap(a, b);
             if (_sides == null || !_sides.IsOpen || !_sides.Fits) { _picked = null; return; }
 
             if (Mouse.current is not { } mouse) return;

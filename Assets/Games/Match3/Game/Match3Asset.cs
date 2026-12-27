@@ -55,6 +55,8 @@ namespace Gamebox.Match3
         [Header("Story")]
         public DialogAsset Intro;
         public string SwapHint = "Swap two candies to line up 3 of the same colour";
+        public string BonusHint = "Tap it, or swap it with a neighbour";
+        public string ComboHint = "Swap two bonuses for a combo";
 
         // The parts are the assets' own, so a change in the Inspector works while playing.
         public GameConfig CreateConfig() => new()

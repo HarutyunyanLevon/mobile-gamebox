@@ -98,3 +98,5 @@ MonoBehaviour:
     m_NumAlphaKeys: 2
   Intro: {fileID: 11400000, guid: 63f6e3fdf337fc040b597b2608447924, type: 2}
   SwapHint: Swap two candies to line up 3 of the same colour
+  BonusHint: Tap it, or swap it with a neighbour
+  ComboHint: Swap two bonuses for a combo

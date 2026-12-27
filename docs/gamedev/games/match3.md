@@ -97,7 +97,9 @@ Mobile rules: no depth texture, no grab of the screen but for the shock wave, at
 
 ## 7. Way back to the hub (L)
 
-A home button in the row under the board, beside the X. It asks like the X, because leaving a level with goals costs a life, and then goes to the hub. The X still goes to the list of levels.
+A home button in the row under the board, beside the X. It asks like the X, because leaving a level with goals costs a life, and then goes to the hub. The X still goes to the list of levels. Once the level is won, in the finale, there is no question: the finale ends at once, the reward shows, and then the hub opens.
+
+Two tips show once each, when the board is at rest: at the first bonus "Tap it, or swap it with a neighbour", and at the first two bonuses side by side "Swap two bonuses for a combo". The clock stands still until the next move, which ends the tip.
 
 ## 8. Balance (L: retune the goals)
 
