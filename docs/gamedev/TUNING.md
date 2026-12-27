@@ -8,7 +8,7 @@
 | Match-3 swap, fall, landing, press | `Games/Match3/Content/Config/Movement.asset` | curves |
 | Match-3 how pieces go, grains and shards | `Games/Match3/Content/Config/Destruction.asset`, `Particles.asset` | |
 | Pieces and what they do | `Games/Match3/Content/Pieces.asset` | 16 types |
-| Levels and goals | `Games/Match3/Content/Levels/` | tuned in the original for 60 s / 30 moves |
+| Levels and goals | `Games/Match3/Content/Levels/` | a simulated normal player wins 85 to 91% with 60 s and 96 to 100% with 30 moves; measure again after a change of bonus times |
 | Time and moves the player can pick | `Games/Match3/Content/Match3.asset` | 30–180 s, 10–60 moves |
 | When the hint shows a possible move | same, `HintAfter` | 5 s without a swap, 0 = never |
 | How the hint moves | `Games/Match3/Content/Config/Hints.asset` | leans 0.16 cells, twice in 0.7 s, then rests 0.9 s |
