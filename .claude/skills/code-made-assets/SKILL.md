@@ -15,7 +15,7 @@ Put the scripts in `Tools/<game>/` at the project's root, outside `Assets/`, and
 
 `reference/` has the helpers: `lib.js` (gradients, shapes, shadow, `save`), `draw.js` (every entry of a file's `all` becomes a PNG), `sheet.js` (contact sheet). Needs Node: `npm install @resvg/resvg-js`.
 
-1. **Anchor first.** Open the app's existing art and `ART_DIRECTION.md`. Take the palette, outline, light and shadow from there.
+1. **Anchor first.** Open the app's existing art and `ART_DIRECTION.md`. Take the palette, outline, light and shadow from there. No `ART_DIRECTION.md` yet: write it from the shipped art.
 2. **Draw one chain or family**, put it on the game's real background at real size with `sheet.js`, and look at it. Show the owner. Only then draw the rest.
 3. **Look at every sheet yourself**, at 100% and at the size on a phone. Check:
    - Neighbours in a chain differ by silhouette, not only by colour or size. Test in grayscale.
@@ -27,6 +27,19 @@ Put the scripts in `Tools/<game>/` at the project's root, outside `Assets/`, and
 5. **Backdrops** are judged only as the whole screen: put the real layout (board, bars, characters at their scene positions) on top and look at it in 1080x1920, 1080x2400 and 1536x2048. Keep faces, doors and lamps out from under bars and buttons, let edges fade or run past the widest screen, and say in the report which object of the scene each picture fits, with its size.
 6. Faces: simple shapes, big eyes, few lines. They are the first thing that looks wrong.
 7. **In Unity**: one atlas per game, sizes a multiple of what is shown, compression checked on gradients (banding).
+
+## Scenes full of things
+
+For games where the player searches a picture. `reference/scene.js` (test: `scene.test.js`) puts a scene together from parts, cuts it into layers for Unity with their places in `scene.json`, and measures how well each thing can be found.
+
+- **The picture is the game.** Draw one corner at final quality and show the owner before anything else is built on it.
+- Everything the player can tap is its own layer, with real picture under it, because it leaves the scene when found. Everything else is joined.
+- Draw a sheet with all parts first, every part standing on (0,0) = the middle of its bottom edge. Then the scene is only a list of places.
+- `lit()` in `lib.js` puts the same light, shade and shadow on every part, and darkens what is deep in the shade. Nothing raised the look of the first scene more. Then one shaft of light, its pool on the floor, and darker corners.
+- Fill with families of parts in many colours, sizes and turns. Place things where they would lie in life, with contact shadows, and hide them by overlap, by a similar colour or by a similar shape, never by making them unreadable.
+- Look at the scene at the widest zoom and at the closest. At the widest it must read as a place, at the closest as things. The picture needs the screen's pixels times the largest zoom to stay sharp. Unity's importer shrinks everything above 2048 unless its max size is raised, and very large scenes need tiles.
+- The numbers find what is unfair. They don't know about look-alikes nearby, so they only roughly sort things from easy to hard, and don't replace looking. A thing marked "hard to see" is moved, recoloured or taken off the list.
+- Two things that fit the same word or picture on the list must both count, or one goes.
 
 ## Sounds
 

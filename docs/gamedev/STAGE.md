@@ -12,3 +12,8 @@ Match-3 and the flower shop have one full loop each at near-final looks and soun
 
 ## Next step
 Levon plays it on a phone and says what feels wrong. The economy numbers in `TUNING.md` are first guesses.
+
+# Hidden object: stage 0, Concept
+Set: 2026-12-27
+
+Draft design in `games/hidden-object.md`, sample scene in `Tools/HiddenObject`. Waits for Levon's answers; nothing is built.
