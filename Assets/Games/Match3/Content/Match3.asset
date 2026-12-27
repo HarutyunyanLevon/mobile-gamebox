@@ -23,6 +23,7 @@ MonoBehaviour:
   Particles: {fileID: 11400000, guid: 17369ecd7ddd658059892e5e6a8016c3, type: 2}
   Hints: {fileID: 11400000, guid: 5228241161c3068d719c302772374229, type: 2}
   Finale: {fileID: 11400000, guid: e4bd73fcd3656bdc79169bd13ecd1900, type: 2}
+  Hud: {fileID: 11400000, guid: f206301c0a86f514aba66d56812ba3e2, type: 2}
   Pieces: {fileID: 11400000, guid: c07f69747ed43c84d8ae370e9f3c5f46, type: 2}
   Levels:
   - {fileID: 11400000, guid: 5752a86c3b860f948b4932e7f154a99a, type: 2}
@@ -62,39 +63,5 @@ MonoBehaviour:
   Extra: {fileID: 11400000, guid: 803591497a667724999df634802c7d10, type: 2}
   ExtraSeconds: 15
   ExtraMoves: 5
-  HurrySeconds: 10
-  LastSeconds: 3
-  HurryMoves: 5
-  HurryText: {r: 1, g: 0.36078432, b: 0.39215687, a: 1}
-  Combo:
-    serializedVersion: 2
-    key0: {r: 1, g: 0.9254902, b: 0.5882353, a: 1}
-    key1: {r: 1, g: 0.6901961, b: 0.15686275, a: 1}
-    key2: {r: 1, g: 0.40784314, b: 0.15686275, a: 0}
-    key3: {r: 1, g: 0.19607843, b: 0.3529412, a: 0}
-    key4: {r: 0, g: 0, b: 0, a: 0}
-    key5: {r: 0, g: 0, b: 0, a: 0}
-    key6: {r: 0, g: 0, b: 0, a: 0}
-    key7: {r: 0, g: 0, b: 0, a: 0}
-    ctime0: 0
-    ctime1: 21627
-    ctime2: 43253
-    ctime3: 65535
-    ctime4: 0
-    ctime5: 0
-    ctime6: 0
-    ctime7: 0
-    atime0: 0
-    atime1: 65535
-    atime2: 0
-    atime3: 0
-    atime4: 0
-    atime5: 0
-    atime6: 0
-    atime7: 0
-    m_Mode: 0
-    m_ColorSpace: -1
-    m_NumColorKeys: 4
-    m_NumAlphaKeys: 2
   Intro: {fileID: 11400000, guid: 63f6e3fdf337fc040b597b2608447924, type: 2}
   SwapHint: Swap two candies to line up 3 of the same colour

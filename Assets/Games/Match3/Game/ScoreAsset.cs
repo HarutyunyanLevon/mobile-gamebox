@@ -1,21 +1,25 @@
 using Gamebox.Match3.Rules;
+using Gamebox.UI;
 using UnityEngine;
 
 namespace Gamebox.Match3
 {
-    // Points, and the numbers that rise from the board. Lengths are in cells, times in seconds.
+    // Points, and the numbers that rise from the board.
     [CreateAssetMenu(menuName = "Gamebox/Match3/Config/Score")]
     public class ScoreAsset : ScriptableObject
     {
         public ScoreRules Rules = new();
 
         [Header("Floating numbers")]
-        public int MaxPoints = 16; // at the same time
-        public float PointsLife = 0.9f, PointsMergeTime = 0.15f, PointsRise = 0.55f, PointsBounce = 0.6f, PointsWhiteness = 0.6f;
-        public Vector2 PointsGap = new(1.5f, 0.65f); // between two numbers
-        public float BounceDamping = 11, BounceSpeed = 22;
-
-        // A scale that starts at 1 + amount and swings to rest at 1.
-        public float Bounce(float age, float amount) => 1 + amount * Mathf.Exp(-age * BounceDamping) * Mathf.Cos(age * BounceSpeed);
+        [Tooltip("At the same time")] public int MaxPoints = 16;
+        [Tooltip("Seconds")] public float PointsLife = 0.9f;
+        [Tooltip("Points that come within this many seconds in one flight or blast go into one number")] public float PointsMergeTime = 0.15f;
+        [Range(0, 1), Tooltip("0 = the colour of the candies, 1 = white")] public float PointsWhiteness = 0.6f;
+        [Tooltip("Between two numbers, in cells")] public Vector2 PointsGap = new(1.5f, 0.65f);
+        [Tooltip("How far it has risen over its life, in cells")] public AnimationCurve PointsRise = Curves.Through((0, 0), (0.3f, 0.28f), (0.7f, 0.5f), (1, 0.55f));
+        [Tooltip("How well it can be read over its life")] public AnimationCurve PointsFade = Curves.Through((0, 1), (0.6f, 0.85f), (1, 0));
+        [Tooltip("Seconds of its pop")] public float PointsPopTime = 0.32f;
+        [Tooltip("Its size while it pops up")] public AnimationCurve PointsPop = Curves.Through((0, 0.4f), (0.3f, 1.28f), (0.6f, 0.92f), (1, 1));
+        [Tooltip("Larger numbers are larger: size by points")] public AnimationCurve PointsSize = Curves.Through((0, 0.92f), (100, 1.05f), (400, 1.45f), (1000, 1.8f));
     }
 }

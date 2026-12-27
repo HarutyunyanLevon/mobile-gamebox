@@ -49,7 +49,7 @@ public class ComboTests
 
     static HashSet<Cell> Cells(Func<Cell, bool> which) => [.. new Board(TestBoards.Size).Cells.Where(which)];
 
-    static readonly float Flight = Cfg.Movement.SwapTime + Cfg.Combos.MergeTime + (TestBoards.Size + 1) / Cfg.Bonuses.RocketSpeed;
+    static readonly float Flight = Cfg.Movement.SwapTime + Cfg.Combos.MergeTime + Cfg.Bonuses.RocketDelay + (TestBoards.Size + 1) / Cfg.Bonuses.RocketSpeed;
 
     // --- Every combo ---
 

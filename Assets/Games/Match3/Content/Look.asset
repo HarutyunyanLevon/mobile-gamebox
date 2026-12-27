@@ -167,13 +167,29 @@ MonoBehaviour:
   Selection: {fileID: 21300000, guid: 6cdceb7ea24baf54c9404cfe58a0dadb, type: 3}
   Glow: {fileID: 21300000, guid: 08b492d5f11bc6f48bbe777758f13e84, type: 3}
   Ring: {fileID: 21300000, guid: 5f28ca11182952c40ac5a6f265983844, type: 3}
-  Streak: {fileID: 21300000, guid: 7b7ddb3ba934e8449a90ccc8f8616a70, type: 3}
+  Smoke: {fileID: 21300000, guid: 51ae840712682ff47854a02a230c37bb, type: 3}
+  Shard: {fileID: 21300000, guid: 44d589e3c3930364ca67e5f606993172, type: 3}
+  RocketHalf: {fileID: 21300000, guid: aa95d25ac324c7048857a7591f1c8c77, type: 3}
+  RocketHalfAt: 0.20588236
   SpriteReach: 1.5
   BoardMargin: 0.45
   SelectionMargin: 0.3
   RingRadius: 0.8
   PieceSize: 0.85
+  Dissolve: {fileID: 2100000, guid: 21a027806dcfd584d83910cbf7c15034, type: 2}
+  Shine: {fileID: 2100000, guid: 984abb47a7f2fd84d967f9a56962f761, type: 2}
+  Outline: {fileID: 2100000, guid: 600f7978e9c4b7a42af3a63aedd7b0be, type: 2}
+  Swirl: {fileID: 2100000, guid: ce26b25b7ada3fa4f85c7c0cb1ea035a, type: 2}
+  Jelly: {fileID: 2100000, guid: f04891b436e5ed548857fa1f7a447639, type: 2}
+  Lightning: {fileID: 2100000, guid: c367627da084f3c40bd79c7643eae6bf, type: 2}
+  Trail: {fileID: 2100000, guid: 9b1183cdf41f6e149b61062ab472e7b4, type: 2}
+  Vignette: {fileID: 2100000, guid: 22a282efd47853349a7974e8fcbff290, type: 2}
+  Spotlight: {fileID: 2100000, guid: 22b6c283dc4ee82489d3e3ab9a82c45d, type: 2}
   Ember: {r: 1, g: 0.47058824, b: 0.11764706, a: 1}
   Core: {r: 1, g: 0.98039216, b: 0.78431374, a: 1}
   BlastGlow: {r: 1, g: 0.627451, b: 0.15686275, a: 1}
   Gold: {r: 1, g: 0.8862745, b: 0.47058824, a: 1}
+  Flame: {r: 1, g: 0.54901963, b: 0.19607843, a: 1}
+  Magic: {r: 0.5882353, g: 0.74509805, b: 1, a: 1}
+  Smokes: {r: 0.76862746, g: 0.627451, b: 0.8392157, a: 1}
+  Charged: {r: 0.74509805, g: 0.50980395, b: 1, a: 1}

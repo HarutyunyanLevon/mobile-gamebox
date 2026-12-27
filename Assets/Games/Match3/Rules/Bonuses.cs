@@ -40,6 +40,15 @@ class Bonuses(Simulation sim, GameConfig cfg, Random rng, Dictionary<string, Pie
         return (at, types[type]);
     }
 
+    // Seconds from Fired to what it does.
+    public float WaitOf(Effect effect) => effect switch
+    {
+        Effect.Bomb => cfg.Bonuses.BombDelay,
+        Effect.LineH or Effect.LineV => cfg.Bonuses.RocketDelay,
+        Effect.Color => cfg.Bonuses.ColorCharge + cfg.Bonuses.ColorTime + cfg.Bonuses.ColorHold,
+        _ => 0,
+    };
+
     // at = the cell it is drawn in, pos = where exactly. with = the colour of what it was swapped with, if that fired it.
     public void Fire(Cell at, Vector2 pos, Effect effect, PieceColor? color, FiredBy by, PieceColor? with = null)
     {
@@ -51,7 +60,7 @@ class Bonuses(Simulation sim, GameConfig cfg, Random rng, Dictionary<string, Pie
             case Effect.LineH or Effect.LineV: Launch(at, effect == Effect.LineH, effect == Effect.LineV, 0, id); break;
             case Effect.Fly: _flyers.Add(new(pos, id)); break;
             case Effect.Paint when color is { } paint: _splashes.Add((at, paint)); break;
-            case Effect.Color: _volleys.Add(new(at, id, FiredBy.ColorBall) { Color = with, Time = cfg.Bonuses.ColorTime }); break;
+            case Effect.Color: _volleys.Add(new(at, id, FiredBy.ColorBall) { Color = with, T = -cfg.Bonuses.ColorCharge, Time = cfg.Bonuses.ColorTime, Pause = cfg.Bonuses.ColorHold }); break;
         }
     }
 
@@ -131,7 +140,7 @@ class Bonuses(Simulation sim, GameConfig cfg, Random rng, Dictionary<string, Pie
                 if (column) Add(new(at.Row, at.Col + side), new(0, dir));
             }
 
-        void Add(Cell from, Vector2 dir) { if (Board.InBounds(from)) _destroyers.Add(new(from, dir, id, hit)); }
+        void Add(Cell from, Vector2 dir) { if (Board.InBounds(from)) _destroyers.Add(new(from, dir, id, hit) { Dist = -cfg.Bonuses.RocketDelay * cfg.Bonuses.RocketSpeed }); }
     }
 
     void Blast(Cell at, int radius, int strength, int id)
@@ -238,6 +247,7 @@ class Bonuses(Simulation sim, GameConfig cfg, Random rng, Dictionary<string, Pie
         {
             var v = _volleys[i];
             v.T += dt;
+            if (v.T < 0) continue; // still charging
             v.Targets ??= Candies(v.From, v.Color);
             int count = v.Targets.Length;
             for (; v.Done < count && v.T >= v.Time * v.Done / count; v.Done++) v.Targets[v.Done] = Reach(v, v.Targets[v.Done]!);
@@ -248,17 +258,24 @@ class Bonuses(Simulation sim, GameConfig cfg, Random rng, Dictionary<string, Pie
                     if (v.Targets[v.Fired] is { } bonus) sim.Fire(bonus, v.By);
                 if (v.Fired < count) continue;
             }
+            else
+            {
+                if (v.T < v.Time + v.Pause) continue;
+                foreach (var p in v.Targets)
+                    if (p != null) sim.Strike(p, new(Source.Zap, Middle(v.From)));
+            }
             _volleys.RemoveAt(i);
         }
     }
 
-    // Hits a candy, or turns it into the bonus that it returns. What is under ice or has its own ways is only hit.
+    // Without Into the candy is hit later, with all others. Else it turns into the bonus that this returns; what is under ice or has its own ways is only hit.
     Piece? Reach(Volley v, Piece p)
     {
         if (sim.PosOf(p) is not { } pos) return null;
         bool finale = v.By == FiredBy.Finale;
         if (!finale) sim.Events.Add(new Zapped(v.From, pos, p.Color, v.Id));
-        if (v.Into != null && sim.Turn(p, v.Into) is var (at, bonus))
+        if (v.Into == null) return p;
+        if (sim.Turn(p, v.Into) is var (at, bonus))
         {
             sim.Events.Add(finale ? new FinaleBonus(at, bonus.Type, v.Done, v.Targets!.Length) : new Transformed(at, bonus.Type, v.Id));
             return bonus;
@@ -275,7 +292,7 @@ class Bonuses(Simulation sim, GameConfig cfg, Random rng, Dictionary<string, Pie
         return [.. all.Where(s => s.Piece.Color == color).OrderBy(s => Vector2.DistanceSquared(Middle(s.At), Middle(from))).Select(s => s.Piece).Distinct()];
     }
 
-    // Candies that are reached one after another within Time. With Into each turns into a bonus, and after a pause they go off in the same order.
+    // Candies that are reached one after another within Time, and after a pause are all hit at once. With Into each turns into a bonus, and after the pause they go off in the same order.
     class Volley(Cell from, int id, FiredBy by)
     {
         public readonly Cell From = from;
@@ -284,7 +301,7 @@ class Bonuses(Simulation sim, GameConfig cfg, Random rng, Dictionary<string, Pie
         public PieceColor? Color; // null = the most common one
         public Func<PieceType>? Into;
         public float Time, Pause, FireTime;
-        public Piece?[]? Targets; // null until its first tick: then the match or hit that fired it is done
+        public Piece?[]? Targets; // null until it is charged: then the match or hit that fired it is done too
         public int Done, Fired;
         public float T;
     }

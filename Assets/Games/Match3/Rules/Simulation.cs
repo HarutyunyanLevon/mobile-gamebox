@@ -142,7 +142,7 @@ public class Simulation
             if (other.Type.Combines && dragged.Type.Combines)
             {
                 _bonuses.Combine(to, from, dragged.Type, other.Type);
-                foreach (var at in new[] { to, from }) Kill(at, Layer.Main, new(Source.Combo, Middle(to)), fires: false);
+                foreach (var at in new[] { to, from }) Kill(at, Layer.Main, new(Source.Combo, Middle(to)), fires: false, wait: _cfg.Combos.MergeTime);
                 continue;
             }
             foreach (var (at, p, with) in new[] { (to, dragged, other), (from, other, dragged) })
@@ -336,8 +336,8 @@ public class Simulation
         Events.Add(new Damaged(p.Type.Layer == Layer.Main ? DrawnAt(from) : from, p.Type, p.Hp));
     }
 
-    // The one way a piece is destroyed: it dies, scores and fires where it is drawn (spec 19, 22, 27, 28). at = any of its cells; with = the colour of its swap partner, if that fires it.
-    void Kill(Cell at, Layer layer, Blow by, FiredBy why = FiredBy.Hit, PieceColor? with = null, bool fires = true)
+    // The one way a piece is destroyed: it dies, scores and fires where it is drawn (spec 19, 22, 27, 28). at = any of its cells; with = the colour of its swap partner, if that fires it; wait = seconds it keeps its cell before it dies, so that nothing falls into a bonus at work.
+    void Kill(Cell at, Layer layer, Blow by, FiredBy why = FiredBy.Hit, PieceColor? with = null, bool fires = true, float wait = 0)
     {
         if (Board[at, layer] is not { } p || p.State == PieceState.Dying) return;
         var drawn = at = Board.Origin(at, layer);
@@ -349,7 +349,8 @@ public class Simulation
         }
         var pos = p.Type.Middle(at) + p.Offset;
         p.State = PieceState.Dying;
-        p.Progress = p.Velocity = 0;
+        p.Velocity = 0;
+        p.Progress = -(fires ? _bonuses.WaitOf(p.Type.Effect) : wait) / _cfg.Movement.DeathTime;
         int chain = Math.Max(1, Chain); // only matches make it longer; a piece collected by a swap dies before the first one
         Events.Add(by.Source == Source.Collect ? new Collected(drawn, p.Type, p.Color, chain, by) : new Killed(drawn, p.Type, p.Color, chain, by));
         if (fires && p.Type.Effect != Effect.None)

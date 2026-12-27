@@ -137,16 +137,16 @@ public class GameSessionTests
     {
         string board = string.Join('\n',
             [
-                "P  Y  #| B  P  R  Y  Y ",
-                "P  R  B  G  Y  Y  G  G ",
-                "P  R  Y  R  G  R  Y  G ",
-                "G  R  #| R  P  G  R  G ",
-                "B  G  P  B  P  P  G  Y ",
-                "R  #| P  B  Y  #F B  Y ",
-                "B  #F R  R  #* P  B  G ",
-                "B  #- P  Y  #F G  #- Y ",
+                "G  R  Y  G  G  R  G  P ",
+                "B  R  R  #F R  Y  #F R ",
+                "G  Y  B  G  R  R  R  G ",
+                "B  B  P  P  G  P  Y  G ",
+                "Y  R  Y  P  Y  P  P  P ",
+                "B  P  #| R  Y  R  R  Y ",
+                "P  B  R  Y  R  G  R  Y ",
+                "R  R  R  P  Y  P  #- R ",
             ]);
-        Assert.Equal((14401, 96050, board), Play(1));
+        Assert.Equal((14401, 106420, board), Play(1));
     }
 
     [Test]

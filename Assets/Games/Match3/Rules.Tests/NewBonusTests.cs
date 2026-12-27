@@ -230,11 +230,12 @@ public class NewBonusTests
     // --- Colour ball ---
 
     static readonly Cell A = new(3, 3), B = new(3, 4);
+    static readonly float BallTime = Cfg.Bonuses.ColorCharge + Cfg.Bonuses.ColorTime + Cfg.Bonuses.ColorHold;
 
     static List<SimEvent> SwapBall(Simulation s)
     {
         Assert.True(s.TrySwap(A, B));
-        return Run(s, Cfg.Movement.SwapTime + Cfg.Bonuses.ColorTime + 3 * Dt);
+        return Run(s, Cfg.Movement.SwapTime + BallTime + 3 * Dt);
     }
 
     static Cell[] Of(Board b, PieceColor color) => [.. b.Cells.Where(c => b[c]!.Color == color)];
@@ -250,7 +251,7 @@ public class NewBonusTests
         var session = new GameSession(Cfg, Sim(b), TestBoards.Plain) { Limit = Limit.Moves };
         Assert.True(session.TrySwap(A, B));
         var events = new List<SimEvent>();
-        for (float t = 0; t < Cfg.Movement.SwapTime + Cfg.Bonuses.ColorTime + 3 * Dt; t += Dt) { session.Tick(Dt); events.AddRange(session.Sim.Events); }
+        for (float t = 0; t < Cfg.Movement.SwapTime + BallTime + 3 * Dt; t += Dt) { session.Tick(Dt); events.AddRange(session.Sim.Events); }
         Assert.Contains(new Swapped(A, B), events);
         Assert.Equal(Cfg.Game.Moves - 1, session.MovesLeft);
         Assert.Contains(events, e => e is Killed k && k.Type == Ball && k.Cell == B);
@@ -316,7 +317,7 @@ public class NewBonusTests
         Put(b, Ball, 4, 1);
         Put(b, TestBoards.LineV, 0, 1);
         var s = Sim(b).Fire(hit ? 0 : 4, 1);
-        Assert.Equal(PieceColor.Yellow, Assert.Single(Run(s, 0.3f + Cfg.Bonuses.ColorTime).OfType<Zapped>().Select(z => z.Color).Distinct()));
+        Assert.Equal(PieceColor.Yellow, Assert.Single(Run(s, 0.3f + BallTime).OfType<Zapped>().Select(z => z.Color).Distinct()));
     }
 
     // A reshuffle asked for where only a ball can be used finds no match to plant: the pieces still move and the game goes on.

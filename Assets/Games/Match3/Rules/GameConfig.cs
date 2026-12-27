@@ -50,13 +50,15 @@ public record BonusRules
 {
     public int RocketRun = 4; // exactly this long -> rocket
     public int BallRun = 5; // this long or more -> colour ball
+    public float RocketDelay = 0.08f; // seconds its halves pull back before they fly
     public float RocketSpeed = 20f; // cells/s
-    public float BombDelay = 0.25f; // seconds of its fuse
+    public float BombDelay = 0.3f; // seconds of its fuse
     public int BombRadius = 2; // cells from centre: 2 = 5x5
     public int BombStrength = 4; // how hard its blast feels, for the view
     public float FlySpeed = 9f; // cells/s of a butterfly
     public int PaintRadius = 1; // cells from centre: 1 = 3x3
-    public float ColorTime = 0.4f; // seconds a colour ball needs for all its candies
+    // Colour ball, in seconds: it spins up, reaches its candies one after another, holds them, and then all go at once.
+    public float ColorCharge = 0.4f, ColorTime = 0.4f, ColorHold = 0.12f;
     // What DropChance and a long cascade leave, by weight.
     public Amount[] Drops =
     [
@@ -70,7 +72,7 @@ public record BonusRules
 [Serializable]
 public record ComboRules
 {
-    public float MergeTime = 0.18f; // seconds from ComboStarted to the effect: the two pieces melt together
+    public float MergeTime = 0.28f; // seconds from ComboStarted to the effect: the two pieces melt together
     public int Strength = 5; // how hard a combo's blast feels, for the view
     public int RocketBombReach = 1; // rows and columns on each side: 1 = three of each
     public int BigBombRadius = 4; // cells from centre: 4 = 9x9

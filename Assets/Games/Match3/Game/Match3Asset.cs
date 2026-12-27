@@ -29,6 +29,7 @@ namespace Gamebox.Match3
         public ParticlesAsset Particles;
         public HintsAsset Hints;
         public FinaleAsset Finale;
+        public HudAsset Hud;
 
         [Header("Content")]
         public PiecesAsset Pieces;
@@ -45,12 +46,6 @@ namespace Gamebox.Match3
         public ItemAmount[] Win; // for each later win, and for a game without goals
         public ItemAsset Hammer, Shuffle, Extra;
         public int ExtraSeconds = 15, ExtraMoves = 5;
-
-        [Header("HUD")]
-        public float HurrySeconds = 10, LastSeconds = 3;
-        public int HurryMoves = 5;
-        public Color HurryText = new Color32(255, 92, 100, 255);
-        public Gradient Combo; // of its text, from x2 to the highest multiplier
 
         [Header("Story")]
         public DialogAsset Intro;

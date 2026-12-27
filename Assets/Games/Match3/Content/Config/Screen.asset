@@ -12,7 +12,307 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2f3cc3c901cf119482ee1db973f840e7, type: 3}
   m_Name: Screen
   m_EditorClassIdentifier: Gamebox.Match3::Gamebox.Match3.ScreenAsset
-  ShakeSize: 0.05
-  ShakeTime: 0.2
-  ShakeSpeed: 110
-  ShakeTurn: 9
+  Strengths:
+  - Shake: 0
+    Roll: 0
+    ShakeTime: 0
+    Freeze: 0
+    Wave: 0
+    Flash: 0
+    Buzz: 0
+    Volume: 0.8
+  - Shake: 0
+    Roll: 0
+    ShakeTime: 0
+    Freeze: 0
+    Wave: 0
+    Flash: 0
+    Buzz: 1
+    Volume: 0.8
+  - Shake: 0
+    Roll: 0
+    ShakeTime: 0
+    Freeze: 0
+    Wave: 0
+    Flash: 0
+    Buzz: 2
+    Volume: 0.85
+  - Shake: 0.06
+    Roll: 0.2
+    ShakeTime: 0.35
+    Freeze: 0
+    Wave: 0
+    Flash: 0
+    Buzz: 2
+    Volume: 0.9
+  - Shake: 0.16
+    Roll: 0.7
+    ShakeTime: 0.42
+    Freeze: 0.055
+    Wave: 1
+    Flash: 0.3
+    Buzz: 3
+    Volume: 0.95
+  - Shake: 0.24
+    Roll: 1.2
+    ShakeTime: 0.6
+    Freeze: 0.075
+    Wave: 1.3
+    Flash: 0.45
+    Buzz: 3
+    Volume: 1
+  - Shake: 0.3
+    Roll: 1.6
+    ShakeTime: 0.85
+    Freeze: 0.09
+    Wave: 1.4
+    Flash: 0.7
+    Buzz: 3
+    Volume: 1
+  Match: 1
+  BonusForms: 2
+  Rocket: 3
+  ButterflyHits: 2
+  Paint: 3
+  ColorBall: 4
+  LargePieceGoes: 3
+  FinaleBonus: 2
+  MostShake: 0.32
+  MostRoll: 1.8
+  ShakeSpeed: 17
+  ShakeFade:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: -1.3999999
+      outSlope: -1.3999999
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.2
+      value: 0.72
+      inSlope: -1.4325582
+      outSlope: -1.4325582
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.5
+      value: 0.28
+      inSlope: -0.8105264
+      outSlope: -0.8105264
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: -0.56
+      outSlope: -0.56
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  FreezeRest: 0.35
+  Wave:
+    Time: 0.55
+    Radius: 4.5
+    Width: 1.8
+    Strength: 0.27
+    Split: 0.18
+    Light: 0.35
+    Grow:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 2.4
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0.3
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    Fade:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: -1.6
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+  FlashColor: {r: 1, g: 0.9254902, b: 0.76862746, a: 1}
+  Flash:
+    Time: 0.2
+    From: 15
+    To: 24
+    Alpha: 1
+    Grow:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 2.48
+        outSlope: 2.48
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 0.25
+        value: 0.62
+        inSlope: 1.2739725
+        outSlope: 1.2739725
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 0.6
+        value: 0.92
+        inSlope: 0.32432428
+        outSlope: 0.32432428
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0.19999997
+        outSlope: 0.19999997
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    Fade:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: -1.9999999
+        outSlope: -1.9999999
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 0.2
+        value: 0.6
+        inSlope: -1.5652174
+        outSlope: -1.5652174
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 0.55
+        value: 0.15
+        inSlope: -0.5294118
+        outSlope: -0.5294118
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: -0.33333334
+        outSlope: -0.33333334
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+  DarkColor: {r: 0.05882353, g: 0.019607844, b: 0.14117648, a: 1}
+  DarkSize: 30
+  HurryColor: {r: 1, g: 0.101960786, b: 0.21960784, a: 1}
+  HurryBeat:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0.34
+      inSlope: 1.5000001
+      outSlope: 1.5000001
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.08
+      value: 0.46
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.4
+      value: 0.36
+      inSlope: -0.06024099
+      outSlope: -0.06024099
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 0.34
+      inSlope: -0.03333335
+      outSlope: -0.03333335
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  HurryByMoves: 0.7
+  HurryFade: 0.5
+  ReducedPush: 0.35

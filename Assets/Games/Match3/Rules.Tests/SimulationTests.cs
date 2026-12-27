@@ -434,7 +434,7 @@ public class SimulationTests
         Piece near = b[5, 3]!, far = b[6, 1]!;
         var s = TestBoards.Sim(b).Fire(3, 1);
         s.Tick(0.01f);
-        Run(s, 0.19f);
+        Run(s, Cfg.Bonuses.BombDelay - 0.06f);
         Assert.Equal(PieceState.Idle, near.State);
         Run(s, 0.06f);
         Assert.Equal(PieceState.Dying, near.State);
@@ -488,7 +488,7 @@ public class SimulationTests
     {
         var s = TestBoards.Sim(b).Fire(b.Cells.First(c => c.Col == 2 && b[c]!.Type.IsBonus).Row, 2);
         s.Tick(0.001f);
-        s.Tick(Cfg.Bonuses.BombDelay);
+        s.Tick(s.Events.Any(e => e is Launched) ? Cfg.Bonuses.RocketDelay + 3.5f / Cfg.Bonuses.RocketSpeed : Cfg.Bonuses.BombDelay);
         return s;
     }
 
