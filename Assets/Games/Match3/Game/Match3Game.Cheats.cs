@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Gamebox.Core;
 using Gamebox.Cheats;
 using Gamebox.Match3.Rules;
 using UnityEngine;
@@ -30,7 +31,7 @@ namespace Gamebox.Match3
         VisualElement _candies, _bonuses, _others, _goals;
         LogConsole _console;
 
-        static string BoardFile => Path.Combine(Application.persistentDataPath, "match3-board.json");
+        static string BoardFile => Path.Combine(SaveFile.Folder, "match3-board.json");
         bool Playing => _session is { IsOver: false } && !_paused && !_windows.AnyOpen;
 
         partial void AddCheats()

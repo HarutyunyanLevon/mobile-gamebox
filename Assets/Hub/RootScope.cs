@@ -29,7 +29,7 @@ namespace Gamebox.Hub
         {
             Application.targetFrameRate = _frameRate;
 
-            builder.Register(_ => new SaveFile(Path.Combine(Application.persistentDataPath, "save.json")), Lifetime.Singleton);
+            builder.Register(_ => new SaveFile(Path.Combine(SaveFile.Folder, "save.json")), Lifetime.Singleton);
             builder.Register(_ => new Clock(), Lifetime.Singleton);
             builder.Register<Signals>(Lifetime.Singleton);
             builder.Register<Settings>(Lifetime.Singleton);
