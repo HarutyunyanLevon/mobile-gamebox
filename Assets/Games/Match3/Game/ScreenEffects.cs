@@ -20,6 +20,7 @@ namespace Gamebox.Match3
 
         ScreenAsset Look => _fx.Game.Screen;
         public float Push => _settings.ReduceMotion ? Look.ReducedPush : 1;
+        public float Light => _settings.ReduceMotion ? Look.ReducedLight : 1; // of flashes and rings as large as the board
 
         // How the board is moved now, in cells and degrees.
         public Vector2 Shift { get; private set; }
@@ -48,7 +49,7 @@ namespace Gamebox.Match3
         }
 
         // -1 to 1
-        float Noise(float line) => Mathf.Clamp((Mathf.PerlinNoise(_time * Look.ShakeSpeed, line + 0.5f) - 0.5f) * 3, -1, 1);
+        float Noise(float line) => Mathf.Clamp((Mathf.PerlinNoise(_time * Look.ShakeSpeed, line + 0.5f) - 0.5f) * Look.ShakeSharpness, -1, 1);
 
         public void Hit(int strength, Vector2 at)
         {

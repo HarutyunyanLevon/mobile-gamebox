@@ -60,7 +60,7 @@ namespace Gamebox.PlayTests
             yield return Move(to, MouseButton.Left, false);
         }
 
-        IEnumerator Move(Vector2 at, MouseButton button, bool down)
+        public IEnumerator Move(Vector2 at, MouseButton button, bool down)
         {
             InputSystem.QueueStateEvent(_mouse, new MouseState { position = at }.WithButton(button, down));
             yield return null;

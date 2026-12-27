@@ -288,6 +288,8 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  MeltCore: 0.6
+  DraggedWay: 0.35
   Suck:
     Size: -0.32
     Reach: 5
@@ -785,10 +787,12 @@ MonoBehaviour:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
+  BoardRingCount: 2
   BoardRings: 0.13
   BoardBolts: 0.4
   CargoSize: 0.8
   CargoDrop: 0.42
+  CargoLight: 0.5
   CargoSwing:
     Time: 0.5
     Size:

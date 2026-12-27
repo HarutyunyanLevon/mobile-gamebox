@@ -15,29 +15,34 @@ Shader "Hidden/Gamebox/Shock Wave"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
 
+            float _WaveCount; // of the four, the first ones run
             float4 _WaveRings[4]; // xy = middle in units from the middle of the view, z = radius, w = 1 / half width
             float4 _WaveForces[4]; // x = push in units, y = colour split, z = light
             float4 _WaveView; // xy = size of the view in units, zw = 1 / size
 
-            // xy = push, z = split, w = light
-            float4 Ring(float2 at, float4 ring, float4 force)
+            // xy = push, z = split, w = light. Places need float, what comes out does not.
+            half4 Ring(float2 at, float4 ring, float4 force)
             {
                 float2 from = at - ring.xy;
                 float away = max(length(from), 0.0001);
                 float d = (away - ring.z) * ring.w; // -1 to 1 through the ring
-                float hill = saturate(1 - d * d);
+                half hill = saturate(1 - d * d);
                 hill *= hill;
-                return float4(from * (hill * force.x / away), hill * force.y, hill * saturate(0.5 + d) * force.z);
+                return half4(from * (hill * force.x / away), hill * force.y, hill * saturate(0.5 + d) * force.z);
             }
 
             half4 Fragment(Varyings input) : SV_Target
             {
                 float2 uv = input.texcoord;
                 float2 at = (uv - 0.5) * _WaveView.xy;
-                float4 a = Ring(at, _WaveRings[0], _WaveForces[0]), b = Ring(at, _WaveRings[1], _WaveForces[1]);
-                float4 c = Ring(at, _WaveRings[2], _WaveForces[2]), d = Ring(at, _WaveRings[3], _WaveForces[3]);
-                float4 sum = a + b + c + d;
-                float split = max(max(a.z, b.z), max(c.z, d.z)); // the pushes add up, the split must not
+                half4 sum = 0;
+                half split = 0;
+                for (int i = 0; i < (int)_WaveCount; i++)
+                {
+                    half4 ring = Ring(at, _WaveRings[i], _WaveForces[i]);
+                    sum += ring;
+                    split = max(split, ring.z); // the pushes add up, the split must not
+                }
                 float2 push = sum.xy * _WaveView.zw;
                 half3 color;
                 color.r = SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_LinearClamp, uv - push * (1 + split), 0).r;

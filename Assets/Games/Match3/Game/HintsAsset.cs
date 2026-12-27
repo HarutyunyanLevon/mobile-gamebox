@@ -10,7 +10,7 @@ namespace Gamebox.Match3
         [Tooltip("Seconds without a move until a possible one shows, 0 = never")] public float HintAfter = 5;
 
         [Header("Two candies lean to each other")]
-        [Tooltip("Seconds from one time to the next, with the rest")] public float LeanTime = 1.6f;
+        [Tooltip("Seconds from one time to the next, with the rest")] [Min(0.01f)] public float LeanTime = 1.6f;
         [Tooltip("How far, in cells")] public AnimationCurve Lean = Curves.Through((0, 0), (0.1f, 0.17f), (0.2f, 0), (0.3f, 0.17f), (0.42f, 0), (1, 0));
 
         [Header("A bonus that can be tapped")]

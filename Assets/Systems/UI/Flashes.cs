@@ -8,7 +8,7 @@ namespace Gamebox.UI
     [Serializable]
     public class FlashLook
     {
-        [Tooltip("Seconds")] public float Time = 0.3f;
+        [Tooltip("Seconds")] [Min(0.01f)] public float Time = 0.3f;
         [Tooltip("Cells across, at the start and at the end")] public float From = 1, To = 2;
         [Range(0, 1), Tooltip("How strong at most")] public float Alpha = 1;
         [Tooltip("From the first size (0) to the second (1), over its time")] public AnimationCurve Grow = Curves.Through((0, 0), (0.25f, 0.62f), (0.6f, 0.92f), (1, 1));
@@ -44,8 +44,15 @@ namespace Gamebox.UI
 
         public void Draw(Painter painter)
         {
+            Draw(painter, false); // smoke, and all lights over it: they do not take turns, so each is one draw call
+            Draw(painter, true);
+        }
+
+        void Draw(Painter painter, bool light)
+        {
             foreach (var f in _all)
             {
+                if (f.Light != light) continue;
                 float t = f.Age / f.Life;
                 float grown = f.Look != null ? f.Look.Grow.Evaluate(t) : Mathf.Sqrt(t), left = f.Look != null ? f.Look.Fade.Evaluate(t) : 1 - t * t;
                 painter.Draw(f.Sprite, f.At, Vector2.one * Mathf.LerpUnclamped(f.From, f.To, grown), f.Color.Faded(left), f.Turn, f.Light);

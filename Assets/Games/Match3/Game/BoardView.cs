@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Gamebox.Core;
 using Gamebox.Match3.Rules;
 using Gamebox.UI;
@@ -12,7 +13,6 @@ namespace Gamebox.Match3
     public class BoardView : MonoBehaviour
     {
         struct Ooze { public Vector2 From; public Piece Eaten; public float Start; } // From = cells to where a new slime comes from
-        struct Drawn { public Sprite Sprite; public Vector2 At, Size; public Color Values; public float Angle; }
 
         [SerializeField] LookAsset _look;
         [SerializeField] Painter _painter;
@@ -20,8 +20,8 @@ namespace Gamebox.Match3
         [SerializeField] TextMeshPro _pointsLabel; // copied for each number
         [SerializeField] SpriteMask _mask;
 
-        // Each frame's pieces by how they are drawn: each change of material costs a draw call.
-        readonly List<Drawn> _jellies = new(), _plain = new(), _shiny = new(), _balls = new(), _covers = new(), _lights = new(), _struck = new(), _struckLights = new();
+        // Each frame's pieces by how they are drawn.
+        readonly List<BoardFx.Drawn> _jellies = new(), _plain = new(), _shiny = new(), _balls = new(), _covers = new(), _lights = new(), _struck = new(), _struckLights = new();
         readonly Dictionary<Piece, Ooze> _oozes = new(); // by the new slime
         readonly List<(TextMeshPro Text, int Points)> _labels = new(); // and the number each shows
         FloatingPoints _points;
@@ -57,6 +57,28 @@ namespace Gamebox.Match3
             float half = _sim.Board.Size / 2f;
             var cell = new Cell(Mathf.FloorToInt(half - at.y), Mathf.FloorToInt(at.x + half));
             return _sim.Board.InBounds(cell) ? cell : null;
+        }
+
+        // The first use of a material stalls a cheap phone for a moment, so each one is drawn once behind the curtain, with the mask and without.
+        public async Task WarmUp()
+        {
+            gameObject.SetActive(true);
+            _painter.Begin(1, 1);
+            foreach (bool clipped in new[] { true, false })
+            {
+                _painter.Clipped = clipped;
+                foreach (bool light in new[] { true, false }) _painter.Draw(_look.Glow, Vector2.zero, Vector2.one, Color.white, light: light);
+                foreach (var effect in new[] { _look.Dissolve, _look.Shine, _look.Outline, _look.Swirl, _look.Jelly, _look.Lightning, _look.Trail, _look.Vignette, _look.Spotlight })
+                    _painter.DrawFx(effect, _look.Glow, Vector2.zero, Vector2.one, Color.white);
+            }
+            _painter.End();
+            _grains.Emit(1);
+            ShockWaves.Add(transform.position, new WaveLook { Strength = 0, Split = 0, Light = 0 });
+            for (int frame = 0; frame < 2; frame++) await Awaitable.NextFrameAsync(destroyCancellationToken);
+            _painter.Begin(1, 1);
+            _painter.End();
+            _grains.Clear();
+            gameObject.SetActive(false);
         }
 
         // Without the shake.
@@ -170,20 +192,20 @@ namespace Gamebox.Match3
             foreach (var (at, p) in _sim.Board.Pieces(Layer.Bottom)) if (p.State != PieceState.Dying) AddJelly(p, at);
             foreach (var (at, p) in _sim.Board.Pieces(Layer.Main)) if (p.State != PieceState.Dying) AddPiece(p, at, selected == at ? pulse : -1);
             foreach (var (at, p) in _sim.Board.Pieces(Layer.Cover)) if (p.State != PieceState.Dying) AddPiece(p, at, -1);
-            Flush(_jellies, _look.Jelly);
+            _fx.Flush(_jellies, _look.Jelly);
             _fx.Under.Draw(_painter);
-            Flush(_plain);
-            Flush(_shiny, _look.Shine);
-            Flush(_balls, _look.Swirl);
-            Flush(_lights, light: true);
-            Flush(_covers);
+            _fx.Flush(_plain);
+            _fx.Flush(_shiny, _look.Shine);
+            _fx.Flush(_balls, _look.Swirl);
+            _fx.Flush(_lights, light: true);
+            _fx.Flush(_covers);
             _painter.Clipped = false; // what is hit may fly over the rim
             _remains.Draw();
             _fx.DrawShards();
 
             _bonuses.DrawDark();
-            Flush(_struck);
-            Flush(_struckLights, light: true);
+            _fx.Flush(_struck);
+            _fx.Flush(_struckLights, light: true);
             _bonuses.Draw();
             _fx.Over.Draw(_painter);
             _remains.DrawDrops();
@@ -195,20 +217,12 @@ namespace Gamebox.Match3
             DrawPoints();
         }
 
-        void Flush(List<Drawn> list, Material effect = null, bool light = false)
-        {
-            foreach (var d in list)
-                if (effect != null) _fx.DrawFx(effect, d.Sprite, d.At, d.Size, d.Values, d.Angle);
-                else _fx.Draw(d.Sprite, d.At, d.Size, d.Values, d.Angle, light);
-            list.Clear();
-        }
-
         void AddJelly(Piece p, Cell at)
         {
             var look = _game.Blockers;
             var pose = _motion.PoseOf(p);
             float amount = Mathf.Lerp(look.JellyRest, look.JellyLanding, _motion.ShockOf(_sim.Board[at]));
-            _jellies.Add(new Drawn { Sprite = _look.SpriteOf(p.Type, p.Color, (float)p.Hp / p.Type.Hp), At = BoardFx.Middle(at, p.Type), Size = pose.Size * _look.PieceSize, Values = Fx.Jelly((at.Row * 3 + at.Col * 5) / 16f, amount), Angle = pose.Angle });
+            _jellies.Add(new BoardFx.Drawn { Sprite = _look.SpriteOf(p.Type, p.Color, (float)p.Hp / p.Type.Hp), At = BoardFx.Middle(at, p.Type), Size = pose.Size * _look.PieceSize, Values = Fx.Jelly((at.Row * 3 + at.Col * 5) / 16f, amount), Angle = pose.Angle });
         }
 
         void AddPiece(Piece p, Cell at, float pulse)
@@ -241,7 +255,7 @@ namespace Gamebox.Match3
             if (pulse >= 0) pose *= move.Selected.Loop(pulse);
             if (type.IsBonus)
             {
-                pose *= Hint is var (tap, shown) && tap.A == at && tap.B == at ? _game.Hints.Tap.Loop(shown) : _game.Bonuses.Waits.Loop(_time + (at.Row + at.Col) * 0.13f);
+                pose *= Hint is var (tap, shown) && tap.A == at && tap.B == at ? _game.Hints.Tap.Loop(shown) : _game.Bonuses.Waits.Loop(_time + (at.Row + at.Col) * _game.Bonuses.WaitsLater);
             }
             if (type.Act == Act.Spread) pose *= _game.Blockers.SlimeBreath.Loop(_time + at.Row * 0.4f + at.Col * 0.23f);
             bool struck = _bonuses.IsStruck(p, ref center, out var shock);
@@ -258,7 +272,7 @@ namespace Gamebox.Match3
         void Add(Piece p, Cell at, Vector2 center, Vector2 size, in Pose pose, bool selected, bool struck)
         {
             var type = p.Type;
-            var drawn = new Drawn { Sprite = _look.SpriteOf(type, p.Color, (float)p.Hp / type.Hp), At = center, Size = size, Values = Color.white, Angle = pose.Angle };
+            var drawn = new BoardFx.Drawn { Sprite = _look.SpriteOf(type, p.Color, (float)p.Hp / type.Hp), At = center, Size = size, Values = Color.white, Angle = pose.Angle };
             bool ball = type.Effect == Effect.Color;
             if (ball) drawn.Values = Fx.Swirl(_time * _game.Bonuses.BallTurns + at.Col * 0.3f);
             else if (type.IsBonus) drawn.Values = Fx.Shine((at.Row + at.Col) / 14f, _game.Bonuses.Shine);
@@ -266,9 +280,9 @@ namespace Gamebox.Match3
             if (selected) _fx.DrawFx(_look.Outline, drawn.Sprite, center, size, Fx.Outline(_game.Movement.SelectedOutline), pose.Angle); // its light, behind all pieces
 
             drawn.Values = Color.white;
-            if (_look.CracksOf(type, p.Hp) is { } cracks) (type.Layer == Layer.Cover ? _covers : _plain).Add(new Drawn { Sprite = cracks, At = center, Size = size, Values = Color.white, Angle = pose.Angle });
+            if (_look.CracksOf(type, p.Hp) is { } cracks) (type.Layer == Layer.Cover ? _covers : _plain).Add(new BoardFx.Drawn { Sprite = cracks, At = center, Size = size, Values = Color.white, Angle = pose.Angle });
             float light = LightOf(p, at);
-            if (light > 0 && _look.LightOf(type, p.Color) is { } lit) _lights.Add(new Drawn { Sprite = lit, At = center, Size = size, Values = Color.white.Faded(light), Angle = pose.Angle });
+            if (light > 0 && _look.LightOf(type, p.Color) is { } lit) _lights.Add(new BoardFx.Drawn { Sprite = lit, At = center, Size = size, Values = Color.white.Faded(light), Angle = pose.Angle });
             if (pose.Light <= 0) return;
             drawn.Values = Color.white.Faded(pose.Light);
             (struck ? _struckLights : _lights).Add(drawn);
@@ -281,7 +295,7 @@ namespace Gamebox.Match3
             float t = (_time - ooze.Start) / look.OozeTime;
             if (t >= 1) { _oozes.Remove(p); return; }
             float eaten = look.OozeEaten.Evaluate(t);
-            _plain.Add(new Drawn { Sprite = _look.SpriteOf(ooze.Eaten.Type, ooze.Eaten.Color), At = center, Size = Vector2.one * (_look.PieceSize * eaten), Values = Color.white.Faded(eaten) });
+            _plain.Add(new BoardFx.Drawn { Sprite = _look.SpriteOf(ooze.Eaten.Type, ooze.Eaten.Color), At = center, Size = Vector2.one * (_look.PieceSize * eaten), Values = Color.white.Faded(eaten) });
             center += ooze.From * (1 - look.OozeWay.Evaluate(t));
             var along = Juice.Stretched(look.OozeStretch.Evaluate(t));
             pose.Size *= ooze.From.x != 0 ? Turned(along) : along;
@@ -322,7 +336,8 @@ namespace Gamebox.Match3
                 if (!shown) continue;
                 var l = _points.Labels[i];
                 float t = l.Quiet / look.PointsLife;
-                text.transform.localPosition = _painter.Place(l.At - new Vector2(0, look.PointsRise.Evaluate(t)));
+                l.Risen = Mathf.Max(l.Risen, look.PointsRise.Evaluate(t)); // more points must not pull it down again
+                text.transform.localPosition = _painter.Place(l.At - new Vector2(0, l.Risen));
                 text.transform.localScale = Vector3.one * (look.PointsPop.Evaluate(l.Age / look.PointsPopTime) * look.PointsSize.Evaluate(l.Points));
                 if (points != l.Points)
                 {

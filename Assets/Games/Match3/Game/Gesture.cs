@@ -8,7 +8,7 @@ namespace Gamebox.Match3
     [Serializable]
     public class Gesture
     {
-        [Tooltip("Seconds")] public float Time = 0.3f;
+        [Tooltip("Seconds")] [Min(0.01f)] public float Time = 0.3f;
         [Tooltip("Size: 1 = as usual")] public AnimationCurve Size = Curves.Flat(1);
         [Tooltip("Above 0 taller and narrower, below 0 flatter and wider")] public AnimationCurve Stretch = Curves.Flat(0);
         [Tooltip("Turned, in degrees")] public AnimationCurve Turn = Curves.Flat(0);
@@ -52,8 +52,8 @@ namespace Gamebox.Match3
     public class PushLook
     {
         [Tooltip("How far beside the middle, in cells; below 0 = pulled in")] public float Size = 0.3f;
-        [Tooltip("Pieces up to this many cells away feel it")] public float Reach = 4;
-        [Tooltip("Seconds until all is back in place")] public float Time = 0.5f;
+        [Tooltip("Pieces up to this many cells away feel it")] [Min(0.01f)] public float Reach = 4;
+        [Tooltip("Seconds until all is back in place")] [Min(0.01f)] public float Time = 0.5f;
         [Tooltip("Seconds later for each cell of distance: the push runs outwards")] public float Later = 0.02f;
         [Tooltip("How much of it by the distance: 0 = in the middle, 1 = at its reach")] public AnimationCurve ByDistance = Curves.Through((0, 1), (0.4f, 0.75f), (0.75f, 0.25f), (1, 0));
         [Tooltip("How much of it over its time; below 0 = swings through to the other side")] public AnimationCurve OverTime = Curves.Through((0, 0), (0.12f, 1), (0.4f, -0.3f), (0.65f, 0.12f), (0.85f, -0.03f), (1, 0));

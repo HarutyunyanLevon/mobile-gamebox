@@ -66,7 +66,7 @@ MonoBehaviour:
     ShakeTime: 0.85
     Freeze: 0.09
     Wave: 1.4
-    Flash: 0.7
+    Flash: 0
     Buzz: 3
     Volume: 1
   Match: 1
@@ -80,6 +80,7 @@ MonoBehaviour:
   MostShake: 0.32
   MostRoll: 1.8
   ShakeSpeed: 17
+  ShakeSharpness: 3
   ShakeFade:
     serializedVersion: 2
     m_Curve:
@@ -316,3 +317,4 @@ MonoBehaviour:
   HurryByMoves: 0.7
   HurryFade: 0.5
   ReducedPush: 0.35
+  ReducedLight: 0.3

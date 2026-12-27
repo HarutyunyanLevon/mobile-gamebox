@@ -176,11 +176,12 @@ namespace Gamebox.PlayTests
             Assert.Null(Lesson(), "once each");
 
             var lives = Get<Lives>(game, "_lives");
-            int before = lives.Count, lost = 0, won = 0;
+            int before = lives.Count, lost = 0, won = 0, fired = 0;
             void Count(Signal signal)
             {
                 if (signal.Kind == SignalKind.LevelLost) lost++;
                 if (signal.Kind == SignalKind.LevelWon) won++;
+                if (signal.Kind == SignalKind.BonusFired) fired++;
             }
             var signals = Get<Signals>(game, "_signals");
             signals.Sent += Count;
@@ -204,9 +205,11 @@ namespace Gamebox.PlayTests
             game = Object.FindAnyObjectByType<Match3Game>();
             foreach (var (type, _) in Session(game).GoalsLeft.ToArray()) Session(game).SetGoal(type, 0);
             yield return Until(() => Session(game).InFinale, "the finale");
+            fired = 0;
             Find("Hub").onClick.Invoke();
             yield return new WaitForSecondsRealtime(Settle);
             Assert.Null(Object.FindAnyObjectByType<MessageWindow>(), "nothing to lose");
+            Assert.Greater(fired, 0, "the skipped bonuses count for quests");
             yield return Press("Collect");
             yield return Until(() => Object.FindAnyObjectByType<HubScreen>(), "the hub");
             yield return new WaitForSecondsRealtime(Settle);

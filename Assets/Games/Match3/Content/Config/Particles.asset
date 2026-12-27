@@ -23,6 +23,7 @@ MonoBehaviour:
   BlastSpeed: 11
   BonusCount: 14
   BonusSpeed: 6
+  BigCount: 28
   SparkRate: 90
   SparkSpeed: 2.2
   DustRate: 55
