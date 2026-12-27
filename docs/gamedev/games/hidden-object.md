@@ -1,6 +1,40 @@
-# Lost & Found (hidden object): draft design
+# Where's My Umbrella? (hidden object)
 
-Status: 2026-12-27, draft by the systems designer. **Levon has not approved it.** Every number is a first guess from a simple model (section 7); nobody has played it.
+Status: approved by Levon on 2026-12-27 (drawn by code; station; no clock; one scene first, then two more; our ideas; the architecture). Numbers are first guesses from a simple model (section 7); nobody has played it.
+
+## 0. Changes since the draft: these win over the sections below
+
+1. The name is **Where's My Umbrella?** The code name is `Hidden`, the module id stays `hidden`.
+2. The first scene is the **office** (the sample Levon saw), wider and fuller. Carriage and luggage room follow after Levon has played it; until then the station screen shows them as closed for repairs, and rank 3 opens nothing yet.
+3. The scene is **4096 x 3072 px, shown 720 x 540 dp wide** at the widest zoom, or larger where the play area needs it. Closest zoom 2.5 times the widest.
+4. **No bell** in the first version: dog, free help and easy last wishes are enough. A new rank pays 50 coins only.
+5. Office: parts that open are the **drawer** of the counter, the **trunk** and the **curtain** of the window. Repairs: 1 the **wardrobe** (boarded up, then open and full of places), 2 the **lamps** (evening visits), 3 the **big clock** (runs, a cuckoo).
+6. No own title for each star, no new item in the shared inventory, no changes to match-3.
+
+## 0b. The file between the pictures and Unity: `scene.json`
+
+`Tools/HiddenObject/scene.js` writes it, `Gamebox.Hidden.Editor` imports it. Pixels of the scene, y down, from the top left.
+
+```json
+{ "name": "office", "size": [4096, 3072], "dp": 720,
+  "arrangements": ["A", "B", "C"],
+  "parts":   [ { "name": "drawer", "x": 0, "y": 0, "w": 0, "h": 0 } ],
+  "repairs": ["wardrobe", "lamps", "clock"],
+  "lights":  [ { "name": "lamp1", "x": 0, "y": 0, "r": 0, "repair": "lamps" } ],
+  "things":  [ { "name": "umbrella_red", "title": "Umbrella", "family": "umbrella", "colour": "red",
+                 "traits": ["white dots", "wooden handle"], "clue": "Red, white dots, wooden handle", "oddity": false } ],
+  "layers":  [ { "file": "back", "x": 0, "y": 0, "w": 4096, "h": 3072 },
+               { "file": "A_umbrella_red", "thing": "umbrella_red", "arrangement": "A", "inside": "drawer",
+                 "x": 0, "y": 0, "w": 0, "h": 0, "visible": 0.8, "contrast": 0.3, "dp": 30, "alike": 2 },
+               { "file": "drawer_open", "part": "drawer", "open": true, "x": 0, "y": 0, "w": 0, "h": 0 },
+               { "file": "wardrobe_done", "repair": "wardrobe", "done": true, "x": 0, "y": 0, "w": 0, "h": 0 } ] }
+```
+
+- `layers` are in drawing order, back to front. A layer shows when **all** its conditions hold: `arrangement` is the visit's, `inside` names a part that is open, `part`/`open` and `repair`/`done` fit the state. No condition = always. Only layers with `thing` can be found, and `needs` names a repair without which the thing is not used.
+- `alike` = other things of the family within 120 dp. `family` is empty for single things. Things that count for the same word share `title` and `family`.
+- Pictures: `<file>.png` for each layer; `cards/<thing>.png`, 192 px, unshaded and complete, for the list.
+- An oddity has a layer in one arrangement only. The cat is a part named `cat` without layers of its own state.
+- Movement (steam, clock hands, cat's tail, light) is made in Unity from separate layers whose `file` starts with `anim_`, with the turning point in `px`, `py`.
 
 **The game in two sentences.** You work at the lost property office of a small town station. People tell you what they lost, and you find it in a cosy, crowded picture that you drag and pinch.
 
@@ -280,7 +314,4 @@ Log lines: `00:41 found umbrella-3 (Rosa) 6.2 s, model 7.1 s, zoom 1.6, combo 3,
 Quests: signals `ThingFound` and `VisitFinished`, added at the end of `SignalKind`.
 
 ## 14. Not in the first version
-Fourth scene, puzzles between scenes, spot the difference, mirrored or scrambled lists, energy, paid hints, office decorating, ads, leaderboards, events, moving things to find, voice, music, landscape.
-
-## 15. Open questions for Levon
-1. Theme: station (recommended), attic, museum. 2. Clock: none plus optional Rush hour (recommended), none at all, always. 3. Cost of a visit: free (recommended), shared lives, energy. 4. Size: hall first, then 3 scenes (recommended), one scene, 5 scenes. 5. Descriptions with look-alikes as the game's own idea: yes (recommended), or only pictures and words. 6. Coins: repairs that change the scenes (recommended), only helpers, office decorating.
+The bell, Fourth scene, puzzles between scenes, spot the difference, mirrored or scrambled lists, energy, paid hints, office decorating, ads, leaderboards, events, moving things to find, voice, music, landscape.

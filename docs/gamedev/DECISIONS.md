@@ -86,3 +86,14 @@ The whole design is in `games/match3.md`.
 | One asset for each separate thing, with curves | Levon tunes them in the Inspector |
 | Goals of all levels are tuned again | Stronger bonuses make them easier |
 | A home button inside a level | Straight to the hub, as in the flower shop |
+
+## 2026-12-27: hidden object (Levon)
+
+| Decision | Why |
+|---|---|
+| Pictures drawn by code like the sample, with more clutter and small animations | Same look as the other games, no credits |
+| Lost property office at a station | A reason to search; needs its own name |
+| No clock, no lives, free hints that come back; an optional 90 s rush mode | Modern games of the genre have no way to lose |
+| One scene finished and playable first, then two more | The picture is the risk |
+| Descriptions with look-alikes, evening light, station dog, repairs that change the scene | Our own part of the game |
+| Move to Unity 6.7 LTS, in a step of its own | 6.6 is not a long-support version. After the match-3 remake is on main, so that nobody's work breaks |
