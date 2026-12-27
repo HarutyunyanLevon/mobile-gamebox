@@ -58,3 +58,8 @@ crashlytics-build.properties
 /Assets/AddressableAssetsData/link.xml*
 /Assets/AddressableAssetsData/*/*.bin*
 /Assets/StreamingAssets/aa*
+
+# Tools
+node_modules/
+/Tools/*/out/
+/Tools/*/*.png
