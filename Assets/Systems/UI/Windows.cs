@@ -21,8 +21,13 @@ namespace Gamebox.UI
         IObjectResolver _resolver;
         SoundPlayer _sounds;
         Haptics _haptics;
+        int _loading;
 
-        public bool AnyOpen => _open.Count > 0;
+        // Also while one still loads, so that a double tap opens one window.
+        public bool AnyOpen => _open.Count + _loading > 0;
+
+        // Escape, or Android's back button, when no window takes it. The screen in front listens.
+        public event Action BackPressed;
 
         // Buttons outside of windows use it too.
         public void Click()
@@ -40,7 +45,10 @@ namespace Gamebox.UI
             var load = Addressables.LoadAssetAsync<GameObject>(typeof(T).Name);
             try
             {
-                var prefab = await load.Task;
+                GameObject prefab;
+                _loading++;
+                try { prefab = await load.Task; }
+                finally { _loading--; }
                 var window = _resolver.Instantiate(prefab, _root).GetComponent<T>();
                 window.Clicked = Click;
                 setup?.Invoke(window);
@@ -76,7 +84,9 @@ namespace Gamebox.UI
 
         void Update()
         {
-            if (AnyOpen && Keyboard.current is { escapeKey: { wasPressedThisFrame: true } }) _open[^1].Back(); // also Android's back button
+            if (Keyboard.current is not { escapeKey: { wasPressedThisFrame: true } } || _loading > 0) return;
+            if (_open.Count > 0) _open[^1].Back();
+            else BackPressed?.Invoke();
         }
     }
 }
