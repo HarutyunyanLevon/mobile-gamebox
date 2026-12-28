@@ -8,6 +8,7 @@ public class PanZoom
     readonly float _dp;
     Vector2 _speed; // of a glide, dp per second
     float _zoomTo; // 0 = it is there
+    float _zoomFrom, _zoomAge;
     bool _evening;
 
     public PanZoom(HiddenConfig cfg, SceneData scene) => (_cfg, _size, _dp, Middle) = (cfg, scene.Size, scene.dp, scene.Size / 2);
@@ -74,7 +75,7 @@ public class PanZoom
     {
         float to = IsClose ? 1 : _cfg.ButtonZoom;
         Stop();
-        _zoomTo = to;
+        (_zoomTo, _zoomFrom, _zoomAge) = (to, Zoom, 0);
     }
 
     // Once per frame. True = the view has moved.
@@ -82,9 +83,11 @@ public class PanZoom
     {
         if (_zoomTo > 0)
         {
-            float step = (_cfg.ButtonZoom - 1) * dt / Math.Max(0.001f, _cfg.ZoomSeconds);
-            Zoom = Zoom < _zoomTo ? Math.Min(_zoomTo, Zoom + step) : Math.Max(_zoomTo, Zoom - step);
-            if (Zoom == _zoomTo) _zoomTo = 0;
+            // Quick at first and soft at the end, and by factors: so it looks as fast near as far.
+            _zoomAge += dt;
+            float rest = 1 - Math.Min(1, _zoomAge / Math.Max(0.001f, _cfg.ZoomSeconds));
+            Zoom = _zoomFrom * MathF.Pow(_zoomTo / _zoomFrom, 1 - rest * rest * rest);
+            if (rest == 0) (Zoom, _zoomTo) = (_zoomTo, 0);
             MoveTo(Middle);
             return true;
         }
@@ -96,9 +99,16 @@ public class PanZoom
         _speed *= left;
         if (Middle.X != wanted.X) _speed.X = 0;
         if (Middle.Y != wanted.Y) _speed.Y = 0;
+        // Slower near an edge, so it does not run into a wall.
+        var way = _evening ? Vector2.Zero : View / 2;
+        float right = _size.X * DpPerPx - way.X, bottom = _size.Y * DpPerPx - way.Y;
+        var at = Middle * DpPerPx;
+        _speed = new(Slow(_speed.X, _speed.X > 0 ? at.X - way.X : right - at.X), Slow(_speed.Y, _speed.Y > 0 ? at.Y - way.Y : bottom - at.Y));
         if (_speed.Length() <= _cfg.GlideStopDp) _speed = Vector2.Zero;
         return true;
     }
+
+    float Slow(float speed, float toEdge) => Math.Clamp(speed, -_cfg.GlideEdge * Math.Max(0, toEdge), _cfg.GlideEdge * Math.Max(0, toEdge));
 
     void MoveTo(Vector2 middle)
     {

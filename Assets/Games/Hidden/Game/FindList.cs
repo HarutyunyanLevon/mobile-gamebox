@@ -1,5 +1,6 @@
 using System;
 using Gamebox.Hidden.Rules;
+using PrimeTween;
 using TMPro;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
@@ -63,7 +64,8 @@ namespace Gamebox.Hidden
         }
 
         public void Show(int slot, Wish wish, SceneView scene, WishKind kind, string owner) => _cards[slot].Show(LookOf(wish, scene, kind, owner));
-        public void Stamp(int slot) => _cards[slot].Stamp();
+        public void Stamp(int slot, Action hits) => _cards[slot].Stamp(hits);
+        public void Nod(int slot) => _cards[slot].Nod();
         public Vector2 PlaceOf(int slot) => _cards[slot].Middle;
 
         WishLook LookOf(Wish wish, SceneView scene, WishKind kind, string owner)
@@ -86,6 +88,8 @@ namespace Gamebox.Hidden
             _large.SetActive(large);
             Release();
             if (!large) return;
+            _large.transform.localScale = Vector3.one * _asset.Look.LargeFrom;
+            Tween.Scale(_large.transform, 1, _asset.Look.LargeTime, Ease.OutBack, useUnscaledTime: true);
             var look = _cards[_held].Look;
             WishCard.Fill(look, _picture, _small, _ground, _word, _clue, _shadow);
             if (look.Large == null) return;

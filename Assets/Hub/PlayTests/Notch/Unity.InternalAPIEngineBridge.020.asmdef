@@ -1,0 +1,9 @@
+{
+    "name": "Unity.InternalAPIEngineBridge.020",
+    "rootNamespace": "Gamebox.PlayTests",
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"],
+    "autoReferenced": false,
+    "includePlatforms": ["Editor"]
+}

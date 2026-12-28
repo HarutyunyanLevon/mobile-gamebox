@@ -28,6 +28,7 @@ namespace Gamebox.Hidden
         [SerializeField] TMP_Text _mendedText;
         [SerializeField] Button _zoom, _pause;
         [SerializeField] Flights _flights;
+        [SerializeField] FindPoints _points;
         [SerializeField] int _mostCoins = 5; // in one flight
         [SerializeField] float _coinSize = 64;
 
@@ -45,7 +46,8 @@ namespace Gamebox.Hidden
         public Camera Camera => _camera.Camera;
         public Vector2 Dog => _dog.Middle;
         public Vector2 ZoomButton => _zoom.transform.position;
-        public float FindTime => _asset.Look.HopTime + _asset.Look.FinishPause; // until a found thing is with its owner, and a little more
+        // Until the last found thing is with its owner and they have cheered.
+        public float EndTime(bool rush) => rush ? _asset.Look.RushPause : _asset.Look.HopTime + _asset.Look.FinishPause;
 
         public event Action PauseTapped;
         public event Action<int, PointerEventData.InputButton> WishTapped;
@@ -55,6 +57,8 @@ namespace Gamebox.Hidden
             (_asset, _game, _sounds, _haptics, _settings, _isShown) = (asset, game, sounds, haptics, settings, game.IsShown);
             _scene.Use(settings);
             _effects.Use(settings);
+            _light.Use(settings);
+            (_topRest, _trayRest) = (_topBar.anchoredPosition, _tray.anchoredPosition);
             _list.Setup(asset);
             _top.Setup(asset, settings);
             _dog.Setup(Sniff, settings);
@@ -78,6 +82,22 @@ namespace Gamebox.Hidden
             ShowLight();
             _scene.Refresh(_isShown);
             Resize();
+            (_rushSecond, _rushRuns) = (-1, false);
+            SlideBars();
+        }
+
+        Vector2 _topRest, _trayRest;
+
+        // The scene is there at once and can be played, the bars come from above and below.
+        void SlideBars()
+        {
+            Tween.StopAll(_topBar);
+            Tween.StopAll(_tray);
+            (_topBar.anchoredPosition, _tray.anchoredPosition) = (_topRest, _trayRest);
+            if (_settings.ReduceMotion) return;
+            (_topBar.anchoredPosition, _tray.anchoredPosition) = (_topRest + new Vector2(0, _topBar.rect.height), _trayRest - new Vector2(0, _tray.rect.height));
+            Tween.UIAnchoredPosition(_topBar, _topRest, _asset.Look.BarsTime, Ease.OutCubic);
+            Tween.UIAnchoredPosition(_tray, _trayRest, _asset.Look.BarsTime, Ease.OutCubic);
         }
 
         // The scene while nobody plays, close to what will be repaired.
@@ -89,11 +109,15 @@ namespace Gamebox.Hidden
 
             Open(scene, pictures);
             ShowBars(false);
-            _light.Show(scene, _game, false);
+            _isDusk = repair == _game.Config.EveningRepair; // so the lamps are seen to shine
+            _light.Show(scene, _game, _isDusk);
             _scene.Refresh(l => _game.IsShownAtRest(scene.name, l));
             Resize();
             var seen = View.View.ToUnity() * View.PxPerDp / (to - from);
-            View.LookAt(((from + to) / 2).ToRules(), Mathf.Min(_asset.Look.RepairZoom, Mathf.Min(seen.x, seen.y)));
+            var at = ((from + to) / 2).ToRules();
+            float zoom = Mathf.Min(_asset.Look.RepairZoom, Mathf.Min(seen.x, seen.y));
+            if (zoom < 1) at = Array.Find(scene.layers, l => IsMended(l, repair)).Middle; // too far apart: the first of them
+            View.LookAt(at, zoom);
         }
 
         static bool IsMended(LayerData l, string repair) => l.repair == repair && l.done && !l.HasThing;
@@ -163,6 +187,27 @@ namespace Gamebox.Hidden
             _list.Tick(_game.Chosen, _hints.Slot);
             _top.Tick(_game);
             _dog.Tick(visit.Sniffs);
+            if (visit.Rush && _game.IsPlaying) Hurry(Mathf.CeilToInt(_game.RushLeft));
+        }
+
+        int _rushSecond;
+        bool _rushRuns;
+
+        // The whistle when the clock starts, and its ticks in the last seconds, each a little higher.
+        void Hurry(int left)
+        {
+            var look = _asset.Look;
+            if (!_rushRuns && _game.RushLeft < _game.Config.RushSeconds)
+            {
+                _rushRuns = true;
+                _sounds.Play(_asset.Sounds.Whistle, volume: look.StartVolume);
+                _top.BeatClock();
+            }
+            if (left == _rushSecond) return;
+            _rushSecond = left;
+            if (left > look.HurrySeconds) return;
+            _sounds.Play(_asset.Sounds.Knock, volume: look.HurryVolume, pitch: look.HurryPitch + look.HurryPitchStep * (look.HurrySeconds - left));
+            _haptics.Play(Haptic.Tick);
         }
 
         // seconds: 0 = until something else is said. after = when the others have spoken.
@@ -192,17 +237,23 @@ namespace Gamebox.Hidden
                 case CloseMiss c:
                     _haptics.Play(Haptic.Tick);
                     _scene.Shake(_scene.IndexOf(c.Thing, visit.Arrangement));
+                    if (!_settings.ReduceMotion) _list.Nod(c.Slot);
                     Say(c.Name, string.Format(HiddenWordsAsset.AnyOf(_asset.Words.Of(c.Name).Close), c.Trait));
                     break;
                 case Missed m: _effects.Dust(m.At, View); break;
                 case Calmed c: Say(c.Name, HiddenWordsAsset.AnyOf(_asset.Words.Of(c.Name).Easy), c.Seconds); break;
                 case ComboChanged c when c.Combo < _lastCombo && _game.PauseLeft <= 0: _sounds.Play(_asset.Sounds.ComboDown); break;
                 case Opened o:
+                    _haptics.Play(Haptic.Tick);
                     _scene.Refresh(_isShown);
-                    _scene.Pop(l => l.part == o.Part);
+                    _scene.Unfold(o.Part);
                     break;
-                case CatFound { Coins: > 0 } c:
-                    Coins(c.Coins, _pointer.transform.position);
+                case CatFound c:
+                    _haptics.Play(Haptic.Tick);
+                    var cat = _scene.Data.layers[_scene.CatIn(visit.Arrangement)];
+                    _scene.Pop(l => l == cat);
+                    if (c.Coins == 0) break;
+                    Coins(c.Coins, ScreenOf(cat.Middle));
                     Say(visit.Passengers[0], _asset.Words.CatFound);
                     break;
                 case OddityFound o:
@@ -210,31 +261,36 @@ namespace Gamebox.Hidden
                     Say(visit.Passengers[0], string.Format(_asset.Words.OddityFound, _scene.Data.ThingOf(o.Thing).title));
                     break;
                 case DogWagged: _dog.Wag(true); break;
-                case Hinted h: _dog.Sniff(); ShowHint(h.Hint, visit); break;
+                case Hinted h: _haptics.Play(Haptic.Tick); _dog.Sniff(); ShowHint(h.Hint, visit); break;
                 case HelpGiven h: ShowHint(h.Hint, visit); break;
             }
             _lastCombo = visit.Combo;
         }
 
         int _lastCombo;
+        bool _isDusk; // while the lamps are repaired
 
         void Found(Found f, Visit visit)
         {
             _haptics.Play(Haptic.Click);
             _dog.Wag(false);
-            _list.Stamp(f.Slot);
+            _list.Stamp(f.Slot, () => _sounds.Play(_asset.Sounds.Stamp));
+            var look = _asset.Look;
+            if (!visit.Rush) _points.Show(look, ScreenOf(f.At), f.Points, (f.Combo - 1f) / Mathf.Max(1, _game.Config.MaxCombo - 1), _top.ColorOf(f.Combo), _settings.ReduceMotion);
             if (_hints.Slot == f.Slot) HideHint(); // whichever of a family it was
             int owner = f.Wish.Owner;
             HopOut(f.Thing, visit, _top.PlaceOf(owner), () =>
             {
-                _sounds.Play(_asset.Sounds.Stamp);
-                if (visit != _game.Visit || _top.Of(owner) is not { } passenger) return;
-                passenger.Take(_settings.ReduceMotion);
+                var passenger = visit == _game.Visit ? _top.Of(owner) : null;
+                if (passenger != null) passenger.Take(_settings.ReduceMotion);
+                _sounds.Play(_asset.Sounds.Stamp, volume: look.LandVolume, pitch: look.LandPitch + look.LandPitchStep * (passenger != null ? passenger.Has - 1 : 0));
+                if (passenger == null) return;
                 if (!passenger.IsDone) return;
                 _haptics.Play(Haptic.Heavy);
                 _sounds.Play(_asset.Sounds.Thanks);
                 string name = visit.Passengers[owner];
                 Say(name, HiddenWordsAsset.AnyOf(_asset.Words.Of(name).Thanks), nods: false);
+                if (visit.Finds == visit.Wishes.Count) _top.Cheer();
             });
         }
 
@@ -244,11 +300,13 @@ namespace Gamebox.Hidden
             int index = _scene.IndexOf(thing, visit.Arrangement);
             var (layer, sprite) = (_scene.Data.layers[index], _scene.SpriteOf(index));
             _scene.Refresh(_isShown);
-            float size = Mathf.Max(layer.w, layer.h) / View.PxPerDp * ScenePointer.UnitsPerDp * _asset.Look.FlySize;
+            var look = _asset.Look;
+            float width = Mathf.Max(layer.w, layer.h) / View.PxPerDp * ScenePointer.UnitsPerDp, size = Mathf.Max(width * look.FlySize, look.SmallestFly);
+            float begin = width * (_settings.ReduceMotion ? look.CalmHop : look.HopSize) / size;
             _effects.HopOut(layer, sprite, View, () =>
             {
                 _sounds.Play(_asset.Sounds.Fly);
-                _flights.Fly(sprite, ScreenOf(layer.Middle), to, Mathf.Max(size, _asset.Look.SmallestFly), 0, landed);
+                _flights.Fly(sprite, ScreenOf(layer.Middle), to, size, 0, landed, begin);
             });
         }
 
@@ -269,6 +327,24 @@ namespace Gamebox.Hidden
             _effects.EndHop();
         }
 
+        // The hammer, before a repair. The blows get higher.
+        public void Knock(string repair, int blow)
+        {
+            var look = _asset.Look;
+            _scene.Knock(repair);
+            foreach (var l in _scene.Data.layers)
+                if (l.repair == repair && !l.done) _effects.Dust(l.Middle, View);
+            _sounds.Play(_asset.Sounds.Knock, pitch: look.KnockPitch + look.KnockPitchStep * blow);
+            _haptics.Play(Haptic.Click);
+        }
+
+        // The bird calls, and the clock hops with it.
+        public void Cuckoo(string repair)
+        {
+            _sounds.Play(_asset.Sounds.Cuckoo);
+            if (!_settings.ReduceMotion) _scene.Pop(l => IsMended(l, repair));
+        }
+
         // A repair, in front of the player's eyes.
         public void Repair(string repair, string title)
         {
@@ -276,9 +352,15 @@ namespace Gamebox.Hidden
             _scene.Refresh(l => _game.IsShownAtRest(scene.name, l));
             _scene.Pop(l => IsMended(l, repair));
             foreach (var l in scene.layers)
-                if (IsMended(l, repair)) _effects.Flash(l.Middle, Mathf.Max(l.w, l.h) * _asset.Look.GlowSize);
+                if (IsMended(l, repair))
+                {
+                    _effects.Flash(l.Middle, Mathf.Max(l.w, l.h) * _asset.Look.GlowSize);
+                    _effects.Sparkle(l.Middle, View);
+                }
+            _light.Show(scene, _game, _isDusk);
             _mendedText.text = string.Format(_asset.Words.Mended, title);
             _mended.gameObject.SetActive(true);
+            _mended.localScale = Vector3.one;
             if (!_settings.ReduceMotion) Tween.Scale(_mended, 0.6f, 1, _asset.Look.PopTime, Ease.OutBack);
             _sounds.Play(_asset.Sounds.Restore);
             _haptics.Play(Haptic.Heavy);

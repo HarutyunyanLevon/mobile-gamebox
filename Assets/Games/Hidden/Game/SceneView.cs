@@ -43,7 +43,7 @@ namespace Gamebox.Hidden
                 if (Array.Find(_look.Motions, m => layer.file.StartsWith(m.Layer)) is not { } motion) continue;
                 var pivot = new GameObject(layer.file + " pivot").transform;
                 pivot.SetParent(transform, false);
-                pivot.localPosition = new System.Numerics.Vector2(layer.px, layer.py).ToWorld();
+                pivot.localPosition = (motion.Move == HiddenLookAsset.Move.Breathe ? new System.Numerics.Vector2(layer.Middle.X, layer.y + layer.h) : new(layer.px, layer.py)).ToWorld();
                 r.transform.SetParent(pivot, true);
                 movers.Add(new Mover { Pivot = pivot, Motion = motion, Renderer = r });
             }
@@ -63,6 +63,7 @@ namespace Gamebox.Hidden
         }
 
         public int IndexOf(string thing, string arrangement) => Array.FindIndex(Data.layers, l => l.thing == thing && l.IsIn(arrangement));
+        public int CatIn(string arrangement) => Array.FindIndex(Data.layers, l => l.file == arrangement + "_cat");
         public int IndexOfClosed(string part) => Array.FindIndex(Data.layers, l => l.part == part && !l.open);
         public Sprite SpriteOf(int layer) => _layers[layer].sprite;
         public Sprite CardOf(ThingData thing) => _pictures.Cards[Array.IndexOf(Data.things, thing)];
@@ -74,18 +75,69 @@ namespace Gamebox.Hidden
             var t = _layers[layer].transform;
             Tween.StopAll(t);
             t.localRotation = Quaternion.identity;
+            Tween.Scale(t, SizeOf(layer) * _look.ClosePop, SizeOf(layer), _look.ShakeTime, Ease.InOutSine);
             Tween.PunchLocalRotation(t, new Vector3(0, 0, _look.ShakeAngle), _look.ShakeTime, _look.ShakeTimes / _look.ShakeTime);
         }
 
-        // A part that has opened, or something that was repaired.
+        Vector3 SizeOf(int layer)
+        {
+            var (l, sprite) = (Data.layers[layer], _layers[layer].sprite);
+            return new Vector3(l.w / sprite.rect.width, l.h / sprite.rect.height, 1);
+        }
+
+        // A part has opened: its drawer comes out, its lid goes up, its curtain runs aside.
+        public void Unfold(string part)
+        {
+            if (_settings.ReduceMotion || Array.Find(_look.Unfolds, u => u.Part == part) is not { } unfold)
+            {
+                Pop(l => l.part == part);
+                return;
+            }
+            bool Moves(LayerData l) => l.part == part || (unfold.Carries && l.inside == part);
+            var (from, to) = (new Vector2(float.MaxValue, float.MaxValue), Vector2.zero);
+            for (int i = 0; i < _layers.Length; i++)
+                if (_layers[i].enabled && Data.layers[i] is var l && l.part == part) (from, to) = (Vector2.Min(from, new(l.x, l.y)), Vector2.Max(to, new(l.x + l.w, l.y + l.h)));
+            var pivot = new System.Numerics.Vector2(Mathf.Lerp(from.x, to.x, unfold.Pivot.x), Mathf.Lerp(to.y, from.y, unfold.Pivot.y)).ToWorld();
+            for (int i = 0; i < _layers.Length; i++)
+            {
+                if (!_layers[i].enabled || !Moves(Data.layers[i])) continue;
+                var (t, size, away) = (_layers[i].transform, SizeOf(i), Data.layers[i].Middle.ToWorld() - pivot);
+                Tween.StopAll(t);
+                Move(0);
+                Tween.Custom(t, 0f, 1f, _look.UnfoldTime, (_, at) => Move(at), Ease.Linear);
+
+                void Move(float at)
+                {
+                    Vector3 open = Vector2.LerpUnclamped(unfold.From, Vector2.one, _look.Unfolding.Evaluate(at));
+                    open.z = 1;
+                    (t.localScale, t.localPosition) = (Vector3.Scale(size, open), pivot + Vector3.Scale(away, open));
+                }
+            }
+        }
+
+        // A hammer hits what is broken.
+        public void Knock(string repair)
+        {
+            if (_settings.ReduceMotion) return;
+            for (int i = 0; i < _layers.Length; i++)
+            {
+                if (!_layers[i].enabled || Data.layers[i].repair != repair) continue;
+                var t = _layers[i].transform;
+                Tween.StopAll(t);
+                t.localRotation = Quaternion.identity;
+                Tween.PunchLocalRotation(t, new Vector3(0, 0, _look.KnockAngle), _look.KnockEvery, 2 / _look.KnockEvery);
+            }
+        }
+
+        // Something that was repaired, or the cat.
         public void Pop(Predicate<LayerData> which)
         {
             for (int i = 0; i < _layers.Length; i++)
             {
                 if (!_layers[i].enabled || !which(Data.layers[i])) continue;
-                var (t, layer, sprite) = (_layers[i].transform, Data.layers[i], _layers[i].sprite);
-                var size = new Vector3(layer.w / sprite.rect.width, layer.h / sprite.rect.height, 1);
+                var (t, size) = (_layers[i].transform, SizeOf(i));
                 Tween.StopAll(t);
+                t.localScale = size * _look.PopSize;
                 Tween.Scale(t, size * _look.PopSize, size, _look.PopTime, Ease.OutBack);
             }
         }
@@ -101,6 +153,7 @@ namespace Gamebox.Hidden
                     case HiddenLookAsset.Move.Swing: Turn(m.Pivot, wave * m.Motion.Angle); break;
                     case HiddenLookAsset.Move.HourHand: Turn(m.Pivot, (float)(-DateTime.Now.TimeOfDay.TotalHours * 30)); break;
                     case HiddenLookAsset.Move.MinuteHand: Turn(m.Pivot, (float)(-DateTime.Now.TimeOfDay.TotalMinutes * 6)); break;
+                    case HiddenLookAsset.Move.Breathe: m.Pivot.localScale = new Vector3(1, 1 + 0.01f * m.Motion.Angle * wave, 1); break;
                     case HiddenLookAsset.Move.Steam:
                         Turn(m.Pivot, wave * m.Motion.Angle);
                         m.Pivot.localScale = new Vector3(1, 1 + 0.08f * wave, 1);

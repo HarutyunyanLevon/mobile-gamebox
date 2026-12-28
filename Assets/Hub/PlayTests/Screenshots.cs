@@ -13,7 +13,21 @@ namespace Gamebox.PlayTests
         public static void Take(string name, int width = 1080, int height = 1920, RenderTexture over = null)
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) return; // -nographics
-            Directory.CreateDirectory(Folder);
+            var picture = Draw(width, height, over);
+            Save(name, picture);
+            Object.Destroy(picture);
+        }
+
+        public static void Save(string name, Texture2D picture)
+        {
+            string path = Path.Combine(Folder, $"{name}.png");
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            File.WriteAllBytes(path, picture.EncodeToPNG());
+        }
+
+        // The caller destroys it.
+        public static Texture2D Draw(int width, int height, RenderTexture over = null)
+        {
             var camera = Camera.main;
             var target = new RenderTexture(width, height, 24);
             camera.targetTexture = target;
@@ -36,7 +50,6 @@ namespace Gamebox.PlayTests
             RenderTexture.active = target;
             var picture = new Texture2D(width, height, TextureFormat.RGB24, false);
             picture.ReadPixels(new Rect(0, 0, width, height), 0, 0);
-            File.WriteAllBytes(Path.Combine(Folder, $"{name}.png"), picture.EncodeToPNG());
 
             RenderTexture.active = null;
             camera.targetTexture = null;
@@ -46,8 +59,8 @@ namespace Gamebox.PlayTests
                 canvas.renderMode = RenderMode.ScreenSpaceOverlay;
                 canvas.sortingOrder -= Above;
             }
-            Object.Destroy(picture);
             Object.Destroy(target);
+            return picture;
         }
 
         // UI Toolkit draws into its own texture.

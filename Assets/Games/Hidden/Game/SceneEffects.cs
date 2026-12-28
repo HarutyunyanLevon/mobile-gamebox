@@ -25,6 +25,7 @@ namespace Gamebox.Hidden
         public void HopOut(LayerData layer, Sprite sprite, PanZoom view, Action then)
         {
             var (thing, flash, glow) = Raise(layer, sprite);
+            flash.color = flash.color.Faded(_look.FlashAlpha);
             Tween.Alpha(flash, _look.FlashAlpha, 0, _look.FlashTime);
             Tween.Alpha(glow, 1, 0, _look.FlashTime + _look.HopTime);
             Burst(layer.Middle, _look.BurstCount, _look.BurstSpeed, view, _look.BurstColors);
@@ -40,7 +41,9 @@ namespace Gamebox.Hidden
         {
             EndHop();
             _hopping = Raise(layer, sprite);
-            var (thing, flash, _) = _hopping.Value;
+            var (thing, flash, glow) = _hopping.Value;
+            glow.color = flash.color = flash.color.Faded(0); // it begins as it lies there
+            Tween.Alpha(glow, 0, 1, _look.HintHopTime / 2, Ease.InOutSine, 2 * _look.HintHops, CycleMode.Yoyo);
             float half = _look.HintHopTime / 2;
             Tween.Alpha(flash, 0, _look.FlashAlpha / 2, half, Ease.InOutSine, 2 * _look.HintHops, CycleMode.Yoyo);
             Tween.Scale(thing.transform, 1, _settings.ReduceMotion ? _look.CalmHop : size, half, Ease.InOutSine, 2 * _look.HintHops, CycleMode.Yoyo).OnComplete(EndHop);
@@ -55,6 +58,7 @@ namespace Gamebox.Hidden
             Free(h.Thing, h.Flash, h.Glow);
         }
 
+        public void Sparkle(System.Numerics.Vector2 px, PanZoom view) => Burst(px, _look.BurstCount, _look.BurstSpeed, view, _look.BurstColors);
         public void Dust(System.Numerics.Vector2 px, PanZoom view) => Burst(px, _look.DustCount, _look.DustSpeed, view, _look.DustColors);
 
         public void Flash(System.Numerics.Vector2 px, float sizePx)
@@ -65,7 +69,7 @@ namespace Gamebox.Hidden
             glow.transform.SetParent(transform, false);
             glow.transform.localPosition = px.ToWorld();
             glow.transform.localScale = Vector3.one * (sizePx / SceneAsset.PixelsPerUnit / glow.sprite.bounds.size.x);
-            Tween.Alpha(glow, 1, 0, _look.RepairFlash).OnComplete(() => Give(_freeLight, glow));
+            Tween.Alpha(glow, _look.RepairGlow, 0, _look.RepairFlash).OnComplete(() => Give(_freeLight, glow));
         }
 
         (SpriteRenderer Thing, SpriteRenderer Flash, SpriteRenderer Glow) Raise(LayerData layer, Sprite sprite)

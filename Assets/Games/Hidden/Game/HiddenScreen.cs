@@ -162,6 +162,11 @@ namespace Gamebox.Hidden
                 _view.ShowAtRest(_game.SceneOf(_scene), _pictures, next.Name);
                 _station.SetOpen(false);
                 await Awaitable.WaitForSecondsAsync(look.RepairLook, destroyCancellationToken);
+                for (int i = 0; i < look.Knocks; i++)
+                {
+                    _view.Knock(next.Name, i);
+                    await Awaitable.WaitForSecondsAsync(look.KnockEvery, destroyCancellationToken);
+                }
                 if (_game.TryRepair(_scene)) await Awaitable.WaitForSecondsAsync(look.RepairStay, destroyCancellationToken);
             }
             finally
@@ -176,6 +181,7 @@ namespace Gamebox.Hidden
             _lessons.Stop();
             _loop.Play(null);
             _station.SetOpen(true);
+            _toasts.IsHeld = false;
             RefreshStation();
         }
 
@@ -186,6 +192,7 @@ namespace Gamebox.Hidden
             var visit = _game.Visit;
             _view.Enter(_pictures);
             _station.SetOpen(false);
+            _toasts.IsHeld = true; // they would lie on the pause button and the passengers; the result and the station have room
             _loop.Play(visit.Evening ? _asset.Sounds.Evening : _asset.Sounds.Day);
             if (!visit.Tutorial && !visit.Rush)
             {
@@ -253,7 +260,7 @@ namespace Gamebox.Hidden
                 case RankUp r when _busy: (_ranks, _rankCoins) = (_ranks + 1, _rankCoins + r.Coins); break; // not by a cheat
                 case Repaired r when !_station.IsOpen:
                     _view.Repair(r.Repair, _asset.PlaceOf(r.Scene).Repairs[Array.IndexOf(_game.SceneOf(r.Scene).repairs, r.Repair)]);
-                    if (r.Repair == _asset.Sounds.CuckooRepair) Background.Run(CallCuckoo());
+                    if (r.Repair == _asset.Sounds.CuckooRepair) Background.Run(CallCuckoo(r.Repair));
                     break;
             }
         }
@@ -265,7 +272,8 @@ namespace Gamebox.Hidden
             bool next = false;
             try
             {
-                await Awaitable.WaitForSecondsAsync(_view.FindTime, destroyCancellationToken);
+                await Awaitable.WaitForSecondsAsync(_view.EndTime(_game.Visit.Rush), destroyCancellationToken);
+                _toasts.IsHeld = false;
                 next = (await _windows.Queue(setup)).WantsNext;
                 if (this == null || _ranks == 0) return;
                 int opens = _game.RankOf(_scene) - 2; // the first text is for rank 2
@@ -286,15 +294,16 @@ namespace Gamebox.Hidden
             }
         }
 
-        async Task CallCuckoo()
+        async Task CallCuckoo(string repair)
         {
             await Awaitable.WaitForSecondsAsync(_asset.Look.CuckooAfter, destroyCancellationToken);
-            _view.Play(_asset.Sounds.Cuckoo);
+            _view.Cuckoo(repair);
         }
 
         void OnDestroy()
         {
             RemoveCheats();
+            if (_toasts != null) _toasts.IsHeld = false;
             if (_inventory != null) _inventory.Changed -= CoinsChanged;
             if (_windows != null) _windows.BackPressed -= Back;
             _loader.Release();

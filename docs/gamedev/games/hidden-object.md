@@ -269,12 +269,14 @@ Way in: hub, station, scene card, play: 3 taps. Later the hub tile opens the las
 - No information by colour alone: found = check mark, combo = number, look-alikes differ in shape or pattern.
 
 ## 10. Feel
-1. **Find**: hop 0.1 s, white outline, flies in an arc to its owner, the card stamps "found". Rising notes with the combo.
+1. **Find**: ducks and hops 0.18 s, white outline, flies on without a gap in an arc to its owner; the card stamps "found" and gives way, points rise in the color of the combo. Rising notes with the combo.
 2. **Passenger done**: jumps, holds the thing up, walks off.
-3. **Close!**: the look-alike shakes its head. Funny, not a punishment.
+3. **Close!**: the look-alike and the wanted card shake their heads. Funny, not a punishment.
 4. **Miss**: dust, soft tock. No red, no buzz.
-5. **Repair**: the scene itself changes in front of you, and stays so.
+5. **Repair**: three blows of a hammer, then the scene itself changes in front of you, and stays so.
 6. **Alive**: steam, clock hands, cat's tail, at most 6 small loops in view, none on a wanted thing.
+7. **Rush hour**: a whistle when the clock starts; in the last 10 s it turns warm, pops and ticks higher each second; a whistle ends it.
+8. **Toasts** of the app wait until a visit is over: they would cover Pause and the passengers.
 
 ## 11. Sounds
 - find: 5 chimes, up with the combo

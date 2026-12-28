@@ -12,6 +12,7 @@ namespace Gamebox.Hidden
         [SerializeField] GameObject _done;
         [SerializeField] Color _missing = new(1, 1, 1, 0.25f), _here = new Color32(255, 226, 120, 255);
         [SerializeField] float _small = 0.7f, _bump = 0.25f, _jump = 46, _time = 0.35f; // _small = the dot of a missing thing; canvas units
+        [SerializeField] float _dotPop = 0.7f, _dotEvery = 0.06f; // the dots, one after another when all are there
 
         int _wants, _has;
         Vector3 _rest;
@@ -48,6 +49,10 @@ namespace Gamebox.Hidden
             return t;
         }
 
+        public int Has => _has;
+
+        void PopDot(int dot, float after) => Tween.PunchScale(_dots[dot].transform, Vector3.one * _dotPop, _time, 5, startDelay: after);
+
         // A thing has arrived.
         public void Take(bool calm)
         {
@@ -57,8 +62,21 @@ namespace Gamebox.Hidden
             if (calm) return;
             var t = Still();
             Tween.PunchScale(t, Vector3.one * _bump, _time, 6);
+            PopDot(_has - 1, 0);
             if (!IsDone) return;
-            Tween.PunchLocalPosition(t, new Vector3(0, _jump, 0), 2 * _time, 3);
+            for (int i = 0; i < _wants - 1; i++) PopDot(i, (i + 1) * _dotEvery);
+            _done.transform.localScale = Vector3.zero;
+            Tween.Scale(_done.transform, 1, _time, Ease.OutBack);
+            Jump(0);
+        }
+
+        void Jump(float after) => Tween.PunchLocalPosition(_portrait.transform, new Vector3(0, _jump, 0), 2 * _time, 3, startDelay: after);
+
+        // Everybody has everything.
+        public void Cheer(float after)
+        {
+            Still();
+            Jump(after);
         }
 
         // Says something.

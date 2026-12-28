@@ -20,7 +20,7 @@
 | When the shop shows a possible merge | `Games/Merge/Content/Merge.asset`, `HintAfter` | 5 s |
 | Customers and their talks | same | after 2 and 8 orders |
 | Lost property office: times, points, stars, ranks, prices, sniffs, light, rush hour, first visit | `Games/Hidden/Content/Config.asset` | from the design's model, checked by `BalanceTests` with a robot |
-| How a find, a hint, the evening and a repair look and how long they last, hops with less motion | `Games/Hidden/Content/Look.asset` | first values, a designer has not felt them yet |
+| How a find, a hint, the evening and a repair look and how long they last, hops with less motion | `Games/Hidden/Content/Look.asset` | judged on pictures every 33 ms (test `StripsOfTheLostPropertyOffice`, then `Tools/strip.py`), not yet on a phone with sound |
 | What the passengers say, names of the lists, what a rank opens | `Games/Hidden/Content/Words.asset` | 5 passengers and Biscuit; the talk has room for 3 lines of 25 letters |
 | Scenes, their pictures and the names of the repairs | `Games/Hidden/Content/Hidden.asset` | the office; two are closed |
 | Height of the trays, size of the cards, time until a held card shows large | `Hidden.unity`, `FindList` on `Tray` | 460 and 664 units, 0.3 s |

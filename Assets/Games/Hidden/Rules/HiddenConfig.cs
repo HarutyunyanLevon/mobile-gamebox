@@ -40,8 +40,9 @@ public class HiddenConfig
     // Fingers and view
     public float TapDp = 10, TapSeconds = 0.4f; // more than that is no tap
     public float ReachDp = 12; // beside a wanted thing still finds it
-    public float MaxZoom = 2.5f, ButtonZoom = 2, ZoomSeconds = 0.25f; // 1 = the widest
+    public float MaxZoom = 2.5f, ButtonZoom = 2, ZoomSeconds = 0.3f; // 1 = the widest
     public float GlideBrake = 6, GlideStopDp = 8; // how fast a glide loses its speed, and the speed at which it ends
+    public float GlideEdge = 14; // the speed left near an edge, for each dp to it
     public float GlideSmooth = 0.03f; // seconds of the drag that its speed is taken from
 
     // Wrong taps

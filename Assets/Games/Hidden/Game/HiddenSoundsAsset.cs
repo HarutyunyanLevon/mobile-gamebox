@@ -14,6 +14,7 @@ namespace Gamebox.Hidden
         public AudioClip[] Finds, Misses; // Finds: by combo
         public PartSound[] Parts;
         public AudioClip Fly, Stamp, Thanks, Close, Whistle, ComboDown, Sniff, Bark, Purr, Oddity, Cuckoo, Restore, Finish, Star, Rank;
+        public AudioClip Knock; // of the hammer, and of the clock in the last seconds of a rush hour
         public AudioClip Day, Evening; // loops
         public string CuckooRepair = "clock"; // the repair after which Cuckoo calls
 
@@ -24,7 +25,7 @@ namespace Gamebox.Hidden
             Found f => Finds[Mathf.Clamp(f.Combo, 1, Finds.Length) - 1],
             Missed => Miss(),
             CloseMiss => Close,
-            Calmed => Whistle,
+            Calmed or RushFinished => Whistle,
             Opened o => Array.Find(Parts, p => p.Name == o.Part)?.Clip,
             Hinted => Sniff,
             DogWagged => Bark,

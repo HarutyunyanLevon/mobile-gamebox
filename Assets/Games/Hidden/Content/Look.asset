@@ -37,14 +37,26 @@ MonoBehaviour:
     Move: 0
     Angle: 1.5
     Seconds: 4
+  - Layer: A_cat
+    Move: 4
+    Angle: 1.6
+    Seconds: 3.6
+  - Layer: B_cat
+    Move: 4
+    Angle: 1.6
+    Seconds: 3.6
+  - Layer: C_cat
+    Move: 4
+    Angle: 1.6
+    Seconds: 3.6
   Glow: {fileID: 21300000, guid: bec919864b47e9648afda60c6ded14e9, type: 3}
   Ring: {fileID: 21300000, guid: e355b952cfe11d44aabfaf0a6e0dc124, type: 3}
   Paw: {fileID: 21300000, guid: e2d8a9d48e4f83247841746eeeff18d8, type: 3}
   Arrow: {fileID: 21300000, guid: ad85fe26e7390124dbd7e4cc13f9dda0, type: 3}
   Darkness: {fileID: 21300000, guid: 6f7040a9eeb7f1d40aea60fcf1722f90, type: 3}
-  HopTime: 0.1
+  HopTime: 0.18
   HopSize: 1.35
-  FlashTime: 0.25
+  FlashTime: 0.2
   FlashAlpha: 0.85
   GlowSize: 1.8
   Hop:
@@ -53,6 +65,88 @@ MonoBehaviour:
     - serializedVersion: 3
       time: 0
       value: 0
+      inSlope: -1.25
+      outSlope: -1.25
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.2
+      value: -0.25
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.7
+      value: 1.2
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: -0.6666668
+      outSlope: -0.6666668
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  FlySize: 1.2
+  SmallestFly: 90
+  StampTime: 0.12
+  StampSize: 2.2
+  StampPress: 0.9
+  StampRest: 0.25
+  CardIn: 0.3
+  CardDrop: 90
+  LandPitch: 1.15
+  LandPitchStep: 0.08
+  LandVolume: 0.7
+  CheerAfter: 0.3
+  CheerEvery: 0.09
+  BurstCount: 12
+  BurstSpeed: 110
+  BurstColors:
+  - {r: 1, g: 0.8862745, b: 0.47058824, a: 1}
+  - {r: 1, g: 1, b: 1, a: 1}
+  PointsTime: 0.95
+  PointsRise: 130
+  PointsAbove: 70
+  PointsMostSize: 1.15
+  PointsPop:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0.4
+      inSlope: 5.714286
+      outSlope: 5.714286
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.14
+      value: 1.2
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.26
+      value: 1
       inSlope: 0
       outSlope: 0
       tangentMode: 0
@@ -71,35 +165,79 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  FlySize: 1.2
-  SmallestFly: 90
-  StampTime: 0.3
-  StampSize: 1.6
-  CardIn: 0.3
-  CardDrop: 90
-  BurstCount: 12
-  BurstSpeed: 110
-  BurstColors:
+  PointsFade:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.6
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: -2.5000002
+      outSlope: -2.5000002
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  CountSpeed: 9
+  SlowestCount: 300
+  ComboColors:
+  - {r: 1, g: 0.9529412, b: 0.8392157, a: 1}
   - {r: 1, g: 0.8862745, b: 0.47058824, a: 1}
-  - {r: 1, g: 1, b: 1, a: 1}
+  - {r: 1, g: 0.8, b: 0.36078432, a: 1}
+  - {r: 1, g: 0.69803923, b: 0.32941177, a: 1}
+  - {r: 1, g: 0.5882353, b: 0.40784314, a: 1}
+  ComboPop: 0.35
+  ComboPopMore: 0.12
+  ComboPopTime: 0.35
+  ComboSag: 0.6
+  ComboFill: 0.22
+  HurrySeconds: 10
+  Hurry: {r: 1, g: 0.69803923, b: 0.32941177, a: 1}
+  HurryPop: 0.22
+  HurryPopTime: 0.4
+  HurryPitch: 1.1
+  HurryPitchStep: 0.04
+  HurryVolume: 0.7
+  StartVolume: 0.7
   ShakeTime: 0.4
   ShakeAngle: 14
   ShakeTimes: 3
-  DustCount: 7
-  DustSpeed: 45
+  DustCount: 12
+  DustSpeed: 60
+  ClosePop: 1.18
   DustColors:
-  - {r: 0.92156863, g: 0.84313726, b: 0.74509805, a: 0.74509805}
-  - {r: 0.78431374, g: 0.6862745, b: 0.627451, a: 0.627451}
+  - {r: 0.98039216, g: 0.92156863, b: 0.84313726, a: 0.92156863}
+  - {r: 0.88235295, g: 0.8039216, b: 0.7254902, a: 0.84313726}
   Grain:
-    MinSize: 5
-    MaxSize: 11
-    MinLife: 0.3
-    MaxLife: 0.6
+    MinSize: 7
+    MaxSize: 20
+    MinLife: 0.35
+    MaxLife: 0.7
     Spin: 300
   PawSize: 24
   PawGap: 34
   PawSide: 9
-  PawEvery: 0.05
+  PawEvery: 0.09
   PawStay: 1.6
   PawFade: 0.5
   CircleGrow: 0.35
@@ -112,21 +250,93 @@ MonoBehaviour:
   ArrowBob: 5
   HintHopTime: 0.5
   HintHopSize: 1.5
+  PartHopSize: 1.15
   HintHops: 3
   HintColor: {r: 1, g: 0.9254902, b: 0.5882353, a: 1}
+  LargeTime: 0.14
+  LargeFrom: 0.86
   Night: {r: 0.047058824, g: 0.03137255, b: 0.17254902, a: 0.88235295}
   NightFade: 1
   DarknessHole: 0.2
   Lamp: {r: 1, g: 0.76862746, b: 0.43137255, a: 0.3529412}
   LampFlicker: 0.06
   LampSpeed: 1.7
+  LightLag: 0.09
+  LightMostLag: 26
+  LightBreath: 0.012
   PopTime: 0.35
   PopSize: 1.08
-  RepairLook: 0.5
-  RepairStay: 1.6
+  Unfolds:
+  - Part: drawer
+    Pivot: {x: 0.5, y: 1}
+    From: {x: 0.94, y: 0.45}
+    Carries: 1
+  - Part: trunk
+    Pivot: {x: 0.5, y: 0}
+    From: {x: 1, y: 0.55}
+    Carries: 1
+  - Part: curtain
+    Pivot: {x: 1, y: 0.5}
+    From: {x: 2.7, y: 1}
+    Carries: 0
+  UnfoldTime: 0.32
+  Unfolding:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 2.1
+      outSlope: 2.1
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.5
+      value: 1.05
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.75
+      value: 0.985
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0.059999943
+      outSlope: 0.059999943
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  RepairLook: 0.4
+  RepairStay: 2.1
   RepairZoom: 1.5
-  RepairFlash: 0.7
-  CuckooAfter: 1.7
+  RepairFlash: 0.5
+  RepairGlow: 0.6
+  CuckooAfter: 1.1
+  Knocks: 3
+  KnockEvery: 0.2
+  KnockAngle: 1.6
+  KnockPitch: 0.8
+  KnockPitchStep: 0.08
+  CalmHop: 1.1
+  BarsTime: 0.4
   LineStay: 2.4
   LinePop: 0.25
-  FinishPause: 1.1
+  LineFrom: 0.9
+  FinishPause: 1.5
+  RushPause: 0.8

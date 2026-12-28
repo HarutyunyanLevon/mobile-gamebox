@@ -21,13 +21,15 @@ namespace Gamebox.Hidden
         [SerializeField] RectTransform _fill;
         [SerializeField] Color _missing = new(0.1f, 0.05f, 0.25f, 0.6f);
         [SerializeField] float _delay = 0.35f, _step = 0.3f, _pop = 0.4f, _big = 1.8f, _count = 0.8f;
+        [SerializeField] float _starPitch = 0.12f, _cheer = 40, _cheerTime = 0.6f; // pitch: more for each star; canvas units
 
         public bool WantsNext { get; private set; }
 
         SoundPlayer _sounds;
         Haptics _haptics;
+        bool _calm;
 
-        [Inject] public void Construct(SoundPlayer sounds, Haptics haptics) => (_sounds, _haptics) = (sounds, haptics);
+        [Inject] public void Construct(SoundPlayer sounds, Haptics haptics, Settings settings) => (_sounds, _haptics, _calm) = (sounds, haptics, settings.ReduceMotion);
 
         public void Setup(VisitFinished e, HiddenGame game, HiddenAsset asset)
         {
@@ -45,8 +47,11 @@ namespace Gamebox.Hidden
             _rank.SetText("Rank {0}", game.RankOf(visit.Scene));
             if (game.NextRankStars(visit.Scene) is { } next) _rankStars.SetText("{0}/{1}", (float)game.StarsOf(visit.Scene), next);
             else _rankStars.SetText("{0}", game.StarsOf(visit.Scene));
-            Tween.Custom(_fill, 0f, PlaceCard.RankPart(game, visit.Scene), _count, (fill, part) => fill.SetPart(part), startDelay: _delay, useUnscaledTime: true);
+            float now = PlaceCard.RankPart(game, visit.Scene), before = StarsBefore() is var had && game.Config.RankFor(had) < game.RankOf(visit.Scene) ? 0 : now * had / Mathf.Max(1, game.StarsOf(visit.Scene));
+            _fill.SetPart(before);
+            Tween.Custom(_fill, before, now, _count, (fill, part) => fill.SetPart(part), startDelay: _delay, useUnscaledTime: true);
             Background.Run(ShowStars(e.Stars, asset.Sounds.Star));
+            int StarsBefore() => game.StarsOf(visit.Scene) - e.Stars;
         }
 
         public void Setup(RushFinished e, HiddenAsset asset)
@@ -65,7 +70,9 @@ namespace Gamebox.Hidden
             _main.onClick.AddListener(() => { WantsNext = canGoOn; Close(); });
             _sounds.Play(asset.Sounds.Finish);
             Tween.Custom(_points, 0f, count, _count, (label, value) => label.SetText(text, Mathf.RoundToInt(value)), startDelay: _delay, useUnscaledTime: true);
-            _coins.SetText("+{0}", coins);
+            _points.SetText(text, 0);
+            _coins.SetText("+{0}", 0);
+            Tween.Custom(_coins, 0f, coins, _count, (label, value) => label.SetText("+{0}", Mathf.RoundToInt(value)), startDelay: _delay + _step, useUnscaledTime: true);
         }
 
         async Task ShowStars(int stars, AudioClip sound)
@@ -76,9 +83,11 @@ namespace Gamebox.Hidden
             {
                 if (this == null) return;
                 _star[i].color = Color.white;
-                _sounds.Play(sound);
+                _sounds.Play(sound, pitch: 1 + i * _starPitch);
                 _haptics.Play(Haptic.Click);
-                Tween.Scale(_star[i].transform, _big, 1, _pop, Ease.OutBack, useUnscaledTime: true);
+                _star[i].transform.localScale = Vector3.one * _big;
+                Tween.Scale(_star[i].transform, 1, _pop, Ease.OutBack, useUnscaledTime: true);
+                if (!_calm && i < _portraits.Length) Tween.PunchLocalPosition(_portraits[i].transform, new Vector3(0, _cheer, 0), _cheerTime, 3, useUnscaledTime: true);
                 await Tween.Delay(_step, useUnscaledTime: true);
             }
         }

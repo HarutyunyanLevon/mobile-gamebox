@@ -42,6 +42,10 @@ namespace Gamebox.Hidden
         (string Who, string Text)? _kept; // stays until another comes, for lessons
         float _talkLeft;
         int _shownCombo, _shownPoints, _shownTime, _shownFinds, _shownStars;
+        float _shownBar, _counted; // they follow the game's
+
+        HiddenLookAsset Look => _asset.Look;
+        bool Calm => _settings.ReduceMotion;
 
         public void Setup(HiddenAsset asset, Settings settings) => (_asset, _settings) = (asset, settings);
 
@@ -54,7 +58,11 @@ namespace Gamebox.Hidden
         {
             (_visit, _kept, _talkLeft) = (visit, null, 0);
             (_shownCombo, _shownPoints, _shownTime, _shownFinds, _shownStars) = (-1, -1, -1, -1, -1);
+            (_shownBar, _counted) = (0, visit.Points);
             _next.Clear();
+            Tween.StopAll(_time.transform);
+            Tween.StopAll(_multiplier.transform);
+            (_time.color, _time.transform.localScale, _multiplier.transform.localScale) = (Color.white, Vector3.one, Vector3.one);
             _goal.SetActive(!visit.Rush);
             _bar.anchorMax = new Vector2(visit.Rush ? 1 : _barPart, 0.5f);
             _rush.SetActive(visit.Rush);
@@ -94,6 +102,11 @@ namespace Gamebox.Hidden
         void ShowTalk()
         {
             bool talks = _talkLeft > 0 || _kept != null;
+            if (talks && !_talk.activeSelf && !Calm)
+            {
+                _talk.transform.localScale = Vector3.one * Look.LineFrom;
+                Tween.Scale(_talk.transform, 1, Look.LinePop, Ease.OutBack);
+            }
             _talk.SetActive(talks);
             _progress.gameObject.SetActive(!talks && !_visit.Rush);
         }
@@ -106,9 +119,14 @@ namespace Gamebox.Hidden
                 else if (_kept is { } kept) Write(kept.Who, kept.Text);
                 ShowTalk();
             }
-            _fill.SetPart(game.ComboBar);
-            if (_visit.Combo != _shownCombo) _multiplier.SetText("x{0}", Mathf.Max(1, _shownCombo = _visit.Combo));
-            if (_visit.Points != _shownPoints && !_visit.Rush) ShowPoints(game.Config);
+            _shownBar = Mathf.MoveTowards(_shownBar, game.ComboBar, Time.deltaTime / Look.ComboFill);
+            _fill.SetPart(_shownBar);
+            if (_visit.Combo != _shownCombo) ShowCombo();
+            if (_shownPoints != _visit.Points && !_visit.Rush)
+            {
+                _counted = Mathf.MoveTowards(_counted, _visit.Points, Mathf.Max(Look.SlowestCount, (_visit.Points - _counted) * Look.CountSpeed) * Time.deltaTime);
+                if (Mathf.CeilToInt(_counted) != _shownPoints) ShowPoints(game.Config, Mathf.CeilToInt(_counted));
+            }
             if (!_visit.Rush)
             {
                 if (_visit.Finds != _shownFinds) _progress.SetText("{0} of {1} found", _shownFinds = _visit.Finds, (float)_visit.Wishes.Count);
@@ -119,14 +137,46 @@ namespace Gamebox.Hidden
             {
                 _shownTime = left;
                 _time.SetText("{0}:{1:00}", (float)(left / 60), left % 60);
+                if (left <= Look.HurrySeconds) BeatClock();
             }
             if (_visit.Finds != _shownFinds) _finds.SetText("{0}", _shownFinds = _visit.Finds);
         }
 
-        // The bar is full at the last star.
-        void ShowPoints(HiddenConfig config)
+        // Also when the clock of a rush hour starts.
+        public void BeatClock()
         {
-            _points.SetText("{0}", _shownPoints = _visit.Points);
+            if (_visit.Rush && _shownTime <= Look.HurrySeconds) _time.color = Look.Hurry;
+            if (Calm) return;
+            Tween.StopAll(_time.transform);
+            _time.transform.localScale = Vector3.one * (1 + Look.HurryPop);
+            Tween.Scale(_time.transform, 1, Look.HurryPopTime, Ease.OutQuad);
+        }
+
+        public Color ColorOf(int combo) => Look.ComboColors[Mathf.Clamp(combo, 1, Look.ComboColors.Length) - 1];
+
+        // One more pops, more each time. One less sinks in and comes back.
+        void ShowCombo()
+        {
+            bool first = _shownCombo < 0, more = _visit.Combo > _shownCombo;
+            _multiplier.SetText("x{0}", Mathf.Max(1, _shownCombo = _visit.Combo));
+            _multiplier.color = ColorOf(_visit.Combo);
+            if (first || Calm || (_visit.Combo == 1 && more)) return;
+            var t = _multiplier.transform;
+            Tween.StopAll(t);
+            t.localScale = Vector3.one * (more ? 1 + Look.ComboPop + Look.ComboPopMore * _visit.Combo : Look.ComboSag);
+            Tween.Scale(t, 1, Look.ComboPopTime, more ? Ease.OutQuad : Ease.OutBack);
+        }
+
+        // Everybody has everything: they jump one after another.
+        public void Cheer()
+        {
+            for (int i = 0; i < _visit.Passengers.Count && !Calm; i++) _passengers[i].Cheer(Look.CheerAfter + i * Look.CheerEvery);
+        }
+
+        // The bar is full at the last star.
+        void ShowPoints(HiddenConfig config, int points)
+        {
+            _points.SetText("{0}", _shownPoints = points);
             float most = Mathf.Max(1, config.StarPoints[^1]);
             _goalFill.SetPart(_shownPoints == 0 ? 0 : Mathf.Clamp(_shownPoints / most, 0.07f, 1)); // shorter than high, its round ends would be a sliver
             int stars = config.StarsFor(_shownPoints);

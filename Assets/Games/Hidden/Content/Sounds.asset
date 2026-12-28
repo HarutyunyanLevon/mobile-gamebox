@@ -44,6 +44,7 @@ MonoBehaviour:
   Finish: {fileID: 8300000, guid: fb75f12b72150d149acc43226de9b1d1, type: 3}
   Star: {fileID: 8300000, guid: d681f1ab9b9ffcb45a54477927289d2c, type: 3}
   Rank: {fileID: 8300000, guid: b43ae32c9d14ad54c93942218abfe006, type: 3}
+  Knock: {fileID: 8300000, guid: 84c7bc5efe004771a2a6da9b90d24a45, type: 3}
   Day: {fileID: 8300000, guid: d72c541db61f4d7196ca7544ea7ef2b9, type: 3}
   Evening: {fileID: 8300000, guid: af3b521c4b4c4e47bb228f152d8a9d28, type: 3}
   CuckooRepair: clock

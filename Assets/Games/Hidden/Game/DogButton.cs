@@ -14,7 +14,7 @@ namespace Gamebox.Hidden
         [SerializeField] Image _dog;
         [SerializeField] Sprite _sits, _sniffs, _wags;
         [SerializeField] TMP_Text _count;
-        [SerializeField] float _sniffTime = 1.6f, _wagTime = 0.3f, _wagAngle = 7, _shake = 14;
+        [SerializeField] float _sniffTime = 1.6f, _wagTime = 0.3f, _wagAngle = 7, _shake = 14, _nose = 9, _breath = 0.02f, _breathTime = 3.4f;
 
         int _shown = -1;
         float _busy;
@@ -36,6 +36,10 @@ namespace Gamebox.Hidden
             Wag(false);
             _dog.sprite = _sniffs;
             _busy = _sniffTime;
+            if (_settings.ReduceMotion) return;
+            _shaking.Stop();
+            _dog.transform.localPosition = _rest;
+            _shaking = Tween.PunchLocalPosition(_dog.transform, new Vector3(0, -_nose, 0), _sniffTime, 5);
         }
 
         public void Wag(bool on)
@@ -59,6 +63,7 @@ namespace Gamebox.Hidden
         public void Tick(int sniffs)
         {
             if (sniffs != _shown) _count.SetText("{0}", _shown = sniffs);
+            _dog.transform.localScale = _settings.ReduceMotion ? Vector3.one : new Vector3(1, 1 + _breath * Mathf.Sin(Time.time * 2 * Mathf.PI / _breathTime), 1);
             if (_busy <= 0 || (_busy -= Time.deltaTime) > 0) return;
             _dog.sprite = _wagging ? _wags : _sits;
         }

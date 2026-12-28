@@ -14,19 +14,20 @@ namespace Gamebox.UI
 
         readonly Stack<Image> _free = new();
 
-        public void Fly(Sprite sprite, Vector2 from, Vector2 to, float size, float delay = 0, Action landed = null)
+        // begin = the size it is seen in already, as part of size: it takes off from there at once. 0 = it pops up first.
+        public void Fly(Sprite sprite, Vector2 from, Vector2 to, float size, float delay = 0, Action landed = null, float begin = 0)
         {
             if (!_free.TryPop(out var image)) image = Instantiate(_image, transform);
             image.sprite = sprite;
             image.rectTransform.sizeDelta = Vector2.one * size;
             image.transform.position = from;
-            image.transform.localScale = Vector3.zero;
+            image.transform.localScale = Vector3.one * begin;
             image.gameObject.SetActive(true);
             var way = to - from;
             var middle = from + way / 2 + new Vector2(-way.y, way.x) * (_bend * (UnityEngine.Random.value < 0.5f ? 1 : -1));
             Sequence.Create(useUnscaledTime: true)
                 .ChainDelay(delay)
-                .Chain(Tween.Scale(image.transform, 1, _pop, Ease.OutBack, useUnscaledTime: true))
+                .Chain(Tween.Scale(image.transform, begin > 0 ? begin : 1, begin > 0 ? 0 : _pop, Ease.OutBack, useUnscaledTime: true))
                 .Chain(Tween.Custom(0f, 1f, _time, t => image.transform.position = Vector2.Lerp(Vector2.Lerp(from, middle, t), Vector2.Lerp(middle, to, t), t), Ease.InQuad, useUnscaledTime: true))
                 .Group(Tween.Scale(image.transform, _endSize, _time, Ease.InQuad, useUnscaledTime: true))
                 .ChainCallback(() =>

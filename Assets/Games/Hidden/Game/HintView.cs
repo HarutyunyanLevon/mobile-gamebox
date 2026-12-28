@@ -37,10 +37,10 @@ namespace Gamebox.Hidden
             if (_hint == null) return;
             _age += Time.deltaTime;
             float dp = view.DpInWorld();
-            ShowPaws(view, dp);
+            float arrives = ShowPaws(view, dp), shown = Mathf.Clamp01((_age - arrives) / _look.CircleGrow);
 
-            float grown = Juice.PopIn(Mathf.Clamp01(_age / _look.CircleGrow), 1), beat = 1 + _look.CirclePulse * Mathf.Sin(_age * 2 * Mathf.PI / _look.CircleBeat);
-            Place(_circle, _hint.Middle.ToWorld(), 2 * _hint.Radius / SceneAsset.PixelsPerUnit / _look.RingRadius * grown * beat, -_age * _look.CircleTurn, 1);
+            float grown = shown > 0 ? Juice.PopIn(shown, 1) : 0, beat = 1 + _look.CirclePulse * Mathf.Sin(_age * 2 * Mathf.PI / _look.CircleBeat);
+            Place(_circle, _hint.Middle.ToWorld(), 2 * _hint.Radius / SceneAsset.PixelsPerUnit / _look.RingRadius * grown * beat, -_age * _look.CircleTurn, shown);
 
             bool away = !view.Sees(_hint.Middle);
             _arrow.enabled = away;
@@ -49,11 +49,11 @@ namespace Gamebox.Hidden
             var inside = new System.Numerics.Vector2(Mathf.Clamp(at.X, _look.ArrowEdge, view.View.X - _look.ArrowEdge), Mathf.Clamp(at.Y, _look.ArrowEdge, view.View.Y - _look.ArrowEdge));
             var way = (at - inside).ToUnity().normalized;
             inside -= (way * (_look.ArrowBob * (1 + Mathf.Sin(_age * 2 * Mathf.PI)))).ToRules();
-            Place(_arrow, view.ToScene(inside).ToWorld(), _look.ArrowSize * dp, Mathf.Atan2(-way.y, way.x) * Mathf.Rad2Deg, 1); // the picture points right
+            Place(_arrow, view.ToScene(inside).ToWorld(), _look.ArrowSize * dp * grown, Mathf.Atan2(-way.y, way.x) * Mathf.Rad2Deg, 1); // the picture points right
         }
 
-        // One after another, left and right of the way, up to the circle. They fade while the circle stays.
-        void ShowPaws(PanZoom view, float dp)
+        // One after another, left and right of the way, up to the circle. They fade while the circle stays. Returns when the last one is there.
+        float ShowPaws(PanZoom view, float dp)
         {
             var way = (_hint.Middle - _from).ToUnity();
             float length = Mathf.Max(0, way.magnitude - _hint.Radius), gap = Mathf.Max(_look.PawGap * view.PxPerDp, length / _paws.Length);
@@ -62,12 +62,13 @@ namespace Gamebox.Hidden
             float gone = _paws.Length * _look.PawEvery + _look.PawStay;
             for (int i = 0; i < _paws.Length; i++)
             {
-                float shown = Mathf.Clamp01((_age - i * _look.PawEvery) / _look.PawEvery) * Mathf.Clamp01((gone - _age) / _look.PawFade);
+                float stepped = Mathf.Clamp01((_age - i * _look.PawEvery) / _look.PawEvery), shown = stepped * Mathf.Clamp01((gone - _age) / _look.PawFade);
                 _paws[i].enabled = shown > 0 && (i + 0.5f) * gap < length;
                 if (!_paws[i].enabled) continue;
                 var at = _from + (along * ((i + 0.5f) * gap) + side * (_look.PawSide * view.PxPerDp * (i % 2 == 0 ? 1 : -1))).ToRules();
-                Place(_paws[i], at.ToWorld(), _look.PawSize * dp, Mathf.Atan2(-along.y, along.x) * Mathf.Rad2Deg - 90, shown);
+                Place(_paws[i], at.ToWorld(), _look.PawSize * dp * Juice.PopIn(stepped, 2), Mathf.Atan2(-along.y, along.x) * Mathf.Rad2Deg - 90, shown);
             }
+            return Mathf.Min(_paws.Length, length / gap) * _look.PawEvery;
         }
 
         void Place(SpriteRenderer r, Vector3 at, float width, float degrees, float alpha)

@@ -18,9 +18,10 @@ MonoBehaviour:
     ReachDp: 12
     MaxZoom: 2.5
     ButtonZoom: 2
-    ZoomSeconds: 0.25
+    ZoomSeconds: 0.3
     GlideBrake: 6
     GlideStopDp: 8
+    GlideEdge: 14
     GlideSmooth: 0.03
     SpamMisses: 4
     SpamSeconds: 6

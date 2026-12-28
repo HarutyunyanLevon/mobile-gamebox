@@ -15,27 +15,32 @@ namespace Gamebox.UI
         readonly Queue<string> _waiting = new();
         bool _busy;
 
-        public bool IsHeld { get; set; } // while something is shown that they must not cover: they come after it
+        public bool IsHeld { get; set; } // while something is shown that they must not cover: they come after it, and one that is there goes
 
         public async void Show(string text)
         {
             _waiting.Enqueue(text);
             if (_busy) return;
             _busy = true;
-            _toast.gameObject.SetActive(true);
             while (_waiting.Count > 0)
             {
                 if (IsHeld)
                 {
+                    _toast.gameObject.SetActive(false); // above a camera hole it would look out
                     await Tween.Delay(_slide, useUnscaledTime: true);
                     if (this == null) return;
                     continue;
                 }
                 string next = _waiting.Dequeue();
                 _text.text = next;
+                _toast.anchoredPosition = new Vector2(_toast.anchoredPosition.x, _hidden);
+                _toast.gameObject.SetActive(true);
                 await Tween.UIAnchoredPositionY(_toast, _hidden, _shown, _slide, Ease.OutBack, useUnscaledTime: true);
-                await Tween.Delay(_stay, useUnscaledTime: true);
-                if (this == null) return;
+                for (float left = _stay; left > 0 && !IsHeld; left -= Time.unscaledDeltaTime)
+                {
+                    await Awaitable.NextFrameAsync();
+                    if (this == null) return;
+                }
                 await Tween.UIAnchoredPositionY(_toast, _hidden, _slide, Ease.InQuad, useUnscaledTime: true);
                 if (this == null) return;
             }

@@ -52,7 +52,9 @@ namespace Gamebox.Hidden
             _body.gameObject.SetActive(true);
             Tween.StopAll(_body);
             Tween.StopAll(_group);
-            _body.localScale = Vector3.one;
+            Tween.StopAll(_check);
+            // Tweens set their first value only in the next frame, and until then the card would be seen in its place.
+            (_body.localScale, _body.anchoredPosition, _group.alpha) = (Vector3.one, new Vector2(0, _look.CardDrop), 0);
             Tween.Alpha(_group, 0, 1, _look.CardIn);
             Tween.UIAnchoredPosition(_body, new Vector2(0, _look.CardDrop), Vector2.zero, _look.CardIn, Ease.OutBack);
         }
@@ -74,14 +76,29 @@ namespace Gamebox.Hidden
         }
 
         // "Found": the card stays with a check mark until the next wish slides in.
-        public void Stamp()
+        public void Stamp(Action hits)
         {
             IsShown = false;
             Mark(false, false);
             _found.SetActive(true);
             Tween.StopAll(_group);
             _group.alpha = 1;
-            Tween.Scale(_check, _look.StampSize, 1, _look.StampTime, Ease.OutBounce);
+            Tween.StopAll(_check);
+            Tween.StopAll(_body);
+            (_body.anchoredPosition, _check.localScale) = (Vector2.zero, Vector3.one * _look.StampSize);
+            Tween.Scale(_check, _look.StampSize, 1, _look.StampTime, Ease.InQuad).OnComplete(() =>
+            {
+                hits();
+                Tween.Scale(_body, _look.StampPress, 1, _look.StampRest, Ease.OutBack);
+            });
+        }
+
+        // Shakes its head with a thing that only looks like it.
+        public void Nod()
+        {
+            Tween.StopAll(_body);
+            (_body.anchoredPosition, _body.localRotation, _body.localScale, _group.alpha) = (Vector2.zero, Quaternion.identity, Vector3.one, 1);
+            Tween.PunchLocalRotation(_body, new Vector3(0, 0, _look.ShakeAngle / 2), _look.ShakeTime, _look.ShakeTimes / _look.ShakeTime);
         }
 
         public void Empty()
