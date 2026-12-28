@@ -12,7 +12,7 @@ namespace Gamebox.Match3
         [Serializable]
         public class Death
         {
-            [Tooltip("Seconds")] public float Time = 0.24f;
+            [Tooltip("Seconds")] [Min(0.01f)] public float Time = 0.24f;
             [Tooltip("Seconds later for each cell away from the hit: the destruction runs outwards")] public float Later;
             [Tooltip("Size over its time: 1 = as usual")] public AnimationCurve Size = Curves.Through((0, 1.06f), (0.25f, 1.17f), (1, 0.75f));
             [Tooltip("How much of it has burnt away over its time")] public AnimationCurve Gone = Curves.Through((0, 0.1f), (0.3f, 0.3f), (0.8f, 0.85f), (1, 1));
@@ -38,7 +38,7 @@ namespace Gamebox.Match3
         };
 
         [Header("Matched candies become a bonus: they are pulled into it")]
-        [Tooltip("Seconds")] public float PullTime = 0.17f;
+        [Tooltip("Seconds")] [Min(0.01f)] public float PullTime = 0.17f;
         [Tooltip("The way to the bonus; below 0 = first a little back")] public AnimationCurve PullWay = Curves.Through((0, 0), (0.25f, -0.05f), (0.6f, 0.4f), (1, 1));
         public AnimationCurve PullSize = Curves.Through((0, 1.08f), (0.3f, 1.12f), (1, 0.35f));
 

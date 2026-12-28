@@ -8,6 +8,9 @@ namespace Gamebox.Match3
     // What all parts of the board's view share: where things are, and the lights, grains and shards they throw. Places are in cells: x = column, y = row, down.
     public class BoardFx
     {
+        // A sprite that waits for others of its material: each change of material costs a draw call.
+        public struct Drawn { public Sprite Sprite; public Vector2 At, Size; public Color Values; public float Angle; }
+
         struct Shard { public Vector2 At, Speed; public Color Color; public float Size, Angle, Spin, Age, Life; }
 
         public readonly Match3Asset Game;
@@ -77,7 +80,15 @@ namespace Gamebox.Match3
         public void Draw(Sprite sprite, Vector2 at, Vector2 size, Color color, float angle = 0, bool light = false) => Painter.Draw(sprite, at, size * Look.SpriteReach, color, angle, light);
         public void DrawFx(Material material, Sprite sprite, Vector2 at, Vector2 size, Color values, float angle = 0) => Painter.DrawFx(material, sprite, at, size * Look.SpriteReach, values, angle);
 
-        public void Glow(Vector2 at, float size, Color color) => Painter.Draw(Look.Glow, at, Vector2.one * size, color, light: true);
+        // Draws them, later ones on top, and empties the list.
+        public void Flush(List<Drawn> list, Material effect = null, bool light = false)
+        {
+            foreach (var d in list)
+                if (effect != null) DrawFx(effect, d.Sprite, d.At, d.Size, d.Values, d.Angle);
+                else Draw(d.Sprite, d.At, d.Size, d.Values, d.Angle, light);
+            list.Clear();
+        }
+
         public void Flash(Vector2 at, Color color, FlashLook look, float scale = 1) => Over.Add(Look.Glow, at, color, look, scale);
         public void Ring(Vector2 at, Color color, FlashLook look, float scale = 1) => Over.Add(Look.Ring, at, color, look, scale / Look.RingRadius);
 

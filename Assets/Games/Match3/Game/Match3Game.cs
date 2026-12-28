@@ -10,6 +10,7 @@ using Gamebox.UI;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
 using UnityEngine.UI;
 using VContainer;
 
@@ -19,6 +20,8 @@ namespace Gamebox.Match3
     public partial class Match3Game : MonoBehaviour
     {
         const string Id = "match3", SwapTutorial = "match3.swap", BonusTutorial = "match3.bonus", ComboTutorial = "match3.combo";
+        const float SkipBudget = 0.006f; // seconds of a frame for a finale that is skipped
+        const float ListCalm = 1; // seconds without a touch until the list of levels is drawn at half the frame rate
         const float LongestFrame = 0.1f; // seconds: after a stall the game goes on slower instead of jumping
 
         [SerializeField] Match3Asset _game;
@@ -45,6 +48,8 @@ namespace Gamebox.Match3
         int _second; // shown on the clock
         bool _paused, _toHub; // _toHub = the way out of this level
         bool _saw; // the finale to its end
+        bool _skipping, _hurried; // the finale is played fast; the pause after it is cut short
+        float _calmFor; // seconds without a touch
         bool _saved, _best; // the win of this game is saved; it is a new best score
         (string Title, ItemAmount[] Items) _reward; // given with it
         (string Id, Cell A, Cell B)? _lesson; // what the tutorial shows; the same cell twice = a tap
@@ -101,6 +106,7 @@ namespace Gamebox.Match3
             AddCheats();
             TakeLife(); // the app was closed in a level
             ShowLevels();
+            Background.Run(_board.WarmUp());
             Background.Run(story.PlayOnce(_game.Intro));
         }
 
@@ -152,7 +158,7 @@ namespace Gamebox.Match3
         {
             (_level, _session) = (level, session);
             StopTeaching();
-            (_selected, _pressed, _second, _paused, _toHub, _idleFor, _saved, _saw) = (null, null, 0, false, false, 0, false, false);
+            (_selected, _pressed, _second, _paused, _toHub, _idleFor, _saved, _saw, _skipping, _hurried) = (null, null, 0, false, false, 0, false, false, false, false);
             _hammer.Armed = _shuffle.Armed = false;
             _progress.Playing = Costs(level);
             _levelsView.SetActive(false);
@@ -278,8 +284,16 @@ namespace Gamebox.Match3
 
         void SkipFinale()
         {
-            _session.SkipFinale();
+            _skipping = true;
             _board.Skip();
+        }
+
+        // Over several frames, so that a slow phone does not stand still. What is earned counts, without sounds and effects.
+        void SkipOn()
+        {
+            float until = Time.realtimeSinceStartup + SkipBudget;
+            _session.SkipFinale(Count, () => Time.realtimeSinceStartup >= until);
+            if (_session.IsOver) _board.Skip();
         }
 
         async Task<bool?> Finish(bool won)
@@ -288,7 +302,7 @@ namespace Gamebox.Match3
             _progress.Playing = false;
             bool best = _progress.Record(_game.Levels[_level], _session.Score, won) | (won && _best);
             _signals.Send(SignalKind.ScoreGained, Id, _session.Score);
-            if (_saw) await Awaitable.WaitForSecondsAsync(_game.Finale.EndPause, destroyCancellationToken); // to see the last blast
+            for (float t = 0; _saw && !_hurried && t < _game.Finale.EndPause; t += Time.deltaTime) await Awaitable.NextFrameAsync(destroyCancellationToken); // to see the last blast
             if (won) await _windows.Queue<RewardWindow>(w => w.Setup(_reward.Title, _reward.Items));
             else if (best) await _rewards.GiveAndShow("Reward", _game.Win);
             if (this == null || _toHub) return null;
@@ -306,7 +320,13 @@ namespace Gamebox.Match3
         // To the list of levels, or to the hub.
         async Task AskToLeave(bool toHub = false)
         {
-            if (_session is not { IsOver: false } || _windows.AnyOpen) return;
+            if (_session == null || _windows.AnyOpen) return;
+            if (_session.Result == Result.Won) // in the pause after the finale: the reward comes at once
+            {
+                _hurried = true;
+                _toHub |= toHub;
+            }
+            if (_session.IsOver) return;
             if (_session.IsWon) // nothing to lose any more
             {
                 _toHub = toHub;
@@ -352,8 +372,16 @@ namespace Gamebox.Match3
             CheatsFrame(ref taken);
             float time = Mathf.Min(Time.deltaTime, LongestFrame);
             if (_session == null || (_paused && !_session.IsOver)) Fx.Step(time); // the backdrop goes on
+            SaveBattery();
             if (_session == null) return;
-            if (!_session.IsOver && !_paused && !_scenes.IsBusy)
+            bool plays = !_session.IsOver && !_paused && !_scenes.IsBusy;
+            if (!plays || !_session.TakesInput) _pressed = null; // or a finger that is still down would move something later
+            if (plays && _skipping)
+            {
+                SkipOn();
+                _board.StepEffects(_board.Pass(time));
+            }
+            else if (plays)
             {
                 Teach();
                 if (!taken) ReadInput(); // first, so that what is touched moves in this frame
@@ -366,6 +394,13 @@ namespace Gamebox.Match3
             _hud.Refresh(Time.deltaTime);
             _board.Hurry = _session.IsOver || _session.IsWon ? null : _hud.Hurry;
             _board.Draw(_selected, _selectedFor);
+        }
+
+        // Nothing moves fast on the list of levels, but scrolling and windows do.
+        void SaveBattery()
+        {
+            _calmFor = _session != null || _windows.AnyOpen || _scenes.IsBusy || Pointer.current is { press: { isPressed: true } } ? 0 : _calmFor + Time.unscaledDeltaTime;
+            OnDemandRendering.renderFrameInterval = _calmFor > ListCalm ? 2 : 1;
         }
 
         // After a while of doing nothing a possible move shows itself.
@@ -403,21 +438,30 @@ namespace Gamebox.Match3
         void Read(SimEvent e)
         {
             _sounds.Play(_game.Sounds.Of(e), _game.Sounds.GapOf(e), _game.Screen.Of(_game.Screen.StrengthOf(e)).Volume, _game.Sounds.PitchOf(e, _config));
+            Count(e);
             switch (e)
             {
                 case Killed k:
-                    _signals.Send(SignalKind.PieceCleared, k.Type.Id);
                     if (_hud.GoalPlace(k.Type) is { } goal) _flights.Fly(_game.Look.SpriteOf(k.Type, k.Color ?? default), _camera.WorldToScreenPoint(_board.WorldOf(k.Cell)), goal, _game.Hud.FlightSize);
-                    break;
-                case Fired { By: not FiredBy.Butterfly } f: _signals.Send(SignalKind.BonusFired, f.Effect.ToString()); break; // one carried there counted in its combo
-                case ComboStarted c:
-                    _signals.Send(SignalKind.BonusFired, c.Dragged.Effect.ToString());
-                    _signals.Send(SignalKind.BonusFired, c.Other.Effect.ToString());
                     break;
                 case FinaleEnded: _saw = true; break;
                 case ReshuffleStarted r:
                     if (_shuffle.Armed && r.Requested) Spend(_game.Shuffle); // a board without moves is reshuffled for free
                     _shuffle.Armed = false;
+                    break;
+            }
+        }
+
+        // For quests and achievements.
+        void Count(SimEvent e)
+        {
+            switch (e)
+            {
+                case Killed k: _signals.Send(SignalKind.PieceCleared, k.Type.Id); break;
+                case Fired { By: not FiredBy.Butterfly } f: _signals.Send(SignalKind.BonusFired, f.Effect.ToString()); break; // one carried there counted in its combo
+                case ComboStarted c:
+                    _signals.Send(SignalKind.BonusFired, c.Dragged.Effect.ToString());
+                    _signals.Send(SignalKind.BonusFired, c.Other.Effect.ToString());
                     break;
             }
         }
@@ -484,6 +528,7 @@ namespace Gamebox.Match3
         void OnDestroy()
         {
             RemoveCheats();
+            OnDemandRendering.renderFrameInterval = 1;
             if (_windows != null) _windows.BackPressed -= GoBack;
             if (_tutorial != null) _tutorial.Hide();
         }

@@ -23,10 +23,10 @@ Stopping freezes everything, effects and windows too. Cheats still work.
 | Goals | − and + change a goal by one, a click on its picture finishes it. A goal for all pieces on the board cannot go above their number |
 | Pieces | click one, then click the board to place it, as often as wanted. The last picked candy gives the bonuses their colour. Right click on the board copies the top piece, Esc puts it away |
 | Level | win (W), lose (E), +60 seconds and moves, time or moves, limit does not run out (T), possible move (H), autoplay (A) |
-| Board | reshuffle, destroy everything (X), save (S) and load (L) one board. A loaded board replays the same for the same swaps. Pieces that are dying are not saved |
+| Board | reshuffle, destroy everything (X), two bonuses side by side (B, another pair each time), save (S) and load (L) one board. A loaded board replays the same for the same swaps. Pieces that are dying are not saved |
 | Log | filters, print the board (P), clear (C), save to a file. A click on a line frames its cells. Follows the newest line unless scrolled up |
 
-The saved board and the logs are in `Application.persistentDataPath`; the log shows the path.
+The saved board is in `SaveFile.Folder`, the logs are in `Application.persistentDataPath`; the log shows the path.
 
 ## Flower shop
 

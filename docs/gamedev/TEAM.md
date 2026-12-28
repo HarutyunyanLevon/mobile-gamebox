@@ -13,3 +13,11 @@ Who made and who checked what. The team lives in `.claude/agents`; its source is
 | 2026-12-27 | Hidden object: draft design | game-systems-designer | `games/hidden-object.md`, model of 20,000 visits | producer, by reading | A game without payments needs its own player types |
 | 2026-12-27 | Hidden object: does the architecture fit | unity-developer, read-only | It fits; drag and pinch, scene loading and hit testing are missing | producer, in part | Large content by `AssetReference`, check that Unity's version is supported |
 | 2026-12-27 | Hidden object: sample scene | game-art-director | The office, 18 things to find | producer, by eye and by comparing layers with the picture | One light for all parts; the layer cutter made too many layers |
+| 2026-12-27 | Match-3 remake: rules of bonuses, combos, finale | unity-developer | 10 combos, one config for each thing | 513 rule tests, 9,800 random games by the tester | A charging piece must keep its cell |
+| 2026-12-27 | Match-3 remake: bonus pictures | game-art-director | Redrawn, with light layers | producer, on a mock board | Judge pieces on a mock board |
+| 2026-12-27 | Match-3 remake: 21 sounds | game-audio-designer | Made by code | measured only, nobody has heard them | Rank loudness as the ear hears it |
+| 2026-12-27 | Match-3 remake: 11 shaders | unity-developer | Wave, dissolve, lightning and more | sheets of frames, compiled for GLES3 and Vulkan, emulator | Values per piece in the vertex colour keep batches together |
+| 2026-12-27 | Match-3 remake: feel, curves, configs | game-feel-designer | Every moment by strength | strips of frames, tester | Build the strip tool first |
+| 2026-12-27 | Match-3 remake: home button, tips, reduced motion | unity-developer, game-ui-ux-designer | Done | play test, screenshots | |
+| 2026-12-27 | Match-3 remake: goals of 13 levels | game-systems-designer | 85 to 91% wins with 60 s | run again by the producer after the merge | Targets for two kinds of players can conflict: say which one counts |
+| 2026-12-27 | Match-3 remake: review | game-qa-analyst, game-performance-engineer | 13 faults, 9 slow spots, none critical | proven in Unity or by games without it | Play tests that move a save aside can lose it when two run at once |

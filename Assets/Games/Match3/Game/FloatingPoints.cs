@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Gamebox.Match3
 {
-    // The points of each match, blast and destroyer flight, as numbers that rise from the killed candies. Together they are the score.
+    // The points of each match, and one running total for all that a bonus or combo sets off, as numbers that rise from the killed candies. Together they are the score.
     public class FloatingPoints
     {
         public class Label
@@ -14,7 +14,7 @@ namespace Gamebox.Match3
             public Vector2 At; // in cells
             public int Points;
             public Color Color;
-            public float Age, Quiet; // Quiet = since the last points were added
+            public float Age, Quiet, Risen; // Quiet = since the last points were added, Risen = cells
         }
 
         readonly LookAsset _look;
@@ -22,7 +22,7 @@ namespace Gamebox.Match3
         readonly int _size; // of the board
         readonly List<Label> _labels = new(); // oldest first
         int _held; // points of bonuses at work: a number on top of them would hide them, so what they hit shows them
-        Label _flight; // destroyers kill a candy at a time: their points go into one number
+        Label _total; // of the bonuses at work, null = the next hit starts one
 
         public FloatingPoints(LookAsset look, ScoreAsset score, int size) => (_look, _score, _size) = (look, score, size);
 
@@ -41,6 +41,7 @@ namespace Gamebox.Match3
         // Call once for each simulation step's events.
         public void Read(List<SimEvent> events)
         {
+            if (events.Exists(e => e is ComboStarted or Fired { By: FiredBy.Tap or FiredBy.Swap })) _total = null; // the player set off another one
             if (!events.Exists(e => e is Killed)) return;
             var kills = events.OfType<Killed>().ToList();
             var groups = events.OfType<Matched>().SelectMany(m => m.Groups).ToList();
@@ -51,17 +52,8 @@ namespace Gamebox.Match3
                 _held += hits.Sum(_score.Rules.PointsOf);
                 hits.Clear();
             }
-            foreach (var x in events.OfType<Exploded>())
-            {
-                bool InBlast(Killed k) => k.Type.CellsFrom(k.Cell).Any(c => Math.Abs(c.Row - x.Cell.Row) <= x.Radius && Math.Abs(c.Col - x.Cell.Col) <= x.Radius);
-                Add(hits.FindAll(InBlast), _look.Core);
-                hits.RemoveAll(InBlast);
-            }
-            if (_flight != null && _flight.Quiet < _score.PointsMergeTime && _labels.Contains(_flight))
-            {
-                if (hits.Count > 0) (_flight.Points, _flight.Quiet, _held) = (_flight.Points + hits.Sum(_score.Rules.PointsOf) + _held, 0, 0);
-            }
-            else if (hits.Count > 0) _flight = Add(hits, _look.Core);
+            if (_total == null || _total.Quiet >= _score.PointsMergeTime || !_labels.Contains(_total)) _total = Add(hits, _look.Core);
+            else if (hits.Count > 0) (_total.Points, _total.Quiet, _held) = (_total.Points + hits.Sum(_score.Rules.PointsOf) + _held, 0, 0);
             foreach (var (color, _, count) in groups)
             {
                 Add(kills.GetRange(matched, count), Color.Lerp(_look.ColorOf(color), Color.white, _score.PointsWhiteness));

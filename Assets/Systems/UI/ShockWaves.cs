@@ -25,6 +25,7 @@ namespace Gamebox.UI
         static readonly Wave[] _waves = new Wave[Most];
         static int _count;
 
+        public static int Count => _count;
         public static bool Any => _count > 0;
 
         // scale = larger and stronger than its look, for a combo. A fifth wave replaces the one that is nearest to its end.
@@ -59,9 +60,8 @@ namespace Gamebox.UI
         // For the shader, seen from the middle of a camera's view.
         internal static void Fill(Vector2 middle, Vector4[] rings, Vector4[] forces)
         {
-            for (int i = 0; i < Most; i++)
+            for (int i = 0; i < _count; i++)
             {
-                if (i >= _count) { (rings[i], forces[i]) = (Vector4.zero, Vector4.zero); continue; }
                 var (wave, look) = (_waves[i], _waves[i].Look);
                 float t = Part(wave), radius = look.Radius * wave.Scale * look.Grow.Evaluate(t), half = Mathf.Max(0.01f, look.Width * wave.Scale / 2);
                 float fade = look.Fade.Evaluate(t) * Mathf.Min(1, radius / half); // or it crushes what is in its middle

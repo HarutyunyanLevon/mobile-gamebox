@@ -79,7 +79,7 @@ Unity assets in `Games/Match3/Content/Config/`, edited in the Inspector. Every t
 - Shake, freeze, vibration and sound volume grow with the strength (L). Shakes add up to a limit, and freezes never add up.
 - Input is never blocked by an effect. A freeze is at most 90 ms, and stops the clock (L).
 - What a player must read (goals, moves, bonuses on the board) is never covered for more than 150 ms.
-- Setting "Reduce motion" (L), for all games: no shake, no wave, no freeze, no full screen flash, weaker push. Off at first.
+- Setting "Reduce motion" (L), for all games: no shake, no wave, no freeze, no full screen flash, weaker push, faint light and rings of blasts. Off at first.
 
 ## 6. Shaders (L: more of them)
 

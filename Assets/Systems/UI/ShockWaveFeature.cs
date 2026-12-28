@@ -17,6 +17,7 @@ namespace Gamebox.UI
         {
             if (_shader == null) return;
             CoreUtils.Destroy(_material);
+            _pass?.Release();
             _material = CoreUtils.CreateEngineMaterial(_shader);
             // The camera then draws into a texture instead of the screen, for as long as the pass is there.
             _pass = new WavePass(_material) { renderPassEvent = RenderPassEvent.AfterRenderingPostProcessing, requiresIntermediateTexture = true };
@@ -27,18 +28,25 @@ namespace Gamebox.UI
             if (ShockWaves.Any && _pass != null && data.cameraData.cameraType == CameraType.Game) renderer.EnqueuePass(_pass);
         }
 
-        protected override void Dispose(bool disposing) => CoreUtils.Destroy(_material);
+        protected override void Dispose(bool disposing)
+        {
+            CoreUtils.Destroy(_material);
+            _pass?.Release();
+        }
 
         class WavePass : ScriptableRenderPass
         {
-            static readonly int Rings = Shader.PropertyToID("_WaveRings"), Forces = Shader.PropertyToID("_WaveForces"), View = Shader.PropertyToID("_WaveView");
+            static readonly int Rings = Shader.PropertyToID("_WaveRings"), Forces = Shader.PropertyToID("_WaveForces"), View = Shader.PropertyToID("_WaveView"), Count = Shader.PropertyToID("_WaveCount");
 
             class Data { public TextureHandle Source; public Material Material; }
 
             readonly Material _material;
             readonly Vector4[] _rings = new Vector4[ShockWaves.Most], _forces = new Vector4[ShockWaves.Most];
 
+            RTHandle _target; // kept: a new one for each wave would cost about 10 MB again and again
+
             public WavePass(Material material) => _material = material;
+            public void Release() => _target?.Release();
 
             public override void RecordRenderGraph(RenderGraph graph, ContextContainer frame)
             {
@@ -47,15 +55,16 @@ namespace Gamebox.UI
                 var camera = frame.Get<UniversalCameraData>().camera;
                 float height = camera.orthographicSize * 2, width = height * camera.aspect;
                 ShockWaves.Fill(camera.transform.position, _rings, _forces);
+                _material.SetFloat(Count, ShockWaves.Count);
                 _material.SetVectorArray(Rings, _rings);
                 _material.SetVectorArray(Forces, _forces);
                 _material.SetVector(View, new Vector4(width, height, 1 / width, 1 / height));
 
                 var look = graph.GetTextureDesc(resources.cameraColor);
-                look.name = "Shock Wave";
                 look.clearBuffer = false;
                 look.discardBuffer = false;
-                var target = graph.CreateTexture(look);
+                RenderingUtils.ReAllocateHandleIfNeeded(ref _target, look, "Shock Wave");
+                var target = graph.ImportTexture(_target);
                 using (var builder = graph.AddRasterRenderPass<Data>("Shock Wave", out var data))
                 {
                     (data.Source, data.Material) = (resources.cameraColor, _material);

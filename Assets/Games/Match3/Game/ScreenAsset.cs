@@ -36,7 +36,7 @@ namespace Gamebox.Match3
             new() { Shake = 0.06f, Roll = 0.2f, ShakeTime = 0.35f, Buzz = Buzz.Click, Volume = 0.9f },
             new() { Shake = 0.16f, Roll = 0.7f, ShakeTime = 0.42f, Freeze = 0.055f, Wave = 1, Flash = 0.3f, Buzz = Buzz.Heavy, Volume = 0.95f },
             new() { Shake = 0.24f, Roll = 1.2f, ShakeTime = 0.6f, Freeze = 0.075f, Wave = 1.3f, Flash = 0.45f, Buzz = Buzz.Heavy, Volume = 1 },
-            new() { Shake = 0.3f, Roll = 1.6f, ShakeTime = 0.85f, Freeze = 0.09f, Wave = 1.4f, Flash = 0.7f, Buzz = Buzz.Heavy, Volume = 1 },
+            new() { Shake = 0.3f, Roll = 1.6f, ShakeTime = 0.85f, Freeze = 0.09f, Wave = 1.4f, Buzz = Buzz.Heavy, Volume = 1 },
         };
 
         [Header("Which strength a moment has. Bombs and combos have theirs in the rules of Bonuses and Combos")]
@@ -47,6 +47,7 @@ namespace Gamebox.Match3
         [Tooltip("Several shakes together are never more than this, in cells and degrees")] public float MostShake = 0.32f;
         public float MostRoll = 1.8f;
         [Tooltip("Swings per second")] public float ShakeSpeed = 17;
+        [Tooltip("How often it swings all the way: 2 = seldom, 5 = hard, from end to end")] public float ShakeSharpness = 3;
         [Tooltip("How much of a shake is left over its time")] public AnimationCurve ShakeFade = Curves.Through((0, 1), (0.2f, 0.72f), (0.5f, 0.28f), (1, 0));
 
         [Header("Freeze")]
@@ -67,10 +68,11 @@ namespace Gamebox.Match3
         public Color HurryColor = new Color32(255, 26, 56, 255);
         [Tooltip("Strength over the second after each tick or move")] public AnimationCurve HurryBeat = Curves.Through((0, 0.24f), (0.08f, 0.36f), (0.4f, 0.26f), (1, 0.24f));
         [Tooltip("Times that, where moves are the limit: they last longer than seconds")] public float HurryByMoves = 0.7f;
-        [Tooltip("Seconds until it is all there, or gone")] public float HurryFade = 0.5f;
+        [Tooltip("Seconds until it is all there, or gone")] [Min(0.01f)] public float HurryFade = 0.5f;
 
         [Header("With the setting Reduce motion: no shake, freeze, wave and flash")]
         [Range(0, 1), Tooltip("How much is left of pushes and pulls")] public float ReducedPush = 0.35f;
+        [Range(0, 1), Tooltip("And of the light and the rings of blasts, combos and colour balls")] public float ReducedLight = 0.3f;
 
         public Strength Of(int strength) => Strengths[Mathf.Clamp(strength, 0, Strengths.Length - 1)];
         public float FreezeOf(int strength) => Mathf.Min(Of(strength).Freeze, LongestFreeze);
@@ -85,7 +87,7 @@ namespace Gamebox.Match3
             Fired => BonusForms,
             ComboStarted => ColorBall,
             Painted => Paint,
-            Rules.FinaleBonus or FinaleStarted or FinaleEnded => Rocket,
+            Rules.FinaleBonus or FinaleStarted or FinaleEnded => FinaleBonus,
             _ => 0,
         };
     }

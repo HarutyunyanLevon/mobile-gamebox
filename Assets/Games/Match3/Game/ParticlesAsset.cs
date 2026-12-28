@@ -14,6 +14,7 @@ namespace Gamebox.Match3
         public float BlastSpeed = 11;
         [Tooltip("When a bonus forms, lands or is found")] public int BonusCount = 14;
         public float BonusSpeed = 6;
+        [Tooltip("When a combo or a colour ball bursts")] public int BigCount = 28;
 
         [Header("Behind what flies: how many per second")]
         [Tooltip("A rocket")] public float SparkRate = 90;

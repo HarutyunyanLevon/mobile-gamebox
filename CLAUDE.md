@@ -13,7 +13,7 @@ Platform: mobile
 
 - Layers: Hub > Games > Systems > Core, each with its own asmdef. A game never references another game. A game's `Rules` never references Unity.
 - Plain folders under `Assets/`, no local packages. C# 12 through `csc.rsp` beside each asmdef.
-- No hardcoded values: gameplay in ScriptableObjects, view values in `LookAsset` or `[SerializeField]`.
+- No hardcoded values: gameplay in ScriptableObjects, view values in a config asset of their subject (match-3: `Content/Config/`, one asset for each thing, movement as curves), `LookAsset` or `[SerializeField]`.
 - Everything but `Boot.unity` is loaded through Addressables. An asset that two groups use must be an entry itself (group "Shared"), or it is built twice. Compare items with `ItemAsset.Is`, never `==`.
 - A window is a prefab whose address is its class name; open it with `Windows.Show<T>`.
 - Async: Unity's own `Awaitable` and `Task`, tweens with PrimeTween. No UniTask yet.
@@ -24,6 +24,7 @@ Platform: mobile
 
 - EditMode: rules (`Gamebox.Match3.Rules.Tests`, `Gamebox.Merge.Rules.Tests`), systems (`Gamebox.Systems.Tests`). PlayMode: `Gamebox.PlayTests`, the whole app.
 - Editor closed: `Unity.exe -batchmode -projectPath . -runTests -testPlatform EditMode -testResults Logs/edit.xml` (no `-quit`). PlayMode screenshots need graphics, so no `-nographics`; they land in `Logs/shots`.
+- Files the games write go to `SaveFile.Folder`, so that tests play in a folder of their own and never touch the save of whoever runs them.
 - Runs in the background stay silent (Levon): the play tests mute themselves, the Android emulator starts with `-no-audio`.
 - Android emulator without a window: add `-gpu host`, and start a development build with `am start -n com.levon.mobilegamebox/com.unity3d.player.UnityPlayerGameActivity -e unity '-force-gles'`. The emulator's Vulkan driver crashes on development builds.
 
