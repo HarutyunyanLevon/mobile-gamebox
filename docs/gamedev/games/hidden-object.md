@@ -164,7 +164,7 @@ Order at the last find: thing flies, passenger thanks, **save**, result window (
 | 4 | 18 | outlines, arrangement C, Rush hour here |
 | 5 | 30 | mastered: gold frame |
 
-- Each new rank: 50 coins and a bell. Visit: 15 coins + 5 per star, first 3 visits a day double. Station cat, in another place each visit: 5 coins once per visit. Oddity (below): 25 coins once.
+- Each new rank: 50 coins. Visit: 15 coins + 5 per star, first 3 visits a day double. Station cat, in another place each visit: 5 coins once per visit. Oddity (below): 25 coins once.
 - **Coins buy repairs**, 3 per scene, in order: a new corner that opens (hall: kiosk), lamps (evening), and one that moves (hall: the clock). Prices 120, 300, 400 / 150, 220, 300 / 220, 300, 380, together 2390. A new player has 200 coins, so the first repair is possible after the first visit.
 - **Oddities**: each arrangement holds one silly thing that no list mentions (a fish with a ticket). Found once, it stands on the office shelf. 9 in all.
 
@@ -258,12 +258,12 @@ Way in: hub, station, scene card, play: 3 taps. Later the hub tile opens the las
 |                      |   |                      |   |                      |
 | (shelf)  (Rush hour) |   +----------------------+   |  (repair the kiosk)  |
 |                      |   |[w1][w2][w3][w4]      |   |                      |
-| [   GO TO THE HALL  ]|   | dog 2   bell 2   zoom|   | [       NEXT        ]|
+| [   GO TO THE HALL  ]|   | dog 2            zoom|   | [       NEXT        ]|
 +----------------------+   +----------------------+   +----------------------+
 ```
 - **Play**: top bar 56 dp, scene, tray 148 dp, plus safe areas. The scene has its **own rectangle between the bars**: no HUD ever lies on it. About 540 dp stay for it on a tall phone, 410 on 360 x 640. A tablet shows more of the scene; the bars stay the same height, 480 dp wide in the middle.
 - Wish card 76 x 76 dp, owner's face 20 dp in its corner, text at least 12 sp. Descriptions need two cards per row and make the tray 60 dp higher. Holding a card shows it large above the tray while held.
-- Dog, bell and zoom 56 dp, in the thumb zone. Pause is far from them, at the top.
+- Dog and zoom 56 dp, in the thumb zone. Pause is far from them, at the top.
 - Smallest thing: 20 dp at the widest zoom, so 50 dp at the closest. The picture must look sharp at 2x: 4320 x 3360 px in tiles.
 - States: locked scene says what opens it; "Go on" replaces the main button for a saved visit; a scene that is loading shows its blurred small picture; no error or offline state, all is on the phone.
 - No information by colour alone: found = check mark, combo = number, look-alikes differ in shape or pattern.
@@ -277,14 +277,13 @@ Way in: hub, station, scene card, play: 3 taps. Later the hub tile opens the las
 6. **Alive**: steam, clock hands, cat's tail, at most 6 small loops in view, none on a wanted thing.
 
 ## 11. Sounds
-- find: 5 bell notes, up with the combo
+- find: 5 chimes, up with the combo
 - fly in: short whoosh, then a paper stamp
 - passenger done: two-note hum, happy
 - miss: dull wooden tock; look-alike: "mm-mm"
 - too many taps: conductor's short whistle
 - open: drawer slide, curtain, lid creak
 - dog: sniff-sniff, one bark when the player is long without a find
-- bell: hand bell, all wanted things jingle
 - cat: purr; oddity: small fanfare on a kazoo
 - combo lost a step: soft falling note
 - star, rank, repair: as in the flower shop

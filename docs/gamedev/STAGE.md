@@ -16,4 +16,4 @@ Levon plays it on a phone and says what feels wrong. The economy numbers in `TUN
 # Hidden object: stage 1, Prototype
 Set: 2026-12-27 (concept approved by Levon)
 
-Design in `games/hidden-object.md`. Being built: the office scene, playable in every kind of list. Levon plays it before scenes 2 and 3 are drawn.
+Design in `games/hidden-object.md`. The office scene is built and playable in every kind of list; next: feel pass and a look on the Android emulator. Levon plays it before scenes 2 and 3 are drawn.
