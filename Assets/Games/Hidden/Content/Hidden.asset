@@ -19,7 +19,11 @@ MonoBehaviour:
   Coins: {fileID: 11400000, guid: 326d5f70baa1ccd4a8cd6b88fbbda37a, type: 2}
   Places:
   - Title: The office
-    Picture: {fileID: 21300000, guid: f2bb1156c4c2bf14dbe1f913859b34fc, type: 3}
+    Looks:
+    - {fileID: 21300000, guid: 6ddd880e6dc213d41bceb39482e5bfbb, type: 3}
+    - {fileID: 21300000, guid: 27ea84d781e104a43bda6b58add58a7b, type: 3}
+    - {fileID: 21300000, guid: 9aa0dbb225ee7934fbd03ea7ebb663b4, type: 3}
+    - {fileID: 21300000, guid: 7a45c7f2626d3524688ad038d2f9884b, type: 3}
     Data: {fileID: 11400000, guid: 503f43c9f59ebf94cb9ac0a07a0277cc, type: 2}
     Pictures:
       m_AssetGUID: 340dd2b064135964c8dc5c4b2b67abd1
@@ -32,7 +36,8 @@ MonoBehaviour:
     - The lamps
     - The big clock
   - Title: The sleeping carriage
-    Picture: {fileID: 21300000, guid: 008ed29d954bc274d97ff52e3344ad82, type: 3}
+    Looks:
+    - {fileID: 21300000, guid: 008ed29d954bc274d97ff52e3344ad82, type: 3}
     Data: {fileID: 0}
     Pictures:
       m_AssetGUID: 
@@ -42,7 +47,8 @@ MonoBehaviour:
       m_EditorAssetChanged: 0
     Repairs: []
   - Title: The luggage hall
-    Picture: {fileID: 21300000, guid: 230a75f4d19d2574a835f7fa7239be7e, type: 3}
+    Looks:
+    - {fileID: 21300000, guid: 230a75f4d19d2574a835f7fa7239be7e, type: 3}
     Data: {fileID: 0}
     Pictures:
       m_AssetGUID: 
@@ -51,3 +57,10 @@ MonoBehaviour:
       m_SubObjectGUID: 
       m_EditorAssetChanged: 0
     Repairs: []
+  Families:
+  - {fileID: 21300000, guid: 962eb3ed73f6f984dabc27c5484fc32a, type: 3}
+  - {fileID: 21300000, guid: a1b51e203364a374f8789b718538f335, type: 3}
+  - {fileID: 21300000, guid: f1b91d084fb376d4e9a1a56324ca9519, type: 3}
+  - {fileID: 21300000, guid: d41ab58ff84b12d45938e71623e2578f, type: 3}
+  - {fileID: 21300000, guid: 77f363da0efeb2d40a07af3db20b28e3, type: 3}
+  - {fileID: 21300000, guid: af87df0324fe8634e992c505ec57d27e, type: 3}

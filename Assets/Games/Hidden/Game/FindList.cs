@@ -2,7 +2,9 @@ using System;
 using Gamebox.Hidden.Rules;
 using TMPro;
 using UnityEngine;
+using UnityEngine.AddressableAssets;
 using UnityEngine.EventSystems;
+using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.UI;
 
 namespace Gamebox.Hidden
@@ -13,8 +15,8 @@ namespace Gamebox.Hidden
         [SerializeField] RectTransform _tray, _play; // the play area ends where the tray begins
         [SerializeField] GridLayoutGroup _grid;
         [SerializeField] WishCard _card; // copied for each slot
-        [SerializeField] float _low = 444, _high = 624, _gap = 24, _side = 1032; // canvas units
-        [SerializeField] float _lowCard = 228, _highCard = 196, _hold = 0.3f; // seconds until a card shows large
+        [SerializeField] float _low = 460, _high = 664, _gap = 24, _side = 1032; // canvas units
+        [SerializeField] float _lowCard = 228, _highCard = 204, _hold = 0.3f; // seconds until a card shows large
         [Header("Shown large while held")]
         [SerializeField] GameObject _large;
         [SerializeField] Image _picture, _small, _ground;
@@ -25,6 +27,7 @@ namespace Gamebox.Hidden
         WishCard[] _cards;
         int _held = -1;
         float _heldFor;
+        AsyncOperationHandle<Sprite> _sharp; // the picture of the held card
 
         public event Action<int, PointerEventData.InputButton> Tapped; // slot
 
@@ -63,21 +66,39 @@ namespace Gamebox.Hidden
         public void Stamp(int slot) => _cards[slot].Stamp();
         public Vector2 PlaceOf(int slot) => _cards[slot].Middle;
 
-        // The shadow beside a description is the same for the whole family, so it gives nothing away.
         WishLook LookOf(Wish wish, SceneView scene, WishKind kind, string owner)
         {
             var thing = scene.Data.ThingOf(wish.Thing);
-            string pictured = kind == WishKind.Descriptions && thing.family != "" ? Array.Find(scene.Data.things, t => t.family == thing.family).name : thing.name;
-            return new WishLook { Kind = kind, Picture = scene.CardOf(pictured), Text = kind == WishKind.Words ? thing.title : thing.clue, Owner = _asset.Words.Of(owner).Portrait };
+            var family = kind == WishKind.Descriptions ? _asset.FamilyOf(thing.family) : null;
+            return new WishLook
+            {
+                Kind = kind, Picture = family != null ? family : scene.CardOf(thing), Text = kind == WishKind.Words ? thing.title : thing.clue, Owner = _asset.Words.Of(owner).Portrait,
+                Large = kind is WishKind.Pictures or WishKind.Outlines ? scene.LargeCardOf(thing) : null,
+            };
         }
 
-        public void Tick(int chosen)
+        // Slots, -1 = none.
+        public void Tick(int chosen, int hinted)
         {
-            for (int i = 0; i < _cards.Length; i++) _cards[i].Choose(i == chosen);
+            for (int i = 0; i < _cards.Length; i++) _cards[i].Mark(i == chosen, i == hinted);
             bool large = _held >= 0 && _cards[_held].IsShown && (_heldFor += Time.unscaledDeltaTime) >= _hold;
             if (large == _large.activeSelf) return;
             _large.SetActive(large);
-            if (large) WishCard.Fill(_cards[_held].Look, _picture, _small, _ground, _word, _clue, _shadow);
+            Release();
+            if (!large) return;
+            var look = _cards[_held].Look;
+            WishCard.Fill(look, _picture, _small, _ground, _word, _clue, _shadow);
+            if (look.Large == null) return;
+            _sharp = Addressables.LoadAssetAsync<Sprite>(look.Large.RuntimeKey);
+            _sharp.Completed += done => { if (done.Equals(_sharp) && done.Result != null) _picture.sprite = done.Result; };
         }
+
+        void Release()
+        {
+            if (_sharp.IsValid()) _sharp.Release();
+            _sharp = default;
+        }
+
+        void OnDestroy() => Release();
     }
 }

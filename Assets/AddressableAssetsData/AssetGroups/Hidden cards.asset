@@ -1,0 +1,262 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Hidden cards
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: Hidden cards
+  m_GUID: da1de5a9819cfb34d9dfd6bc9245691a
+  m_SerializeEntries:
+  - m_GUID: 06286619f64ab40419ebfbd424ce4a8f
+    m_Address: Assets/Games/Hidden/Scenes/office/Large cards/umbrella_yellow.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 0a5706198ab92f145a6f3b17d9190dff
+    m_Address: Assets/Games/Hidden/Scenes/office/Large cards/teacup_cat.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 0e1a493b713e8d5418638f1cdcc4b527
+    m_Address: Assets/Games/Hidden/Scenes/office/Large cards/glasses.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 14cef0ac417edf94182609e3b712cb88
+    m_Address: Assets/Games/Hidden/Scenes/office/Large cards/camera.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 19217edda76e66e43bf2f41be8d0bee8
+    m_Address: Assets/Games/Hidden/Scenes/office/Large cards/roller_skate.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 1caac333d90aaef43b9497a293aad7e7
+    m_Address: Assets/Games/Hidden/Scenes/office/Large cards/scarf_purple.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 1da2e4f1952366a458ac3ce8a3529540
+    m_Address: Assets/Games/Hidden/Scenes/office/Large cards/ticket.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 24058de284859a94f8e623a22273d665
+    m_Address: Assets/Games/Hidden/Scenes/office/Large cards/odd_pineapple.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 2daa51ed11e91554ebbe14b7458adf95
+    m_Address: Assets/Games/Hidden/Scenes/office/Large cards/hat_cap.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 360a67b1ed6359146ae5b6da9fefc500
+    m_Address: Assets/Games/Hidden/Scenes/office/Large cards/mitten_green.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 440a263c5fe9ae142be68927796d470a
+    m_Address: Assets/Games/Hidden/Scenes/office/Large cards/umbrella_blue.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 44c10ccee8977b34a9513ecf46f427fb
+    m_Address: Assets/Games/Hidden/Scenes/office/Large cards/odd_fish.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 4c4afa785eadd764bbb813286aed8df7
+    m_Address: Assets/Games/Hidden/Scenes/office/Large cards/binoculars.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 4d1722b6377b4d44b8c86445ba9d58f2
+    m_Address: Assets/Games/Hidden/Scenes/office/Large cards/whistle.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 51413b44dd7ca6248822847b4e7fe3ed
+    m_Address: Assets/Games/Hidden/Scenes/office/Large cards/scarf_blue.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 54f93dcdf41ae3a4e9543cf090a71899
+    m_Address: Assets/Games/Hidden/Scenes/office/Large cards/mitten_orange.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 5c2de425a65caa5479d81245ca432dbf
+    m_Address: Assets/Games/Hidden/Scenes/office/Large cards/violin.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 5f835c5a25f4701409c0055ef8d4c77e
+    m_Address: Assets/Games/Hidden/Scenes/office/Large cards/pocket_watch.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 8244bbaaf935a104287db4993598ab89
+    m_Address: Assets/Games/Hidden/Scenes/office/Large cards/teddy_cream.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 8f5d83c204f6f194abe72852e56bc660
+    m_Address: Assets/Games/Hidden/Scenes/office/Large cards/snow_globe.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 8f617afafc3de604ba73bdf7021f390d
+    m_Address: Assets/Games/Hidden/Scenes/office/Large cards/hat_beret.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 9261fd7ab4ea62c45b70078e0f461fbd
+    m_Address: Assets/Games/Hidden/Scenes/office/Large cards/teddy_blue.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 94888ba7f4140a74cbdd22809902fcaf
+    m_Address: Assets/Games/Hidden/Scenes/office/Large cards/rubber_duck.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 9505d359a63486d46a6d968731644f9d
+    m_Address: Assets/Games/Hidden/Scenes/office/Large cards/mitten_blue.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 9d2d4ba499aea2c4cbb4fc6a4f0b49c8
+    m_Address: Assets/Games/Hidden/Scenes/office/Large cards/teddy_brown.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: b04992ddd2ffe1948979aad22bf684f3
+    m_Address: Assets/Games/Hidden/Scenes/office/Large cards/teacup_rose.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: b2ae106f4d7394943af0f71da0d2ae02
+    m_Address: Assets/Games/Hidden/Scenes/office/Large cards/hat_sun.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: c14049a60adade64b823e3a21d227a6c
+    m_Address: Assets/Games/Hidden/Scenes/office/Large cards/odd_snail.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: c140aa91ba7fa5a47be10b64e49b673a
+    m_Address: Assets/Games/Hidden/Scenes/office/Large cards/umbrella_red.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: c208758aaa4bbf4408212eff4803d4fc
+    m_Address: Assets/Games/Hidden/Scenes/office/Large cards/teacup_stripes.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: ca320d4366d028c4e9c4352fe98d7d18
+    m_Address: Assets/Games/Hidden/Scenes/office/Large cards/scarf_green.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: ce778238464495449aabb1e9f1e39f5f
+    m_Address: Assets/Games/Hidden/Scenes/office/Large cards/umbrella_green.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: d6289aa66e6fb7b48bd2baf7e7f9ab01
+    m_Address: Assets/Games/Hidden/Scenes/office/Large cards/mitten_red.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: d99732bc57188d64baa378ae777b2f34
+    m_Address: Assets/Games/Hidden/Scenes/office/Large cards/key.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: e023db552db9900429897405a97b9651
+    m_Address: Assets/Games/Hidden/Scenes/office/Large cards/teacup_stars.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: e6515838709c9b647b6a6b5f8eb740e8
+    m_Address: Assets/Games/Hidden/Scenes/office/Large cards/toy_train.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: ea5a45808659ad640980c6477d8d5cae
+    m_Address: Assets/Games/Hidden/Scenes/office/Large cards/teddy_purple.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: ed965bbcb6130fe4a963f51bef8c526e
+    m_Address: Assets/Games/Hidden/Scenes/office/Large cards/scarf_red.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: fd0582d8d6fc29b4595a83a6ac5b1d13
+    m_Address: Assets/Games/Hidden/Scenes/office/Large cards/hat_top.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: 8d64ff78615c1374abf3dfa74c01a3aa, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: aa2d94d7e18379543ad6d5266425c5d6, type: 2}
+    - {fileID: 11400000, guid: eea138e159b98ae4992d3a90fcbc7487, type: 2}
+    m_SchemaDisplayOrder:
+    - Hidden cards_BundledAssetGroupSchema
+    - Hidden cards_ContentUpdateGroupSchema
+  m_IncludeInBuild: 1
+  m_IncludeInBuildMigrated: 1

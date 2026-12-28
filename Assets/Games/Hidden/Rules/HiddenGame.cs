@@ -37,12 +37,24 @@ public partial class HiddenGame
 
     // ---- Progress. A scene is named by its file.
 
-    public SceneData SceneOf(string scene) => Array.Find(_scenes, s => s.name == scene) ?? throw new ArgumentException($"There is no scene {scene}");
-    SceneState StateOf(string scene) => _state.Scenes.Find(s => s.Name == scene) ?? throw new ArgumentException($"There is no scene {scene}");
+    public SceneData SceneOf(string scene)
+    {
+        foreach (var s in _scenes)
+            if (s.name == scene) return s;
+        throw new ArgumentException($"There is no scene {scene}");
+    }
+
+    SceneState StateOf(string scene)
+    {
+        foreach (var s in _state.Scenes)
+            if (s.Name == scene) return s;
+        throw new ArgumentException($"There is no scene {scene}");
+    }
 
     public int StarsOf(string scene) => StateOf(scene).Stars;
     public int RankOf(string scene) => _cfg.RankFor(StateOf(scene).Stars);
     public int? NextRankStars(string scene) => RankOf(scene) < _cfg.RankStars.Length ? _cfg.RankStars[RankOf(scene)] : null;
+    public int RepairsOf(string scene) => StateOf(scene).Repairs;
     public int RushBest(string scene) => StateOf(scene).RushBest;
     public IReadOnlyList<string> Oddities(string scene) => StateOf(scene).Oddities;
     public bool HasOddity(string scene, string thing) => StateOf(scene).Oddities.Contains(thing);
@@ -176,7 +188,7 @@ public partial class HiddenGame
         return v;
     }
 
-    record struct Candidate(string Thing, Difficulty Difficulty, bool Again);
+    record struct Candidate(string Thing, float Seconds, Difficulty Difficulty, bool Again);
 
     // What can be asked for, with words and outlines one for each word. Again = it was asked for in the last visit.
     List<Candidate> Candidates(string sceneName, string arrangement, WishKind kind)
@@ -189,15 +201,16 @@ public partial class HiddenGame
             if (kind == WishKind.Descriptions && string.IsNullOrEmpty(thing.clue)) continue;
             var difficulty = _cfg.DifficultyOf(layer);
             if (difficulty == Difficulty.TooHard) continue;
+            float seconds = _cfg.SecondsFor(layer);
             bool again = asked.Any(a => Answers(scene, kind, a, thing));
             int same = found.FindIndex(c => Answers(scene, kind, c.Thing, thing));
-            if (same < 0) found.Add(new(thing.name, difficulty, again));
-            else if (difficulty < found[same].Difficulty) found[same] = new(thing.name, difficulty, again);
+            if (same < 0) found.Add(new(thing.name, seconds, difficulty, again));
+            else if (seconds < found[same].Seconds) found[same] = new(thing.name, seconds, difficulty, again);
         }
         return found;
     }
 
-    // In the order they are shown: the first and the last ones are easy.
+    // In the order they are shown. All slots start with the easiest, so the first find comes soon, but some easy ones are kept for the end.
     List<string> Pick(Visit v)
     {
         var left = Candidates(v.Scene, v.Arrangement, v.Kind);
@@ -220,11 +233,14 @@ public partial class HiddenGame
             foreach (int other in Enumerable.Range(0, missing.Length).OrderBy(o => Math.Abs(o - d)))
                 while (missing[d] > 0 && Take(other)) missing[d]--;
 
-        var things = picked.OrderBy(c => c.Difficulty).Select(c => c.Thing).ToList();
+        var things = picked.OrderBy(c => c.Seconds).Select(c => c.Thing).ToList();
         int ends = Math.Min(_cfg.EasyEnds, things.Count / 2);
-        var middle = things.Skip(2 * ends).ToList();
-        Shuffle(v, middle);
-        return [.. things.Skip(ends).Take(ends), .. middle, .. things.Take(ends)];
+        // With too few easy ones the end matters more than the start.
+        var last = things.Skip(picked.Count(c => c.Difficulty == Difficulty.Easy) < 2 * ends ? 0 : ends).Take(ends).ToList();
+        var others = things.Except(last).ToList();
+        var later = others.Skip(_cfg.Slots).ToList();
+        Shuffle(v, later);
+        return [.. others.Take(_cfg.Slots), .. later, .. last];
     }
 
     // ---- What lies where

@@ -15,9 +15,12 @@ namespace Gamebox.Hidden
         [SerializeField] RectTransform _fill;
         [SerializeField] GameObject _open, _closed, _mastered; // _mastered = a gold frame
 
+        Sprite[] _looks;
+
         public void Setup(HiddenAsset.Place place, Action tapped)
         {
-            (_picture.sprite, _title.text) = (place.Picture, place.Title);
+            (_looks, _title.text) = (place.Looks, place.Title);
+            _picture.sprite = _looks[0];
             _button.onClick.AddListener(() => tapped());
         }
 
@@ -28,6 +31,7 @@ namespace Gamebox.Hidden
             _closed.SetActive(!open);
             _mastered.SetActive(open && game.NextRankStars(scene) == null);
             if (!open) return;
+            _picture.sprite = _looks[Mathf.Min(game.RepairsOf(scene), _looks.Length - 1)];
             int stars = game.StarsOf(scene);
             _rank.SetText("Rank {0}", game.RankOf(scene));
             if (game.NextRankStars(scene) is { } next) _stars.SetText("{0}/{1}", (float)stars, next);
@@ -35,12 +39,7 @@ namespace Gamebox.Hidden
             _fill.SetPart(RankPart(game, scene));
         }
 
-        // How much of the way to the next rank is done.
-        public static float RankPart(HiddenGame game, string scene)
-        {
-            if (game.NextRankStars(scene) is not { } next) return 1;
-            int from = game.Config.RankStars[game.RankOf(scene) - 1];
-            return Mathf.Clamp01((float)(game.StarsOf(scene) - from) / (next - from));
-        }
+        // As the numbers beside it say: 3/9 = a third.
+        public static float RankPart(HiddenGame game, string scene) => game.NextRankStars(scene) is { } next ? (float)game.StarsOf(scene) / next : 1;
     }
 }

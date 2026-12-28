@@ -20,13 +20,13 @@
 | When the shop shows a possible merge | `Games/Merge/Content/Merge.asset`, `HintAfter` | 5 s |
 | Customers and their talks | same | after 2 and 8 orders |
 | Lost property office: times, points, stars, ranks, prices, sniffs, light, rush hour, first visit | `Games/Hidden/Content/Config.asset` | from the design's model, checked by `BalanceTests` with a robot |
-| How a find, a hint, the evening and a repair look and how long they last | `Games/Hidden/Content/Look.asset` | first values, a designer has not felt them yet |
-| What the passengers say, names of the lists, what a rank opens | `Games/Hidden/Content/Words.asset` | 5 passengers |
+| How a find, a hint, the evening and a repair look and how long they last, hops with less motion | `Games/Hidden/Content/Look.asset` | first values, a designer has not felt them yet |
+| What the passengers say, names of the lists, what a rank opens | `Games/Hidden/Content/Words.asset` | 5 passengers and Biscuit; the talk has room for 3 lines of 25 letters |
 | Scenes, their pictures and the names of the repairs | `Games/Hidden/Content/Hidden.asset` | the office; two are closed |
-| Height of the trays, size of the cards, time until a held card shows large | `Hidden.unity`, `FindList` on `Tray` | 444 and 624 units, 0.3 s |
+| Height of the trays, size of the cards, time until a held card shows large | `Hidden.unity`, `FindList` on `Tray` | 460 and 664 units, 0.3 s |
 | Start items, lives | `Systems/Economy/Content/Economy.asset` | 200 coins, 3 hammers, 3 shuffles, 2 extras; 5 lives, 20 min each |
 | Prices | `Systems/Economy/Content/` | hammer 40, shuffle 30, extra 60, life 50 |
-| How long after a change the game is saved | `Hub/Root.prefab`, `SaveWriter` | 10 s; 1 s when coins or other items change (`ChangedUrgently`) |
+| How long after a change the game is saved | `Hub/Root.prefab`, `SaveWriter` | 10 s; 1 s when coins or other items change or a lost thing is found (`ChangedUrgently`) |
 | Quests and achievements | `Systems/Meta/Content/` | 3 of 10 quests a day, 13 achievements |
 
 The economy numbers are first guesses: nobody has played with them yet.

@@ -91,6 +91,7 @@ public class VisitTests
             int[] counts = [levels.Count(l => l == Difficulty.Easy), levels.Count(l => l == Difficulty.Middle), levels.Count(l => l == Difficulty.Hard)];
             Assert.That(counts, Is.EqualTo(rank == 1 ? new[] { 5, 5, 2 } : new[] { 4, 5, 3 }));
             Assert.That(levels.Take(2).Concat(levels.TakeLast(2)), Is.All.EqualTo(Difficulty.Easy));
+            Assert.That(levels.Take(4), Has.None.EqualTo(Difficulty.Hard), "the first find comes soon");
         }
     }
 

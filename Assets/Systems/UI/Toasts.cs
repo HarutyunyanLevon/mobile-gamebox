@@ -15,14 +15,23 @@ namespace Gamebox.UI
         readonly Queue<string> _waiting = new();
         bool _busy;
 
+        public bool IsHeld { get; set; } // while something is shown that they must not cover: they come after it
+
         public async void Show(string text)
         {
             _waiting.Enqueue(text);
             if (_busy) return;
             _busy = true;
             _toast.gameObject.SetActive(true);
-            while (_waiting.TryDequeue(out string next))
+            while (_waiting.Count > 0)
             {
+                if (IsHeld)
+                {
+                    await Tween.Delay(_slide, useUnscaledTime: true);
+                    if (this == null) return;
+                    continue;
+                }
+                string next = _waiting.Dequeue();
                 _text.text = next;
                 await Tween.UIAnchoredPositionY(_toast, _hidden, _shown, _slide, Ease.OutBack, useUnscaledTime: true);
                 await Tween.Delay(_stay, useUnscaledTime: true);

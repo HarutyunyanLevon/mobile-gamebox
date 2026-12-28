@@ -3,6 +3,7 @@ using Gamebox.Hidden.Rules;
 using PrimeTween;
 using TMPro;
 using UnityEngine;
+using UnityEngine.AddressableAssets;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
@@ -15,6 +16,7 @@ namespace Gamebox.Hidden
         public Sprite Picture; // descriptions: of the family
         public string Text;
         public Sprite Owner;
+        public AssetReferenceSprite Large; // of Picture, or null
     }
 
     // A place on the list. A tap chooses the wish for the dog, holding it shows it large.
@@ -24,7 +26,7 @@ namespace Gamebox.Hidden
         [SerializeField] CanvasGroup _group;
         [SerializeField] Image _picture, _small, _face, _ground; // the ground is light, so that a shadow is seen on it
         [SerializeField] TMP_Text _word, _clue;
-        [SerializeField] GameObject _found, _chosen;
+        [SerializeField] GameObject _found, _chosen, _hinted; // _hinted = the dog has shown where it is
         [SerializeField] Transform _check; // in _found
         [SerializeField] Color _shadow = new(0.05f, 0.02f, 0.14f, 0.85f);
 
@@ -75,7 +77,7 @@ namespace Gamebox.Hidden
         public void Stamp()
         {
             IsShown = false;
-            _chosen.SetActive(false);
+            Mark(false, false);
             _found.SetActive(true);
             Tween.StopAll(_group);
             _group.alpha = 1;
@@ -88,9 +90,10 @@ namespace Gamebox.Hidden
             _body.gameObject.SetActive(false);
         }
 
-        public void Choose(bool chosen)
+        public void Mark(bool chosen, bool hinted)
         {
             if (_chosen.activeSelf != chosen) _chosen.SetActive(chosen);
+            if (_hinted.activeSelf != hinted) _hinted.SetActive(hinted);
         }
 
         public void OnPointerDown(PointerEventData e) { if (IsShown && e.button == PointerEventData.InputButton.Left) Held?.Invoke(true); }

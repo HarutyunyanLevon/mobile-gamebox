@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.AddressableAssets;
 
 namespace Gamebox.Hidden
 {
@@ -9,5 +10,6 @@ namespace Gamebox.Hidden
 
         public Sprite[] Layers; // one for each layer
         public Sprite[] Cards; // one for each thing, for the list
+        public AssetReferenceSprite[] LargeCards; // the same, sharp when held: loaded one at a time
     }
 }

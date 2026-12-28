@@ -109,7 +109,7 @@ Things covered by a closed part cannot be tapped. A found thing leaves the scene
 ### The list
 - 3 passengers, 4 things each. **4 wishes** are shown at once, each with the small face of its owner. 4, because a fifth saves only about 4% of the time and makes each picture smaller.
 - 0.6 s after a find the next wish slides into the *same* slot; the others never move. When a passenger has all 4 things, they say thanks and leave.
-- Mix: 5 easy, 5 middle, 2 hard (from rank 3 on 4, 5, 3). The first two and the **last two are always easy**: searching for one last hard thing is the worst moment of the genre.
+- Mix: 5 easy, 5 middle, 2 hard (from rank 3 on 4, 5, 3). The first four are the easiest, apart from two easy ones kept for the end, so the first find comes soon; the **last two are always easy**: searching for one last hard thing is the worst moment of the genre. The rest come in between by chance.
 - No two wishes of a visit may be answered by the same thing. A thing is not asked for in two visits in a row while others of its class are left.
 
 ### Kinds of list
@@ -207,18 +207,18 @@ The robot plays the real rules and the office of 2026-12-27: 60 players of each 
 
 | | quick (8 visits a day) | normal (5) | slow (5) |
 |---|---|---|---|
-| Pictures by day: middle / slowest tenth | 57 / 77 s | 72 / 98 s | 103 / 136 s |
-| Descriptions by day | 74 / 99 s | 94 / 126 s | 132 / 174 s |
-| 3 stars, pictures / descriptions, by day | 98 / 86% | 88 / 60% | 46 / 16% |
-| 3 stars, first 20 visits | 81% | 54% | 15% |
-| First find, middle | 3.7 s | 4.6 s | 6.6 s |
+| Pictures by day: middle / slowest tenth | 57 / 75 s | 73 / 98 s | 104 / 139 s |
+| Descriptions by day | 74 / 98 s | 94 / 126 s | 132 / 171 s |
+| 3 stars, pictures / descriptions, by day | 98 / 89% | 89 / 63% | 49 / 17% |
+| 3 stars, first 20 visits | 82% | 55% | 16% |
+| First find, middle | 3.4 s | 4.1 s | 5.9 s |
 | Longest wait for a find, average visit, pictures / descriptions | 13 / 17 s | 17 / 22 s | 24 / 29 s |
-| Visits with a wait over 40 s, first 20 visits | 0% | 0.5% | 6.4% |
+| Visits with a wait over 40 s, first 20 visits | 0% | 0.5% | 5.8% |
 | Rush hour, finds | 21 | 16 | 12 |
-| Rank 2 / 3 / 4 / 5 after visit | 1 / 3 / 7 / 11 | 1 / 4 / 8 / 13 | 1 / 5 / 10 / 17 |
+| Rank 2 / 3 / 4 / 5 after visit | 1 / 3 / 7 / 11 | 1 / 4 / 7 / 13 | 1 / 5 / 10 / 17 |
 | Repair 1 / 2 / 3 after visit | 1 / 3 / 10 | 1 / 4 / 11 | 1 / 4 / 12 |
 | Play time until the office is mastered | 15 min | 22 min | 40 min |
-| Coins a minute, from day 6 (without cat, oddities, Rush hour) | 34 | 30 | 18 |
+| Coins a minute, from day 6 (without cat, oddities, Rush hour) | 35 | 30 | 19 |
 
 | Target | Value |
 |---|---|
@@ -229,7 +229,7 @@ The robot plays the real rules and the office of 2026-12-27: 60 players of each 
 | Longest time without a find | under 40 s for 9 of 10 slow players |
 | 3 stars, normal player | 40 to 65% |
 
-**What this says:** the targets are met, except the first find of slow players (6.6 s) and something new for them (up to 4 visits without, 5 in the slowest tenth). One scene holds about 15 to 40 minutes of new things, on day 1 to 4. After that only visits, the cat and Rush hour are left, and coins pile up: a normal player has about 7300 after 30 days. More needs the next scene. The times are a model; nobody has played it.
+**What this says:** the targets are met, except the first find of slow players (5.9 s) and something new for them (up to 4 visits without, 5 in the slowest tenth). One scene holds about 15 to 40 minutes of new things, on day 1 to 4. After that only visits, the cat and Rush hour are left, and coins pile up: a normal player has about 7300 after 30 days. More needs the next scene. The times are a model; nobody has played it.
 
 Robot test (`Rules.Tests/BalanceTests.cs`): plays with this model, seeded, three players, 4 days, and one normal player for 30; fails if a target drifts. After a new export of the scene, copy its `scene.json` to `Rules.Tests/office.json`. Tunables go to `Games/Hidden/Content/Config.asset`: tap limits, spam limits, combo time and top, star points, hint times, slots, mix, ranks, prices, evening share.
 

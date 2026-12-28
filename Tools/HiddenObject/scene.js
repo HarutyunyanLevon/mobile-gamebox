@@ -102,9 +102,11 @@ async function build(scene){
   if(new Set(rows.map(r=>r.file)).size<rows.length)throw Error('two layers share a name: '+rows.map(r=>r.file).filter((f,i,a)=>a.indexOf(f)<i));
   fs.writeFileSync(`${dir}/scene.json`,JSON.stringify({name,size,dp,arrangements,parts:boxes,repairs,lights,things:things.map(({draw,...t})=>t),layers:rows},null,1));
   const busy=layers.map(a=>crew.run('save',{file:`${dir}/${a.name}.png`,px:a.px,w:a.w,h:a.h,rgb:a===back}));
-  for(const t of things)busy.push(crew.run('card',{text:svg(()=>g(t.draw(),'translate(512 700)'),1024,false,1024),file:`${dir}/cards/${t.name}.png`,size:192,margin:8}));
+  for(const t of things)busy.push(crew.run('card',{text:svg(()=>g(t.draw(),'translate(512 700)'),1024,false,1024),file:`${dir}/cards/${t.name}.png`,size:512,margin:21}));
   for(const arrangement of arrangements)for(const [state,open,done] of [['',[],[]],['_open',parts,repairs]]){
     const px=mix(layers.filter(l=>shown(l,{arrangement,open,done})),0,0,W,H);busy.push(crew.run('save',{file:arrangement==='A'&&!state?`out/${name}.png`:null,half:`${dir}/view/${arrangement}${state}.png`,px,w:W,h:H,rgb:true}));}
+  // the first arrangement with 0, 1, 2, ... repairs, for the scene's card
+  for(let i=0;i<=repairs.length;i++)busy.push(crew.run('save',{half:`${dir}/view/repairs${i}.png`,px:mix(layers.filter(l=>shown(l,{arrangement:arrangements[0],open:[],done:repairs.slice(0,i)})),0,0,W,H),w:W,h:H,rgb:true}));
   await Promise.all(busy);await crew.end();
   for(const f of fs.readdirSync(CACHE))if(!used.has(f))fs.rmSync(`${CACHE}/${f}`);
   const seen=a=>layers.filter(l=>shown(l,{arrangement:a,open:parts,done:repairs}));

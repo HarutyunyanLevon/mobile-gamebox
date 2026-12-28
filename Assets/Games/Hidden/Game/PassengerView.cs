@@ -14,6 +14,9 @@ namespace Gamebox.Hidden
         [SerializeField] float _small = 0.7f, _bump = 0.25f, _jump = 46, _time = 0.35f; // _small = the dot of a missing thing; canvas units
 
         int _wants, _has;
+        Vector3 _rest;
+
+        void Awake() => _rest = _portrait.transform.localPosition;
 
         public Vector2 Middle => _portrait.transform.position;
         public bool IsDone => _has >= _wants;
@@ -36,24 +39,29 @@ namespace Gamebox.Hidden
             _dots[dot].transform.localScale = Vector3.one * (here ? 1 : _small);
         }
 
+        // Never CompleteAll: called from the end of a tween it would end the new ones too.
+        Transform Still()
+        {
+            var t = _portrait.transform;
+            Tween.StopAll(t);
+            (t.localPosition, t.localRotation, t.localScale) = (_rest, Quaternion.identity, Vector3.one);
+            return t;
+        }
+
         // A thing has arrived.
-        public void Take()
+        public void Take(bool calm)
         {
             if (IsDone) return;
             Fill(_has++, true);
-            var t = _portrait.transform;
-            Tween.CompleteAll(t);
+            if (IsDone) _done.SetActive(true);
+            if (calm) return;
+            var t = Still();
             Tween.PunchScale(t, Vector3.one * _bump, _time, 6);
             if (!IsDone) return;
-            _done.SetActive(true);
             Tween.PunchLocalPosition(t, new Vector3(0, _jump, 0), 2 * _time, 3);
         }
 
         // Says something.
-        public void Nod()
-        {
-            Tween.CompleteAll(_portrait.transform);
-            Tween.PunchLocalRotation(_portrait.transform, new Vector3(0, 0, 10), _time, 6);
-        }
+        public void Nod() => Tween.PunchLocalRotation(Still(), new Vector3(0, 0, 10), _time, 6);
     }
 }

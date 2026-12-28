@@ -143,7 +143,6 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 32a41d86e2d63be408efeee7d684f0a7, type: 3}
   - {fileID: 21300000, guid: 6cad649990f0a27458bfde1a7ba19f98, type: 3}
   - {fileID: 21300000, guid: 729423cdd39da7948a75490a95459e11, type: 3}
-  - {fileID: 21300000, guid: 9f2ba45f24d76714bb2bce2ed70d9523, type: 3}
   - {fileID: 21300000, guid: ad9dff6c38c218847a513b21da26a492, type: 3}
   - {fileID: 21300000, guid: bff463cdda0f1ea41a3b9e3cbffe2bfc, type: 3}
   - {fileID: 21300000, guid: f1bd5d70d279f254ca4ac5976b2bb286, type: 3}
@@ -166,14 +165,17 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 3830891e50ced7240915eb67f62f63af, type: 3}
   - {fileID: 21300000, guid: a62ababe28ca34d48a9c3a3f5575b0c7, type: 3}
   - {fileID: 21300000, guid: 80dc67b6518a6c34695c970de7ddd736, type: 3}
+  - {fileID: 21300000, guid: 9f2ba45f24d76714bb2bce2ed70d9523, type: 3}
   - {fileID: 21300000, guid: c2f864f711bc367419fc8245f50590f1, type: 3}
   - {fileID: 21300000, guid: de5669f050607a64cac34f7937de01a2, type: 3}
+  - {fileID: 21300000, guid: 9820d56bb031c1f4fb1e59abe275a319, type: 3}
   - {fileID: 21300000, guid: b99bf41bae99de941bc83b106064881f, type: 3}
+  - {fileID: 21300000, guid: cf60f7cd30502404d85a5d290006c356, type: 3}
   - {fileID: 21300000, guid: e570665f02194d14f97dc11b2f147f7d, type: 3}
   - {fileID: 21300000, guid: 6c2ebfcfac67a5e4cbe9df87e6b18ffe, type: 3}
   - {fileID: 21300000, guid: 29c14590418e6c843a1d8b335280962a, type: 3}
   - {fileID: 21300000, guid: 26383426c60afd94d82afb8472361f01, type: 3}
-  - {fileID: 21300000, guid: 9820d56bb031c1f4fb1e59abe275a319, type: 3}
+  - {fileID: 21300000, guid: 56b08de262b2e184a9c461c0151c12b6, type: 3}
   - {fileID: 21300000, guid: 3ece34270e0b27b42a153177e0640cab, type: 3}
   - {fileID: 21300000, guid: 80eaf96553f47b7488fc1fd796cf4c53, type: 3}
   - {fileID: 21300000, guid: f2c2515785a3474498041e80f53f1822, type: 3}
@@ -190,14 +192,15 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 387e9882889b4b14aabe0243cf57f87b, type: 3}
   - {fileID: 21300000, guid: 46114b3734dc2fe468874eecb428ec5f, type: 3}
   - {fileID: 21300000, guid: d293bc1f820ec9f41852afc41849136d, type: 3}
-  - {fileID: 21300000, guid: cf60f7cd30502404d85a5d290006c356, type: 3}
+  - {fileID: 21300000, guid: 0b286abb6af2e1f4fbba3d1ad2cf0d58, type: 3}
   - {fileID: 21300000, guid: c4b1902a0d8a7e84f9691c52a0793ba0, type: 3}
-  - {fileID: 21300000, guid: 56b08de262b2e184a9c461c0151c12b6, type: 3}
+  - {fileID: 21300000, guid: db63d9baa1a8eea4a95681235e8b6e1b, type: 3}
+  - {fileID: 21300000, guid: 329c2714b5ea20d4fab8078bb180010b, type: 3}
   - {fileID: 21300000, guid: 83612531053e52044ba59fec081049c5, type: 3}
   - {fileID: 21300000, guid: cbf1205acbfdd174eb555578a17844a3, type: 3}
   - {fileID: 21300000, guid: 30de4f3b67b42fb4e9ffe6f06e817ee4, type: 3}
   - {fileID: 21300000, guid: bb0fe044e5f8e5243b269607401a38a3, type: 3}
-  - {fileID: 21300000, guid: 0b286abb6af2e1f4fbba3d1ad2cf0d58, type: 3}
+  - {fileID: 21300000, guid: ef521a1ca4568bc42a523523011ae494, type: 3}
   Cards:
   - {fileID: 21300000, guid: 4f83d92ee52460e4dbc1a44dec2a2c08, type: 3}
   - {fileID: 21300000, guid: 050f48f0a1797e047934dd6ee2b2ddda, type: 3}
@@ -238,3 +241,199 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 105868ca4085b804da3a09f72ae1e555, type: 3}
   - {fileID: 21300000, guid: d32e1c8e35858e34a933b5c155faf461, type: 3}
   - {fileID: 21300000, guid: 0cf72899159581448baa18afc443eaae, type: 3}
+  LargeCards:
+  - m_AssetGUID: c140aa91ba7fa5a47be10b64e49b673a
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 440a263c5fe9ae142be68927796d470a
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 06286619f64ab40419ebfbd424ce4a8f
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: ce778238464495449aabb1e9f1e39f5f
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: b2ae106f4d7394943af0f71da0d2ae02
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: fd0582d8d6fc29b4595a83a6ac5b1d13
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 8f617afafc3de604ba73bdf7021f390d
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 2daa51ed11e91554ebbe14b7458adf95
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: ed965bbcb6130fe4a963f51bef8c526e
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: ca320d4366d028c4e9c4352fe98d7d18
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 51413b44dd7ca6248822847b4e7fe3ed
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 1caac333d90aaef43b9497a293aad7e7
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 9d2d4ba499aea2c4cbb4fc6a4f0b49c8
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 8244bbaaf935a104287db4993598ab89
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: ea5a45808659ad640980c6477d8d5cae
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 9261fd7ab4ea62c45b70078e0f461fbd
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: d6289aa66e6fb7b48bd2baf7e7f9ab01
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 9505d359a63486d46a6d968731644f9d
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 360a67b1ed6359146ae5b6da9fefc500
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 54f93dcdf41ae3a4e9543cf090a71899
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: b04992ddd2ffe1948979aad22bf684f3
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: c208758aaa4bbf4408212eff4803d4fc
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: e023db552db9900429897405a97b9651
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 0a5706198ab92f145a6f3b17d9190dff
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 14cef0ac417edf94182609e3b712cb88
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 5c2de425a65caa5479d81245ca432dbf
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: e6515838709c9b647b6a6b5f8eb740e8
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 8f5d83c204f6f194abe72852e56bc660
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 5f835c5a25f4701409c0055ef8d4c77e
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: d99732bc57188d64baa378ae777b2f34
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 0e1a493b713e8d5418638f1cdcc4b527
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 4c4afa785eadd764bbb813286aed8df7
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 19217edda76e66e43bf2f41be8d0bee8
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 94888ba7f4140a74cbdd22809902fcaf
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 1da2e4f1952366a458ac3ce8a3529540
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 4d1722b6377b4d44b8c86445ba9d58f2
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 44c10ccee8977b34a9513ecf46f427fb
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 24058de284859a94f8e623a22273d665
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: c14049a60adade64b823e3a21d227a6c
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0

@@ -3,7 +3,7 @@ namespace Gamebox.Hidden.Rules;
 // Something that happened. The screen, sounds, quests and the log all read these.
 public abstract record HiddenEvent;
 
-// Where a hint points, in pixels of the scene. Part = the closed part that the thing is in, or empty.
+// Where a hint points, in pixels of the scene. Part = the closed part that the thing is in, or empty. Hop = the thing hops, or that part.
 public record Hint(int Slot, string Thing, string Part, Vector2 Middle, float Radius, bool Hop);
 
 public record WishShown(int Slot, Wish Wish) : HiddenEvent; // also for each wish when a visit is opened

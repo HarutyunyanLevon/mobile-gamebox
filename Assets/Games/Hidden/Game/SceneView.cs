@@ -1,7 +1,9 @@
 using System;
+using Gamebox.Core;
 using Gamebox.Hidden.Rules;
 using PrimeTween;
 using UnityEngine;
+using UnityEngine.AddressableAssets;
 
 namespace Gamebox.Hidden
 {
@@ -16,6 +18,9 @@ namespace Gamebox.Hidden
         SpriteRenderer[] _layers = Array.Empty<SpriteRenderer>();
         Mover[] _movers = Array.Empty<Mover>();
         SceneAsset _pictures;
+        Settings _settings;
+
+        public void Use(Settings settings) => _settings = settings;
 
         public SceneData Data { get; private set; }
 
@@ -58,11 +63,14 @@ namespace Gamebox.Hidden
         }
 
         public int IndexOf(string thing, string arrangement) => Array.FindIndex(Data.layers, l => l.thing == thing && l.IsIn(arrangement));
+        public int IndexOfClosed(string part) => Array.FindIndex(Data.layers, l => l.part == part && !l.open);
         public Sprite SpriteOf(int layer) => _layers[layer].sprite;
-        public Sprite CardOf(string thing) => _pictures.Cards[Array.FindIndex(Data.things, t => t.name == thing)];
+        public Sprite CardOf(ThingData thing) => _pictures.Cards[Array.IndexOf(Data.things, thing)];
+        public AssetReferenceSprite LargeCardOf(ThingData thing) => _pictures.LargeCards[Array.IndexOf(Data.things, thing)];
 
         public void Shake(int layer)
         {
+            if (_settings.ReduceMotion) { Pop(l => l == Data.layers[layer]); return; }
             var t = _layers[layer].transform;
             Tween.StopAll(t);
             t.localRotation = Quaternion.identity;

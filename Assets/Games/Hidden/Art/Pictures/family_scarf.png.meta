@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: f2bb1156c4c2bf14dbe1f913859b34fc
+guid: f1b91d084fb376d4e9a1a56324ca9519
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -6494745380128216304
-    second: card_office_0
+      213: -5389797057624615201
+    second: family_scarf_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -128,13 +128,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: card_office_0
+      name: family_scarf_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 800
-        height: 600
+        x: 73
+        y: 12
+        width: 110
+        height: 224
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -143,8 +143,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 01b29d6cc770ed5a0800000000000000
-      internalID: -6494745380128216304
+      spriteID: fd6d6d8e1289335b0800000000000000
+      internalID: -5389797057624615201
       vertices: []
       indices: 
       edges: []
@@ -163,7 +163,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      card_office_0: -6494745380128216304
+      family_scarf_0: -5389797057624615201
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

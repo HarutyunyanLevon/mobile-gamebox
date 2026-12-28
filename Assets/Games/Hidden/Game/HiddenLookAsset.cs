@@ -46,7 +46,7 @@ namespace Gamebox.Hidden
         public float CircleGrow = 0.35f, CircleTurn = 18, CirclePulse = 0.03f, CircleBeat = 1.4f; // degrees per second; part of its size
         public float RingRadius = 0.86f; // in the sprite: of half its width
         public float ArrowSize = 46, ArrowEdge = 34, ArrowBob = 5;
-        public float HintHopTime = 0.5f, HintHopSize = 1.5f;
+        public float HintHopTime = 0.5f, HintHopSize = 1.5f, PartHopSize = 1.15f;
         public int HintHops = 3;
         public Color HintColor = new Color32(255, 236, 150, 255);
 
@@ -60,6 +60,9 @@ namespace Gamebox.Hidden
         public float PopTime = 0.35f;
         public float PopSize = 1.08f;
         public float RepairLook = 0.5f, RepairStay = 1.6f, RepairZoom = 1.5f, RepairFlash = 0.7f, CuckooAfter = 1.7f;
+
+        [Header("With less motion")]
+        public float CalmHop = 1.1f; // instead of each hop's size
 
         [Header("Talk")]
         public float LineStay = 2.4f;

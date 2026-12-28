@@ -100,9 +100,9 @@
    "colour": "red",
    "traits": [
     "polka dots",
-    "curved handle"
+    "a curved handle"
    ],
-   "clue": "Red, polka dots, curved handle"
+   "clue": "Red, polka dots, a curved handle"
   },
   {
    "oddity": false,
@@ -112,9 +112,9 @@
    "colour": "blue",
    "traits": [
     "stripes",
-    "round knob on top"
+    "a round knob on top"
    ],
-   "clue": "Blue, stripes, round knob on top"
+   "clue": "Blue, stripes, a round knob on top"
   },
   {
    "oddity": false,
@@ -123,10 +123,10 @@
    "family": "umbrella",
    "colour": "yellow",
    "traits": [
-    "frilly edge",
-    "duck head handle"
+    "a duck head handle",
+    "a frilly edge"
    ],
-   "clue": "Yellow, frilly edge, duck head handle"
+   "clue": "Yellow, a duck head handle, a frilly edge"
   },
   {
    "oddity": false,
@@ -136,9 +136,9 @@
    "colour": "green",
    "traits": [
     "checks",
-    "wrist loop"
+    "a wrist loop"
    ],
-   "clue": "Green, checks, wrist loop"
+   "clue": "Green, checks, a wrist loop"
   },
   {
    "oddity": false,
@@ -147,10 +147,10 @@
    "family": "hat",
    "colour": "yellow",
    "traits": [
-    "wide straw brim",
+    "a wide straw brim",
     "a daisy"
    ],
-   "clue": "Yellow, wide straw brim, a daisy"
+   "clue": "Yellow, a wide straw brim, a daisy"
   },
   {
    "oddity": false,
@@ -159,10 +159,10 @@
    "family": "hat",
    "colour": "purple",
    "traits": [
-    "very tall",
+    "a very tall crown",
     "a big feather"
    ],
-   "clue": "Purple, very tall, a big feather"
+   "clue": "Purple, a very tall crown, a big feather"
   },
   {
    "oddity": false,
@@ -171,10 +171,10 @@
    "family": "hat",
    "colour": "red",
    "traits": [
-    "flat and soft",
-    "a little stalk"
+    "a little stalk on top",
+    "no brim at all"
    ],
-   "clue": "Red, flat and soft, a little stalk"
+   "clue": "Red, a little stalk on top, no brim at all"
   },
   {
    "oddity": false,
@@ -183,10 +183,10 @@
    "family": "hat",
    "colour": "blue",
    "traits": [
-    "shiny peak",
+    "a shiny peak",
     "a round badge"
    ],
-   "clue": "Blue, shiny peak, a round badge"
+   "clue": "Blue, a shiny peak, a round badge"
   },
   {
    "oddity": false,
@@ -196,9 +196,9 @@
    "colour": "red",
    "traits": [
     "stripes",
-    "fringe"
+    "a fringe"
    ],
-   "clue": "Red, stripes, fringe"
+   "clue": "Red, stripes, a fringe"
   },
   {
    "oddity": false,
@@ -219,10 +219,10 @@
    "family": "scarf",
    "colour": "blue",
    "traits": [
-    "zigzag",
-    "fringe"
+    "zigzags",
+    "a fringe"
    ],
-   "clue": "Blue, zigzag, fringe"
+   "clue": "Blue, zigzags, a fringe"
   },
   {
    "oddity": false,
@@ -243,10 +243,10 @@
    "family": "teddy",
    "colour": "brown",
    "traits": [
-    "big bow tie",
-    "wide awake"
+    "a big bow tie",
+    "eyes wide open"
    ],
-   "clue": "Brown, big bow tie, wide awake"
+   "clue": "Brown, a big bow tie, eyes wide open"
   },
   {
    "oddity": false,
@@ -256,9 +256,9 @@
    "colour": "cream",
    "traits": [
     "a heart on its tummy",
-    "fast asleep"
+    "closed eyes"
    ],
-   "clue": "Cream, a heart on its tummy, fast asleep"
+   "clue": "Cream, a heart on its tummy, closed eyes"
   },
   {
    "oddity": false,
@@ -279,10 +279,10 @@
    "family": "teddy",
    "colour": "blue",
    "traits": [
-    "striped jumper",
+    "a striped jumper",
     "big buttons"
    ],
-   "clue": "Blue, striped jumper, big buttons"
+   "clue": "Blue, a striped jumper, big buttons"
   },
   {
    "oddity": false,
@@ -302,10 +302,9 @@
    "family": "mitten",
    "colour": "blue",
    "traits": [
-    "wavy stripes",
-    "a ribbed cuff"
+    "wavy stripes"
    ],
-   "clue": "Blue, wavy stripes, a ribbed cuff"
+   "clue": "Blue, wavy stripes"
   },
   {
    "oddity": false,
@@ -334,48 +333,48 @@
    "name": "teacup_rose",
    "title": "Teacup",
    "family": "teacup",
-   "colour": "blue",
+   "colour": "white",
    "traits": [
     "a rose",
-    "on a saucer"
+    "a blue rim"
    ],
-   "clue": "Blue, a rose, on a saucer"
+   "clue": "White, a rose, a blue rim"
   },
   {
    "oddity": false,
    "name": "teacup_stripes",
    "title": "Teacup",
    "family": "teacup",
-   "colour": "red",
+   "colour": "white",
    "traits": [
-    "stripes",
+    "red stripes",
     "no saucer"
    ],
-   "clue": "Red, stripes, no saucer"
+   "clue": "White, red stripes, no saucer"
   },
   {
    "oddity": false,
    "name": "teacup_stars",
    "title": "Teacup",
    "family": "teacup",
-   "colour": "green",
+   "colour": "white",
    "traits": [
-    "stars",
-    "on a saucer"
+    "green stars",
+    "a saucer"
    ],
-   "clue": "Green, stars, on a saucer"
+   "clue": "White, green stars, a saucer"
   },
   {
    "oddity": false,
    "name": "teacup_cat",
    "title": "Teacup",
    "family": "teacup",
-   "colour": "purple",
+   "colour": "white",
    "traits": [
-    "a cat face",
+    "a purple cat face",
     "no saucer"
    ],
-   "clue": "Purple, a cat face, no saucer"
+   "clue": "White, a purple cat face, no saucer"
   },
   {
    "oddity": false,
@@ -418,12 +417,12 @@
    "name": "snow_globe",
    "title": "Snow globe",
    "family": "",
-   "colour": "purple",
+   "colour": "blue",
    "traits": [
-    "always winter",
-    "a tiny house"
+    "a tiny house",
+    "winter all year"
    ],
-   "clue": "Purple, always winter, a tiny house"
+   "clue": "Blue, a tiny house, winter all year"
   },
   {
    "oddity": false,
@@ -433,9 +432,9 @@
    "colour": "gold",
    "traits": [
     "a long chain",
-    "always ten past ten"
+    "hands at ten past ten"
    ],
-   "clue": "Gold, a long chain, always ten past ten"
+   "clue": "Gold, a long chain, hands at ten past ten"
   },
   {
    "oddity": false,
@@ -444,10 +443,10 @@
    "family": "",
    "colour": "gold",
    "traits": [
-    "very old",
-    "three rings to hold"
+    "a handle of three rings",
+    "a very old look"
    ],
-   "clue": "Gold, very old, three rings to hold"
+   "clue": "Gold, a handle of three rings, a very old look"
   },
   {
    "oddity": false,
@@ -456,10 +455,10 @@
    "family": "",
    "colour": "red",
    "traits": [
-    "round",
-    "a little folded"
+    "two round lenses",
+    "thin arms"
    ],
-   "clue": "Red, round, a little folded"
+   "clue": "Red, two round lenses, thin arms"
   },
   {
    "oddity": false,
@@ -468,10 +467,10 @@
    "family": "",
    "colour": "black",
    "traits": [
-    "two eyes",
-    "sees far"
+    "two big lenses",
+    "a strap in the middle"
    ],
-   "clue": "Black, two eyes, sees far"
+   "clue": "Black, two big lenses, a strap in the middle"
   },
   {
    "oddity": false,
@@ -481,9 +480,9 @@
    "colour": "white",
    "traits": [
     "laces",
-    "only one of two"
+    "no second one"
    ],
-   "clue": "White, laces, only one of two"
+   "clue": "White, laces, no second one"
   },
   {
    "oddity": false,
@@ -492,10 +491,10 @@
    "family": "",
    "colour": "yellow",
    "traits": [
-    "squeaks",
-    "likes the bath"
+    "a loud squeak",
+    "a love of baths"
    ],
-   "clue": "Yellow, squeaks, likes the bath"
+   "clue": "Yellow, a loud squeak, a love of baths"
   },
   {
    "oddity": false,
@@ -505,9 +504,9 @@
    "colour": "orange",
    "traits": [
     "a train on it",
-    "not used yet"
+    "no stamp yet"
    ],
-   "clue": "Orange, a train on it, not used yet"
+   "clue": "Orange, a train on it, no stamp yet"
   },
   {
    "oddity": false,
@@ -516,10 +515,10 @@
    "family": "",
    "colour": "silver",
    "traits": [
-    "very loud",
-    "a pea inside"
+    "a pea inside",
+    "a very loud voice"
    ],
-   "clue": "Silver, very loud, a pea inside"
+   "clue": "Silver, a pea inside, a very loud voice"
   },
   {
    "oddity": true,
@@ -1011,39 +1010,39 @@
    "file": "A_camera",
    "thing": "camera",
    "arrangement": "A",
-   "x": 1709,
-   "y": 1076,
-   "w": 142,
-   "h": 116,
-   "visible": 0.78,
+   "x": 1715,
+   "y": 1061,
+   "w": 158,
+   "h": 130,
+   "visible": 0.68,
    "contrast": 0.24,
-   "dp": 18,
+   "dp": 20,
    "alike": 0
   },
   {
    "file": "B_mitten_green",
    "thing": "mitten_green",
    "arrangement": "B",
-   "x": 2434,
-   "y": 1209,
-   "w": 154,
-   "h": 159,
-   "visible": 0.42,
-   "contrast": 0.31,
-   "dp": 20,
+   "x": 2427,
+   "y": 1190,
+   "w": 172,
+   "h": 179,
+   "visible": 0.47,
+   "contrast": 0.33,
+   "dp": 27,
    "alike": 0
   },
   {
    "file": "B_teacup_cat",
    "thing": "teacup_cat",
    "arrangement": "B",
-   "x": 2185,
-   "y": 1088,
-   "w": 162,
-   "h": 113,
-   "visible": 0.67,
+   "x": 2190,
+   "y": 1076,
+   "w": 181,
+   "h": 125,
+   "visible": 0.62,
    "contrast": 0.26,
-   "dp": 20,
+   "dp": 23,
    "alike": 0
   },
   {
@@ -1063,13 +1062,13 @@
    "file": "B_whistle",
    "thing": "whistle",
    "arrangement": "B",
-   "x": 2125,
-   "y": 671,
-   "w": 174,
-   "h": 125,
+   "x": 2120,
+   "y": 664,
+   "w": 184,
+   "h": 133,
    "visible": 0.75,
-   "contrast": 0.29,
-   "dp": 23,
+   "contrast": 0.3,
+   "dp": 24,
    "alike": 0
   },
   {
@@ -1089,25 +1088,25 @@
    "file": "C_mitten_orange",
    "thing": "mitten_orange",
    "arrangement": "C",
-   "x": 2489,
-   "y": 848,
-   "w": 149,
-   "h": 154,
+   "x": 2485,
+   "y": 826,
+   "w": 171,
+   "h": 177,
    "visible": 0.58,
-   "contrast": 0.26,
-   "dp": 20,
+   "contrast": 0.28,
+   "dp": 23,
    "alike": 0
   },
   {
    "file": "C_toy_train",
    "thing": "toy_train",
    "arrangement": "C",
-   "x": 2237,
-   "y": 1273,
-   "w": 193,
-   "h": 137,
-   "visible": 0.71,
-   "contrast": 0.21,
+   "x": 2213,
+   "y": 1276,
+   "w": 188,
+   "h": 134,
+   "visible": 0.63,
+   "contrast": 0.2,
    "dp": 25,
    "alike": 0
   },
@@ -1115,26 +1114,26 @@
    "file": "C_snow_globe",
    "thing": "snow_globe",
    "arrangement": "C",
-   "x": 1999,
-   "y": 1249,
-   "w": 138,
-   "h": 164,
+   "x": 1996,
+   "y": 1241,
+   "w": 144,
+   "h": 172,
    "visible": 0.91,
-   "contrast": 0.3,
-   "dp": 23,
+   "contrast": 0.31,
+   "dp": 24,
    "alike": 0
   },
   {
    "file": "C_binoculars",
    "thing": "binoculars",
    "arrangement": "C",
-   "x": 2324,
-   "y": 1080,
-   "w": 140,
-   "h": 125,
+   "x": 2290,
+   "y": 1063,
+   "w": 160,
+   "h": 143,
    "visible": 0.77,
    "contrast": 0.22,
-   "dp": 20,
+   "dp": 23,
    "alike": 0
   },
   {
@@ -1210,13 +1209,13 @@
    "file": "C_ticket",
    "thing": "ticket",
    "arrangement": "C",
-   "x": 3645,
-   "y": 1454,
-   "w": 158,
-   "h": 92,
+   "x": 3631,
+   "y": 1440,
+   "w": 184,
+   "h": 105,
    "visible": 1,
-   "contrast": 0.3,
-   "dp": 18,
+   "contrast": 0.31,
+   "dp": 21,
    "alike": 0
   },
   {
@@ -1336,13 +1335,13 @@
    "thing": "mitten_red",
    "arrangement": "B",
    "inside": "drawer",
-   "x": 1812,
-   "y": 1852,
-   "w": 153,
-   "h": 171,
-   "visible": 0.63,
+   "x": 1804,
+   "y": 1850,
+   "w": 170,
+   "h": 190,
+   "visible": 0.57,
    "contrast": 0.3,
-   "dp": 20,
+   "dp": 21,
    "alike": 0
   },
   {
@@ -1350,13 +1349,13 @@
    "thing": "teacup_stars",
    "arrangement": "B",
    "inside": "drawer",
-   "x": 1987,
-   "y": 1863,
-   "w": 200,
-   "h": 131,
-   "visible": 0.71,
-   "contrast": 0.3,
-   "dp": 21,
+   "x": 1979,
+   "y": 1868,
+   "w": 216,
+   "h": 141,
+   "visible": 0.6,
+   "contrast": 0.27,
+   "dp": 20,
    "alike": 1
   },
   {
@@ -1364,13 +1363,13 @@
    "thing": "mitten_blue",
    "arrangement": "C",
    "inside": "drawer",
-   "x": 1832,
-   "y": 1856,
-   "w": 168,
-   "h": 169,
-   "visible": 0.58,
+   "x": 1825,
+   "y": 1853,
+   "w": 188,
+   "h": 190,
+   "visible": 0.51,
    "contrast": 0.37,
-   "dp": 20,
+   "dp": 21,
    "alike": 0
   },
   {
@@ -1378,26 +1377,26 @@
    "thing": "teacup_rose",
    "arrangement": "C",
    "inside": "drawer",
-   "x": 1991,
-   "y": 1873,
-   "w": 200,
-   "h": 131,
-   "visible": 0.61,
-   "contrast": 0.29,
-   "dp": 19,
+   "x": 1979,
+   "y": 1872,
+   "w": 224,
+   "h": 145,
+   "visible": 0.55,
+   "contrast": 0.28,
+   "dp": 20,
    "alike": 0
   },
   {
    "file": "B_ticket",
    "thing": "ticket",
    "arrangement": "B",
-   "x": 2461,
-   "y": 2055,
-   "w": 183,
-   "h": 109,
+   "x": 2453,
+   "y": 2045,
+   "w": 201,
+   "h": 119,
    "visible": 0.93,
-   "contrast": 0.29,
-   "dp": 21,
+   "contrast": 0.3,
+   "dp": 23,
    "alike": 0
   },
   {
@@ -1427,13 +1426,13 @@
    "file": "A_mitten_red",
    "thing": "mitten_red",
    "arrangement": "A",
-   "x": 1424,
-   "y": 1864,
-   "w": 145,
-   "h": 156,
+   "x": 1420,
+   "y": 1863,
+   "w": 152,
+   "h": 164,
    "visible": 1,
    "contrast": 0.27,
-   "dp": 23,
+   "dp": 24,
    "alike": 0
   },
   {
@@ -1498,13 +1497,13 @@
    "file": "A_glasses",
    "thing": "glasses",
    "arrangement": "A",
-   "x": 1995,
-   "y": 1694,
-   "w": 222,
-   "h": 105,
+   "x": 1990,
+   "y": 1690,
+   "w": 232,
+   "h": 109,
    "visible": 1,
-   "contrast": 0.31,
-   "dp": 23,
+   "contrast": 0.3,
+   "dp": 25,
    "alike": 0
   },
   {
@@ -1992,19 +1991,6 @@
    "alike": 1
   },
   {
-   "file": "A_key",
-   "thing": "key",
-   "arrangement": "A",
-   "x": 2822,
-   "y": 2489,
-   "w": 171,
-   "h": 129,
-   "visible": 0.78,
-   "contrast": 0.16,
-   "dp": 23,
-   "alike": 0
-  },
-  {
    "file": "over34",
    "x": 2682,
    "y": 2222,
@@ -2120,13 +2106,13 @@
    "file": "A_binoculars",
    "thing": "binoculars",
    "arrangement": "A",
-   "x": 54,
-   "y": 2250,
-   "w": 160,
-   "h": 143,
-   "visible": 0.63,
+   "x": 48,
+   "y": 2240,
+   "w": 172,
+   "h": 153,
+   "visible": 0.66,
    "contrast": 0.18,
-   "dp": 22,
+   "dp": 24,
    "alike": 0
   },
   {
@@ -2255,20 +2241,40 @@
    "alike": 0
   },
   {
+   "file": "A_key",
+   "thing": "key",
+   "arrangement": "A",
+   "x": 3117,
+   "y": 2539,
+   "w": 158,
+   "h": 188,
+   "visible": 0.61,
+   "contrast": 0.3,
+   "dp": 21,
+   "alike": 0
+  },
+  {
    "file": "B_scarf_red",
    "thing": "scarf_red",
    "arrangement": "B",
-   "x": 3480,
-   "y": 2338,
-   "w": 153,
-   "h": 324,
-   "visible": 0.61,
-   "contrast": 0.27,
-   "dp": 35,
+   "x": 3219,
+   "y": 2479,
+   "w": 134,
+   "h": 283,
+   "visible": 0.92,
+   "contrast": 0.3,
+   "dp": 29,
    "alike": 0
   },
   {
    "file": "over40",
+   "x": 2970,
+   "y": 2547,
+   "w": 235,
+   "h": 200
+  },
+  {
+   "file": "over41",
    "x": 3503,
    "y": 2278,
    "w": 171,
@@ -2286,6 +2292,13 @@
    "contrast": 0.35,
    "dp": 28,
    "alike": 0
+  },
+  {
+   "file": "over42",
+   "x": 2925,
+   "y": 2712,
+   "w": 790,
+   "h": 214
   },
   {
    "file": "B_mitten_orange",
@@ -2332,7 +2345,7 @@
    "alike": 0
   },
   {
-   "file": "over41",
+   "file": "over43",
    "x": 734,
    "y": 2644,
    "w": 467,
@@ -2503,11 +2516,11 @@
    "file": "A_mitten_green",
    "thing": "mitten_green",
    "arrangement": "A",
-   "x": 3693,
-   "y": 2684,
-   "w": 143,
+   "x": 3678,
+   "y": 2682,
+   "w": 150,
    "h": 166,
-   "visible": 0.67,
+   "visible": 0.69,
    "contrast": 0.22,
    "dp": 24,
    "alike": 0
@@ -2539,7 +2552,7 @@
    "alike": 0
   },
   {
-   "file": "over42",
+   "file": "over44",
    "x": 3787,
    "y": 2423,
    "w": 261,
@@ -2559,7 +2572,14 @@
    "alike": 0
   },
   {
-   "file": "over43",
+   "file": "over45",
+   "x": 3108,
+   "y": 2753,
+   "w": 293,
+   "h": 309
+  },
+  {
+   "file": "over46",
    "x": 1147,
    "y": 2742,
    "w": 301,
@@ -2618,7 +2638,7 @@
    "alike": 0
   },
   {
-   "file": "over44",
+   "file": "over47",
    "x": 3541,
    "y": 2728,
    "w": 226,

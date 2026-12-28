@@ -17,8 +17,20 @@ public class SceneData
     public Vector2 Size => new(size[0], size[1]);
     public float PxPerDp => size[0] / dp; // at the widest zoom
 
-    public ThingData? ThingOf(string? thing) => Array.Find(things, t => t.name == thing);
-    public PartData? PartOf(string? part) => Array.Find(parts, p => p.name == part);
+    // Loops, because a lesson asks each frame and a lambda would make garbage.
+    public ThingData? ThingOf(string? thing)
+    {
+        foreach (var t in things)
+            if (t.name == thing) return t;
+        return null;
+    }
+
+    public PartData? PartOf(string? part)
+    {
+        foreach (var p in parts)
+            if (p.name == part) return p;
+        return null;
+    }
 
     // Another number as soon as anything that can be found lies elsewhere.
     public int VersionOf(string arrangement)

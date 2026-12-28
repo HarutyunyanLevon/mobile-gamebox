@@ -7,6 +7,7 @@ using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEditor.U2D;
 using UnityEngine;
+using UnityEngine.AddressableAssets;
 using Object = UnityEngine.Object;
 
 namespace Gamebox.Hidden.Editor
@@ -16,9 +17,10 @@ namespace Gamebox.Hidden.Editor
     // A scene with a problem is not imported at all, so the last good one stays.
     public static class SceneImport
     {
-        const string Exports = "Tools/HiddenObject/out", Home = "Assets/Games/Hidden", Icons = "Assets/UI/Icons", Group = "Hidden scenes";
+        const string Exports = "Tools/HiddenObject/out", Home = "Assets/Games/Hidden", Icons = "Assets/UI/Icons", Group = "Hidden scenes", CardGroup = "Hidden cards";
         const string Backdrop = "back", HubIcon = "hidden.png";
-        const int BackdropSize = 4096, AtlasPadding = 4;
+        const string Cards = "Cards", LargeCards = "Large cards"; // for the list, in the atlas; for a held one, loaded alone
+        const int Largest = 4096, CardSize = 256, AtlasPadding = 4;
 
         [MenuItem("Gamebox/Import the hidden object scenes")]
         public static void All()
@@ -35,13 +37,16 @@ namespace Gamebox.Hidden.Editor
             string to = $"{Home}/Scenes/{scene.name}";
             Copy(from, $"{to}/Backdrop", new[] { Backdrop });
             Copy(from, $"{to}/Layers", scene.layers.Select(l => l.file).Where(f => f != Backdrop).Distinct());
-            Copy($"{from}/cards", $"{to}/Cards", scene.things.Select(t => t.name));
+            foreach (string cards in new[] { Cards, LargeCards }) Copy($"{from}/cards", $"{to}/{cards}", scene.things.Select(t => t.name));
             AssetDatabase.Refresh();
-            foreach (string file in Directory.GetFiles(to, "*.png", SearchOption.AllDirectories)) SetUp(file, file.Contains($"{Backdrop}.png"));
+            foreach (string folder in Directory.GetDirectories(to))
+                foreach (string file in Directory.GetFiles(folder, "*.png"))
+                    SetUp(file, alone: Path.GetFileName(folder) is "Backdrop" or LargeCards, Path.GetFileName(folder) == Cards ? CardSize : Largest);
 
             var pictures = Asset<SceneAsset>($"{to}/{scene.name}.asset");
             pictures.Layers = scene.layers.Select(l => Load($"{to}/{(l.file == Backdrop ? "Backdrop" : "Layers")}/{l.file}.png")).ToArray();
-            pictures.Cards = scene.things.Select(t => Load($"{to}/Cards/{t.name}.png")).ToArray();
+            pictures.Cards = scene.things.Select(t => Load($"{to}/{Cards}/{t.name}.png")).ToArray();
+            pictures.LargeCards = scene.things.Select(t => new AssetReferenceSprite(AssetDatabase.AssetPathToGUID($"{to}/{LargeCards}/{t.name}.png"))).ToArray();
             for (int i = 0; i < scene.layers.Length; i++)
                 if (scene.layers[i].HasThing) scene.layers[i].outlines = Outlines(scene.layers[i], pictures.Layers[i]);
             var data = Asset<SceneDataAsset>($"{Home}/Content/{scene.name}.asset"); // not beside the pictures: it would be in their bundle
@@ -49,10 +54,11 @@ namespace Gamebox.Hidden.Editor
             EditorUtility.SetDirty(pictures);
             EditorUtility.SetDirty(data);
 
-            MakeAtlas($"{to}/{scene.name}.spriteatlasv2", $"{to}/Layers", $"{to}/Cards");
+            MakeAtlas($"{to}/{scene.name}.spriteatlasv2", $"{to}/Layers", $"{to}/{Cards}");
             // Not the folder: it would bring each picture a second time, beside the atlas.
             var settings = AddressableAssetSettingsDefaultObject.Settings;
             foreach (string end in new[] { "asset", "spriteatlasv2" }) settings.CreateOrMoveEntry(AssetDatabase.AssetPathToGUID($"{to}/{scene.name}.{end}"), settings.FindGroup(Group));
+            foreach (var card in pictures.LargeCards) settings.CreateOrMoveEntry(card.AssetGUID, settings.FindGroup(CardGroup));
             AssetDatabase.SaveAssets();
             Debug.Log($"Imported {scene.name}: {scene.layers.Length} layers, {scene.things.Length} things");
         }
@@ -83,14 +89,16 @@ namespace Gamebox.Hidden.Editor
             Directory.CreateDirectory(to);
             foreach (string file in Directory.GetFiles(from, "*.png"))
             {
+                if (File.Exists(file.Replace(".png", "_0.png"))) continue; // there is one for each number of repairs instead
                 string target = $"{(Path.GetFileName(file) == HubIcon ? Icons : to)}/{Path.GetFileName(file)}";
                 File.Copy(file, target, true);
                 AssetDatabase.ImportAsset(target);
-                SetUp(target, false);
+                SetUp(target, alone: false, Largest);
             }
         }
 
-        static void SetUp(string file, bool backdrop)
+        // alone = in no atlas, so it is compressed here.
+        static void SetUp(string file, bool alone, int size)
         {
             var importer = (TextureImporter)AssetImporter.GetAtPath(file.Replace('\\', '/'));
             var settings = new TextureImporterSettings();
@@ -99,14 +107,14 @@ namespace Gamebox.Hidden.Editor
             (settings.spriteMeshType, settings.spriteGenerateFallbackPhysicsShape, settings.mipmapEnabled, settings.alphaIsTransparency) = (SpriteMeshType.Tight, true, false, true);
             settings.wrapMode = TextureWrapMode.Clamp;
             importer.SetTextureSettings(settings);
-            importer.maxTextureSize = BackdropSize;
-            importer.textureCompression = backdrop ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Uncompressed; // the atlas compresses the others
-            if (backdrop) importer.SetPlatformTextureSettings(OnAndroid(TextureImporterFormat.ASTC_5x5));
+            importer.maxTextureSize = size;
+            importer.textureCompression = alone ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Uncompressed;
+            if (alone) importer.SetPlatformTextureSettings(OnAndroid(TextureImporterFormat.ASTC_5x5));
             if (EditorUtility.IsDirty(importer)) importer.SaveAndReimport();
         }
 
         static TextureImporterPlatformSettings OnAndroid(TextureImporterFormat format) =>
-            new() { name = "Android", overridden = true, maxTextureSize = BackdropSize, format = format, compressionQuality = (int)UnityEditor.TextureCompressionQuality.Normal };
+            new() { name = "Android", overridden = true, maxTextureSize = Largest, format = format, compressionQuality = (int)UnityEditor.TextureCompressionQuality.Normal };
 
         static void MakeAtlas(string path, params string[] folders)
         {
@@ -118,7 +126,7 @@ namespace Gamebox.Hidden.Editor
             var importer = (SpriteAtlasImporter)AssetImporter.GetAtPath(path);
             importer.packingSettings = new() { padding = AtlasPadding, enableRotation = false, enableTightPacking = false, blockOffset = 1 };
             var usual = importer.GetPlatformSettings("DefaultTexturePlatform");
-            usual.maxTextureSize = BackdropSize;
+            usual.maxTextureSize = Largest;
             importer.SetPlatformSettings(usual);
             importer.SetPlatformSettings(OnAndroid(TextureImporterFormat.ASTC_5x5));
             importer.SaveAndReimport();

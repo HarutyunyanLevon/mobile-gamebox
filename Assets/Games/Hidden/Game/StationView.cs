@@ -14,19 +14,21 @@ namespace Gamebox.Hidden
         [SerializeField] CanvasGroup _group;
         [SerializeField] PlaceCard[] _places;
         [SerializeField] TMP_Text _plan, _news, _playText;
-        [SerializeField] GameObject _double, _new;
+        [SerializeField] Color _plain = new Color32(220, 201, 247, 255), _gold = new Color32(255, 226, 120, 255); // of _news
+        [SerializeField] GameObject _new;
         [SerializeField] Button _play, _home, _repair, _rush;
         [SerializeField] GameObject _offer, _allDone;
         [SerializeField] TMP_Text _repairName, _price, _rushText;
         [SerializeField] Image[] _shelf;
         [SerializeField] GameObject _rushLock;
-        [SerializeField] Color _notFound = new(0, 0, 0, 0.45f);
+        [SerializeField] Color _notFound = new(0.05f, 0.02f, 0.14f, 0.85f);
         [SerializeField] float _fade = 0.25f;
 
         HiddenAsset _asset;
         HiddenGame _game;
 
         public bool IsOpen { get; private set; } = true;
+        public event Action Covers; // nothing behind it is seen any more
 
         public void Setup(HiddenAsset asset, HiddenGame game, Action play, Action rush, Action repair, Action home, Action<HiddenAsset.Place> picked, Action click)
         {
@@ -52,7 +54,7 @@ namespace Gamebox.Hidden
             _group.blocksRaycasts = open;
             if (open) gameObject.SetActive(true);
             var fade = Tween.Alpha(_group, open ? 1 : 0, _fade, useUnscaledTime: true);
-            if (!open) fade.OnComplete(gameObject, o => o.SetActive(false));
+            fade.OnComplete(() => { if (open) Covers?.Invoke(); else gameObject.SetActive(false); });
         }
 
         public void ShowLoading(bool loading) => _play.interactable = _rush.interactable = _repair.interactable = !loading;
@@ -67,9 +69,11 @@ namespace Gamebox.Hidden
             var (kind, evening) = goesOn ? (_game.Saved.Kind, _game.Saved.Evening) : (plan.Kind, plan.Evening);
             string title = words.Of(kind).Title;
             _plan.text = plan.Tutorial && !goesOn ? "Your first day" : evening ? $"{title}, in the evening" : title;
-            _news.text = goesOn ? $"{_game.Saved.Finds} of {_game.Saved.Wishes.Count} found" : plan.Tutorial ? "Somebody has lost an umbrella" : "Three people have lost something";
-            _double.SetActive(!goesOn && plan.Double);
-            _new.SetActive(!goesOn && !plan.Tutorial && (plan.NewKind || plan.NewEvening) && _game.StarsOf(scene) > _game.Config.TutorialStars);
+            int doubles = _game.DoublesLeft;
+            _news.text = goesOn ? $"{_game.Saved.Finds} of {_game.Saved.Wishes.Count} found" : plan.Tutorial ? "Somebody has lost an umbrella"
+                : plan.Double ? $"Double coins, {doubles} visit{(doubles == 1 ? "" : "s")} left today" : "Three people have lost something";
+            _news.color = !goesOn && plan.Double ? _gold : _plain;
+            _new.SetActive(!goesOn && (plan.NewKind || plan.NewEvening));
             _playText.text = goesOn ? "Go on" : "Start";
 
             var next = _game.NextRepair(scene);

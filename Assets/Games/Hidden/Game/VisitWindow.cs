@@ -13,12 +13,16 @@ namespace Gamebox.Hidden
     // How a visit or a rush hour went. All of it is paid and saved before.
     public class VisitWindow : UI.Window
     {
-        [SerializeField] TMP_Text _title, _points, _coins, _rank, _rankStars;
+        [SerializeField] TMP_Text _title, _points, _coins, _rank, _rankStars, _mainText;
+        [SerializeField] Button _main; // alone, or for the next visit beside the way to the station
+        [SerializeField] GameObject _station;
         [SerializeField] GameObject _stars, _people, _double, _best, _rankRow, _dog;
         [SerializeField] Image[] _star, _portraits;
         [SerializeField] RectTransform _fill;
         [SerializeField] Color _missing = new(0.1f, 0.05f, 0.25f, 0.6f);
         [SerializeField] float _delay = 0.35f, _step = 0.3f, _pop = 0.4f, _big = 1.8f, _count = 0.8f;
+
+        public bool WantsNext { get; private set; }
 
         SoundPlayer _sounds;
         Haptics _haptics;
@@ -29,7 +33,7 @@ namespace Gamebox.Hidden
         {
             var visit = e.Visit;
             _title.text = "Everyone is happy!";
-            Common(asset, e.Coins, visit.Points, "{0} points");
+            Common(asset, e.Coins, visit.Points, "{0} points", canGoOn: !visit.Tutorial); // a new player shall see the station first
             _double.SetActive(e.Double);
             _best.SetActive(false);
             _dog.SetActive(false);
@@ -48,14 +52,17 @@ namespace Gamebox.Hidden
         public void Setup(RushFinished e, HiddenAsset asset)
         {
             _title.text = "Rush hour is over";
-            Common(asset, e.Coins, e.Finds, e.Finds == 1 ? "{0} thing found" : "{0} things found");
+            Common(asset, e.Coins, e.Finds, e.Finds == 1 ? "{0} thing found" : "{0} things found", canGoOn: false);
             foreach (var part in new[] { _stars, _people, _double, _rankRow }) part.SetActive(false);
             _best.SetActive(e.Best && e.Finds > 0);
             _dog.SetActive(true);
         }
 
-        void Common(HiddenAsset asset, int coins, int count, string text)
+        void Common(HiddenAsset asset, int coins, int count, string text, bool canGoOn)
         {
+            _station.SetActive(canGoOn);
+            _mainText.text = canGoOn ? "Next" : "Collect";
+            _main.onClick.AddListener(() => { WantsNext = canGoOn; Close(); });
             _sounds.Play(asset.Sounds.Finish);
             Tween.Custom(_points, 0f, count, _count, (label, value) => label.SetText(text, Mathf.RoundToInt(value)), startDelay: _delay, useUnscaledTime: true);
             _coins.SetText("+{0}", coins);

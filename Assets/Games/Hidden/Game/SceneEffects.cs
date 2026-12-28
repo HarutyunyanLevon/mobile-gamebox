@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Gamebox.Core;
 using Gamebox.Hidden.Rules;
 using Gamebox.UI;
 using PrimeTween;
@@ -15,6 +16,10 @@ namespace Gamebox.Hidden
         [SerializeField] ParticleSystem _grains;
 
         readonly Stack<SpriteRenderer> _freePlain = new(), _freeLight = new();
+        Settings _settings;
+        (SpriteRenderer Thing, SpriteRenderer Flash, SpriteRenderer Glow)? _hopping; // for a hint
+
+        public void Use(Settings settings) => _settings = settings;
 
         // The thing leaves the picture: a short hop in a flash of light, then it is somebody else's.
         public void HopOut(LayerData layer, Sprite sprite, PanZoom view, Action then)
@@ -23,26 +28,38 @@ namespace Gamebox.Hidden
             Tween.Alpha(flash, _look.FlashAlpha, 0, _look.FlashTime);
             Tween.Alpha(glow, 1, 0, _look.FlashTime + _look.HopTime);
             Burst(layer.Middle, _look.BurstCount, _look.BurstSpeed, view, _look.BurstColors);
-            Tween.Scale(thing.transform, 1, _look.HopSize, _look.HopTime, _look.Hop).OnComplete(() =>
+            Tween.Scale(thing.transform, 1, _settings.ReduceMotion ? _look.CalmHop : _look.HopSize, _look.HopTime, _look.Hop).OnComplete(() =>
             {
                 Free(thing, flash, glow);
                 then();
             });
         }
 
-        // A hint: the thing hops in its place, over whatever covers it.
-        public void HopInPlace(LayerData layer, Sprite sprite)
+        // A hint: the thing hops in its place, over whatever covers it, or the part that it is in.
+        public void HopInPlace(LayerData layer, Sprite sprite, float size)
         {
-            var (thing, flash, glow) = Raise(layer, sprite);
+            EndHop();
+            _hopping = Raise(layer, sprite);
+            var (thing, flash, _) = _hopping.Value;
             float half = _look.HintHopTime / 2;
             Tween.Alpha(flash, 0, _look.FlashAlpha / 2, half, Ease.InOutSine, 2 * _look.HintHops, CycleMode.Yoyo);
-            Tween.Scale(thing.transform, 1, _look.HintHopSize, half, Ease.InOutSine, 2 * _look.HintHops, CycleMode.Yoyo).OnComplete(() => Free(thing, flash, glow));
+            Tween.Scale(thing.transform, 1, _settings.ReduceMotion ? _look.CalmHop : size, half, Ease.InOutSine, 2 * _look.HintHops, CycleMode.Yoyo).OnComplete(EndHop);
+        }
+
+        // Also when the thing is taken in the middle of it.
+        public void EndHop()
+        {
+            if (_hopping is not { } h) return;
+            _hopping = null;
+            Tween.StopAll(h.Thing.transform);
+            Free(h.Thing, h.Flash, h.Glow);
         }
 
         public void Dust(System.Numerics.Vector2 px, PanZoom view) => Burst(px, _look.DustCount, _look.DustSpeed, view, _look.DustColors);
 
         public void Flash(System.Numerics.Vector2 px, float sizePx)
         {
+            if (_settings.ReduceMotion) return;
             var glow = Take(_freeLight, _light);
             glow.sprite = _look.Glow;
             glow.transform.SetParent(transform, false);

@@ -8,6 +8,8 @@ namespace Gamebox.Hidden
     [CreateAssetMenu(menuName = "Gamebox/Hidden/Words")]
     public class HiddenWordsAsset : ScriptableObject
     {
+        public const string Dog = "Biscuit"; // talks like a passenger
+
         [Serializable]
         public class Passenger
         {
@@ -34,7 +36,7 @@ namespace Gamebox.Hidden
         public Passenger[] Passengers = Array.Empty<Passenger>();
         public Kind[] Kinds = Array.Empty<Kind>();
         public LessonText[] Lessons = Array.Empty<LessonText>();
-        [TextArea] public string FirstEvening, NoSniffs, CatFound, OddityFound, RushStart; // OddityFound: {0} = its name
+        [TextArea] public string FirstEvening, NoSniffs, LookAlike, CatFound, OddityFound, RushStart, Mended; // OddityFound, Mended: {0} = its name
         public string[] RankOpens = Array.Empty<string>(); // for rank 2, 3, ...
 
         public Passenger Of(string name) => Array.Find(Passengers, p => p.Name == name) ?? throw new InvalidOperationException($"{this.name} has no passenger '{name}'");

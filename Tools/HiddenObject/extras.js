@@ -1,5 +1,5 @@
 // node extras.js   what is not in the scene: the dog, the pictures of the HUD, the hub's icon, the cards of the three scenes. Run after scene.js.
-const {save,lin,rad,p,line,c,el,rr,g,at,svg}=require('./lib');const K=require('./kit'),C=require('./clutter');const {E,P,st,v,h,shine}=K;const {star,many,clip}=require('./finds');const fs=require('fs');const {Resvg}=require('@resvg/resvg-js');
+const {save,lin,rad,p,line,c,el,rr,g,at,svg}=require('./lib');const K=require('./kit'),C=require('./clutter');const {E,P,st,v,h,shine}=K;const {star,many,clip,families}=require('./finds');const fs=require('fs');const {Resvg}=require('@resvg/resvg-js');
 const OUT='out/ui';fs.mkdirSync(OUT,{recursive:true});
 // ---------- Biscuit, the station dog
 const D=['#ffd9a0','#e09a4c','#6b3514'],EAR=['#b8713c','#84441f','#4a220c'],CR='#fff4e0',s5=st(D[2]);
@@ -28,9 +28,20 @@ save(`${OUT}/paw.png`,()=>{const D=[[66,104,22,30,-24],[106,66,23,32,-7],[152,66
 // ---------- the hub's icon: an open umbrella under the magnifying glass
 const open=()=>line('M0 -4V96Q0 118 -20 118Q-38 118 -38 100','#43200f',17)+line('M0 -4V96Q0 118 -20 118Q-38 118 -38 100','#c98048',8)+line('M0 -84V-98','#43200f',13)+p('M-100 10C-98 -58 -50 -86 0 -86C50 -86 98 -58 100 10Q83 -8 66 10Q50 -8 33 10Q16 -8 0 10Q-16 -8 -33 10Q-50 -8 -66 10Q-83 -8 -100 10Z',lin(['#ff8a9c','#e02a58']),st('#7a0f34',8))+p('M0 -86C-40 -70 -66 -34 -66 10Q-50 -8 -33 10C-33 -34 -20 -66 0 -86C20 -66 33 -34 33 10Q50 -8 66 10C66 -34 40 -70 0 -86Z',lin(['#ffffff','#ffe2ea']),st('#7a0f34',5))+p('M0 -86C-20 -66 -33 -34 -33 10Q-16 -8 0 10Q16 -8 33 10C33 -34 20 -66 0 -86Z',lin(['#ff8a9c','#e02a58']),st('#7a0f34',5))+shine('M-82 -22Q-72 -46 -54 -60',7,.7);
 save(`${OUT}/hidden.png`,()=>line('M174 178L222 224','#5b2c10',42)+line('M174 178L222 224','#b0713f',27)+line('M172 186L214 226','#e8ae72',6,'opacity=".7"')+c(116,118,94,lin(['#f4f1fb','#a9a6c4']),'stroke="#43406b" stroke-width="8"')+c(116,118,75,lin(['#c9edff','#6bbcf2']),'stroke="#43406b" stroke-width="6"')+at(open(),118,118,.8,10)+line('M52 104Q58 72 84 58','#fff',7,'opacity=".7"'),256);
+// ---------- the families of look-alikes as shadows, for the descriptions
+// The marks in them are holes, so that the game may tint the picture.
+const flat=(q,holes)=>`<mask id="holes" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256">${rr(0,0,256,256,0,'#fff')+holes}</mask><filter id="flat" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feFlood flood-color="#1c1236"/><feComposite in2="SourceAlpha" operator="in"/></filter><g mask="url(#holes)"><g filter="url(#flat)">${q}</g></g>`;
+const SIZE={umbrella:[128,240,.92],scarf:[124,50,1.2],teddy:[128,240,1.52],mitten:[112,232,1.95],teacup:[118,192,1.75],hat:[128,214,1.5]};
+const HOLES={hat:line('M107 122Q107 100 128 100Q149 100 149 119Q149 134 128 143V150','#000',12)+c(128,169,7.5,'#000'),scarf:line('M129 58V190','#000',6)+line('M82 50Q126 34 172 50','#000',5),umbrella:line('M104 128H152','#000',5)};
+for(const [k,f] of Object.entries(families)){const [x,y,s]=SIZE[k];save(`${OUT}/family_${k}.png`,()=>flat(at(f(),x,y,s),HOLES[k]||''),256,false);}
 // ---------- the cards of the scenes, 800x600: the office as it is, the other two closed for repairs
 const pic=f=>'data:image/png;base64,'+fs.readFileSync(f).toString('base64');
 fs.writeFileSync(`${OUT}/card_office.png`,new Resvg(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600"><image width="800" height="600" href="${pic('out/office/view/A.png')}"/></svg>`).render().asPng());
+// the office after 0 to 3 repairs, close enough to see the wardrobe, the lamps and the clock. Dark until the lamps burn.
+const LAMPS=[[1140,320],[2960,360],[3438,1000]],NEAR=[880,40,2640,1980];
+for(let i=0;i<4;i++)save(`${OUT}/card_office_${i}.png`,()=>{const [x,y,w,H]=NEAR,k=960/w,at2=([a,b])=>[(a-x)*k,(b-y)*k],on=i>1;
+  return `<image x="${-x*k}" y="${-y*k}" width="${4096*k}" height="${3072*k}" href="${pic(`out/office/view/repairs${i}.png`)}"/>`+(on?LAMPS.map(l=>{const [a,b]=at2(l);return c(a,b,230,rad([[0,'#ffe9a0',.55],[.4,'#ffc860',.2],[1,'#ffc860',0]],.5,.5,.5));}).join(''):rr(0,0,960,720,0,'#140634','opacity=".34"'))
+   +(([a,b])=>c(a,b,130,rad(i>2?[[0,'#fff3b0',.4],[1,'#fff3b0',0]]:[[0,'#140634',.62],[.55,'#140634',.5],[1,'#140634',0]],.5,.5,.5)))(at2([1140,690]));},[960,720],false,[960,720]);
 const {lit}=require('./lib'),L=(q,x,y,s=1,r=0)=>at(lit(at(q,0,0,s,r)),x,y);
 const closed=()=>rr(0,0,800,600,0,'#1c0838','opacity=".44"')+rr(0,0,800,600,0,rad([[0,'#1c0638',0],[1,'#1c0638',.6]],.5,.5,.72))
   +[[-17,304],[15,304]].map(([r,y],i)=>at(lit(rr(-330,-30,660,60,4,lin(['#d9a066','#a86a3c']),st(E('wood'),6))+C.grain(-310,-24,620,48,i+5,'#6b3a1c',.55)+[-1,1].flatMap(k=>[[300,-10],[288,12]].map(([x,y])=>c(k*x,y,6,'#cfc2ea',st('#3d2e5c',3)))).join('')),400,y,1,r)).join('')

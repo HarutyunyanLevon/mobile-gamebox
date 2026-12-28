@@ -8,7 +8,7 @@ public partial class HiddenGame
     bool _over, _touched;
     readonly float[] _wait; // seconds until a slot takes its next wish
     readonly List<float> _misses = [];
-    float _bar, _quiet; // seconds: since the combo bar was full, since the last find
+    float _bar, _quiet, _lost; // seconds: since the combo bar was full, since the last find, since the last find or opened part
     int _chosen, _helped; // slots, -1 = none
     Lesson? _lesson;
 
@@ -45,7 +45,7 @@ public partial class HiddenGame
     void Enter(Visit visit)
     {
         (_visit, _scene, _over, _touched, _lesson) = (visit, SceneOf(visit.Scene), false, false, null);
-        (_bar, _quiet, _chosen, _helped) = (0, 0, -1, -1);
+        (_bar, _quiet, _lost, _chosen, _helped) = (0, 0, 0, -1, -1);
         _misses.Clear();
         Array.Clear(_wait, 0, _wait.Length);
         foreach (var w in visit.Wishes)
@@ -125,19 +125,26 @@ public partial class HiddenGame
             SetCombo(v.Combo - 1);
         }
 
-        if (v.Sniffs < _cfg.Sniffs) v.SniffWait += dt;
+        if (v.Sniffs < _cfg.Sniffs)
+        {
+            int second = (int)v.SniffWait;
+            v.SniffWait += dt;
+            if ((int)v.SniffWait != second) _changed();
+        }
         while (v.SniffWait >= _cfg.SniffSeconds)
         {
             v.SniffWait = v.Sniffs + 1 < _cfg.Sniffs ? v.SniffWait - _cfg.SniffSeconds : 0;
             Events.Add(new SniffCame(++v.Sniffs));
+            _changed();
         }
 
         for (int i = 0; i < _wait.Length; i++) _wait[i] = Math.Max(0, _wait[i] - dt);
         FillSlots();
 
-        float before = _quiet;
+        float before = _lost;
         _quiet += dt;
-        bool Passed(float seconds) => before < seconds && _quiet >= seconds;
+        _lost += dt;
+        bool Passed(float seconds) => before < seconds && _lost >= seconds;
         if (Passed(_cfg.WagSeconds)) Events.Add(new DogWagged());
         if (Passed(_cfg.HelpSeconds)) Help(_helped = EasiestSlot(), hop: false);
         if (Passed(_cfg.HopSeconds)) Help(_helped, hop: true);
@@ -232,7 +239,7 @@ public partial class HiddenGame
         v.Found.Add(layer.thing);
         v.Finds++;
         v.Points += points;
-        (_bar, _quiet, _helped) = (0, 0, -1);
+        (_bar, _quiet, _lost, _helped) = (0, 0, 0, -1);
         if (_chosen == wish.Slot) _chosen = -1;
         if (v.Tutorial) Array.Fill(_wait, _cfg.SlotPause);
         else _wait[wish.Slot] = _cfg.SlotPause;
@@ -251,6 +258,7 @@ public partial class HiddenGame
     TapResult Open(Visit v, string part)
     {
         v.Open.Add(part);
+        (_lost, _helped) = (0, -1); // there is something new to look at
         Events.Add(new Opened(part));
         _changed();
         return TapResult.Opened;

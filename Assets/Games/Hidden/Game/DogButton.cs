@@ -1,4 +1,5 @@
 using System;
+using Gamebox.Core;
 using PrimeTween;
 using TMPro;
 using UnityEngine;
@@ -18,10 +19,17 @@ namespace Gamebox.Hidden
         int _shown = -1;
         float _busy;
         bool _wagging;
+        Vector3 _rest;
+        Tween _shaking;
+        Settings _settings;
 
         public Vector2 Middle => _dog.transform.position;
 
-        public void Setup(Action tapped) => _button.onClick.AddListener(() => tapped());
+        public void Setup(Action tapped, Settings settings)
+        {
+            (_settings, _rest) = (settings, _dog.transform.localPosition);
+            _button.onClick.AddListener(() => tapped());
+        }
 
         public void Sniff()
         {
@@ -36,14 +44,16 @@ namespace Gamebox.Hidden
             _wagging = on;
             _dog.sprite = on ? _wags : _sits;
             Tween.StopAll(_dog.transform);
-            _dog.transform.localRotation = Quaternion.identity;
-            if (on) Tween.LocalRotation(_dog.transform, new Vector3(0, 0, -_wagAngle), new Vector3(0, 0, _wagAngle), _wagTime, Ease.InOutSine, -1, CycleMode.Yoyo);
+            (_dog.transform.localPosition, _dog.transform.localRotation) = (_rest, Quaternion.identity);
+            if (on && !_settings.ReduceMotion) Tween.LocalRotation(_dog.transform, new Vector3(0, 0, -_wagAngle), new Vector3(0, 0, _wagAngle), _wagTime, Ease.InOutSine, -1, CycleMode.Yoyo);
         }
 
         public void Refuse()
         {
-            Tween.CompleteAll(_dog.transform);
-            Tween.PunchLocalPosition(_dog.transform, new Vector3(_shake, 0, 0), _wagTime, 10);
+            if (_settings.ReduceMotion) return;
+            _shaking.Stop(); // only this one: he may be wagging
+            _dog.transform.localPosition = _rest;
+            _shaking = Tween.PunchLocalPosition(_dog.transform, new Vector3(_shake, 0, 0), _wagTime, 10);
         }
 
         public void Tick(int sniffs)

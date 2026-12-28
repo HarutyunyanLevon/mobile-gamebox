@@ -1,6 +1,6 @@
 {
     "name": "Gamebox.Hidden.Data",
     "rootNamespace": "Gamebox.Hidden",
-    "references": ["Gamebox.Hidden.Rules"],
+    "references": ["Gamebox.Hidden.Rules", "Unity.Addressables", "Unity.ResourceManager"],
     "autoReferenced": false
 }

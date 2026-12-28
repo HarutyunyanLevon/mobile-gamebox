@@ -62,6 +62,20 @@ namespace Gamebox.PlayTests
             yield return hands.ClickAt(ScreenOf(px));
         }
 
+        // The hand's places are pixels of the window, so the window itself gets each size.
+        IEnumerator ShootHand(string name)
+        {
+            var (w, h) = (Screen.width, Screen.height);
+            foreach (var (end, width, height) in new[] { ("", 1080, 1920), ("-tall", 1080, 2400), ("-tablet", 1536, 2048), (null, w, h) })
+            {
+                UnityEditor.PlayModeWindow.SetCustomRenderingResolution((uint)width, (uint)height, "Test");
+                yield return Until(() => Screen.width == width && Screen.height == height, $"a window of {width} x {height}");
+                yield return new WaitForSecondsRealtime(1.1f); // the hand is at its end
+                if (end != null) Screenshots.Take(name + end, width, height);
+                yield return null;
+            }
+        }
+
         IEnumerator FindByHand(Hands hands, Wish wish)
         {
             var layer = _lost.TargetOf(wish);
@@ -77,12 +91,13 @@ namespace Gamebox.PlayTests
 
         IEnumerator SkipResult(string shot)
         {
-            yield return Until(() => Find("Collect"), "the result");
+            yield return Until(() => Find("Main"), "the result");
             yield return new WaitForSecondsRealtime(4 * Settle);
             Shoot(shot);
             while (!Get<StationView>(_office, "_station").IsOpen)
             {
-                if (Find("Collect") != null) yield return Press("Collect");
+                string way = new[] { "To station", "Main", "Collect" }.FirstOrDefault(b => Find(b) != null); // Collect: what a new rank brings
+                if (way != null) yield return Press(way);
                 yield return null;
             }
             yield return new WaitForSecondsRealtime(Settle);
@@ -93,11 +108,16 @@ namespace Gamebox.PlayTests
         public IEnumerator PlaysTheLostPropertyOffice()
         {
             using var hands = new Hands();
+            UnityEditor.PlayModeWindow.SetCustomRenderingResolution(1080, 1920, "Test"); // a phone: a wide window sees too much for the lesson of dragging
             yield return OpenOffice();
             Shoot("office-station-new");
             yield return Press("Start");
             Assert.True(_lost.Visit.Tutorial);
-            Shoot("office-lesson-first");
+            yield return ShootHand("office-lesson-first");
+            var atRest = (Action)Delegate.CreateDelegate(typeof(Action), _visit, typeof(VisitView).GetMethod("Follow", BindingFlags.NonPublic | BindingFlags.Instance));
+            var lessons = Get<Lessons>(_office, "_lessons");
+            lessons.Tick(true);
+            Assert.That(() => { atRest(); lessons.Tick(true); }, AllocatesNothing.Not.AllocatingGCMemory(), "a frame of a lesson");
             var card = Object.FindObjectsByType<WishCard>().First(c => c.IsShown);
             card.OnPointerDown(new(null));
             yield return new WaitForSecondsRealtime(1);
@@ -112,16 +132,14 @@ namespace Gamebox.PlayTests
                 if (wish.Lesson != shown)
                 {
                     yield return new WaitForSecondsRealtime(3); // the thanks
-                    Screenshots.Take($"office-hand-{wish.Lesson}", Screen.width, Screen.height);
-                    Shoot($"office-lesson-{wish.Lesson}");
-                    yield return null; // the window has its size again
+                    yield return ShootHand($"office-lesson-{wish.Lesson}");
                 }
                 if (wish.Lesson != shown && wish.Lesson == Lesson.Dog)
                 {
                     yield return hands.ClickAt(_visit.Dog);
                     yield return new WaitForSecondsRealtime(Settle);
                     Assert.AreEqual(wish.Thing, Object.FindAnyObjectByType<HintView>().Thing, "Biscuit helps");
-                    Screenshots.Take("office-paws", Screen.width, Screen.height);
+                    yield return ShootHand("office-paws");
                 }
                 shown = wish.Lesson;
                 yield return FindByHand(hands, wish);
@@ -129,6 +147,7 @@ namespace Gamebox.PlayTests
             }
             yield return SkipResult("office-result-first");
             Assert.AreEqual(2, _lost.RankOf("office"), "three stars bring the second rank");
+            Assert.False(_visit.gameObject.activeSelf, "nothing is drawn under the station");
 
             Get<Inventory>(_office, "_inventory").Add(Get<HiddenAsset>(_office, "_asset").Coins, 2000);
             yield return new WaitForSecondsRealtime(2 * Settle);
@@ -138,7 +157,8 @@ namespace Gamebox.PlayTests
                 yield return Press("Repair");
                 yield return Until(() => _lost.IsRepaired("office", repair), repair);
                 yield return new WaitForSecondsRealtime(0.4f);
-                Screenshots.Take($"office-repair-{repair}");
+                Shoot($"office-repair-{repair}");
+                yield return null; // the window has its size again
                 yield return Until(() => Get<StationView>(_office, "_station").IsOpen && !Get<bool>(_office, "_busy"), "the station");
             }
             yield return new WaitForSecondsRealtime(4 * Settle); // the toasts
@@ -159,6 +179,17 @@ namespace Gamebox.PlayTests
             Assert.AreEqual((1, true), (_lost.Visit.Finds, _lost.Visit.Evening), "it goes on where it was");
             _lost.FinishNow();
             yield return SkipResult("office-result");
+            yield return Press("Start");
+            var before = _lost.Visit;
+            _lost.FinishNow();
+            yield return Press("Main");
+            yield return Until(() => _lost.IsPlaying && _lost.Visit != before || Find("Collect") != null, "the next visit");
+            while (!_lost.IsPlaying) yield return Press("Collect"); // a new rank first
+            Assert.False(Get<StationView>(_office, "_station").IsOpen, "Next goes on without the station");
+            yield return new WaitForSecondsRealtime(2 * Settle);
+            Shoot("office-next");
+            yield return Press("Pause");
+            yield return Press("Yes");
 
             Assert.False(_lost.CanRush("office"));
             while (!_lost.CanRush("office")) _lost.AddRank("office");
@@ -257,6 +288,32 @@ namespace Gamebox.PlayTests
                 yield return new WaitForSecondsRealtime(5);
                 Screenshots.Take($"office-{kind}-quiet");
             }
+            // By name any of a family counts, and the hint goes with whichever is found.
+            Click("Words");
+            Click("A");
+            sides.Press(Key.X);
+            LayerData Other(Wish w) => Layers.FirstOrDefault(l => l.HasThing && l != _lost.TargetOf(w) && l.thing != w.Thing && _lost.IsShown(l) && Alike(l.thing, w.Thing));
+            for (int i = 0; i < 40 && Wishes.All(w => Other(w) == null); i++) { sides.Press(Key.G); sides.Press(Key.X); yield return null; }
+            var asked = Wishes.First(w => Other(w) != null);
+            _lost.Choose(asked.Slot);
+            _lost.Sniff();
+            Assert.True(_lost.Sniff(), "the second one lets it hop");
+            yield return new WaitForSecondsRealtime(Settle);
+            Assert.AreEqual(asked.Slot, Object.FindAnyObjectByType<HintView>().Slot);
+            Shoot("office-hinted");
+            yield return TapScene(hands, PlaceOn(Other(asked)));
+            Assert.True(asked.Found);
+            yield return null;
+            Assert.Null(Object.FindAnyObjectByType<HintView>(), "the circle is gone with its wish");
+
+            var settings = Get<Gamebox.Core.Settings>(_visit, "_settings");
+            settings.ReduceMotion = true;
+            _lost.FindNext();
+            _lost.Choose(-1);
+            _lost.Sniff();
+            yield return new WaitForSecondsRealtime(1.5f);
+            settings.ReduceMotion = false;
+
             foreach (string arrangement in new[] { "A", "B", "C" })
             {
                 Click(arrangement);

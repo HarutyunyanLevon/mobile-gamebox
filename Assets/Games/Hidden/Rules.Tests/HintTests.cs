@@ -94,6 +94,38 @@ public class HintTests
     }
 
     [Test]
+    public void APartHopsAndOpeningItStartsTheWaitForHelpAgain()
+    {
+        _s.WithWishes("t33");
+        _s.Wait(61);
+        Assert.That(_s.Events<HelpGiven>().Select(h => (h.Hint.Part, h.Hint.Hop)), Is.EqualTo(new[] { ("drawer", false), ("drawer", true) }));
+
+        Game.Events.Clear();
+        _s.TapAt(new(300, 2100));
+        _s.Wait(39);
+        Assert.That(_s.Events<HelpGiven>(), Is.Empty);
+        _s.Wait(22);
+        Assert.That(_s.Events<HelpGiven>().Select(h => (h.Hint.Part, h.Hint.Hop)), Is.EqualTo(new[] { ("", false), ("", true) }));
+        _s.Find(_s.Shown[0]);
+        Assert.That(_s.Events<Found>().Single().Seconds, Is.EqualTo(122).Within(0.1), "the time since the last find goes on");
+    }
+
+    [Test]
+    public void AComingSniffIsSaved()
+    {
+        Game.Start(Station.Office);
+        Game.Sniff();
+        int before = _s.Changes;
+        _s.Wait(10);
+        Assert.That(_s.Changes - before, Is.InRange(9, 11), "its time once a second");
+        _s.Wait(36);
+        Assert.That(_s.Visit.Sniffs, Is.EqualTo(_s.Cfg.Sniffs));
+        before = _s.Changes;
+        _s.Wait(3);
+        Assert.That(_s.Changes, Is.EqualTo(before), "nothing changes at rest");
+    }
+
+    [Test]
     public void AHelpedFindKeepsTheComboAndFillsItsBar()
     {
         _s.WithWishes("t0", "t3", "t6");

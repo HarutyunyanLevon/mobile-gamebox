@@ -2,6 +2,8 @@ using System;
 using Gamebox.Core;
 using Gamebox.Hidden.Rules;
 using Gamebox.UI;
+using PrimeTween;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -21,7 +23,9 @@ namespace Gamebox.Hidden
         [SerializeField] FindList _list;
         [SerializeField] TopBar _top;
         [SerializeField] DogButton _dog;
-        [SerializeField] GameObject[] _bars; // what is in them, hidden while a repair is shown
+        [SerializeField] RectTransform _topBar, _tray; // away while a repair is shown
+        [SerializeField] Transform _mended; // says so
+        [SerializeField] TMP_Text _mendedText;
         [SerializeField] Button _zoom, _pause;
         [SerializeField] Flights _flights;
         [SerializeField] int _mostCoins = 5; // in one flight
@@ -31,6 +35,7 @@ namespace Gamebox.Hidden
         HiddenGame _game;
         SoundPlayer _sounds;
         Haptics _haptics;
+        Settings _settings;
         Func<LayerData, bool> _isShown;
         bool _stale; // the picture shows less or more than the rules say
 
@@ -45,12 +50,14 @@ namespace Gamebox.Hidden
         public event Action PauseTapped;
         public event Action<int, PointerEventData.InputButton> WishTapped;
 
-        public void Setup(HiddenAsset asset, HiddenGame game, SoundPlayer sounds, Haptics haptics, Action click)
+        public void Setup(HiddenAsset asset, HiddenGame game, SoundPlayer sounds, Haptics haptics, Settings settings, Action click)
         {
-            (_asset, _game, _sounds, _haptics, _isShown) = (asset, game, sounds, haptics, game.IsShown);
+            (_asset, _game, _sounds, _haptics, _settings, _isShown) = (asset, game, sounds, haptics, settings, game.IsShown);
+            _scene.Use(settings);
+            _effects.Use(settings);
             _list.Setup(asset);
-            _top.Setup(asset);
-            _dog.Setup(Sniff);
+            _top.Setup(asset, settings);
+            _dog.Setup(Sniff, settings);
             _list.Tapped += (slot, button) => WishTapped?.Invoke(slot, button);
             _pause.onClick.AddListener(() => { click(); PauseTapped?.Invoke(); });
             _zoom.onClick.AddListener(() => { click(); View.SwitchZoom(); });
@@ -101,13 +108,22 @@ namespace Gamebox.Hidden
         {
             SetShown(true);
             _scene.Show(scene, pictures);
-            _hints.Hide();
+            HideHint();
             _stale = false;
             View = new PanZoom(_game.Config, scene);
             _pointer.Use(_game.Config, View);
         }
 
-        void ShowBars(bool shown) { foreach (var bar in _bars) bar.SetActive(shown); }
+        // Without them the scene has the whole screen. The list says itself how high its tray is.
+        void ShowBars(bool shown)
+        {
+            _topBar.gameObject.SetActive(shown);
+            _tray.gameObject.SetActive(shown);
+            _mended.gameObject.SetActive(false);
+            var play = _pointer.rectTransform;
+            play.offsetMax = new Vector2(0, shown ? -_topBar.rect.height : 0);
+            if (!shown) play.offsetMin = Vector2.zero;
+        }
 
         public void SetShown(bool shown)
         {
@@ -144,12 +160,13 @@ namespace Gamebox.Hidden
             View.Tick(Time.deltaTime);
             Follow();
             if (_game.Visit is not { } visit) return;
-            _list.Tick(_game.Chosen);
+            _list.Tick(_game.Chosen, _hints.Slot);
             _top.Tick(_game);
             _dog.Tick(visit.Sniffs);
         }
 
-        public void Say(string passenger, string text, float seconds = -1) => _top.Say(passenger, text, seconds < 0 ? _asset.Look.LineStay : seconds);
+        // seconds: 0 = until something else is said. after = when the others have spoken.
+        public void Say(string passenger, string text, float seconds = -1, bool nods = true, bool after = false) => _top.Say(passenger, text, seconds < 0 ? _asset.Look.LineStay : seconds, nods, after);
         public void Play(AudioClip clip) => _sounds.Play(clip);
         public void StopKeeping() => _top.StopKeeping();
 
@@ -206,18 +223,18 @@ namespace Gamebox.Hidden
             _haptics.Play(Haptic.Click);
             _dog.Wag(false);
             _list.Stamp(f.Slot);
-            if (_hints.Thing == f.Thing || _hints.Thing == f.Wish.Thing) _hints.Hide();
+            if (_hints.Slot == f.Slot) HideHint(); // whichever of a family it was
             int owner = f.Wish.Owner;
             HopOut(f.Thing, visit, _top.PlaceOf(owner), () =>
             {
                 _sounds.Play(_asset.Sounds.Stamp);
                 if (visit != _game.Visit || _top.Of(owner) is not { } passenger) return;
-                passenger.Take();
+                passenger.Take(_settings.ReduceMotion);
                 if (!passenger.IsDone) return;
                 _haptics.Play(Haptic.Heavy);
                 _sounds.Play(_asset.Sounds.Thanks);
                 string name = visit.Passengers[owner];
-                Say(name, HiddenWordsAsset.AnyOf(_asset.Words.Of(name).Thanks));
+                Say(name, HiddenWordsAsset.AnyOf(_asset.Words.Of(name).Thanks), nods: false);
             });
         }
 
@@ -240,18 +257,29 @@ namespace Gamebox.Hidden
         void ShowHint(Hint hint, Visit visit)
         {
             _hints.Show(hint, View.ToScene(new(View.View.X / 4, View.View.Y))); // from the dog, below the scene
-            if (hint.Hop && hint.Part == "" && _scene.IndexOf(hint.Thing, visit.Arrangement) is >= 0 and var index)
-                _effects.HopInPlace(_scene.Data.layers[index], _scene.SpriteOf(index));
+            if (!visit.Tutorial && visit.Kind is WishKind.Pictures or WishKind.Descriptions && _scene.Data.ThingOf(hint.Thing).family != "") Say(HiddenWordsAsset.Dog, _asset.Words.LookAlike);
+            if (!hint.Hop) return;
+            int index = hint.Part == "" ? _scene.IndexOf(hint.Thing, visit.Arrangement) : _scene.IndexOfClosed(hint.Part);
+            if (index >= 0) _effects.HopInPlace(_scene.Data.layers[index], _scene.SpriteOf(index), hint.Part == "" ? _asset.Look.HintHopSize : _asset.Look.PartHopSize);
+        }
+
+        void HideHint()
+        {
+            _hints.Hide();
+            _effects.EndHop();
         }
 
         // A repair, in front of the player's eyes.
-        public void Repair(string repair)
+        public void Repair(string repair, string title)
         {
             var scene = _scene.Data;
             _scene.Refresh(l => _game.IsShownAtRest(scene.name, l));
             _scene.Pop(l => IsMended(l, repair));
             foreach (var l in scene.layers)
                 if (IsMended(l, repair)) _effects.Flash(l.Middle, Mathf.Max(l.w, l.h) * _asset.Look.GlowSize);
+            _mendedText.text = string.Format(_asset.Words.Mended, title);
+            _mended.gameObject.SetActive(true);
+            if (!_settings.ReduceMotion) Tween.Scale(_mended, 0.6f, 1, _asset.Look.PopTime, Ease.OutBack);
             _sounds.Play(_asset.Sounds.Restore);
             _haptics.Play(Haptic.Heavy);
         }

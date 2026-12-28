@@ -73,18 +73,23 @@ MonoBehaviour:
     Easy:
     - Easy, it is fragile!
     - Softly, like with petals.
+  - Name: Biscuit
+    Portrait: {fileID: 21300000, guid: 42d1522913f39c640bfe5c29910081fb, type: 3}
+    Thanks: []
+    Close: []
+    Easy: []
   Kinds:
   - Of: 0
-    Title: By picture
+    Title: Find by picture
     FirstTime: 
   - Of: 1
-    Title: By name
+    Title: Find by name
     FirstTime: I only know what they are called. Any of that name will do!
   - Of: 2
-    Title: By description
+    Title: Find by description
     FirstTime: We forgot the names! Here is what we remember.
   - Of: 3
-    Title: By shape
+    Title: Find by shape
     FirstTime: Only the shapes are left on the list. Can you guess?
   Lessons:
   - Of: 0
@@ -94,16 +99,18 @@ MonoBehaviour:
   - Of: 2
     Text: The office is bigger than it looks. Drag it to look around.
   - Of: 3
-    Text: My watch is tiny! Look closer with two fingers.
+    Text: My watch is tiny! Pinch, or tap the magnifier.
   - Of: 4
     Text: My ticket was in the desk. Try the drawer!
   - Of: 5
     Text: That is Biscuit. Tap him if you are lost, he can smell anything.
   FirstEvening: It is dark already! Move the light around, the lamps help a little.
   NoSniffs: Biscuit needs a little rest.
+  LookAlike: Woof! Careful, some look alike. Check the yellow card!
   CatFound: The cat looks pleased. It was sitting on some coins!
   OddityFound: '{0}! Nobody has asked for that. It goes on the shelf.'
-  RushStart: Three trains at once! Find all you can. The clock starts with your first touch.
+  RushStart: Find all you can! The clock starts with your first touch.
+  Mended: '{0}: as good as new!'
   RankOpens:
   - 'New: lists by name, and things in drawers'
   - 'New: lists by description'

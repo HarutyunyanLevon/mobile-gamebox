@@ -15,7 +15,7 @@ namespace Gamebox.Hidden
         public class Place
         {
             public string Title;
-            public Sprite Picture;
+            public Sprite[] Looks = Array.Empty<Sprite>(); // by the number of repairs
             public SceneDataAsset Data;
             public AssetReferenceT<SceneAsset> Pictures;
             public string[] Repairs = Array.Empty<string>(); // their names, in the order of the scene's repairs
@@ -27,6 +27,10 @@ namespace Gamebox.Hidden
         public HiddenWordsAsset Words;
         public ItemAsset Coins;
         public Place[] Places = Array.Empty<Place>();
+        public Sprite[] Families = Array.Empty<Sprite>(); // the shape of each family, named "family_" and its name
+
+        // The same for the whole family, so it gives nothing away. Null = it has no look-alikes.
+        public Sprite FamilyOf(string family) => Array.Find(Families, s => s.name == "family_" + family);
 
         public SceneData[] Scenes => Array.ConvertAll(Array.FindAll(Places, p => p.Data != null), p => p.Data.Data);
         public Place PlaceOf(string scene) => Array.Find(Places, p => p.Data != null && p.Data.Data.name == scene) ?? throw new InvalidOperationException($"{name} has no scene '{scene}'");

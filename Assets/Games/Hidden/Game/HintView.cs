@@ -17,6 +17,7 @@ namespace Gamebox.Hidden
         float _age;
 
         public string Thing => _hint?.Thing;
+        public int Slot => _hint?.Slot ?? -1;
 
         // from = in pixels of the scene.
         public void Show(Hint hint, System.Numerics.Vector2 from)
