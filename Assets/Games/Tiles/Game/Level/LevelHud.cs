@@ -40,7 +40,7 @@ namespace Gamebox.Tiles
         [SerializeField] RectTransform _canvas;
         [SerializeField] RectTransform _safe, _bar, _plate, _boosterRow;
         [SerializeField] GameObject _sign;
-        [SerializeField, Tooltip("A safe area this high is tall")] float _tallFrom = 2150;
+        [SerializeField, Tooltip("A safe area this high is tall")] float _tallFrom = 2100;
         [SerializeField, Tooltip("From its top to the bar, short and tall")] Vector2 _barAt = new(84, 112);
         [SerializeField, Tooltip("From its top to the plate")] Vector2 _plateAt = new(215, 392);
         [SerializeField, Tooltip("From its bottom to the boosters")] Vector2 _boostersAt = new(102, 190);

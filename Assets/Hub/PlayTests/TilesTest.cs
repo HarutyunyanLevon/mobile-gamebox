@@ -12,6 +12,7 @@ using Gamebox.Tiles.Rules;
 using Gamebox.UI;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.UI;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
@@ -135,6 +136,10 @@ namespace Gamebox.PlayTests
             yield return new WaitForSecondsRealtime(4 * Settle); // he walks
             Shoot("tiles-route");
             yield return null;
+            var list = Get<ScrollRect>(Route, "_scroll");
+            float seen = list.verticalNormalizedPosition;
+            yield return hands.Drag(new Vector2(Screen.width, Screen.height) / 2, new Vector2(Screen.width * 0.5f, Screen.height * 0.25f));
+            Assert.Greater(list.verticalNormalizedPosition, seen, "a finger scrolls the route");
             yield return Press("Main");
             Assert.AreEqual((2, Result.Playing), (Career.Level, Tiles.Result));
 

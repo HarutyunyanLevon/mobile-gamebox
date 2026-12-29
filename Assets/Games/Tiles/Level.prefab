@@ -823,7 +823,7 @@ MonoBehaviour:
   _plate: {fileID: 631794812717672366}
   _boosterRow: {fileID: 239818115272817856}
   _sign: {fileID: 247855452990310324}
-  _tallFrom: 2150
+  _tallFrom: 2100
   _barAt: {x: 84, y: 112}
   _plateAt: {x: 215, y: 392}
   _boostersAt: {x: 102, y: 190}
