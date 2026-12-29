@@ -193,6 +193,7 @@ namespace Gamebox.Match3
         partial void CheatsFrame(ref bool taken)
         {
             _console?.Refresh();
+            if (_sides != null) _sides.KeepBetween((RectTransform)_levelsView.transform);
             if (_session is { IsOver: true } && !_logged)
             {
                 _logged = true;
