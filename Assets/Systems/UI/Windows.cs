@@ -16,6 +16,7 @@ namespace Gamebox.UI
         [SerializeField] Transform _root;
         [SerializeField] AudioClip _click;
 
+        readonly InputAction _back = new(binding: "<Keyboard>/escape"); // the key itself misses the first press of a keyboard when it is as short as Android's back gesture
         readonly List<Window> _open = new();
         Task _queue = Task.CompletedTask;
         IObjectResolver _resolver;
@@ -83,9 +84,13 @@ namespace Gamebox.UI
             foreach (var window in _open.ToArray()) window.Close();
         }
 
+        void OnEnable() => _back.Enable();
+        void OnDisable() => _back.Disable();
+        void OnDestroy() => _back.Dispose();
+
         void Update()
         {
-            if (Keyboard.current is not { escapeKey: { wasPressedThisFrame: true } } || _loading > 0) return;
+            if (!_back.WasPressedThisFrame() || _loading > 0) return;
             if (_open.Count > 0) _open[^1].Back();
             else BackPressed?.Invoke();
         }

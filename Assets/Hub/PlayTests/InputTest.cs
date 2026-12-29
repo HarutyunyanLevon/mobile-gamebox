@@ -4,8 +4,10 @@ using Gamebox.Hub;
 using Gamebox.Match3;
 using Gamebox.Match3.Rules;
 using Gamebox.Plain;
+using Gamebox.UI;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -94,6 +96,23 @@ namespace Gamebox.PlayTests
             yield return Press("Collect");
             yield return Until(() => Object.FindAnyObjectByType<HubScreen>(), "the hub");
             yield return new WaitForSecondsRealtime(Settle);
+        }
+
+        // Android's back gesture: down and up in one frame, from a keyboard that was not there before.
+        [UnityTest, Timeout(240000)]
+        public IEnumerator TheFirstShortBackPressClosesAWindow()
+        {
+            using var hands = new Hands();
+            SceneManager.LoadScene("Assets/Hub/Boot.unity");
+            yield return Talk();
+            yield return Press("Settings");
+            Assert.NotNull(Object.FindAnyObjectByType<SettingsWindow>());
+            var keys = InputSystem.AddDevice<Keyboard>();
+            InputSystem.QueueStateEvent(keys, new KeyboardState(Key.Escape));
+            InputSystem.QueueStateEvent(keys, new KeyboardState());
+            yield return new WaitForSecondsRealtime(2 * Settle);
+            InputSystem.RemoveDevice(keys);
+            Assert.Null(Object.FindAnyObjectByType<SettingsWindow>());
         }
     }
 }
