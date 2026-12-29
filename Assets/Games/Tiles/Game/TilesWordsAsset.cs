@@ -13,7 +13,7 @@ namespace Gamebox.Tiles
 
         [Header("Another level waits. {0} = its number")]
         public string WaitingTitle;
-        [TextArea] public string WaitingText;
+        [TextArea] public string WaitingText, WaitingLastLife; // LastLife = no life would be left for another level
         public string WaitingYes, WaitingNo;
 
         [Header("Give up")]
@@ -33,7 +33,7 @@ namespace Gamebox.Tiles
         [Header("Letter of the day")]
         [TextArea] public string LetterNew;
         [TextArea] public string LetterWaiting, LetterDelivered, LetterNoLives;
-        public string LetterLocked, LetterPays, LetterGift, LetterGiftNow, LetterOpen, LetterGoOn, LetterClose; // Locked: {0} = the level; Pays: coins; Gift: {0} = letters until it comes, {1} = what; GiftNow: {0} = what
+        public string LetterLocked, LetterPays, LetterGift, LetterGiftNow, LetterOpen, LetterGoOn, LetterClose; // Locked: {0} = the level; Pays: coins; Gift: {0} = letters until it comes, this one too, {1} = what; GiftNow: {0} = what
 
         [Header("Album")]
         public string[] Pages = Array.Empty<string>();

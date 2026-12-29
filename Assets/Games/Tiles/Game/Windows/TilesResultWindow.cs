@@ -45,8 +45,9 @@ namespace Gamebox.Tiles
             _coins.SetText("+{0}", end.Coins);
             _pageFull.SetActive(end.Pages.Count > 0);
 
-            // Those that are nearest to full come first; what was full before has nothing to show.
-            foreach (var (picture, before, now) in end.Album.Where(a => a.Before < career.ClearsNeeded(a.Picture)).OrderByDescending(a => (float)a.Now / career.ClearsNeeded(a.Picture)).Take(_mostStamps))
+            // Those of a page that is full now come first, then those that are nearest to full; what was full before has nothing to show.
+            foreach (var (picture, before, now) in end.Album.Where(a => a.Before < career.ClearsNeeded(a.Picture))
+                         .OrderByDescending(a => end.Pages.Contains(a.Picture / asset.Config.Config.PageSize)).ThenByDescending(a => (float)a.Now / career.ClearsNeeded(a.Picture)).Take(_mostStamps))
             {
                 var view = Instantiate(_stamp, _stamp.transform.parent);
                 view.Show(asset.Look.Faces[picture], before, career.ClearsNeeded(picture));

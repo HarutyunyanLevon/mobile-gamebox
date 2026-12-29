@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Gamebox.Economy;
 using Gamebox.Tiles.Rules;
 using Gamebox.UI;
@@ -47,6 +49,8 @@ namespace Gamebox.Tiles
         [SerializeField, Tooltip("From the plate down to its lower edge")] float _plateEnd = 90;
 
         ExpressAsset _look;
+        TilesCareer _career;
+        TilesConfig _config;
         TilesGame _game;
         string _titleText;
         Rect _fitted;
@@ -62,6 +66,7 @@ namespace Gamebox.Tiles
 
         public Vector3 ExpressAt => _express.transform.position;
         public bool Speaks => _label.enabled;
+        public IEnumerable<ItemAsset> ItemsFrom(BoosterSlot first) => _boosters.OrderBy(b => b != first).Select(b => b.Item);
 
         public void Use(ExpressAsset look, Inventory inventory)
         {
@@ -78,14 +83,24 @@ namespace Gamebox.Tiles
 
         public void Show(TilesCareer career, TilesConfig config)
         {
-            _game = career.Game;
+            (_career, _config, _game) = (career, config, career.Game);
             _titleText = career.IsLetter ? _letterTitle : string.Format(_levelTitle, career.Level);
             _leftText = -1;
-            foreach (var slot in _boosters) slot.Button.Lock(career.IsOpen(slot.Booster) ? 0 : Array.Find(config.Boosters, b => b.Booster == slot.Booster).OpensAfter);
+            Lock();
             (_shownScore, _points, _factor, _scoreText, _expressText, _labelAge, _expressAge) = (_game.Score, _game.Score, _game.Express, -1, -1, float.MaxValue, float.MaxValue);
             _starsShown = _starsWon = StarsNow;
             for (int i = 0; i < _starAges.Length; i++) _starAges[i] = float.MaxValue;
             Step(0, true);
+        }
+
+        // Free take outs come after losses, also before that booster opens.
+        void Lock()
+        {
+            foreach (var slot in _boosters)
+            {
+                bool open = _career.IsOpen(slot.Booster) || (slot.Booster == Booster.TakeOut && _game.FreeTakeOuts > 0);
+                slot.Button.Lock(open ? 0 : Array.Find(_config.Boosters, b => b.Booster == slot.Booster).OpensAfter);
+            }
         }
 
         // The last one is for winning.
@@ -110,7 +125,11 @@ namespace Gamebox.Tiles
         {
             if (settled) (_points, _factor, _starsWon) = (_game.Score, _game.Express, StarsNow);
             Write(_title, _titleText, _game.Left, ref _leftText);
-            if (_free.activeSelf != _game.FreeTakeOuts > 0) _free.SetActive(_game.FreeTakeOuts > 0);
+            if (_free.activeSelf != _game.FreeTakeOuts > 0)
+            {
+                _free.SetActive(_game.FreeTakeOuts > 0);
+                Lock();
+            }
             _shownScore = Mathf.MoveTowards(_shownScore, _points, Mathf.Max(_look.SlowestCount, (_points - _shownScore) * _look.CountSpeed) * dt);
             Write(_score, "{0}", Mathf.CeilToInt(_shownScore), ref _scoreText);
             bool shows = _game.Express > 1 && _factor > 1;

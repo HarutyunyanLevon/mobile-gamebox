@@ -104,14 +104,15 @@ public partial class TilesGame
     }
 
     // The tile of the pile under a finger, in half tiles, or -1. A free one within slack goes before a covered one that is hit.
-    public int TileAt(float x, float y, float slack)
+    // waiting = beside the pile already, but still seen in it.
+    public int TileAt(float x, float y, float slack, Bits waiting = default)
     {
         int hit = -1, near = -1;
         float nearest = slack;
         for (int i = Pile.Count - 1; i >= 0; i--)
         {
             int tile = Pile.DrawOrder[i];
-            if (_state.Places[tile] != Place.Pile) continue;
+            if (_state.Places[tile] != Place.Pile && !waiting.Has(tile)) continue;
             var spot = Pile.Spots[tile];
             float away = Math.Max(Math.Max(spot.X - x, x - spot.X - Pile.TileSize), Math.Max(spot.Y - y, y - spot.Y - Pile.TileSize));
             if (away <= 0 && hit < 0)

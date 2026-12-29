@@ -111,6 +111,10 @@ public class TilesGameTests
         Assert.That(covered, Is.GreaterThanOrEqualTo(0).And.Not.EqualTo(top));
         Assert.That(t.Game.Pile.Spots[covered].Layer, Is.EqualTo(2), "the highest one there");
         Assert.That(t.Game.TileAt(-1, -1, 0.3f), Is.EqualTo(-1));
+        t.Tap(top);
+        Assert.That(t.Game.TileAt(4, 4, 0), Is.Not.EqualTo(top));
+        t.Game.TakeOut();
+        Assert.That(t.Game.TileAt(4, 4, 0, default(Bits).With(top)), Is.EqualTo(top), "beside the pile, but still seen in it");
         var row = Table.Row(0, 0, 0);
         Assert.That(row.Game.TileAt(2.1f, 1, 0.5f), Is.EqualTo(1), "the one that is hit goes before its neighbour");
     }

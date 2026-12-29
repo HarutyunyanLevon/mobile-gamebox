@@ -132,7 +132,7 @@ namespace Gamebox.Tiles
             _idleFor = 0;
             _windows.Click();
             bool free = slot.Booster == Booster.TakeOut && _game.FreeTakeOuts > 0;
-            if (!free && _inventory.Count(slot.Item) == 0) { Background.Run(_windows.Show<InventoryWindow>()); return; }
+            if (!free && _inventory.Count(slot.Item) == 0) { Background.Run(_windows.Show<InventoryWindow>(w => w.PutFirst(_hud.ItemsFrom(slot)))); return; }
             bool worked = slot.Booster switch
             {
                 Booster.Undo => _game.Undo(),

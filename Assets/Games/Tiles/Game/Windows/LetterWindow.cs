@@ -21,7 +21,7 @@ namespace Gamebox.Tiles
             var state = career.Letter;
             bool open = state is LetterState.New or LetterState.Waiting;
             _text.text = noLives ? words.LetterNoLives : state == LetterState.Delivered ? words.LetterDelivered : state == LetterState.Waiting ? words.LetterWaiting : words.LetterNew;
-            _reward.SetActive(open);
+            _reward.SetActive(open && career.LetterPays);
             _pays.SetText(words.LetterPays, config.LetterCoins);
             int left = config.LetterGiftEvery - career.LettersWon % config.LetterGiftEvery;
             string gifts = string.Join(" + ", config.LetterGifts.Select(b => asset.Boosters[(int)b].Title));

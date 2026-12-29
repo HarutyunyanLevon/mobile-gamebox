@@ -384,6 +384,7 @@ MonoBehaviour:
   _normal: {fileID: 2100000, guid: 9b4b3bd6b37442041947ea487ff68ef2, type: 2}
   _additive: {fileID: 2100000, guid: b9ea549c90dd23c4dbeaba2b34904833, type: 2}
   _firstOrder: 0
+  _noMask: 1
 --- !u!1 &1152298939976297002
 GameObject:
   m_ObjectHideFlags: 0

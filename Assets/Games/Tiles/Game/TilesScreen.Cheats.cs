@@ -128,7 +128,7 @@ namespace Gamebox.Tiles
 
         partial void CheatsStarted()
         {
-            var game = _career.Game;
+            var game = _marks.Game = _career.Game; // at once: the view has the new pile already
             _log.Clear();
             _console?.Frame();
             Hold(null, null);

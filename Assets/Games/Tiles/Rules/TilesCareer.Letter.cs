@@ -11,6 +11,10 @@ public partial class TilesCareer
         : _today() == _progress.LastLetter ? LetterState.Delivered
         : LetterState.New;
 
+    // Not when the clock was set back to before the last one that has paid.
+    public bool LetterPays => PaysFor(Letter == LetterState.Waiting ? _progress.Letter.Number : _today());
+    bool PaysFor(int day) => day > _progress.LastLetter;
+
     // Costs no life. The same deal can be tried until it is won.
     public TilesGame PlayLetter() => Letter switch
     {
@@ -28,7 +32,7 @@ public partial class TilesCareer
             return;
         }
         _progress.LetterLosses = 0;
-        if (end.Level <= _progress.LastLetter) return;
+        if (!PaysFor(end.Level)) return;
         _progress.LastLetter = end.Level;
         end.Coins += _cfg.LetterCoins;
         if (++_progress.LettersWon % _cfg.LetterGiftEvery == 0)

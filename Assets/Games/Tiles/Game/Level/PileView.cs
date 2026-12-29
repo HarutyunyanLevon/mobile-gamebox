@@ -133,15 +133,20 @@ namespace Gamebox.Tiles
         {
             var local = transform.InverseTransformPoint(world);
             var at = new Vector2(local.x, -local.y);
+            Bits waiting = default; // for a pigeon: the player still sees them in the pile
             for (int i = _game.Out.Count - 1; i >= 0; i--)
             {
                 int tile = _game.Out[i];
-                if (_bodies[tile].Place != Place.Out) continue; // a pigeon has not lifted it out yet
+                if (_bodies[tile].Place != Place.Out)
+                {
+                    waiting = waiting.With(tile);
+                    continue;
+                }
                 Home(tile, out var middle, out float size);
                 if (Mathf.Abs(at.x - middle.x) <= size / 2 && Mathf.Abs(at.y - middle.y) <= size / 2) return tile;
             }
             var spot = (at - _area.center) * (Pile.TileSize / _size) + _middle;
-            return _game.TileAt(spot.x, spot.y, _fx.Look.Slack);
+            return _game.TileAt(spot.x, spot.y, _fx.Look.Slack, waiting);
         }
 
         // The place of a stamp that does not fly.

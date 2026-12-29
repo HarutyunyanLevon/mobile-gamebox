@@ -213,11 +213,13 @@ public class CareerTests
 
         // the clock set back: it can be played, but does not pay
         _day = 99;
+        Assert.That((_career.Letter, _career.LetterPays), Is.EqualTo((LetterState.New, false)));
         end = End(_career.PlayLetter(), true);
         Assert.That((end.Coins - 100 * end.Pages.Count, _career.LettersWon), Is.EqualTo((0, 1)));
 
         // set ahead: it pays, and then nothing until that day
         _day = 200;
+        Assert.That(_career.LetterPays);
         Assert.That(End(_career.PlayLetter(), true).Coins, Is.GreaterThanOrEqualTo(50));
         _day = 101;
         end = End(_career.PlayLetter(), true);

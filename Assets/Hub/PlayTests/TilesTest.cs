@@ -59,6 +59,9 @@ namespace Gamebox.PlayTests
             Object.FindAnyObjectByType<CheatSides>().IsOpen = false;
         }
 
+        void Enter(int level) => typeof(TilesScreen).GetMethod("Enter", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(_tiles, new object[] { Career.Jump(level) });
+        void TapHouse(int level) => Route.GetComponentsInChildren<RouteHouse>(true).First(h => h.name == $"House {level}").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+
         IEnumerator AtRest() => Until(() => _level.IsAtRest, "the stamps to rest");
 
         // Fingers that come down in one frame and leave in a later one.
@@ -267,12 +270,99 @@ namespace Gamebox.PlayTests
             yield return null;
         }
 
+        // The rules put it beside the pile at once, the player still sees it in the pile.
+        [UnityTest, Timeout(240000)]
+        public IEnumerator AStampThatWaitsForItsPigeonCanBeTapped()
+        {
+            using var hands = new Hands();
+            yield return OpenTiles();
+            Career.OpenAll();
+            var pile = Get<PileView>(_level, "_pile");
+            int places = 0;
+            foreach (int level in new[] { 10, 20, 30 })
+            {
+                Enter(level);
+                yield return AtRest();
+                Assert.True(Tiles.ClearGold());
+                yield return null;
+                int seen = -1;
+                foreach (int tile in Tiles.Out)
+                    for (int i = 0; i < 9; i++)
+                    {
+                        pile.Pose(tile, out var at, out float size, out _);
+                        at += new Vector2(i % 3 - 1, i / 3 - 1) * (0.35f * size);
+                        if (OnTop(at) != tile) continue;
+                        Assert.AreEqual(tile, _level.TileAt(Camera.main.WorldToScreenPoint(pile.transform.TransformPoint(pile.Painter.Place(at)))), $"level {level}");
+                        (seen, places) = (tile, places + 1);
+                    }
+                if (seen >= 0) Assert.True(Tiles.Tap(seen));
+                yield return AtRest(); // its pigeon leaves without it
+            }
+            Assert.Greater(places, 0);
+
+            int OnTop(Vector2 at) => Tiles.Pile.DrawOrder.LastOrDefault(t =>
+            {
+                if (Tiles.PlaceOf(t) is not (Place.Pile or Place.Out)) return false;
+                pile.Pose(t, out var middle, out float size, out _);
+                return Mathf.Abs(at.x - middle.x) <= size / 2 && Mathf.Abs(at.y - middle.y) <= size / 2;
+            });
+        }
+
+        [UnityTest, Timeout(240000)]
+        public IEnumerator TheLastLifeIsNotSpentForNothing()
+        {
+            using var hands = new Hands();
+            yield return OpenTiles();
+            Career.OpenAll();
+            Enter(12);
+            yield return AtRest();
+            Tiles.Tap(Tiles.Hint());
+            yield return AtRest();
+            int left = Tiles.Left;
+            yield return Press("Home");
+            while (LivesLeft > 1) Get<Lives>(_tiles, "_lives").TrySpend();
+            TapHouse(1);
+            yield return Until(() => Object.FindAnyObjectByType<MessageWindow>(), "the question");
+            yield return new WaitForSecondsRealtime(Settle);
+            Shoot("tiles-last-life");
+            yield return null;
+            yield return Press("Yes");
+            Assert.AreEqual((12, left, 1), (Career.Level, Tiles.Left, LivesLeft), "on with the one that waits");
+        }
+
+        // A label that was never switched on gets no OnDestroy, so it must not listen yet.
+        [UnityTest, Timeout(240000)]
+        public IEnumerator NothingListensToTheCoinsAfterItIsGone()
+        {
+            using var hands = new Hands();
+            yield return OpenTiles();
+            var inventory = Owned;
+            yield return Press("Home"); // the route was never seen
+            yield return HubWithoutTheDead();
+            yield return EnterTiles();
+            Career.OpenAll();
+            yield return Press("Home");
+            yield return Press("Home");
+            yield return HubWithoutTheDead();
+            yield return EnterTiles(); // no level is seen
+            yield return Press("Home");
+            yield return HubWithoutTheDead();
+
+            IEnumerator HubWithoutTheDead()
+            {
+                yield return Until(() => Object.FindAnyObjectByType<HubScreen>(), "the hub");
+                yield return new WaitForSecondsRealtime(Settle);
+                var dead = Get<System.Delegate>(inventory, "Changed").GetInvocationList().Select(d => d.Target as Object).Where(o => o is not null && o == null);
+                CollectionAssert.IsEmpty(dead.Select(o => o.GetType().Name));
+            }
+        }
+
         [UnityTest, Timeout(240000)]
         public IEnumerator WinsALevelWithEveryBlocker()
         {
             using var hands = new Hands();
             yield return OpenTiles();
-            typeof(TilesScreen).GetMethod("Enter", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(_tiles, new object[] { Career.Jump(EveryBlocker) });
+            Enter(EveryBlocker);
             yield return AtRest();
             var blockers = Enumerable.Range(0, Tiles.Pile.Count).Select(Tiles.BlockerOn).Distinct().ToArray();
             CollectionAssert.IsSubsetOf(new[] { Blocker.Seal, Blocker.String, Blocker.Envelope, Blocker.Ink }, blockers);
@@ -303,7 +393,7 @@ namespace Gamebox.PlayTests
 
             // Without lives the letter is a way on.
             while (Get<Lives>(_tiles, "_lives").TrySpend()) { }
-            Route.GetComponentsInChildren<RouteHouse>(true).First(h => h.name == "House 29").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            TapHouse(29);
             yield return Until(() => Object.FindAnyObjectByType<NoLivesWindow>(), "no lives");
             yield return new WaitForSecondsRealtime(Settle);
             Shoot("tiles-no-lives");
@@ -316,7 +406,10 @@ namespace Gamebox.PlayTests
             int coins = Owned.Coins;
             yield return Press("Play");
             Assert.True(Career.IsLetter);
-            Career.FillPage(0);
+            // One clear of a stamp in this letter fills its page.
+            int picture = Tiles.PictureOf(Enumerable.Range(0, Tiles.Pile.Count).First(t => Tiles.KindOf(t) != TileLevel.GoldKind));
+            Career.FillPage(picture / Get<TilesAsset>(_tiles, "_asset").Config.Config.PageSize);
+            Get<TilesProgress>(Career, "_progress").Clears[picture] = Career.ClearsNeeded(picture) - 1;
             yield return PlayToTheEnd();
             yield return TheResult("tiles-won-letter");
             Assert.AreEqual((coins + 50 + 100, LetterState.Delivered), (Owned.Coins, Career.Letter), "the letter and the page");
@@ -326,6 +419,8 @@ namespace Gamebox.PlayTests
             yield return new WaitForSecondsRealtime(4 * Settle);
             Shoot("tiles-album");
             yield return null;
+            yield return Press("Close");
+            yield return Press("Album"); // from its first page
             yield return Press("Next");
             yield return new WaitForSecondsRealtime(Settle);
             Shoot("tiles-album-second");

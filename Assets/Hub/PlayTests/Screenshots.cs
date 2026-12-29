@@ -44,6 +44,10 @@ namespace Gamebox.PlayTests
             Canvas.ForceUpdateCanvases();
             foreach (var layout in canvases.SelectMany(c => c.GetComponentsInChildren<LayoutGroup>())) LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)layout.transform);
             Canvas.ForceUpdateCanvases();
+            // A list ends elsewhere on another screen, and the route shows only the streets in view.
+            var lists = Object.FindObjectsByType<ScrollRect>(FindObjectsInactive.Exclude).Select(s => (Scroll: s, At: s.content.anchoredPosition)).ToArray();
+            foreach (var (scroll, _) in lists) scroll.SendMessage("LateUpdate");
+            foreach (var route in Object.FindObjectsByType<Tiles.RouteView>()) route.SendMessage("LateUpdate");
             // A level of the tile game places its bar, pile and bag by the size of the screen, else only in its next Update.
             foreach (var level in Object.FindObjectsByType<Tiles.LevelView>())
             {
@@ -61,6 +65,7 @@ namespace Gamebox.PlayTests
             RenderTexture.active = null;
             camera.targetTexture = null;
             camera.ResetAspect();
+            foreach (var (scroll, at) in lists) scroll.content.anchoredPosition = at;
             foreach (var canvas in canvases)
             {
                 canvas.renderMode = RenderMode.ScreenSpaceOverlay;

@@ -13,6 +13,8 @@ namespace Gamebox.Economy
 
         ItemAsset _item;
 
+        public ItemAsset Item => _item;
+
         public void Setup(ItemAsset item, Action buy)
         {
             _item = item;

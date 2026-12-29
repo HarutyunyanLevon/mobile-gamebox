@@ -152,10 +152,10 @@ namespace Gamebox.Cheats
             EndStep();
             bool show = IsOpen && Fits;
             _root.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
+            if (_version != _cheats.Version) ShowSystems();
+            _entries.RemoveAll(e => e.Button.panel == null); // hidden too, or they keep closed screens alive
             if (!show) return;
 
-            if (_version != _cheats.Version) ShowSystems();
-            _entries.RemoveAll(e => e.Button.panel == null);
             foreach (var e in _entries)
                 if (e.IsOn != null) e.Button.EnableInClassList("on", e.IsOn());
             Left.style.visibility = Left.childCount > 0 ? Visibility.Visible : Visibility.Hidden;

@@ -47,6 +47,7 @@ namespace Gamebox.Tiles
         SoundPlayer _sounds;
         RouteHouse[] _houses;
         Tween _walk;
+        Vector2 _looksAt; // where the list was put: elsewhere = the player has scrolled it
         int _at; // the level where the postman stands, 0 = nowhere yet
 
         public event Action HomePressed, SettingsPressed, MainPressed, AlbumPressed, LetterPressed;
@@ -75,7 +76,11 @@ namespace Gamebox.Tiles
             void Listen(Button button, Action pressed) => button.onClick.AddListener(() => { click(); pressed(); });
         }
 
-        public void SetShown(bool shown) => gameObject.SetActive(shown);
+        public void SetShown(bool shown)
+        {
+            gameObject.SetActive(shown);
+            if (!shown) _walk.Stop();
+        }
 
         public void Refresh(string mainText, bool albumBadge)
         {
@@ -109,7 +114,7 @@ namespace Gamebox.Tiles
             {
                 float steps = t * _stepCount;
                 Stand(Vector2.Lerp(from, to, t) + new Vector2(0, _hop * Mathf.Abs(Mathf.Sin(steps * Mathf.PI))));
-                LookAtPostman();
+                if (_scroll.content.anchoredPosition == _looksAt) LookAtPostman();
                 if ((int)steps == step || t >= 1) return;
                 step = (int)steps;
                 _postman.sprite = _steps[step % _steps.Length];
@@ -134,7 +139,7 @@ namespace Gamebox.Tiles
         void LookAtPostman()
         {
             float view = _scroll.viewport.rect.height, most = Mathf.Max(0, _scroll.content.rect.height - view);
-            _scroll.content.anchoredPosition = new Vector2(0, -Mathf.Clamp(_postman.rectTransform.anchoredPosition.y - view * _lookAt, 0, most));
+            _scroll.content.anchoredPosition = _looksAt = new Vector2(0, -Mathf.Clamp(_postman.rectTransform.anchoredPosition.y - view * _lookAt, 0, most));
         }
 
         // A roof reaches into the street above, so a street stays a while longer when it leaves at the bottom.

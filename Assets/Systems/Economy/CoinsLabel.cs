@@ -19,8 +19,16 @@ namespace Gamebox.Economy
         public void Construct(Inventory inventory)
         {
             _inventory = inventory;
-            inventory.Changed += Refresh;
-            Show(inventory.Coins);
+            if (isActiveAndEnabled) OnEnable();
+        }
+
+        // Not until OnDestroy: a label that was never switched on does not get that one.
+        void OnEnable()
+        {
+            if (_inventory == null) return;
+            _inventory.Changed -= Refresh;
+            _inventory.Changed += Refresh;
+            Show(_inventory.Coins);
         }
 
         void Refresh(ItemAsset _)
@@ -36,7 +44,7 @@ namespace Gamebox.Economy
             _count.SetText("{0}", coins);
         }
 
-        void OnDestroy()
+        void OnDisable()
         {
             _tween.Stop();
             if (_inventory != null) _inventory.Changed -= Refresh;

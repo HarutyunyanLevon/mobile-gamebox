@@ -26,6 +26,13 @@ namespace Gamebox.Economy
             inventory.Changed += Refresh;
         }
 
+        public void PutFirst(IEnumerable<ItemAsset> items)
+        {
+            int at = 0;
+            foreach (var item in items)
+                if (_rows.Find(r => r.Item.Is(item)) is { } row) row.transform.SetSiblingIndex(at++);
+        }
+
         void Refresh(ItemAsset _)
         {
             foreach (var row in _rows) row.Refresh(_inventory);

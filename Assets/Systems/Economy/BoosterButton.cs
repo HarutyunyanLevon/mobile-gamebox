@@ -33,8 +33,16 @@ namespace Gamebox.Economy
             _icon.sprite = item.Icon;
             _button.onClick.AddListener(() => use());
             Armed = false;
+            if (isActiveAndEnabled) OnEnable();
+        }
+
+        // Not until OnDestroy: a button that was never switched on does not get that one.
+        void OnEnable()
+        {
+            if (_inventory == null) return;
+            _inventory.Changed -= Refresh;
+            _inventory.Changed += Refresh;
             Refresh(null);
-            inventory.Changed += Refresh;
         }
 
         // Shows a lock with the level that opens it, instead of the count. 0 = open.
@@ -66,7 +74,7 @@ namespace Gamebox.Economy
             else _count.SetText("+");
         }
 
-        void OnDestroy()
+        void OnDisable()
         {
             if (_inventory != null) _inventory.Changed -= Refresh;
         }

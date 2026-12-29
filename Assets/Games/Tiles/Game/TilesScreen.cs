@@ -167,6 +167,12 @@ namespace Gamebox.Tiles
             int waiting = _career.Waiting;
             if (waiting > 0 && waiting != level)
             {
+                if (_career.WaitingCostsLife && _lives.Count <= 1) // giving it up would leave none to start with
+                {
+                    var stay = await _windows.Show<MessageWindow>(w => w.Setup(string.Format(Words.WaitingTitle, waiting), Words.WaitingLastLife, Words.GiveUpNo, Words.WaitingNo));
+                    if (this != null && stay.Confirmed) Enter(_career.Play(waiting));
+                    return;
+                }
                 if (_career.WaitingCostsLife)
                 {
                     var ask = await _windows.Show<MessageWindow>(w => w.Setup(string.Format(Words.WaitingTitle, waiting), Words.WaitingText, Words.WaitingYes, Words.WaitingNo, mainIsNo: true));
