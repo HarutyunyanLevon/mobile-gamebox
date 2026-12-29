@@ -1,0 +1,122 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 43371bd73b35ca75958c3ea257e00356, type: 3}
+  m_Name: Look
+  m_EditorClassIdentifier: Gamebox.Tiles::Gamebox.Tiles.TilesLookAsset
+  Movement: {fileID: 11400000, guid: 5a809fa758728a4ee6690664500fb79b, type: 2}
+  Clear: {fileID: 11400000, guid: 1c018eb9817f62ff4be3f29f096e44ce, type: 2}
+  Gold: {fileID: 11400000, guid: 705b49bd52c6f2efcdfb4b03f684048c, type: 2}
+  Blockers: {fileID: 11400000, guid: a1c2cc1f61fb5f24bca88018f338f96c, type: 2}
+  Express: {fileID: 11400000, guid: 654e3a03d8693554cfd610d04f18ddf1, type: 2}
+  Warning: {fileID: 11400000, guid: 1372e4127a0391d5b09866d09e4cb71b, type: 2}
+  Screen: {fileID: 11400000, guid: 53ed41745c7d8558e6026053c2a26c53, type: 2}
+  Ending: {fileID: 11400000, guid: a5dc603ff138406fcb3fcd8aebfcfc89, type: 2}
+  Hints: {fileID: 11400000, guid: 62f67e22ed41abc574c2687e142cf855, type: 2}
+  Sounds: {fileID: 11400000, guid: 76198627d97aea5913ff8cb08839098a, type: 2}
+  Faces:
+  - {fileID: 21300000, guid: abf0dea1c4d372abce0f99f11f99963e, type: 3}
+  - {fileID: 21300000, guid: 4181eb556cc9ca9cd6050d6ae0c9c04d, type: 3}
+  - {fileID: 21300000, guid: 907aa473d0b06b6c68939706974e87f9, type: 3}
+  - {fileID: 21300000, guid: 3fb8fef6371f6d0b89a22a28d99b83a8, type: 3}
+  - {fileID: 21300000, guid: 8de3b408da8e09501f95165bb035e69a, type: 3}
+  - {fileID: 21300000, guid: 685bfd07e4ab150f85e934fea4086a76, type: 3}
+  - {fileID: 21300000, guid: c757ca22cd2938cf781ad253fd6f8470, type: 3}
+  - {fileID: 21300000, guid: 70e835b001c44941ad264a0a667e130d, type: 3}
+  - {fileID: 21300000, guid: 77ae8b45728b2a8f54d34c3a2cb0362d, type: 3}
+  - {fileID: 21300000, guid: fd66d09ec2ededc8f64b9597b50b5467, type: 3}
+  - {fileID: 21300000, guid: dcb5db5af50212a3b9da5d2e21cabc15, type: 3}
+  - {fileID: 21300000, guid: 8087dcbc7f9eafb30268b82249ec17b5, type: 3}
+  - {fileID: 21300000, guid: f40be9c8d65a68667035b9244c7a09e4, type: 3}
+  - {fileID: 21300000, guid: 13840fc366de8be404f1c4c716e714b6, type: 3}
+  - {fileID: 21300000, guid: c93029504667ed493c7fa1a4c6497494, type: 3}
+  - {fileID: 21300000, guid: d813515c22c7568a993741e743d96748, type: 3}
+  - {fileID: 21300000, guid: 206890a4ae26dd9e11c5569515039869, type: 3}
+  - {fileID: 21300000, guid: 3df511548ba218af2aa7b21b70e6abba, type: 3}
+  - {fileID: 21300000, guid: dc0d0824a8a0e3a82b5de0db227f6c81, type: 3}
+  - {fileID: 21300000, guid: 41b4daa7d8e666b0a77d10c7e6ea167a, type: 3}
+  - {fileID: 21300000, guid: 7fff77baf777418f3d79ba6e49f8766d, type: 3}
+  - {fileID: 21300000, guid: 60621921ca0465173a2868626459a1d9, type: 3}
+  - {fileID: 21300000, guid: 59ddfbff90023075764a907e1d601cb6, type: 3}
+  - {fileID: 21300000, guid: 1575a20d08e5a091e2ab252765dd427c, type: 3}
+  - {fileID: 21300000, guid: 317f7671420544f1094aad03f52eaf93, type: 3}
+  - {fileID: 21300000, guid: b11ca4fe3fae6793f02c1fc42a00f6b6, type: 3}
+  - {fileID: 21300000, guid: d51e16a8a4ac85e1d888deae8fdd7288, type: 3}
+  - {fileID: 21300000, guid: 710aa5c70a92ce4e5bf9e5e05b480ebd, type: 3}
+  - {fileID: 21300000, guid: b7fc10bce86489ae834bbe77cf8c1377, type: 3}
+  - {fileID: 21300000, guid: 021b6a73fa1d223be6cacbf166c6c8d5, type: 3}
+  Seal: {fileID: 21300000, guid: 783387ca42e7f8152aa4b50c3ed30b82, type: 3}
+  Envelope: {fileID: 21300000, guid: 6aa99ff4ce2adfcd23aed00e0004b91a, type: 3}
+  EnvelopeOpen: {fileID: 21300000, guid: 49f0fe79b20900c328a93408a8249b01, type: 3}
+  InkWet: {fileID: 21300000, guid: 2218396735a287ca615229daf13b28f3, type: 3}
+  InkDry: {fileID: 21300000, guid: d87df8162de03807e6b4815b2d50fc6f, type: 3}
+  StringAcross: {fileID: 21300000, guid: 6dfcef2fb046bbe4c6cc381c7658d2ad, type: 3}
+  StringDown: {fileID: 21300000, guid: 17e2663eef0bb8060ca2f4b1b6050dc8, type: 3}
+  Bundle: {fileID: 21300000, guid: b635c784b6acd988592733c5c1a2d6e4, type: 3}
+  GoldLight: {fileID: 21300000, guid: bac6b4fbc03743e72f1578756cf57083, type: 3}
+  WaxDrop: {fileID: 21300000, guid: 06f18da719681fd46078d9703d526787, type: 3}
+  Wax:
+  - {fileID: 21300000, guid: 35f16a0eef9fc088ded72df67a88e73d, type: 3}
+  - {fileID: 21300000, guid: 85cf6f4a6a402fa46a48255d6c1ce41f, type: 3}
+  - {fileID: 21300000, guid: ba2b5cffd3fd721792a81870ea6a9195, type: 3}
+  StringEnds:
+  - {fileID: 21300000, guid: f3f3dd5394dd632c040e2dfcc9d1042b, type: 3}
+  - {fileID: 21300000, guid: f2d0339b2910eb754d8ad3e813d12bd4, type: 3}
+  Paper:
+  - {fileID: 21300000, guid: 3f0569ae7366b93f2a2f7477476ffbbd, type: 3}
+  - {fileID: 21300000, guid: f90e8394cd659ffb836dcf8da97bdf1b, type: 3}
+  - {fileID: 21300000, guid: 4c2728cb96fcf332809f5345fd7155a4, type: 3}
+  Pigeon:
+  - {fileID: 21300000, guid: dd785969d8ec9c24d8dcf6794e77eb38, type: 3}
+  - {fileID: 21300000, guid: 3fca86190b6fa9ff746c976f32816833, type: 3}
+  - {fileID: 21300000, guid: e1f8f1c42db72ffe86c4f15337d41ede, type: 3}
+  Rubber: {fileID: 21300000, guid: d1a936df56ef8a991fb961c99aaae891, type: 3}
+  Mark: {fileID: 21300000, guid: 21be24dc7615166cca66fc35273fd09b, type: 3}
+  Shelf: {fileID: 21300000, guid: 95cba0073533a372f11563265856db05, type: 3}
+  Mat: {fileID: 21300000, guid: 37c8c2ff1b920acd501083aa88dcab05, type: 3}
+  BagOpen: {fileID: 21300000, guid: 59bf795566835aa8e34496854699c214, type: 3}
+  BagClosed: {fileID: 21300000, guid: 702fd8f1c66bbf8baa6ce08b64c73f78, type: 3}
+  Postmark: {fileID: 21300000, guid: fc46f896a0d8cefcabd8fbe2194a2fd0, type: 3}
+  Star: {fileID: 21300000, guid: 1754e0730c80a3928a6c86391d78909d, type: 3}
+  SlotLight: {fileID: 21300000, guid: c758d04ae33a2ab8722170272924d092, type: 3}
+  Rays: {fileID: 21300000, guid: d1375de48331ee72ec45c789c8accbe6, type: 3}
+  Ring: {fileID: 21300000, guid: 9212c168470be9786a4cb56f082495a9, type: 3}
+  Streak: {fileID: 21300000, guid: 581c485a802cf62a29cbd7dd25deb190, type: 3}
+  Glow: {fileID: 21300000, guid: 0def831e34b4acbc2cee737ae910d06a, type: 3}
+  Smoke: {fileID: 21300000, guid: 69a4c7aedefd83ae455c8b4dd237078e, type: 3}
+  PxPerUnit: 127
+  BlockPx: 226
+  PileArea:
+    serializedVersion: 2
+    x: -4
+    y: -5.2
+    width: 8
+    height: 8.1
+  LargestTile: 1.4
+  Out:
+    Middle: {x: 0, y: 3.67}
+    Step: 1.087
+    Size: 0.89
+    Slots: 7
+  Tray:
+    Middle: {x: 0, y: 5.18}
+    Step: 1.137
+    Size: 0.944
+    Slots: 7
+  ShelfAt: {x: 0, y: 5.2}
+  MatAt: {x: 0, y: 3.7}
+  WaxDropAt: {x: -0.336, y: 0.195}
+  Slack: 0.35
+  Shades:
+  - {r: 1, g: 1, b: 1, a: 1}
+  - {r: 0.68, g: 0.6, b: 0.65, a: 1}
+  - {r: 0.57, g: 0.49, b: 0.55, a: 1}
+  - {r: 0.48, g: 0.4, b: 0.47, a: 1}

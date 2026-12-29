@@ -24,10 +24,16 @@
 | What the passengers say, names of the lists, what a rank opens | `Games/Hidden/Content/Words.asset` | 5 passengers and Biscuit; the talk has room for 3 lines of 25 letters |
 | Scenes, their pictures and the names of the repairs | `Games/Hidden/Content/Hidden.asset` | the office; two are closed |
 | Height of the trays, size of the cards, time until a held card shows large | `Hidden.unity`, `FindList` on `Tray` | 460 and 664 units, 0.3 s |
+| Special Delivery: shelf, Express, couriers, free take outs after losses, clears for the album, when boosters open, all rewards | `Games/Tiles/Content/Config.asset` | 7 places; 30 coins a first win, 60 a hard one, 5 a new star, 100 a page, 200 the album, 50 the letter |
+| Its levels and letters | `Games/Tiles/Content/Level 1.asset` to `Level 30.asset`, `Letters.asset` | average robot at the design's targets; measure again after a change of kinds, Tangle or blockers |
+| How the level moves, shakes and sounds | `Games/Tiles/Content/Config/` | not yet on a phone |
+| What the windows around a level say, names of the album's pages | `Games/Tiles/Content/Words.asset` | {0} is a number |
+| Houses, stops, the postman's walk | `Tiles.unity`, `RouteView` on `Route` | 1.6 s and 8 steps to the next house; he stands at 42% of the height |
+| Result and album windows | `Games/Tiles/Windows/` | 5 stamps at most, 0.3 s each; a swipe of 120 units turns the page |
 | Start items, lives | `Systems/Economy/Content/Economy.asset` | 200 coins, 3 hammers, 3 shuffles, 2 extras; 5 lives, 20 min each |
-| Prices | `Systems/Economy/Content/` | hammer 40, shuffle 30, extra 60, life 50 |
+| Prices | `Systems/Economy/Content/` | hammer 40, shuffle 30, extra 60, life 50, undo 20, take out 60 (also to go on in Special Delivery), magnet 80 |
 | How long after a change the game is saved | `Hub/Root.prefab`, `SaveWriter` | 10 s; 1 s when coins or other items change or a lost thing is found (`ChangedUrgently`) |
-| Quests and achievements | `Systems/Meta/Content/` | 3 of 10 quests a day, 13 achievements |
+| Quests and achievements | `Systems/Meta/Content/` | 3 of 11 quests a day, 16 achievements |
 
 The economy numbers are first guesses: nobody has played with them yet.
 

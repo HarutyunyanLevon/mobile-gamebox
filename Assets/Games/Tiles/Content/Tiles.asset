@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Gamebox.Tiles::Gamebox.Tiles.TilesAsset
   Config: {fileID: 11400000, guid: fdac42e179261a79789b05d54be77c1b, type: 2}
   Look: {fileID: 11400000, guid: 2eb6987e71c60256ebbca51a951bf2b3, type: 2}
+  Words: {fileID: 11400000, guid: a79f462adc5b27af17e0a0c24ddb0eb6, type: 2}
   Levels:
   - {fileID: 11400000, guid: 0266555e480cafbf49f391773921f914, type: 2}
   - {fileID: 11400000, guid: d5cb7625ea7571decbfcbbe0b87a30f6, type: 2}
@@ -46,3 +47,19 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 4d810f2ad74718ad76bf4adbe17d522a, type: 2}
   - {fileID: 11400000, guid: 39f8e4b8a93142c7e13fa93f09482e2c, type: 2}
   Letters: {fileID: 11400000, guid: c672f15ea843eda45f8b39a098612b04, type: 2}
+  Coins: {fileID: 11400000, guid: 326d5f70baa1ccd4a8cd6b88fbbda37a, type: 2}
+  Boosters:
+  - {fileID: 11400000, guid: babe4f1846d24045e45f6abcde9b3a35, type: 2}
+  - {fileID: 11400000, guid: 42199e10fb1ea3e709df8a421df05b59, type: 2}
+  - {fileID: 11400000, guid: 33751446b29cdd646a5a7b371808722c, type: 2}
+  - {fileID: 11400000, guid: 69e201be7083a6db78981f819235c36f, type: 2}
+  StarSounds:
+  - {fileID: 8300000, guid: 944267d8e45af39495ac14bcb4ea294f, type: 3}
+  - {fileID: 8300000, guid: 54d7b472ed0e0cd4ea8ffa141dcb2f3a, type: 3}
+  - {fileID: 8300000, guid: 9173bbb7cb35838198752f7ef332c30a, type: 3}
+  StepSounds:
+  - {fileID: 8300000, guid: b1cb298668c5f0f6779ed8fb6e50f881, type: 3}
+  - {fileID: 8300000, guid: 46c6d9729ede956ec2764a83c0f6d682, type: 3}
+  AlbumStamp: {fileID: 8300000, guid: c8352636254ebe471573b1d429e16453, type: 3}
+  PageFull: {fileID: 8300000, guid: 77bcab2683c0cc9adf002d987df84d1d, type: 3}
+  HouseOpen: {fileID: 8300000, guid: 0c06dd37470b3166fb0dcc591fb4d551, type: 3}

@@ -1,122 +1,308 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Gamebox.Cheats;
 using Gamebox.Core;
+using Gamebox.Economy;
+using Gamebox.Meta;
 using Gamebox.Tiles.Rules;
 using Gamebox.UI;
-using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 using VContainer;
 
 namespace Gamebox.Tiles
 {
-    // The tile game's scene: one level after the other. A tap counts at once, also while earlier tiles still fly.
+    // The tile game's scene: the route, a level, the windows between them, and what all that costs and pays.
     public partial class TilesScreen : MonoBehaviour
     {
         const string SaveId = "tiles";
-        const float LongestFrame = 0.1f; // seconds
 
         [SerializeField] TilesAsset _asset;
-        [SerializeField] Camera _camera;
-        [SerializeField] PileView _view;
-        [SerializeField] TilePointer _pointer;
-        [SerializeField] Button _home;
-        [SerializeField] TMP_Text _title;
+        [SerializeField] RouteView _route;
+        [SerializeField] LevelView _level;
 
         Windows _windows;
         Scenes _scenes;
-        Haptics _haptics;
+        Signals _signals;
+        Inventory _inventory;
+        Lives _lives;
+        Rewards _rewards;
+        Story _story;
+        Toasts _toasts;
+        SaveFile _save;
         CheatList _cheats;
+        Clock _clock;
         TilesCareer _career;
-        TilesGame _game;
-        bool _ending; // the window after a level is open
+        bool _playing; // the level is in front, not the route
+        bool _ended; // it is over and has been shown
+        bool _busy; // windows come one after another
+        int _boosters; // used in this level, as far as the quests know
 
         // For TilesScreen.Cheats.cs, which a release build has not.
         partial void AddCheats();
         partial void RemoveCheats();
+        partial void CheatsStarted();
         partial void CheatsFrame();
+        partial void CheatsRead(TilesEvent e);
+        partial void CheatsEnding();
 
         [Inject]
-        public void Construct(Windows windows, Scenes scenes, Haptics haptics, CheatList cheats, SaveFile save, Clock clock)
+        public void Construct(Windows windows, Scenes scenes, SoundPlayer sounds, Haptics haptics, Signals signals, Inventory inventory, Lives lives, Rewards rewards,
+            Story story, Toasts toasts, Settings settings, CheatList cheats, SaveFile save, Clock clock)
         {
-            (_windows, _scenes, _haptics, _cheats) = (windows, scenes, haptics, cheats);
+            (_windows, _scenes, _signals, _inventory, _lives, _rewards, _story, _toasts, _save, _cheats, _clock) = (windows, scenes, signals, inventory, lives, rewards, story, toasts, save, cheats, clock);
             _asset.Config.Config.Validate();
-            _career = new TilesCareer(_asset.Config.Config, System.Array.ConvertAll(_asset.Levels, l => l.Level), _asset.Letters.Letters, save.Part<TilesProgress>(SaveId), () => clock.Today, save.Changed);
-            _pointer.Pressed += Tap;
-            _view.Landed += Tick;
-            _view.Popped += Click;
-            _home.onClick.AddListener(() => { windows.Click(); GoHome(); });
+            _career = new TilesCareer(_asset.Config.Config, Array.ConvertAll(_asset.Levels, l => l.Level), _asset.Letters.Letters, save.Part<TilesProgress>(SaveId), () => clock.Today, save.Changed);
+            _level.Use(_asset.Look, sounds, haptics, settings, inventory, windows);
+            _level.Ended += _ => _ended = true;
+            _level.HomePressed += GoHome;
+            _level.GiveUpPressed += () => Do(GiveUp);
+            _level.Happened += Read;
+            _route.Setup(_asset, _career, sounds, windows.Click);
+            _route.HomePressed += GoHome;
+            _route.MainPressed += () => Do(() => Main.Level > 0 ? Begin(Main.Level) : OpenLetter());
+            _route.AlbumPressed += () => Do(OpenAlbum);
+            _route.LetterPressed += () => Do(() => OpenLetter());
+            _route.HouseTapped += level => Do(() => TapHouse(level));
             windows.BackPressed += GoHome;
+            foreach (var clip in _asset.StarSounds.Concat(_asset.StepSounds).Append(_asset.AlbumStamp).Append(_asset.PageFull).Append(_asset.HouseOpen)) clip.LoadAudioData(); // or the first one comes late
             AddCheats();
-            Go();
+            // A new player sees the first level at once.
+            if (_career.Next == 1) Enter(_career.Play(1));
+            else ShowRoute();
         }
 
-        // On with the level that waits, or to the next one.
-        void Go() => Begin(_career.Play(_career.Waiting > 0 ? _career.Waiting : Mathf.Max(1, _career.Next)));
+        TilesConfig Config => _asset.Config.Config;
+        TilesWordsAsset Words => _asset.Words;
+        bool CanAct => !_busy && !_windows.AnyOpen && !_scenes.IsBusy;
+        bool LetterIsOpen => _career.Letter is LetterState.New or LetterState.Waiting;
 
-        void Begin(TilesGame game)
+        // What the route's main button does. Level 0 = the letter.
+        (string Text, int Level) Main =>
+            _career.Waiting > 0 ? (string.Format(Words.GoOn, _career.Waiting), _career.Waiting)
+            : _career.Next > 0 ? (string.Format(Words.Play, _career.Next), _career.Next)
+            : LetterIsOpen ? (Words.Letter, 0)
+            : (Words.CollectStars, LevelWithFewStars());
+
+        int LevelWithFewStars()
         {
-            _game = game;
-            _view.Show(_game);
-            _title.SetText("Level {0}", _career.Level);
+            for (int level = 1; level <= _career.Count; level++) if (_career[level].Stars < 3) return level;
+            return _career.Count;
         }
 
-        void GoHome()
+        // One thing at a time, however fast the fingers are.
+        void Do(Func<Task> work)
         {
-            if (!_scenes.IsBusy) Background.Run(_scenes.OpenHub());
+            if (CanAct) Background.Run(Run(work));
         }
 
-        void Tick() => _haptics.Play(Haptic.Tick);
-        void Click() => _haptics.Play(Haptic.Click);
-
-        bool CanPlay => !_windows.AnyOpen && !_scenes.IsBusy;
-
-        void Tap(Vector2 screen)
+        async Task Run(Func<Task> work)
         {
-            if (!CanPlay) return;
-            int tile = _view.TileAt(_camera.ScreenToWorldPoint(screen));
-            if (tile < 0) return;
-            _game.Tap(tile);
-            ReadEvents(); // at once: the next finger of this frame needs the view's tray
-        }
-
-        void ReadEvents()
-        {
-            for (int i = 0; i < _game.Events.Count; i++) _view.Read(_game.Events[i]);
-            _game.Events.Clear();
+            _busy = true;
+            try { await work(); }
+            finally { _busy = false; }
         }
 
         void Update()
         {
-            if (_game == null) return;
+            if (_career == null) return;
             CheatsFrame();
-            ReadEvents();
-            _view.Step(Mathf.Min(Time.deltaTime, LongestFrame));
-            _view.Draw();
-            if (_game.Result != Result.Playing && _view.IsAtRest && !_ending && CanPlay) Background.Run(End());
+            if (_playing && _ended) Do(AfterLevel);
         }
 
-        // shortcut: going on is free, a loss costs nothing and what TilesCareer.End brings is not paid, until the real screens come
-        async Task End()
+        // From a level to the route, and from there to the hub. What is open waits.
+        void GoHome()
         {
-            _ending = true;
-            bool won = _game.Result == Result.Won;
-            var ask = await _windows.Show<MessageWindow>(w =>
+            if (!CanAct) return;
+            if (_playing && _career.Next != 1) ShowRoute();
+            else Background.Run(_scenes.OpenHub());
+        }
+
+        // ---- The route
+
+        void ShowRoute()
+        {
+            _playing = false;
+            _level.Close();
+            _toasts.IsHeld = false;
+            _route.SetShown(true);
+            RefreshRoute();
+            _route.PlacePostman();
+        }
+
+        void RefreshRoute() => _route.Refresh(Main.Text, AlbumWindow.NewPage(_career, _asset, _story) >= 0);
+
+        Task TapHouse(int level)
+        {
+            if (_career.IsOpen(level)) return Begin(level);
+            _toasts.Show(string.Format(Words.HouseLocked, level - 1));
+            return Task.CompletedTask;
+        }
+
+        async Task OpenAlbum()
+        {
+            int page = AlbumWindow.NewPage(_career, _asset, _story);
+            await _windows.Show<AlbumWindow>(w => w.Setup(_career, _asset, Mathf.Max(0, page)));
+            if (this != null) RefreshRoute();
+        }
+
+        async Task OpenLetter(bool noLives = false)
+        {
+            if (_career.Letter == LetterState.Locked)
             {
-                if (won) w.Setup("Level complete!", "The pile is empty.", "Next");
-                else if (!_game.CanContinue) w.Setup("The tray is full", "", "Try again");
-                else w.Setup("The tray is full", $"Put {_asset.Config.Config.TakeOut} tiles aside and go on?", "Go on", "Try again");
-            });
+                _toasts.Show(string.Format(Words.LetterLocked, Config.LetterOpensAfter));
+                return;
+            }
+            var card = await _windows.Show<LetterWindow>(w => w.Setup(_career, Config, Words, noLives));
             if (this == null) return;
-            _ending = false;
-            if (ask.Confirmed && _game.Continue()) return;
-            _career.End();
-            Go();
+            if (card.Plays && LetterIsOpen) Enter(_career.PlayLetter());
+            else RefreshRoute();
+        }
+
+        // A level of the route. What waits there has to end first, and a new try needs a life.
+        async Task Begin(int level)
+        {
+            int waiting = _career.Waiting;
+            if (waiting > 0 && waiting != level)
+            {
+                if (_career.WaitingCostsLife)
+                {
+                    var ask = await _windows.Show<MessageWindow>(w => w.Setup(string.Format(Words.WaitingTitle, waiting), Words.WaitingText, Words.WaitingYes, Words.WaitingNo, mainIsNo: true));
+                    if (this == null || !ask.Confirmed) return;
+                }
+                if (_career.Play(waiting).Result == Result.Won) // closed before its reward
+                {
+                    Enter(_career.Game);
+                    return;
+                }
+                End();
+                if (!_playing) RefreshRoute();
+            }
+            if (_career.Waiting != level && _lives.Count == 0)
+            {
+                await _windows.Show<NoLivesWindow>();
+                if (this == null) return;
+                if (_lives.Count == 0)
+                {
+                    if (LetterIsOpen) await OpenLetter(noLives: true);
+                    return;
+                }
+            }
+            Enter(_career.Play(level));
+        }
+
+        // ---- A level
+
+        void Enter(TilesGame game)
+        {
+            (_playing, _boosters) = (true, game.Boosters);
+            _toasts.IsHeld = true; // they would lie on the top bar
+            _route.SetShown(false);
+            _level.Open(_career, intro: !HasBegun(game));
+            _ended = game.Result != Result.Playing; // the app was closed in the window after it: the same one comes again
+            CheatsStarted();
+        }
+
+        void Read(TilesEvent e)
+        {
+            CheatsRead(e);
+            if (e.Kind == TilesEventKind.Cleared) _signals.Send(SignalKind.BundleTied, SaveId);
+            // Each use brings one or more of these; going on after a loss is a take out.
+            Booster? used = e.Kind switch
+            {
+                TilesEventKind.Undone => Booster.Undo,
+                TilesEventKind.PutOut => Booster.TakeOut,
+                TilesEventKind.Shuffled => Booster.Shuffle,
+                TilesEventKind.Cleared when e.Value == 0 => Booster.Magnet,
+                _ => null,
+            };
+            if (used is not { } booster || _career.Game == null || _career.Game.Boosters <= _boosters) return;
+            _boosters = _career.Game.Boosters;
+            _signals.Send(SignalKind.BoosterUsed, _asset.Boosters[(int)booster].Id);
+        }
+
+        async Task GiveUp()
+        {
+            if (!_playing || _career.Game.Result != Result.Playing) return;
+            if (HasBegun(_career.Game))
+            {
+                var ask = await _windows.Show<MessageWindow>(w => w.Setup(Words.GiveUpTitle, _career.IsLetter ? Words.GiveUpLetterText : Words.GiveUpText, Words.GiveUpYes, Words.GiveUpNo, mainIsNo: true));
+                if (this == null || !ask.Confirmed) return;
+            }
+            await ShowLost(End());
+            if (this != null) ShowRoute();
+        }
+
+        static bool HasBegun(TilesGame game) => game.Taps > 0 || game.Boosters > 0;
+
+        async Task AfterLevel()
+        {
+            _ended = false;
+            var game = _career.Game;
+            if (game.Result == Result.Lost)
+            {
+                var full = await _windows.Show<ShelfFullWindow>(w => w.Setup(game, Words, _asset.Boosters[(int)Booster.TakeOut], _inventory));
+                if (this == null) return;
+                if (full.WentOn)
+                {
+                    _save.ChangedUrgently();
+                    _level.Continued();
+                    return;
+                }
+                bool letter = _career.IsLetter;
+                int level = _career.Level;
+                await ShowLost(End());
+                if (this == null) return;
+                await Leave(!full.Again ? null : letter ? () => { if (LetterIsOpen) Enter(_career.PlayLetter()); return Task.CompletedTask; } : () => Begin(level));
+                return;
+            }
+            if (game.Result != Result.Won) return;
+            var end = End();
+            _toasts.IsHeld = false; // the result has room for them
+            var result = await _windows.Queue<TilesResultWindow>(w => w.Setup(end, ItemsOf(end), _career, _asset));
+            if (this == null) return;
+            if (end.Pages.Count > 0) await _windows.Queue<AlbumWindow>(w => w.Setup(_career, _asset, end.Pages[0]));
+            if (this != null) await Leave(result.WantsNext && _career.Next > 0 ? () => Begin(_career.Next) : null);
+        }
+
+        // The level is over: on to another one, or to the route if there is none or the player cannot start it.
+        async Task Leave(Func<Task> next)
+        {
+            _playing = false;
+            if (next != null) await next();
+            if (this != null && !_playing) ShowRoute();
+        }
+
+        // A lost level can fill a page of the album too.
+        async Task ShowLost(LevelEnd end)
+        {
+            var items = ItemsOf(end);
+            if (end.Coins > 0) items.Insert(0, new ItemAmount { Item = _asset.Coins, Count = end.Coins });
+            if (items.Count > 0) await _windows.Queue<RewardWindow>(w => w.Setup(Words.PageFull, items));
+        }
+
+        List<ItemAmount> ItemsOf(LevelEnd end) => end.Items.ConvertAll(i => new ItemAmount { Item = _asset.Boosters[(int)i.Booster], Count = i.Count });
+
+        // Takes and gives everything in the same frame, before any window: closing the app loses nothing and pays nothing twice.
+        LevelEnd End()
+        {
+            CheatsEnding();
+            bool begun = HasBegun(_career.Game);
+            var end = _career.End();
+            if (end.TakesLife) _lives.TrySpend();
+            if (end.Coins > 0) _inventory.Add(_asset.Coins, end.Coins);
+            _rewards.Give(ItemsOf(end));
+            _save.ChangedUrgently();
+            if (end.Won || begun) _signals.Send(end.Won ? SignalKind.LevelWon : SignalKind.LevelLost, SaveId);
+            foreach (int _ in end.Pages) _signals.Send(SignalKind.PageFilled, SaveId);
+            return end;
         }
 
         void OnDestroy()
         {
             RemoveCheats();
+            if (_toasts != null) _toasts.IsHeld = false;
             if (_windows != null) _windows.BackPressed -= GoHome;
         }
     }

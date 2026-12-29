@@ -1,7 +1,11 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using Gamebox.Cheats;
+using Gamebox.Core;
+using Gamebox.Economy;
+using Gamebox.Hub;
 using Gamebox.Tiles;
 using Gamebox.Tiles.Rules;
 using NUnit.Framework;
@@ -15,42 +19,48 @@ using TouchPhase = UnityEngine.InputSystem.TouchPhase;
 
 namespace Gamebox.PlayTests
 {
-    // The tile game with fingers: faster than the tiles fly, and two at once.
+    // Special Delivery with fingers: faster than the stamps fly, and two at once. Then the route, the windows and what they cost.
     public partial class WholeAppTest
     {
-        const int TilesTile = 3;
+        const int TilesTile = 3, EveryBlocker = 30; // a level
         const float TapEvery = 1 / 12f; // seconds
 
         TilesScreen _tiles;
-        PileView _pile;
+        LevelView _level;
         int _finger;
 
-        TilesGame Tiles => Get<TilesGame>(_tiles, "_game");
+        TilesCareer Career => Get<TilesCareer>(_tiles, "_career");
+        TilesGame Tiles => Career.Game;
+        Inventory Owned => Get<Inventory>(_tiles, "_inventory");
+        int LivesLeft => Get<Lives>(_tiles, "_lives").Count;
+        ItemAsset TakeOuts => Get<TilesAsset>(_tiles, "_asset").Boosters[(int)Booster.TakeOut];
+        RouteView Route => Object.FindAnyObjectByType<RouteView>(); // null while a level is in front
 
-        IEnumerator OpenTiles()
+        IEnumerator OpenTiles(bool talk = true)
         {
             UnityEditor.PlayModeWindow.SetCustomRenderingResolution(1080, 1920, "Test"); // without the cheats beside the game
             SceneManager.LoadScene("Assets/Hub/Boot.unity");
-            yield return Talk();
+            if (talk) yield return Talk();
+            else yield return Until(() => Object.FindAnyObjectByType<HubScreen>(), "the hub");
+            yield return EnterTiles();
+        }
+
+        IEnumerator EnterTiles()
+        {
+            yield return new WaitForSecondsRealtime(Settle);
             yield return Open<TilesScreen>(TilesTile, talk: false);
             _tiles = Object.FindAnyObjectByType<TilesScreen>();
-            _pile = Object.FindAnyObjectByType<PileView>();
+            _level = Get<LevelView>(_tiles, "_level");
             yield return new WaitForSecondsRealtime(2 * Settle); // the curtain
             Object.FindAnyObjectByType<CheatSides>().IsOpen = false;
         }
 
-        // What was dealt, from its seed: the taps that win.
-        int[] Solution()
-        {
-            var asset = Get<TilesAsset>(_tiles, "_asset");
-            uint random = Tiles.Seed;
-            return Dealer.Deal(asset.Levels[0].Level, Tiles.Pile, asset.Config.Config.Slots, ref random).Order;
-        }
+        IEnumerator AtRest() => Until(() => _level.IsAtRest, "the stamps to rest");
 
         // Fingers that come down in one frame and leave in a later one.
         IEnumerator Touch(params int[] tiles)
         {
-            var at = tiles.Select(t => (Vector2)Camera.main.WorldToScreenPoint(_pile.WorldOf(t))).ToArray();
+            var at = tiles.Select(t => (Vector2)Camera.main.WorldToScreenPoint(_level.WorldOf(t))).ToArray();
             int first = _finger + 1;
             _finger += tiles.Length;
             foreach (var phase in new[] { TouchPhase.Began, TouchPhase.Ended })
@@ -60,48 +70,89 @@ namespace Gamebox.PlayTests
             }
         }
 
-        // The view runs behind the game, and must end where it is.
-        IEnumerator SameTray()
+        // The winning order as fast as a finger can. A stamp that a courier still carries is tapped again.
+        IEnumerator PlayToTheEnd(string shot = null)
         {
-            yield return Until(() => _pile.IsAtRest, "the tiles to land");
-            CollectionAssert.AreEqual(Tiles.Tray, Get<List<int>>(_pile, "_tray"), "the shown tray");
-        }
-
-        [UnityTest, Timeout(240000)]
-        public IEnumerator PlaysATileLevelWithFastFingers()
-        {
-            using var hands = new Hands();
-            yield return OpenTiles();
-            Shoot("tiles");
-            yield return null; // the window has its size again
-            var order = Solution();
-            int mostTray = 0;
-            bool flew = false;
+            yield return AtRest();
+            int half = Tiles.Left / 2, missed = 0;
             float next = Time.realtimeSinceStartup;
-            for (int i = 0; i < order.Length; i++)
+            while (Tiles.Result == Result.Playing)
             {
                 while (Time.realtimeSinceStartup < next) yield return null;
                 next += TapEvery;
-                yield return Touch(order[i]);
-                Assert.AreEqual(order.Length - i - 1, Tiles.Left, $"tap {i} counts at once");
-                flew |= !_pile.IsAtRest;
-                mostTray = Mathf.Max(mostTray, Tiles.Tray.Count);
-                if (i != order.Length / 2) continue;
-                Screenshots.Take("tiles-playing");
-                yield return SameTray();
+                int left = Tiles.Left, tile = Tiles.Hint();
+                Assert.GreaterOrEqual(tile, 0, "the winning order goes on");
+                yield return Touch(tile);
+                missed = Tiles.Left < left ? 0 : missed + 1;
+                Assert.Less(missed, 30, $"stamp {tile} cannot be taken");
+                if (shot == null || left != half) continue;
+                Shoot(shot);
+                yield return null; // the window has its size again
                 next = Time.realtimeSinceStartup;
             }
-            Assert.True(flew, "taps came while tiles flew");
-            Assert.Less(mostTray, Tiles.Slots);
             Assert.AreEqual(Result.Won, Tiles.Result);
-            Assert.False(_pile.IsAtRest, "the last tile still flies");
-            Assert.Null(Find("Yes"), "the window waits for it");
-            yield return Until(() => Find("Yes"), "the win");
-            yield return new WaitForSecondsRealtime(Settle);
-            Screenshots.Take("tiles-won");
-            yield return Press("Yes");
-            Assert.Greater(Tiles.Left, order.Length, "the next level");
-            Shoot("tiles-second");
+            Assert.False(_level.IsAtRest, "the last stamp still flies");
+        }
+
+        IEnumerator TheResult(string shot)
+        {
+            yield return Until(() => Object.FindAnyObjectByType<TilesResultWindow>(), "the result");
+            yield return new WaitForSecondsRealtime(4 * Settle);
+            Shoot(shot);
+            yield return null;
+        }
+
+        [UnityTest, Timeout(240000)]
+        public IEnumerator PlaysFromTheHubAlongTheRoute()
+        {
+            using var hands = new Hands();
+            yield return OpenTiles();
+            Assert.Null(Route, "a new player sees level 1 at once");
+            Assert.AreEqual(1, Career.Level);
+            yield return AtRest();
+            Shoot("tiles-first");
+            yield return null;
+
+            var sent = new List<Signal>();
+            var signals = Get<Signals>(_tiles, "_signals");
+            signals.Sent += sent.Add;
+            int coins = Owned.Coins, lives = LivesLeft, bundles = Tiles.Left / TilesGame.Triple;
+            yield return PlayToTheEnd("tiles-playing");
+            yield return TheResult("tiles-won");
+            Assert.AreEqual((coins + 30 + 5 * Career[1].Stars, lives), (Owned.Coins, LivesLeft));
+            Assert.AreEqual((bundles, 1), (sent.Count(s => s.Kind == SignalKind.BundleTied), sent.Count(s => s.Kind == SignalKind.LevelWon)));
+            signals.Sent -= sent.Add;
+
+            yield return Press("Route");
+            Assert.NotNull(Route);
+            yield return new WaitForSecondsRealtime(4 * Settle); // he walks
+            Shoot("tiles-route");
+            yield return null;
+            yield return Press("Main");
+            Assert.AreEqual((2, Result.Playing), (Career.Level, Tiles.Result));
+
+            // Away in the middle, to the hub and back: the pile waits, and nothing is paid for it.
+            yield return AtRest();
+            for (int i = 0; i < 4; i++) yield return Touch(Tiles.Hint());
+            yield return AtRest();
+            int left = Tiles.Left;
+            yield return Press("Home");
+            Assert.NotNull(Route, "home goes to the route first");
+            yield return Press("Home");
+            yield return Until(() => Object.FindAnyObjectByType<HubScreen>(), "the hub");
+            yield return EnterTiles();
+            Assert.NotNull(Route);
+            Assert.AreEqual((2, lives), (Career.Waiting, LivesLeft));
+            Shoot("tiles-route-waiting");
+            yield return null;
+            yield return Press("Main");
+            Assert.AreEqual((2, left), (Career.Level, Tiles.Left));
+            var undo = Get<TilesAsset>(_tiles, "_asset").Boosters[(int)Booster.Undo];
+            int undos = Owned.Count(undo);
+            yield return PlayToTheEnd();
+            yield return TheResult("tiles-won-undo");
+            yield return Press("Next");
+            Assert.AreEqual((3, undos + 3), (Career.Level, Owned.Count(undo)), "straight on, with a gift");
         }
 
         [UnityTest, Timeout(240000)]
@@ -109,40 +160,142 @@ namespace Gamebox.PlayTests
         {
             using var hands = new Hands();
             yield return OpenTiles();
-            var order = Solution();
-            int done = 0;
-            // Until the next two of the order are free at the same time.
-            while (!Tiles.IsFree(order[done + 1])) yield return Touch(order[done++]);
-            yield return Until(() => _pile.IsAtRest, "the tiles to land");
+            yield return AtRest();
             int left = Tiles.Left;
-            yield return Touch(order[done], order[done + 1]);
+            var free = Enumerable.Range(0, Tiles.Pile.Count).Where(Tiles.IsFree).Take(2).ToArray();
+            yield return Touch(free);
             Assert.AreEqual(left - 2, Tiles.Left);
+            CollectionAssert.IsSubsetOf(free, Tiles.Tray);
 
-            // A covered tile only shakes.
+            // A covered one only shakes.
             int covered = Enumerable.Range(0, Tiles.Pile.Count).First(t => Tiles.PlaceOf(t) == Place.Pile && !Tiles.IsFree(t));
             Tiles.Tap(covered);
             yield return null;
             Assert.AreEqual(left - 2, Tiles.Left);
+        }
 
-            yield return SameTray();
+        [UnityTest, Timeout(240000)]
+        public IEnumerator GoesOnOnceAfterALossThenLosesALife()
+        {
+            using var hands = new Hands();
+            yield return OpenTiles();
+            yield return AtRest();
+            Owned.Add(Get<TilesAsset>(_tiles, "_asset").Coins, 200);
+            while (Owned.TrySpend(TakeOuts)) { }
+            int coins = Owned.Coins, lives = LivesLeft;
+            uint seed = Tiles.Seed;
 
-            // A lost level: the window comes after the landing, and going on makes room.
             Tiles.Lose();
-            Assert.AreEqual(Result.Lost, Tiles.Result);
-            yield return Until(() => Find("Yes"), "the loss");
+            yield return Until(() => Find("Go on"), "the loss");
             yield return new WaitForSecondsRealtime(Settle);
-            Screenshots.Take("tiles-lost");
-            yield return Press("Yes");
-            Assert.AreEqual(Result.Playing, Tiles.Result);
-            yield return Until(() => _pile.IsAtRest, "the tiles beside the pile");
-            Shoot("tiles-out");
+            Shoot("tiles-lost");
             yield return null;
-            left = Tiles.Left;
+
+            // The app closes there: the same window comes back, and nothing is lost.
+            Get<SaveFile>(_tiles, "_save").Write();
+            Object.DestroyImmediate(_tiles.gameObject); // before the window, whose end would be an answer
+            Object.DestroyImmediate(Object.FindAnyObjectByType<RootScope>().gameObject);
+            yield return OpenTiles(talk: false);
+            yield return Until(() => Find("Go on"), "the loss again");
+            Assert.AreEqual((coins, lives), (Owned.Coins, LivesLeft));
+
+            yield return new WaitForSecondsRealtime(Settle);
+            var goOn = Find("Go on");
+            goOn.onClick.Invoke();
+            goOn.onClick.Invoke();
+            yield return new WaitForSecondsRealtime(Settle);
+            Assert.AreEqual((coins - TakeOuts.Price, 0, Result.Playing), (Owned.Coins, Owned.Count(TakeOuts), Tiles.Result), "paid once");
+            yield return AtRest();
+            Shoot("tiles-aside");
+            yield return null;
+            int left = Tiles.Left;
             yield return Touch(Tiles.Out[0]);
             Assert.AreEqual(left - 1, Tiles.Left, "they can be tapped there");
+
+            Tiles.Lose();
+            yield return Until(() => Find("Again"), "the second loss");
+            Assert.Null(Find("Go on"), "once in each try");
+            yield return Press("Again");
+            Assert.AreEqual((lives - 1, 1, Result.Playing), (LivesLeft, Career[1].Losses, Tiles.Result));
+            Assert.AreNotEqual(seed, Tiles.Seed, "another deal");
+
+            // Giving up is free before the first tap, and costs a life after it.
+            yield return AtRest();
+            yield return Press("Give up");
+            Assert.NotNull(Route);
+            Assert.AreEqual(lives - 1, LivesLeft);
+            yield return Press("Main");
+            yield return AtRest();
+            yield return Touch(Tiles.Hint());
+            yield return Press("Give up");
+            Shoot("tiles-give-up");
+            yield return null;
+            yield return Press("Yes");
+            Assert.NotNull(Route);
+            Assert.AreEqual((lives - 2, 2), (LivesLeft, Career[1].Losses));
+        }
+
+        [UnityTest, Timeout(240000)]
+        public IEnumerator WinsALevelWithEveryBlocker()
+        {
+            using var hands = new Hands();
+            yield return OpenTiles();
+            typeof(TilesScreen).GetMethod("Enter", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(_tiles, new object[] { Career.Jump(EveryBlocker) });
+            yield return AtRest();
+            var blockers = Enumerable.Range(0, Tiles.Pile.Count).Select(Tiles.BlockerOn).Distinct().ToArray();
+            CollectionAssert.IsSubsetOf(new[] { Blocker.Seal, Blocker.String, Blocker.Envelope, Blocker.Ink }, blockers);
+            Shoot("tiles-blockers");
+            yield return null;
+            yield return PlayToTheEnd("tiles-blockers-half");
+            yield return TheResult("tiles-won-hard");
+        }
+
+        [UnityTest, Timeout(240000)]
+        public IEnumerator DeliversTheLetterAndFillsAPage()
+        {
+            using var hands = new Hands();
+            yield return OpenTiles();
+            Career.OpenAll();
             yield return Press("Home");
-            yield return Until(() => Object.FindAnyObjectByType<Gamebox.Hub.HubScreen>(), "the hub");
+            Assert.NotNull(Route);
+            Shoot("tiles-route-done");
+            yield return null;
+
+            // Without lives the letter is a way on.
+            while (Get<Lives>(_tiles, "_lives").TrySpend()) { }
+            Route.GetComponentsInChildren<RouteHouse>(true).First(h => h.name == "House 29").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            yield return Until(() => Object.FindAnyObjectByType<NoLivesWindow>(), "no lives");
+            yield return Press("Close");
+            yield return Until(() => Object.FindAnyObjectByType<LetterWindow>(), "the letter");
             yield return new WaitForSecondsRealtime(Settle);
+            Shoot("tiles-letter");
+            yield return null;
+            int coins = Owned.Coins;
+            yield return Press("Play");
+            Assert.True(Career.IsLetter);
+            Career.FillPage(0);
+            yield return PlayToTheEnd();
+            yield return TheResult("tiles-won-letter");
+            Assert.AreEqual((coins + 50 + 100, LetterState.Delivered), (Owned.Coins, Career.Letter), "the letter and the page");
+
+            yield return Press("Route");
+            yield return Until(() => Object.FindAnyObjectByType<AlbumWindow>(), "the full page");
+            yield return new WaitForSecondsRealtime(4 * Settle);
+            Shoot("tiles-album");
+            yield return null;
+            yield return Press("Next");
+            yield return new WaitForSecondsRealtime(Settle);
+            Shoot("tiles-album-second");
+            yield return null;
+            yield return Press("Close");
+            Assert.NotNull(Route);
+            yield return Press("Letter");
+            Shoot("tiles-letter-delivered");
+            yield return null;
+            coins = Owned.Coins;
+            yield return Press("Play");
+            Assert.AreEqual(coins, Owned.Coins);
+            Assert.NotNull(Route, "nothing to play until tomorrow");
         }
     }
 }

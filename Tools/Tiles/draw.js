@@ -3,7 +3,7 @@ const fs=require('fs'),path=require('path'),crypto=require('crypto'),{Resvg}=req
 const {svg}=require('./lib'),T=require('./tiles'),P=require('./pieces'),W=require('./town');
 const ROOT=path.join(__dirname,'../..'),ART='Assets/Games/Tiles/Art/',FONT={fontFiles:[path.join(ROOT,'Assets/UI/Fonts/Poppins-Bold.ttf')],loadSystemFonts:false};
 const guid=p=>crypto.createHash('md5').update('gamebox:'+p).digest('hex'); // from the path, so that it is the same each time
-const like=fs.readFileSync(path.join(ROOT,ART,'Faces/01.png.meta'),'utf8'),abs=p=>path.join(ROOT,p);
+const like=fs.readFileSync(path.join(ROOT,ART,'Icons/lock.png.meta'),'utf8'),abs=p=>path.join(ROOT,p);
 const put=(p,data)=>{fs.mkdirSync(path.dirname(abs(p)),{recursive:true});fs.writeFileSync(abs(p),data);};
 const count={};
 function save(p,[w,h,draw,pivot],mayTouch){
@@ -15,7 +15,7 @@ function save(p,[w,h,draw,pivot],mayTouch){
  let m=like.replace(/^guid: \w+/m,'guid: '+guid(p)).replace(/spriteID: \w+/,'spriteID: '+guid(p+'#sprite').slice(0,16)+'0800000000000000');
  if(pivot)m=m.replace('alignment: 0','alignment: 9').replace(/spritePivot: .*/,`spritePivot: {x: ${+(pivot[0]/w).toFixed(5)}, y: ${+(1-pivot[1]/h).toFixed(5)}}`);
  put(p+'.meta',m);count[p]=[w,h];}
-const folder=p=>put(p+'.meta',fs.readFileSync(abs(ART+'Faces.meta'),'utf8').replace(/^guid: \w+/m,'guid: '+guid(p)));
+const folder=p=>put(p+'.meta',fs.readFileSync(abs(ART+'Icons.meta'),'utf8').replace(/^guid: \w+/m,'guid: '+guid(p)));
 
 const stamps=Object.fromEntries(T.kinds.map(k=>['Stamps/'+k,[256,256,T.tile(k),[128,119]]]));
 const level={...stamps,...P.level},town=W.town,big={...P.big,...W.big},OPEN=/room|counter|street|town_end|sign|plate/; // these run to their border on purpose
@@ -26,11 +26,11 @@ save('Assets/UI/Icons/tiles.png',P.hub);
 const folders=t=>[...new Set(Object.keys(t).map(n=>n.split('/')[0]))];
 for(const f of folders({...level,...town,...big}))folder(ART+f);
 
-// Two atlases: the level, and the town with the album. shortcut: the grey Faces stay in the first until nothing shows them; take them out of `old` then.
+// Two atlases: the level, and the town with the album.
 const atlas=(name,parts)=>{const p=ART+name+'.spriteatlasv2',base=fs.readFileSync(abs(ART+'Tiles.spriteatlasv2'),'utf8');
  put(p,base.replace(/(    packables:\r?\n)(?:    - .*\r?\n)+/,(_,h)=>h+parts.map(f=>`    - {fileID: 102900000, guid: ${guid(ART+f)}, type: 3}\n`).join('')));
  if(name!=='Tiles')put(p+'.meta',fs.readFileSync(abs(ART+'Tiles.spriteatlasv2.meta'),'utf8').replace(/^guid: \w+/m,'guid: '+guid(p)));};
-const old=['Faces'];atlas('Tiles',[...old,...folders(level)]);atlas('TilesTown',folders(town));
+atlas('Tiles',folders(level));atlas('TilesTown',folders(town));
 // Does it fit a page? Rows by height, first row with room; Unity packs at least as well.
 const pages=(t,S=2048,pad=4)=>{const page=[];for(const [w,h] of Object.values(t).map(q=>[q[0]+pad,q[1]+pad]).sort((a,b)=>b[1]-a[1]||b[0]-a[0])){let done=false;
   for(const g of page){ // free rectangles, best short side

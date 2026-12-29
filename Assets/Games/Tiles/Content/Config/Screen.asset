@@ -1,0 +1,169 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a36e90b188c37084b4a40ff894e3bcc3, type: 3}
+  m_Name: Screen
+  m_EditorClassIdentifier: Gamebox.Tiles::Gamebox.Tiles.ScreenAsset
+  Strengths:
+  - Shake: 0
+    Roll: 0
+    ShakeTime: 0
+    Freeze: 0
+    Wave: 0
+    Buzz: 0
+  - Shake: 0
+    Roll: 0
+    ShakeTime: 0
+    Freeze: 0
+    Wave: 0
+    Buzz: 1
+  - Shake: 0
+    Roll: 0
+    ShakeTime: 0
+    Freeze: 0
+    Wave: 0
+    Buzz: 2
+  - Shake: 0.06
+    Roll: 0.2
+    ShakeTime: 0.35
+    Freeze: 0
+    Wave: 0
+    Buzz: 2
+  - Shake: 0.16
+    Roll: 0.7
+    ShakeTime: 0.42
+    Freeze: 0.055
+    Wave: 1
+    Buzz: 3
+  - Shake: 0.24
+    Roll: 1.2
+    ShakeTime: 0.6
+    Freeze: 0.075
+    Wave: 1.3
+    Buzz: 3
+  - Shake: 0.3
+    Roll: 1.6
+    ShakeTime: 0.85
+    Freeze: 0.09
+    Wave: 1.4
+    Buzz: 3
+  Land: 1
+  Clear: 0200000002000000030000000400000005000000
+  GoldClear: 4
+  Courier: 2
+  Seal: 2
+  String: 1
+  Envelope: 1
+  LastSlot: 1
+  LastThree: 3
+  Won: 5
+  Lost: 3
+  ShakeSpeed: 17
+  ShakeSharpness: 3
+  ShakeFade:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: -1.4
+      outSlope: -1.4
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.2
+      value: 0.72
+      inSlope: -1.432558
+      outSlope: -1.432558
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.5
+      value: 0.28
+      inSlope: -0.8105263
+      outSlope: -0.8105263
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: -0.56
+      outSlope: -0.56
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  FreezeRest: 0.3
+  Wave:
+    Time: 0.55
+    Radius: 4.5
+    Width: 1.8
+    Strength: 0.27
+    Split: 0.18
+    Light: 0.35
+    Grow:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 2.4
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0.3
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    Fade:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: -1.6
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+  ReducedLight: 0.3

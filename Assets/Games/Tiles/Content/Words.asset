@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 91090c7ca96b48c8cbe1bd6b99146e13, type: 3}
+  m_Name: Words
+  m_EditorClassIdentifier: Gamebox.Tiles::Gamebox.Tiles.TilesWordsAsset
+  Play: 'Level {0}'
+  GoOn: 'Go on: level {0}'
+  Letter: 'Letter of the day'
+  CollectStars: 'Collect stars'
+  HouseLocked: 'Deliver level {0} first'
+  WaitingTitle: 'Level {0} waits'
+  WaitingText: 'Its stamps are still on the table. Starting here gives it up and costs a life.'
+  WaitingYes: 'Give it up'
+  WaitingNo: 'Not now'
+  GiveUpTitle: 'Give up?'
+  GiveUpText: 'The stamps go back into the box, and it costs a life. The home button keeps them on the table for free.'
+  GiveUpLetterText: 'The letter does not mind. You can try it again.'
+  GiveUpYes: 'Give up'
+  GiveUpNo: 'Go on'
+  ShelfLeft: '{0} stamps to go'
+  ShelfText: 'Three stamps go aside, and the rest gets new faces so that it can be won.'
+  ShelfTextLast: 'So close! The next try is a fresh start.'
+  ShelfFree: 'Free'
+  ShelfOwned: 'You have {0}'
+  Won: 'Delivered!'
+  LetterWon: 'Letter delivered!'
+  Score: '{0} points'
+  Next: 'Next'
+  ToRoute: 'To the route'
+  NewBooster: 'New: {0}!'
+  LetterNew: 'One letter a day, the same for the whole town. It costs no life.'
+  LetterWaiting: 'Your letter is still on the table, just as you left it.'
+  LetterDelivered: 'Delivered. The next one comes tomorrow.'
+  LetterNoLives: 'Out of lives? The letter of the day needs none.'
+  LetterLocked: 'The first letter comes after level {0}'
+  LetterPays: '{0}'
+  LetterGift: '{0} letters until the next gift'
+  LetterGiftNow: 'This one brings a gift!'
+  LetterOpen: 'Open it'
+  LetterGoOn: 'Go on'
+  LetterClose: 'OK'
+  Pages:
+  - 'Flower shop'
+  - 'Station'
+  - 'Sweet shop'
+  - 'Post office'
+  - 'Our town'
+  PageCount: '{0} of {1} stamps are full'
+  PageFull: 'Page full!'

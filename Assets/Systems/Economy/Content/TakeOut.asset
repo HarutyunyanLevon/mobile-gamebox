@@ -15,5 +15,5 @@ MonoBehaviour:
   Id: takeout
   Title: Take out
   Text: Clears 3 stamps off the shelf.
-  Icon: {fileID: 21300000, guid: 5f50f375943d84443bc427b3f4bbe0d1, type: 3}
+  Icon: {fileID: 21300000, guid: 5ebd76e9070dbb1805dd2365dba96925, type: 3}
   Price: 60

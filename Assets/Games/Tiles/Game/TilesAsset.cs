@@ -1,3 +1,4 @@
+using Gamebox.Economy;
 using UnityEngine;
 
 namespace Gamebox.Tiles
@@ -8,7 +9,14 @@ namespace Gamebox.Tiles
     {
         public TilesConfigAsset Config;
         public TilesLookAsset Look;
+        public TilesWordsAsset Words;
         public TileLevelAsset[] Levels; // in order
         public TileLettersAsset Letters;
+        public ItemAsset Coins;
+        public ItemAsset[] Boosters; // in the order of the enum
+
+        [Header("Sounds around a level")]
+        public AudioClip[] StarSounds, StepSounds;
+        public AudioClip AlbumStamp, PageFull, HouseOpen;
     }
 }

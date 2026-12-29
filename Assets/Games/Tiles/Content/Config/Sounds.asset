@@ -1,0 +1,134 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 515f85755b9073bd8b5f7775fa6f25e7, type: 3}
+  m_Name: Sounds
+  m_EditorClassIdentifier: Gamebox.Tiles::Gamebox.Tiles.SoundsAsset
+  Pick:
+    Clips:
+    - {fileID: 8300000, guid: 983e65b8c5f1274d7fb3d200cfda93a2, type: 3}
+    - {fileID: 8300000, guid: ac812887c063133d06407248fd5388bc, type: 3}
+    - {fileID: 8300000, guid: c1ba651a4acaafe2ad5671dec79d613c, type: 3}
+    Gap: 0
+    Spread: 0.05
+  Land:
+    Clips:
+    - {fileID: 8300000, guid: 8cc9ae75e4e86513be7b6fb354516b67, type: 3}
+    - {fileID: 8300000, guid: ba8ec3eb987d92b3d8616ac21b6a6c54, type: 3}
+    - {fileID: 8300000, guid: 50e68ef7036348d6699080b21007524c, type: 3}
+    Gap: 0
+    Spread: 0
+  Pair:
+    Clips:
+    - {fileID: 8300000, guid: 3bbd5e7734368153a395057b4c6519c5, type: 3}
+    - {fileID: 8300000, guid: 329e05178f075f89f923b0c1a73c6455, type: 3}
+    Gap: 0
+    Spread: 0
+  Refuse:
+    Clips:
+    - {fileID: 8300000, guid: d8cdc84580fcd1312940ceee36732102, type: 3}
+    Gap: 0
+    Spread: 0
+  Freed:
+    Clips:
+    - {fileID: 8300000, guid: d82c77cb65a145a8aad61eb6d42ec432, type: 3}
+    Gap: 0.03
+    Spread: 0.06
+  Clear:
+    Clips:
+    - {fileID: 8300000, guid: ceae585cd20082b4dc275bfadf302527, type: 3}
+    Gap: 0
+    Spread: 0
+  Express:
+  - {fileID: 8300000, guid: 4ed3d7a6529a2f22402ea8ce3f2b73e4, type: 3}
+  - {fileID: 8300000, guid: 2182aca770cf94807d396bc8c0aca890, type: 3}
+  - {fileID: 8300000, guid: 7059bebc25683332560a5ff5304b96a4, type: 3}
+  - {fileID: 8300000, guid: 11a1582c1de21035d8c6747fa4700b8b, type: 3}
+  - {fileID: 8300000, guid: bcbcb7edb1b277757f71818431633568, type: 3}
+  Gold:
+    Clips:
+    - {fileID: 8300000, guid: 6164a661ba7d836a924569dcd0043cda, type: 3}
+    Gap: 0
+    Spread: 0
+  Wings:
+    Clips:
+    - {fileID: 8300000, guid: 9c77b0b396590cca31733bfead35aea0, type: 3}
+    - {fileID: 8300000, guid: 77717ca4bb98c1aca88a3b0ab698ce59, type: 3}
+    Gap: 0
+    Spread: 0.05
+  CourierDrop:
+    Clips:
+    - {fileID: 8300000, guid: 968668f66a78a33ee019dfefddf777b9, type: 3}
+    Gap: 0
+    Spread: 0.03
+  Seal:
+    Clips:
+    - {fileID: 8300000, guid: 4d11c9387e4d45021b0d168ff047a4a7, type: 3}
+    Gap: 0
+    Spread: 0
+  String:
+    Clips:
+    - {fileID: 8300000, guid: 0bbece1b2cefdc0fd2fe44ac5e125cfc, type: 3}
+    Gap: 0
+    Spread: 0
+  Envelope:
+    Clips:
+    - {fileID: 8300000, guid: b992275006f13cf1d9f035da91656b6e, type: 3}
+    Gap: 0
+    Spread: 0
+  InkDry:
+    Clips:
+    - {fileID: 8300000, guid: 53a603068450e756fc69ae55ce1f143a, type: 3}
+    Gap: 0
+    Spread: 0
+  InkWet:
+    Clips:
+    - {fileID: 8300000, guid: 8e82b6ae4268319cb0773a8ae04d0c9a, type: 3}
+    Gap: 0
+    Spread: 0
+  Undo:
+    Clips:
+    - {fileID: 8300000, guid: 2f3842f46dd3b40fe0a96174ae48f6a3, type: 3}
+    Gap: 0
+    Spread: 0
+  TakeOut:
+    Clips:
+    - {fileID: 8300000, guid: cc361ec0b5fcb72c22bcc2c00ac28c54, type: 3}
+    Gap: 0
+    Spread: 0
+  Shuffle:
+    Clips:
+    - {fileID: 8300000, guid: 9174c63fd79ce540de65267641e02c24, type: 3}
+    Gap: 0
+    Spread: 0
+  Magnet:
+    Clips:
+    - {fileID: 8300000, guid: fd95f2c740b8cf28e7076ac3830fce5b, type: 3}
+    Gap: 0
+    Spread: 0
+  LastThree:
+  - {fileID: 8300000, guid: 3acd4dc2f8f41b1ba87435b4b46bf737, type: 3}
+  - {fileID: 8300000, guid: 6f2aefbff656704f7d0824c766154b2c, type: 3}
+  - {fileID: 8300000, guid: 66ddfa735adfadd3454f22332f59e976, type: 3}
+  Won:
+    Clips:
+    - {fileID: 8300000, guid: 22659baf1d5887c53bf6c8bc0d371a50, type: 3}
+    Gap: 0
+    Spread: 0
+  Stars:
+  - {fileID: 8300000, guid: 944267d8e45af39495ac14bcb4ea294f, type: 3}
+  - {fileID: 8300000, guid: 54d7b472ed0e0cd4ea8ffa141dcb2f3a, type: 3}
+  - {fileID: 8300000, guid: 9173bbb7cb35838198752f7ef332c30a, type: 3}
+  Lost:
+    Clips:
+    - {fileID: 8300000, guid: 1c0fee147d2f053333fdb8f1def799a9, type: 3}
+    Gap: 0
+    Spread: 0

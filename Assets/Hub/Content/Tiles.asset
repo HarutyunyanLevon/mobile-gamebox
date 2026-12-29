@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Gamebox.Core::Gamebox.Core.ModuleAsset
   Id: tiles
   Title: Special Delivery
-  Icon: {fileID: 0}
+  Icon: {fileID: 21300000, guid: f5538a876e6fee3c5c40d716904462c5, type: 3}
   Scene: Tiles

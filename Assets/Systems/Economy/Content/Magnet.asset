@@ -15,5 +15,5 @@ MonoBehaviour:
   Id: magnet
   Title: Magnet
   Text: Completes three of a kind.
-  Icon: {fileID: 21300000, guid: c905d6df98b70c740a9343b32688bed5, type: 3}
+  Icon: {fileID: 21300000, guid: 8b633c3196c745b6971a0b62ee80a279, type: 3}
   Price: 80

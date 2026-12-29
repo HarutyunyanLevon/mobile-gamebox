@@ -52,6 +52,18 @@ The saved board is in `SaveFile.Folder`, the logs are in `Application.persistent
 
 Outlines are green, yellow and orange for easy, middle and hard, pink for an oddity, light blue for a part that opens.
 
+## Special Delivery
+
+| Part | Cheats |
+|---|---|
+| Seed | the level's next seed (R), a new one (G), the seed in the field |
+| Level | win (W), lose (E), next (N), any of the 30, today's letter, a day back (a day on is in Economy), autoplay (A) as the careless, average or careful robot |
+| Boosters | undo (U), take out (T), shuffle (S), magnet (B), endless ones |
+| Pile | hold a face or a blocker, then click stamps to change them; the same one again puts it down. Gold stamps clear now (Y), Express +1 (X), fill the shelf to 6 (F), next tap of the winning order (H), save (K) and load (L) one pile |
+| Show | faces nobody can see (V), how many stamps lie on each, what lies beside a seal (O) |
+| Town | open all levels, all stars, fill the next album page (it pays after the next level), forget the album, forget the last rewarded letter |
+| Log | filters for taps, clears, blockers and boosters; print the pile (P); a click on a line frames the stamps |
+
 ## Shared
 
 | Group | Cheats |
