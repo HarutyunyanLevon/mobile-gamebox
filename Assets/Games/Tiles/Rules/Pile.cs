@@ -15,6 +15,7 @@ public readonly struct Bits : IEquatable<Bits>
     public Bits With(int i) { var one = One(i); return new(_a | one._a, _b | one._b); }
     public Bits Without(int i) => Except(One(i));
     public Bits Except(Bits o) => new(_a & ~o._a, _b & ~o._b);
+    public Bits And(Bits o) => new(_a & o._a, _b & o._b);
 
     public int Count
     {
@@ -39,31 +40,44 @@ public class Pile
 
     readonly Bits[] _coveredBy; // all higher tiles that overlap
     readonly Bits[,] _quarterBy; // the same, for each quarter of the face
+    readonly Bits[] _beside; // share a part of an edge, on any layer
+    readonly int[] _partner;
 
     public TileSpot[] Spots { get; }
     public int Count => Spots.Length;
     public int[] DrawOrder { get; } // lowest layer first, in a layer row by row
     public uint Id { get; } // another layout has another one
+    public Bits Seals { get; }
 
     public Pile(TileSpot[] spots)
     {
         int n = spots.Length;
         if (n == 0 || n % TilesGame.Triple != 0 || n > Bits.Most) throw new InvalidDataException($"{n} tiles: it must be a multiple of {TilesGame.Triple}, at most {Bits.Most}");
         Spots = spots;
-        (_coveredBy, _quarterBy, DrawOrder) = (new Bits[n], new Bits[n, 4], new int[n]);
+        (_coveredBy, _quarterBy, _beside, _partner, DrawOrder) = (new Bits[n], new Bits[n, 4], new Bits[n], new int[n], new int[n]);
         Id = 2166136261; // FNV
         for (int i = 0; i < n; i++)
         {
             DrawOrder[i] = i;
-            Id = (((Id ^ (uint)spots[i].X) * 16777619 ^ (uint)spots[i].Y) * 16777619 ^ (uint)spots[i].Layer) * 16777619;
-            for (int j = 0; j < n; j++) if (i != j) Cover(i, j);
+            _partner[i] = -1;
+            var s = spots[i];
+            foreach (int part in stackalloc[] { s.X, s.Y, s.Layer, (int)s.Blocker, s.Pair, s.Wet ? 1 : 0 }) Id = (Id ^ (uint)part) * 16777619;
+            for (int j = 0; j < n; j++) if (i != j) Meet(i, j);
         }
+        for (int i = 0; i < n; i++) CheckBlocker(i);
+        for (int i = 0; i < n; i++) if (spots[i].Blocker == Blocker.Seal) Seals = Seals.With(i);
         Array.Sort(DrawOrder, (a, b) => (spots[a].Layer, spots[a].Y, spots[a].X).CompareTo((spots[b].Layer, spots[b].Y, spots[b].X)));
     }
 
-    void Cover(int i, int by)
+    void Meet(int i, int by)
     {
-        int dx = Spots[by].X - Spots[i].X, dy = Spots[by].Y - Spots[i].Y;
+        int dx = Spots[by].X - Spots[i].X, dy = Spots[by].Y - Spots[i].Y, far = Math.Max(Math.Abs(dx), Math.Abs(dy)), near = Math.Min(Math.Abs(dx), Math.Abs(dy));
+        if (far == TileSize && near < TileSize) _beside[i] = _beside[i].With(by);
+        if (Spots[i].Blocker == Blocker.String && Spots[by].Blocker == Blocker.String && Spots[i].Pair == Spots[by].Pair)
+        {
+            if (_partner[i] >= 0 || far != TileSize || near != 0 || Spots[i].Layer != Spots[by].Layer) throw new InvalidDataException($"String {Spots[i].Pair} must tie two tiles side by side on one layer");
+            _partner[i] = by;
+        }
         if (Math.Abs(dx) >= TileSize || Math.Abs(dy) >= TileSize || Spots[by].Layer < Spots[i].Layer) return;
         if (Spots[by].Layer == Spots[i].Layer) throw new InvalidDataException($"Tiles {i} and {by} overlap on one layer");
         _coveredBy[i] = _coveredBy[i].With(by);
@@ -74,8 +88,22 @@ public class Pile
         }
     }
 
+    void CheckBlocker(int i)
+    {
+        string? wrong = Spots[i].Blocker switch
+        {
+            Blocker.Seal when _beside[i].Empty => "seal has no neighbour to break it",
+            Blocker.String when _partner[i] < 0 => "string has one end",
+            Blocker.Envelope when _coveredBy[i].Empty || !IsSeen(i, default) => "envelope must be covered and show a quarter",
+            _ => null,
+        };
+        if (wrong != null) throw new InvalidDataException($"Tile {i}: its {wrong}");
+    }
+
     public Bits CoveredBy(int tile) => _coveredBy[tile];
-    public bool IsFree(int tile, Bits gone) => !gone.Has(tile) && _coveredBy[tile].Except(gone).Empty;
+    public Bits Beside(int tile) => _beside[tile];
+    public int Partner(int tile) => _partner[tile]; // the other end of its string, or -1
+    public bool IsUncovered(int tile, Bits gone) => !gone.Has(tile) && _coveredBy[tile].Except(gone).Empty;
 
     // At least a quarter of its face shows.
     public bool IsSeen(int tile, Bits gone)

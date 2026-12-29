@@ -138,7 +138,7 @@ namespace Gamebox.Tiles
                     _bodies[e.Tile].Leaves = _bodies[e.Second].Leaves = _bodies[e.Third].Leaves = true;
                     _clears.Add((e.Tile, e.Second, e.Third));
                     break;
-                case TilesEventKind.Undone or TilesEventKind.PutOut:
+                case TilesEventKind.Undone or TilesEventKind.PutOut or TilesEventKind.Courier:
                     _tray.Remove(e.Tile);
                     int index = IndexInOut(e.Tile);
                     FlyTo(e.Tile, index < 0 ? Place.Pile : Place.Out, index);
@@ -231,7 +231,7 @@ namespace Gamebox.Tiles
             if (body.Popped >= 0) size *= _look.Pop.Evaluate(body.Popped / _look.PopTime);
             else if (!flying) size *= Juice.Stretched(_look.LandDepth * Juice.Wobble((body.Flown - _look.FlyTime) / _look.LandTime));
             at.x += _look.ShakeWidth * length * Juice.Wobble(body.Shaken / _look.ShakeTime);
-            _painter.Draw(_look.Faces[_game.KindOf(tile)], at, size, Color.Lerp(_look.Covered, Color.white, body.Lit));
+            _painter.Draw(_look.Faces[_game.PictureOf(tile) % _look.Faces.Length], at, size, Color.Lerp(_look.Covered, Color.white, body.Lit));
         }
     }
 }

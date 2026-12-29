@@ -16,6 +16,9 @@ public class Robot
     {
         public readonly int Count, Held, Slots;
         public readonly int[] Kind; // -1 = not seen
+        public readonly Blocker[] Blocker;
+        public readonly bool[] Wet;
+        public readonly int[] Partner;
         public readonly Bits[] CoveredBy; // only by tiles that are seen
         public readonly Bits Unseen; // gone or not seen
         public readonly ulong Tray; // 2 bits for each kind
@@ -24,17 +27,28 @@ public class Robot
         public Sight(TilesGame game)
         {
             (Count, Held, Slots) = (game.Pile.Count, game.Tray.Count, game.Slots);
-            (Kind, CoveredBy) = (new int[Count], new Bits[Count]);
+            (Kind, CoveredBy, Blocker, Wet, Partner) = (new int[Count], new Bits[Count], new Blocker[Count], new bool[Count], new int[Count]);
             foreach (int tile in game.Tray) Tray += 1UL << (2 * game.KindOf(tile));
             for (int i = 0; i < Count; i++)
             {
                 Kind[i] = game.IsSeen(i) ? game.KindOf(i) : -1;
-                if (Kind[i] < 0) Unseen = Unseen.With(i);
-                else if (game.IsFree(i)) Free.Add(i);
+                (Blocker[i], Wet[i], Partner[i]) = (game.BlockerOn(i), game.IsWet(i), game.Pile.Partner(i));
+                // a closed envelope hides its face, but covers what lies under it
+                if (Kind[i] < 0 && !(game.IsClosed(i) && game.Pile.IsSeen(i, game.Gone))) Unseen = Unseen.With(i);
+                if (game.IsFree(i)) Free.Add(i);
             }
             for (int i = 0; i < Count; i++)
                 if (Kind[i] >= 0 && game.PlaceOf(i) == Place.Pile) CoveredBy[i] = game.Pile.CoveredBy(i).Except(Unseen);
         }
+
+        // At the given number of taps from now, in a line where these are gone.
+        public bool IsFree(int tile, Bits gone, int taps) => Kind[tile] >= 0 && !gone.Has(tile) && CoveredBy[tile].Except(gone).Empty && Blocker[tile] switch
+        {
+            Rules.Blocker.Seal => false,
+            Rules.Blocker.Ink => Wet[tile] == ((taps & 1) == 1),
+            Rules.Blocker.String => CoveredBy[Partner[tile]].Except(gone).Empty,
+            _ => true,
+        };
     }
 
     readonly record struct Line(Bits Gone, ulong Tray, int Held, int First, double Score);
@@ -54,16 +68,13 @@ public class Robot
             foreach (var line in lines)
                 for (int i = 0; i < v.Count; i++)
                 {
-                    if (line.Gone.Has(i) || !v.CoveredBy[i].Except(line.Gone).Empty) continue;
-                    var gone = line.Gone.With(i);
+                    if (!v.IsFree(i, line.Gone, d)) continue;
+                    int other = v.Blocker[i] == Blocker.String ? v.Partner[i] : -1;
+                    var gone = other < 0 ? line.Gone.With(i) : line.Gone.With(i).With(other);
                     if (!met.Add(gone)) continue;
-                    int shift = 2 * v.Kind[i], held = line.Held + 1;
-                    ulong tray = line.Tray + (1UL << shift);
-                    if ((tray >> shift & 3) == TilesGame.Triple)
-                    {
-                        tray &= ~(3UL << shift);
-                        held -= TilesGame.Triple;
-                    }
+                    var (tray, held) = (line.Tray, line.Held);
+                    Take(v.Kind[i], ref tray, ref held);
+                    if (other >= 0) Take(v.Kind[other], ref tray, ref held);
                     if (held >= v.Slots) continue;
                     double score = Score(v, gone, tray, held) + (_noise > 0 ? random.NextDouble() * _noise : 0);
                     next.Add(new(gone, tray, held, line.First < 0 ? i : line.First, score));
@@ -76,6 +87,16 @@ public class Robot
         return lines[0].First >= 0 ? lines[0].First : v.Free[random.Next(v.Free.Count)];
     }
 
+    static void Take(int kind, ref ulong tray, ref int held)
+    {
+        int shift = 2 * kind;
+        tray += 1UL << shift;
+        held++;
+        if ((tray >> shift & 3) != TilesGame.Triple) return;
+        tray &= ~(3UL << shift);
+        held -= TilesGame.Triple;
+    }
+
     // Few tiles in the tray, partners in sight for those that are there, and many tiles to choose from.
     static double Score(Sight v, Bits gone, ulong tray, int held)
     {
@@ -85,7 +106,7 @@ public class Robot
         int open = 0;
         for (int i = 0; i < v.Count; i++)
         {
-            if (gone.Has(i)) continue;
+            if (gone.Has(i) || v.Kind[i] < 0) continue;
             var over = v.CoveredBy[i].Except(gone);
             if (over.Empty) { free[v.Kind[i]]++; open++; }
             else if (over.Count <= soon) dim[v.Kind[i]]++;

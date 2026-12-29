@@ -8,6 +8,7 @@ namespace Gamebox.Tiles
     {
         public TilesConfigAsset Config;
         public TilesLookAsset Look;
-        public TileLevelAsset[] Levels; // in order; after the last comes the first again
+        public TileLevelAsset[] Levels; // in order
+        public TileLettersAsset Letters;
     }
 }

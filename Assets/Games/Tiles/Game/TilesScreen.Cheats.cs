@@ -19,8 +19,8 @@ namespace Gamebox.Tiles
         {
             _cheats.Add(Cheats, "Win", () => _game.Win(), "win", Key.W);
             _cheats.Add(Cheats, "Lose", () => _game.Lose(), "lose", Key.E);
-            _cheats.Add(Cheats, "Next level", () => { if (CanPlay) BeginNew(_progress.Level + 1, 0); }, "more", Key.N);
-            _cheats.Add(Cheats, "The level again, from its next seed", () => { if (CanPlay) BeginNew(_progress.Level, _progress.Tries + 1); }, "restart", Key.R);
+            _cheats.Add(Cheats, "Next level", () => { if (CanPlay) Begin(_career.Jump(_career.Level % _career.Count + 1)); }, "more", Key.N);
+            _cheats.Add(Cheats, "The level again, from its next seed", () => { if (CanPlay) Begin(_career.RestartWithNextSeed()); }, "restart", Key.R);
             _cheats.Add(Cheats, "Undo", () => _game.Undo(), "minus", Key.U);
             _cheats.Add(Cheats, "Take tiles out of the tray", () => _game.TakeOut(), "items", Key.T);
             _cheats.Add(Cheats, "Shuffle", () => _game.Shuffle(), "reshuffle", Key.S);

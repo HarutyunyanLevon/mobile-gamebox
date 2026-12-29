@@ -18,6 +18,25 @@ public class DealerTests
                     }
     }
 
+    // A few deals find no way to win: the level tool refuses such seeds.
+    [Test]
+    public void DealsWithBlockersAndCouriersCanBeWon()
+    {
+        int bad = 0, couriers = 0;
+        for (int seed = 1; seed <= 400; seed++)
+        {
+            var t = new Table(Table.Blocked(Table.Hill(5 + seed % 15, seed % 5 / 4f), seed), (uint)seed * 7919);
+            t.Level.Gold = seed % 2 == 0;
+            int[] gold = [.. Enumerable.Range(0, t.Game.Pile.Count).Where(i => t.Game.KindOf(i) == TileLevel.GoldKind)];
+            Assert.That(gold.Length, Is.EqualTo(t.Level.Gold ? 3 : 0));
+            if (!t.State.Order.All(t.Game.Tap) || t.Game.Result != Result.Won) { bad++; continue; }
+            couriers += t.Told(TilesEventKind.Courier).Length;
+        }
+        TestContext.WriteLine($"{bad} bad, {couriers} couriers");
+        Assert.That(bad, Is.LessThan(8));
+        Assert.That(couriers, Is.GreaterThan(100));
+    }
+
     [Test]
     public void TheSameSeedIsTheSameGame()
     {
@@ -37,6 +56,7 @@ public class DealerTests
         for (int seed = 1; seed <= 300; seed++)
         {
             var t = new Table(Table.Pyramid(10, seed % 3 / 2f), (uint)seed * 7919);
+            if (seed % 2 == 0) Table.Blocked(t.Level, seed);
             var random = new Random(seed);
             for (int i = random.Next(1, 20); i > 0 && t.Game.Result == Result.Playing; i--)
             {
@@ -51,12 +71,14 @@ public class DealerTests
             {
                 shuffled++;
                 Assert.That(t.State.Kinds.OrderBy(k => k), Is.EqualTo(faces), "the same faces");
-                Assert.That(Solver.CanWin(t.Game), Is.True, $"seed {seed}");
+                if (seed % 2 == 1) Assert.That(Solver.CanWin(t.Game), Is.True, $"seed {seed}");
+                t.Tap(t.State.Order);
+                Assert.That(t.Game.Result, Is.EqualTo(Result.Won), $"seed {seed}");
                 continue;
             }
             refused++;
             Assert.That(string.Join(",", t.State.Kinds), Is.EqualTo(before));
-            Assert.That(t.TrayKinds.Distinct().Count(), Is.EqualTo(t.Game.Slots - 1), "six single tiles: nothing helps");
+            if (seed % 2 == 1) Assert.That(t.TrayKinds.Distinct().Count(), Is.EqualTo(t.Game.Slots - 1), "six single tiles: nothing helps");
         }
         Assert.That((shuffled > 100, refused > 0), Is.EqualTo((true, true)), $"{shuffled} shuffled, {refused} refused");
     }
@@ -86,5 +108,11 @@ public class DealerTests
         var level = Table.Pyramid();
         level.Seeds = [];
         Assert.Throws<InvalidDataException>(level.Validate);
+        Assert.Throws<InvalidDataException>(() => new Pile([new(0, 0, 0, Blocker.Seal), new(5, 0, 0), new(8, 0, 0)]), "a seal alone");
+        Assert.Throws<InvalidDataException>(() => new Pile([new(0, 0, 0, Blocker.String), new(3, 0, 0, Blocker.String), new(8, 0, 0)]), "a string between tiles that do not touch");
+        Assert.Throws<InvalidDataException>(() => new Pile([new(0, 0, 0, Blocker.String), new(2, 0, 0), new(8, 0, 0)]), "a string with one end");
+        Assert.Throws<InvalidDataException>(() => new Pile([new(0, 0, 0, Blocker.String), new(2, 0, 0, Blocker.String), new(4, 0, 0, Blocker.String)]), "a string with three ends");
+        Assert.Throws<InvalidDataException>(() => new Pile([new(0, 0, 0, Blocker.Envelope), new(5, 0, 0), new(8, 0, 0)]), "an envelope that is open");
+        Assert.Throws<InvalidDataException>(() => new Pile([new(0, 0, 0, Blocker.Envelope), new(0, 0, 1), new(8, 0, 0)]), "an envelope that nobody sees");
     }
 }

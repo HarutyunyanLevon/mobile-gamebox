@@ -17,93 +17,114 @@ MonoBehaviour:
     - X: 0
       Y: 0
       Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
     - X: 2
       Y: 0
       Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
     - X: 4
       Y: 0
       Layer: 0
-    - X: 6
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 8
       Y: 0
       Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 10
+      Y: 0
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 12
+      Y: 0
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
     - X: 0
       Y: 2
       Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
     - X: 2
       Y: 2
       Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
     - X: 4
       Y: 2
       Layer: 0
-    - X: 6
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 8
       Y: 2
       Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 10
+      Y: 2
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 12
+      Y: 2
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 1
+      Y: 1
+      Layer: 1
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 9
+      Y: 1
+      Layer: 1
+      Blocker: 0
+      Pair: 0
+      Wet: 0
     - X: 0
-      Y: 4
-      Layer: 0
-    - X: 2
-      Y: 4
-      Layer: 0
-    - X: 4
-      Y: 4
-      Layer: 0
-    - X: 6
-      Y: 4
-      Layer: 0
-    - X: 0
-      Y: 6
-      Layer: 0
-    - X: 2
-      Y: 6
-      Layer: 0
-    - X: 4
-      Y: 6
-      Layer: 0
-    - X: 6
-      Y: 6
-      Layer: 0
-    - X: 1
       Y: 1
-      Layer: 1
-    - X: 3
+      Layer: 2
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 8
       Y: 1
-      Layer: 1
-    - X: 5
-      Y: 1
-      Layer: 1
+      Layer: 2
+      Blocker: 0
+      Pair: 0
+      Wet: 0
     - X: 1
-      Y: 3
-      Layer: 1
-    - X: 3
-      Y: 3
-      Layer: 1
-    - X: 5
-      Y: 3
-      Layer: 1
-    - X: 1
-      Y: 5
-      Layer: 1
-    - X: 3
-      Y: 5
-      Layer: 1
-    - X: 5
-      Y: 5
-      Layer: 1
-    - X: 2
-      Y: 2
-      Layer: 2
-    - X: 4
-      Y: 2
-      Layer: 2
-    - X: 2
-      Y: 4
-      Layer: 2
-    - X: 4
-      Y: 4
-      Layer: 2
-    - X: 3
-      Y: 3
+      Y: 0
       Layer: 3
-    Kinds: 5
-    Tangle: 0.5
-    Seeds: 5f52fd1877d4e12bd9ddfb23u
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 9
+      Y: 0
+      Layer: 3
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    Kinds: 6
+    Gold: 0
+    Tangle: 0.46
+    Seeds: 7c850015ff2fec27730f742fu
+    TwoStars: 700
+    ThreeStars: 800

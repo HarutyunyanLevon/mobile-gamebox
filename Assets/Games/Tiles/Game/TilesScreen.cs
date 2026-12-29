@@ -27,8 +27,7 @@ namespace Gamebox.Tiles
         Scenes _scenes;
         Haptics _haptics;
         CheatList _cheats;
-        SaveFile _save;
-        TilesProgress _progress;
+        TilesCareer _career;
         TilesGame _game;
         bool _ending; // the window after a level is open
 
@@ -38,34 +37,28 @@ namespace Gamebox.Tiles
         partial void CheatsFrame();
 
         [Inject]
-        public void Construct(Windows windows, Scenes scenes, Haptics haptics, CheatList cheats, SaveFile save)
+        public void Construct(Windows windows, Scenes scenes, Haptics haptics, CheatList cheats, SaveFile save, Clock clock)
         {
-            (_windows, _scenes, _haptics, _cheats, _save) = (windows, scenes, haptics, cheats, save);
+            (_windows, _scenes, _haptics, _cheats) = (windows, scenes, haptics, cheats);
             _asset.Config.Config.Validate();
-            _progress = save.Part<TilesProgress>(SaveId);
+            _career = new TilesCareer(_asset.Config.Config, System.Array.ConvertAll(_asset.Levels, l => l.Level), _asset.Letters.Letters, save.Part<TilesProgress>(SaveId), () => clock.Today, save.Changed);
             _pointer.Pressed += Tap;
             _view.Landed += Tick;
             _view.Popped += Click;
             _home.onClick.AddListener(() => { windows.Click(); GoHome(); });
             windows.BackPressed += GoHome;
             AddCheats();
-            Begin();
+            Go();
         }
 
-        // Goes on with the saved game, or deals a new one if there is none.
-        void Begin()
+        // On with the level that waits, or to the next one.
+        void Go() => Begin(_career.Play(_career.Waiting > 0 ? _career.Waiting : Mathf.Max(1, _career.Next)));
+
+        void Begin(TilesGame game)
         {
-            var level = _asset.Levels[_progress.Level % _asset.Levels.Length].Level;
-            level.Validate();
-            _game = new TilesGame(_asset.Config.Config, level, _progress.Game, level.Seeds[_progress.Tries % level.Seeds.Length], _save.Changed);
+            _game = game;
             _view.Show(_game);
-            _title.SetText("Level {0}", _progress.Level + 1);
-        }
-
-        void BeginNew(int level, int tries)
-        {
-            (_progress.Level, _progress.Tries, _progress.Game) = (level, tries, new TilesState());
-            Begin();
+            _title.SetText("Level {0}", _career.Level);
         }
 
         void GoHome()
@@ -103,7 +96,7 @@ namespace Gamebox.Tiles
             if (_game.Result != Result.Playing && _view.IsAtRest && !_ending && CanPlay) Background.Run(End());
         }
 
-        // shortcut: going on is free and a loss costs nothing, until the owner decides about lives and rewards
+        // shortcut: going on is free, a loss costs nothing and what TilesCareer.End brings is not paid, until the real screens come
         async Task End()
         {
             _ending = true;
@@ -111,13 +104,14 @@ namespace Gamebox.Tiles
             var ask = await _windows.Show<MessageWindow>(w =>
             {
                 if (won) w.Setup("Level complete!", "The pile is empty.", "Next");
+                else if (!_game.CanContinue) w.Setup("The tray is full", "", "Try again");
                 else w.Setup("The tray is full", $"Put {_asset.Config.Config.TakeOut} tiles aside and go on?", "Go on", "Try again");
             });
             if (this == null) return;
             _ending = false;
-            if (won) BeginNew(_progress.Level + 1, 0);
-            else if (!ask.Confirmed) BeginNew(_progress.Level, _progress.Tries + 1);
-            else _game.Continue();
+            if (ask.Confirmed && _game.Continue()) return;
+            _career.End();
+            Go();
         }
 
         void OnDestroy()

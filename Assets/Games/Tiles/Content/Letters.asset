@@ -1,0 +1,407 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b786ea308d4d8d8de36bf9d8f82ba04e, type: 3}
+  m_Name: Letters
+  m_EditorClassIdentifier: Gamebox.Tiles.Data::Gamebox.Tiles.TileLettersAsset
+  Letters:
+  - Pile: 6
+    Seals: 
+    Kinds: 11
+    Tangle: 0.99
+    Seed: 3964193037
+    TwoStars: 1800
+    ThreeStars: 2000
+  - Pile: 13
+    Seals: 15000000i
+    Kinds: 15
+    Tangle: 0.65
+    Seed: 2175734977
+    TwoStars: 2400
+    ThreeStars: 2500
+  - Pile: 20
+    Seals: 2900000046000000i
+    Kinds: 13
+    Tangle: 0.55
+    Seed: 1366259934
+    TwoStars: 3600
+    ThreeStars: 3800
+  - Pile: 7
+    Seals: 010000001000000023000000i
+    Kinds: 11
+    Tangle: 0.99
+    Seed: 3964193037
+    TwoStars: 1700
+    ThreeStars: 1800
+  - Pile: 14
+    Seals: 
+    Kinds: 8
+    Tangle: 0.4
+    Seed: 4055616904
+    TwoStars: 2200
+    ThreeStars: 2400
+  - Pile: 21
+    Seals: 1e000000i
+    Kinds: 9
+    Tangle: 0.45
+    Seed: 2471588027
+    TwoStars: 2700
+    ThreeStars: 2800
+  - Pile: 8
+    Seals: 2600000035000000i
+    Kinds: 8
+    Tangle: 0.41
+    Seed: 2923609291
+    TwoStars: 2400
+    ThreeStars: 2500
+  - Pile: 15
+    Seals: 240000002e00000045000000i
+    Kinds: 12
+    Tangle: 0.52
+    Seed: 2084311110
+    TwoStars: 3200
+    ThreeStars: 3400
+  - Pile: 22
+    Seals: 
+    Kinds: 17
+    Tangle: 0.55
+    Seed: 3816266512
+    TwoStars: 2500
+    ThreeStars: 2600
+  - Pile: 9
+    Seals: 17000000i
+    Kinds: 15
+    Tangle: 0.99
+    Seed: 704711416
+    TwoStars: 2100
+    ThreeStars: 2300
+  - Pile: 16
+    Seals: 040000002f000000i
+    Kinds: 10
+    Tangle: 0.37
+    Seed: 3576916120
+    TwoStars: 2300
+    ThreeStars: 2500
+  - Pile: 23
+    Seals: 090000001b00000027000000i
+    Kinds: 9
+    Tangle: 0.85
+    Seed: 1161830751
+    TwoStars: 2600
+    ThreeStars: 2700
+  - Pile: 10
+    Seals: 
+    Kinds: 10
+    Tangle: 0.65
+    Seed: 3872769170
+    TwoStars: 2600
+    ThreeStars: 2800
+  - Pile: 17
+    Seals: 2b000000i
+    Kinds: 10
+    Tangle: 0.48
+    Seed: 3724842645
+    TwoStars: 2700
+    ThreeStars: 2900
+  - Pile: 24
+    Seals: 020000000a000000i
+    Kinds: 12
+    Tangle: 0.57
+    Seed: 3485492253
+    TwoStars: 2700
+    ThreeStars: 2900
+  - Pile: 12
+    Seals: 0d000000210000002c000000i
+    Kinds: 14
+    Tangle: 0.23
+    Seed: 1221477027
+    TwoStars: 2200
+    ThreeStars: 2400
+  - Pile: 18
+    Seals: 
+    Kinds: 18
+    Tangle: 0.99
+    Seed: 1662112984
+    TwoStars: 2700
+    ThreeStars: 2900
+  - Pile: 25
+    Seals: 3c000000i
+    Kinds: 9
+    Tangle: 0.38
+    Seed: 2950288811
+    TwoStars: 3300
+    ThreeStars: 3500
+  - Pile: 12
+    Seals: 0c0000000e000000i
+    Kinds: 10
+    Tangle: 0.48
+    Seed: 1422762592
+    TwoStars: 2000
+    ThreeStars: 2100
+  - Pile: 19
+    Seals: 22000000320000003e000000i
+    Kinds: 6
+    Tangle: 0.96
+    Seed: 4281627536
+    TwoStars: 2600
+    ThreeStars: 2900
+  - Pile: 6
+    Seals: 
+    Kinds: 11
+    Tangle: 0.99
+    Seed: 3541994911
+    TwoStars: 1700
+    ThreeStars: 1900
+  - Pile: 13
+    Seals: 2d000000i
+    Kinds: 14
+    Tangle: 0.63
+    Seed: 3189639203
+    TwoStars: 2400
+    ThreeStars: 2600
+  - Pile: 20
+    Seals: 1e00000020000000i
+    Kinds: 12
+    Tangle: 0.48
+    Seed: 4055616904
+    TwoStars: 3400
+    ThreeStars: 3700
+  - Pile: 8
+    Seals: 250000002c0000002f000000i
+    Kinds: 17
+    Tangle: 0.93
+    Seed: 2858864944
+    TwoStars: 2400
+    ThreeStars: 2600
+  - Pile: 14
+    Seals: 
+    Kinds: 10
+    Tangle: 0.46
+    Seed: 2415085369
+    TwoStars: 2400
+    ThreeStars: 2600
+  - Pile: 21
+    Seals: 37000000i
+    Kinds: 8
+    Tangle: 0.01
+    Seed: 2619514552
+    TwoStars: 2400
+    ThreeStars: 2600
+  - Pile: 8
+    Seals: 170000001e000000i
+    Kinds: 10
+    Tangle: 0.85
+    Seed: 295853050
+    TwoStars: 2400
+    ThreeStars: 2600
+  - Pile: 15
+    Seals: 290000003e00000045000000i
+    Kinds: 11
+    Tangle: 0.51
+    Seed: 887559150
+    TwoStars: 3200
+    ThreeStars: 3400
+  - Pile: 22
+    Seals: 
+    Kinds: 12
+    Tangle: 0.57
+    Seed: 2197316426
+    TwoStars: 2600
+    ThreeStars: 2800
+  - Pile: 9
+    Seals: 00000000i
+    Kinds: 15
+    Tangle: 0.99
+    Seed: 1662112984
+    TwoStars: 2300
+    ThreeStars: 2500
+  - Pile: 16
+    Seals: 2000000029000000i
+    Kinds: 17
+    Tangle: 0.77
+    Seed: 2288740293
+    TwoStars: 2500
+    ThreeStars: 2700
+  - Pile: 23
+    Seals: 02000000040000001a000000i
+    Kinds: 11
+    Tangle: 0.65
+    Seed: 796135283
+    TwoStars: 2800
+    ThreeStars: 3000
+  - Pile: 10
+    Seals: 
+    Kinds: 9
+    Tangle: 0.24
+    Seed: 2915367602
+    TwoStars: 2500
+    ThreeStars: 2700
+  - Pile: 17
+    Seals: 07000000i
+    Kinds: 9
+    Tangle: 0.54
+    Seed: 113005316
+    TwoStars: 2800
+    ThreeStars: 3000
+  - Pile: 24
+    Seals: 2700000035000000i
+    Kinds: 10
+    Tangle: 0.24
+    Seed: 4077198353
+    TwoStars: 2500
+    ThreeStars: 2700
+  - Pile: 11
+    Seals: 040000000600000011000000i
+    Kinds: 13
+    Tangle: 0.93
+    Seed: 2471588027
+    TwoStars: 1900
+    ThreeStars: 2200
+  - Pile: 18
+    Seals: 
+    Kinds: 15
+    Tangle: 0.49
+    Seed: 3119796785
+    TwoStars: 2800
+    ThreeStars: 3000
+  - Pile: 25
+    Seals: 11000000i
+    Kinds: 13
+    Tangle: 0.65
+    Seed: 1514186459
+    TwoStars: 3600
+    ThreeStars: 3800
+  - Pile: 12
+    Seals: 0400000022000000i
+    Kinds: 14
+    Tangle: 0.49
+    Seed: 1697034193
+    TwoStars: 2100
+    ThreeStars: 2300
+  - Pile: 19
+    Seals: 0f0000001300000017000000i
+    Kinds: 9
+    Tangle: 0.32
+    Seed: 4020695695
+    TwoStars: 2700
+    ThreeStars: 2900
+  - Pile: 6
+    Seals: 
+    Kinds: 11
+    Tangle: 0.99
+    Seed: 4112119562
+    TwoStars: 1600
+    ThreeStars: 1800
+  - Pile: 13
+    Seals: 10000000i
+    Kinds: 12
+    Tangle: 0.4
+    Seed: 2732519868
+    TwoStars: 2400
+    ThreeStars: 2600
+  - Pile: 20
+    Seals: 3c0000003f000000i
+    Kinds: 10
+    Tangle: 0.99
+    Seed: 2676017210
+    TwoStars: 3400
+    ThreeStars: 3700
+  - Pile: 7
+    Seals: 0b000000140000001c000000i
+    Kinds: 11
+    Tangle: 0.99
+    Seed: 1274836067
+    TwoStars: 1900
+    ThreeStars: 2000
+  - Pile: 15
+    Seals: 
+    Kinds: 16
+    Tangle: 0.74
+    Seed: 2619514552
+    TwoStars: 3100
+    ThreeStars: 3300
+  - Pile: 21
+    Seals: 18000000i
+    Kinds: 10
+    Tangle: 0.43
+    Seed: 648208758
+    TwoStars: 2600
+    ThreeStars: 2800
+  - Pile: 8
+    Seals: 1700000030000000i
+    Kinds: 6
+    Tangle: 0.51
+    Seed: 2415085369
+    TwoStars: 2300
+    ThreeStars: 2500
+  - Pile: 15
+    Seals: 1e0000002b00000036000000i
+    Kinds: 11
+    Tangle: 0.51
+    Seed: 3246141861
+    TwoStars: 3100
+    ThreeStars: 3300
+  - Pile: 22
+    Seals: 
+    Kinds: 11
+    Tangle: 0.66
+    Seed: 387276917
+    TwoStars: 2600
+    ThreeStars: 2900
+  - Pile: 9
+    Seals: 12000000i
+    Kinds: 15
+    Tangle: 0.95
+    Seed: 3450571044
+    TwoStars: 2300
+    ThreeStars: 2500
+  - Pile: 16
+    Seals: 2300000034000000i
+    Kinds: 5
+    Tangle: 0.54
+    Seed: 2323661502
+    TwoStars: 2500
+    ThreeStars: 2700
+  - Pile: 23
+    Seals: 180000001e00000038000000i
+    Kinds: 18
+    Tangle: 0.88
+    Seed: 1514186459
+    TwoStars: 2900
+    ThreeStars: 3100
+  - Pile: 10
+    Seals: 
+    Kinds: 10
+    Tangle: 0.96
+    Seed: 1401181143
+    TwoStars: 2400
+    ThreeStars: 2600
+  - Pile: 17
+    Seals: 23000000i
+    Kinds: 9
+    Tangle: 0.12
+    Seed: 774553834
+    TwoStars: 2800
+    ThreeStars: 3000
+  - Pile: 24
+    Seals: 040000002f000000i
+    Kinds: 10
+    Tangle: 0.45
+    Seed: 887559150
+    TwoStars: 2700
+    ThreeStars: 2900
+  - Pile: 11
+    Seals: 020000000600000013000000i
+    Kinds: 13
+    Tangle: 0.91
+    Seed: 2950288811
+    TwoStars: 2000
+    ThreeStars: 2200

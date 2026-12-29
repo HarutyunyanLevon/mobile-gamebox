@@ -12,7 +12,7 @@ public class TilesGameTests
         t.Game.Events.Clear();
         t.Tap(3);
         Assert.That(t.TrayKinds, Is.EqualTo(new[] { 1 }));
-        Assert.That(t.Game.Events, Is.EqualTo(new[] { new TilesEvent(TilesEventKind.Took, 3), new TilesEvent(TilesEventKind.Cleared, 0, 2, 3) }));
+        Assert.That(t.Game.Events, Is.EqualTo(new[] { new TilesEvent(TilesEventKind.Took, 3, Value: 4), new TilesEvent(TilesEventKind.Cleared, 0, 2, 3, 1) }));
         Assert.That(t.Game.Tap(3), Is.False, "it is gone");
         Assert.That(t.Game.Tap(1), Is.False, "it is in the tray");
         t.Tap(4, 5, 6, 7, 8);
@@ -38,10 +38,16 @@ public class TilesGameTests
         var t = Table.Row(Eight).Tap(0, 1, 2, 3, 4, 5, 6);
         Assert.That(t.Game.Continue());
         Assert.That((t.Game.Result, t.Game.Tray.Count, t.Game.Out.Count), Is.EqualTo((Result.Playing, 4, 3)));
-        Assert.That(t.Game.Continue(), Is.False);
+        t.Tap(t.State.Order);
+        Assert.That(t.Game.Result, Is.EqualTo(Result.Won), "its new faces can be won");
+
+        t = Table.Row(Eight).Tap(0, 1, 2, 3, 4, 5, 6);
+        t.Game.Continue();
+        t.Game.Lose();
+        Assert.That((t.Game.Result, t.Game.CanContinue, t.Game.Continue()), Is.EqualTo((Result.Lost, false, false)), "once");
 
         t = Table.Row(Eight).Tap(0, 1, 2, 3, 4, 5);
-        t.Cfg = new() { Slots = 3, TakeOut = 1 };
+        t.Cfg = new() { Slots = 3, TakeOut = 1, ContinueKeeps = 2 };
         t.Reopen();
         Assert.That(t.Game.Result, Is.EqualTo(Result.Lost));
         Assert.That(t.Game.Continue());
@@ -56,7 +62,7 @@ public class TilesGameTests
         string start = t.Look;
         t.Tap(0, 1);
         Assert.That(t.Game.Undo() && t.Game.Undo());
-        Assert.That(t.Look, Is.EqualTo(start));
+        Assert.That(t.Look, Is.EqualTo(start.Replace("|0|0|0|0|", "|0|0|0|2|")), "but for the boosters used");
 
         t.Tap(0, 1, 2, 3);
         Assert.That(t.Game.TakeOut());
@@ -87,7 +93,7 @@ public class TilesGameTests
         int under = Enumerable.Range(0, 30).First(i => t.Game.Pile.CoveredBy(i).Has(top) && t.Game.Pile.Spots[i].Layer == 2);
         Assert.That(Enumerable.Range(0, 30).Count(t.Game.IsFree), Is.EqualTo(1));
         Assert.That(t.Game.Tap(under), Is.False);
-        Assert.That(t.Game.Events, Is.EqualTo(new[] { new TilesEvent(TilesEventKind.Refused, under) }));
+        Assert.That(t.Game.Events, Is.EqualTo(new[] { new TilesEvent(TilesEventKind.Refused, under), new TilesEvent(TilesEventKind.Holds, top, under) }));
         t.Tap(top);
         Assert.That(t.Game.IsFree(under));
         t.Game.Undo();
@@ -123,8 +129,8 @@ public class TilesGameTests
     [Test]
     public void ASavedGameGoesOnTheSame()
     {
-        var one = new Table(Table.Hill());
-        var two = new Table(Table.Hill());
+        var (one, two) = (new Table(Table.Blocked(Table.Hill(), 3)), new Table(Table.Blocked(Table.Hill(), 3)));
+        one.Level.Gold = two.Level.Gold = true;
         var random = new Random(5);
         for (int step = 0; one.Game.Result == Result.Playing; step++)
         {
@@ -167,12 +173,12 @@ public class TilesGameTests
     [Test]
     public void AFrameMakesNoGarbage()
     {
-        var game = new Table(Table.Hill()).Game;
+        var game = new Table(Table.Blocked(Table.Hill(), 3)).Game;
         int Frame()
         {
             int n = 0;
-            for (int i = 0; i < game.Pile.Count; i++) if (game.IsFree(i) && game.PlaceOf(i) == Place.Pile) n += game.KindOf(i);
-            return n + game.TileAt(5, 5, 0.3f) + (int)game.Result;
+            for (int i = 0; i < game.Pile.Count; i++) if (game.IsFree(i) || game.IsClosed(i) || game.IsWet(i) || game.OpensSeal(i) || game.BlockerOn(i) == Blocker.Seal) n += game.PictureOf(i);
+            return n + game.TileAt(5, 5, 0.3f) + (int)game.Result + game.Express + game.Stars;
         }
         Frame();
         long before = GC.GetAllocatedBytesForCurrentThread();

@@ -1,0 +1,310 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 992fdfa05c6ba235a9061a414f7d5670, type: 3}
+  m_Name: Level 9
+  m_EditorClassIdentifier: Gamebox.Tiles.Data::Gamebox.Tiles.TileLevelAsset
+  Level:
+    Spots:
+    - X: 4
+      Y: 0
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 6
+      Y: 0
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 8
+      Y: 0
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 4
+      Y: 2
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 6
+      Y: 2
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 8
+      Y: 2
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 0
+      Y: 4
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 2
+      Y: 4
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 4
+      Y: 4
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 6
+      Y: 4
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 8
+      Y: 4
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 10
+      Y: 4
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 12
+      Y: 4
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 0
+      Y: 6
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 2
+      Y: 6
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 4
+      Y: 6
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 6
+      Y: 6
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 8
+      Y: 6
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 10
+      Y: 6
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 12
+      Y: 6
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 0
+      Y: 8
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 2
+      Y: 8
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 4
+      Y: 8
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 6
+      Y: 8
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 8
+      Y: 8
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 10
+      Y: 8
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 12
+      Y: 8
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 4
+      Y: 10
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 6
+      Y: 10
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 8
+      Y: 10
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 4
+      Y: 12
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 6
+      Y: 12
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 8
+      Y: 12
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 5
+      Y: 1
+      Layer: 1
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 7
+      Y: 1
+      Layer: 1
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 1
+      Y: 5
+      Layer: 1
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 3
+      Y: 5
+      Layer: 1
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 5
+      Y: 5
+      Layer: 1
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 7
+      Y: 5
+      Layer: 1
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 9
+      Y: 5
+      Layer: 1
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 11
+      Y: 5
+      Layer: 1
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 5
+      Y: 9
+      Layer: 1
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 7
+      Y: 9
+      Layer: 1
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 6
+      Y: 1
+      Layer: 2
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 2
+      Y: 5
+      Layer: 2
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 6
+      Y: 5
+      Layer: 2
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 10
+      Y: 5
+      Layer: 2
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 6
+      Y: 9
+      Layer: 2
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    Kinds: 14
+    Gold: 1
+    Tangle: 0.96
+    Seeds: 275bdac4b179379e30d166aau
+    TwoStars: 2200
+    ThreeStars: 2300

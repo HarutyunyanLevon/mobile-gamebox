@@ -15,3 +15,88 @@ MonoBehaviour:
   Config:
     Slots: 7
     TakeOut: 3
+    ContinueKeeps: 5
+    ExpressWindow: 2
+    ExpressMost: 5
+    ClearPoints: 100
+    Couriers: 3
+    HelpAfter: 0300000006000000i
+    Pictures:
+    - tulip
+    - cactus
+    - watering can
+    - bee
+    - teapot
+    - bow
+    - umbrella
+    - suitcase
+    - locomotive
+    - pocket watch
+    - top hat
+    - mitten
+    - candy
+    - cherries
+    - pretzel
+    - butterfly
+    - pear
+    - rocket
+    - post horn
+    - post box
+    - robin
+    - bicycle
+    - key
+    - rubber stamp
+    - lighthouse
+    - cat
+    - sailing boat
+    - moon
+    - acorn
+    - gold
+    Apart:
+    - A: 3
+      B: 15
+    - A: 9
+      B: 27
+    - A: 9
+      B: 18
+    - A: 13
+      B: 28
+    - A: 4
+      B: 2
+    Pages:
+    - OpensAt: 1
+      Clears: 3
+    - OpensAt: 1
+      Clears: 6
+    - OpensAt: 6
+      Clears: 8
+    - OpensAt: 11
+      Clears: 8
+    - OpensAt: 16
+      Clears: 8
+    GoldClears: 5
+    Boosters:
+    - Booster: 0
+      OpensAfter: 2
+      Gift: 3
+    - Booster: 1
+      OpensAfter: 6
+      Gift: 2
+    - Booster: 2
+      OpensAfter: 11
+      Gift: 2
+    - Booster: 3
+      OpensAfter: 16
+      Gift: 2
+    WinCoins: 30
+    HardCoins: 60
+    StarCoins: 5
+    HardEvery: 5
+    HardGifts: 000000000000000002000000010000000100000003000000i
+    PageCoins: 100
+    AlbumCoins: 200
+    PageGift: 3
+    LetterOpensAfter: 10
+    LetterCoins: 50
+    LetterGiftEvery: 7
+    LetterGifts: 0100000003000000i
