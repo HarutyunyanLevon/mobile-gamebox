@@ -82,6 +82,7 @@ const three=()=>[-66,0,66].map(x=>`<g transform="translate(${x} 58) scale(.27) t
 const undo=()=>p('M-92 -28L-34 -82V-50H22A62 62 0 0 1 22 78H-44V44H22A29 29 0 0 0 22 -14H-34V22Z',lin(['#a8dcff','#3f8ff0']),st('#123a80',9))+shine('M-68 -28L-44 -50M-22 -38H20',8,.7);
 const takeOut=()=>three()+p('M0 -96L62 -32H27V22H-27V-32H-62Z',lin(['#9af598','#1fa85a']),st('#0c4a2c',9))+shine('M-34 -42L-2 -74',8,.7);
 const magnet=()=>at(p('M-78 62V-8A78 78 0 0 1 78 -8V62H30V-8A30 30 0 0 0 -30 -8V62Z',lin(['#ff7a8a','#d1284a']),st('#5c0c22',9))+rr(-78,30,48,34,3,'#eef0fa',st('#5c0c22',9))+rr(30,30,48,34,3,'#eef0fa',st('#5c0c22',9))+shine('M-56 -10Q-50 -46 -20 -58',9),0,-4,1,180);
+const flag=()=>{const e='#3b1463';return rr(-73,-92,25,186,12,lin(['#e79a4c','#a8622a'],0,0,1,0),st('#5a2a10',9))+p('M-48 -80C-22 -98 4 -92 26 -80S66 -68 88 -80V22C66 34 48 32 26 20S-22 6 -48 22Z',lin(['#ffffff','#d9d0f2']),st(e,9))+line('M22 -62C24 -40 24 -20 20 0','#a99ad6',7,'opacity=".6"')+c(-60.5,-94,15,lin(['#ff8fc0','#e0287a']),st(e,8));};
 const hub=()=>`<g transform="translate(-16 -14) rotate(-9) scale(.68) translate(-128 -119)">${T.body()}</g>`+`<g transform="translate(20 16) rotate(7) scale(.8) translate(-128 -119)">${T.body()}${at(T.all.train(),128,105,.94)}</g>`;
 const lock=()=>line('M-26 -10V-34A26 26 0 0 1 26 -34V-10','#3a2466',25)+line('M-26 -10V-34A26 26 0 0 1 26 -34V-10','#d8ccff',11)+rr(-46,-14,92,68,16,lin(['#ffd766','#e0901c']),st('#6b3806',8))+shine('M-32 -2H22',6,.7);
 
@@ -101,6 +102,6 @@ exports.level={ // on the atlas page of the stamps
  'Light/gold_light':over(goldLight),'Light/slot_light':[192,202,slotLight],'Light/rays':[F,F,rays],'Light/streak':[F,64,streak],'Light/ring':[F,F,ring]};
 exports.big={ // each a texture of its own
  'Big/room':[ROOM,1680,room],'Big/counter':[ROOM,860,counter],'Big/shelf':grow([1072,200,shelf],[2,2,2,2]),'Big/mat':[1060,160,mat],'Big/sign':[480,200,()=>board(460,'POST OFFICE')],'Big/plate':[640,200,()=>board(620)],'Big/postmark':[512,512,()=>inkRing('#fff4dc',.9)],
- 'Icons/undo':[F,F,icon(undo)],'Icons/takeout':[F,F,icon(takeOut)],'Icons/magnet':[F,F,icon(magnet)],'Icons/lock':[128,128,()=>low(at(lock(),62,68,.8),{k:.7})]};
+ 'Icons/undo':[F,F,icon(undo)],'Icons/takeout':[F,F,icon(takeOut)],'Icons/magnet':[F,F,icon(magnet)],'Icons/flag':[F,F,icon(()=>at(flag(),-6,4,.88))],'Icons/lock':[128,128,()=>low(at(lock(),62,68,.8),{k:.7})]};
 exports.hub=[F,F,icon(()=>at(hub(),-2,-4,.8))];
 Object.assign(exports,{text,low,blob,letter,bag,hornlet,parcel,SLOT,TOP,grow});
