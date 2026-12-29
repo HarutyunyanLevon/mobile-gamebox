@@ -33,3 +33,6 @@ Who made and who checked what. The team lives in `.claude/agents`; its source is
 | 2026-12-29 | Special Delivery: feel | game-feel-designer | 30 moments filmed and corrected | strips of frames | Film at a fixed step, keep the strips from before |
 | 2026-12-29 | Special Delivery: screens | game-ui-ux-designer | 20 findings: hidden costs, a rule nobody taught | screenshots | List every way to lose and check that each is taught before |
 | 2026-12-29 | Special Delivery: bugs and speed | game-qa-analyst, game-performance-engineer | 9 findings, no crash, no double payment | own tests in Unity | Compare what a tap takes with what is drawn on top |
+| 2026-12-29 | Special Delivery: Android on a virtual phone | producer | The route did not scroll by finger, the first back press was lost | play tests with real input, seen on the virtual phone | Setting a scroll position in a test proves nothing about a finger; try the emulator early |
+| 2026-12-29 | Special Delivery: second look | game-qa-analyst (fresh) | A trick for fewer draw calls drew wrong pictures, all tests were green | same scene with and without it; a test now looks at the pictures | Always a second judge after the fixes of the first |
+| 2026-12-29 | Team: lessons of this game | producer | New skill `unity-without-editor`; it found 24 silent sounds | in the team repo | Check all links after every pull |

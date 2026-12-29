@@ -1,6 +1,6 @@
 # Mobile Gamebox
 
-Portfolio app: small casual games plus the systems they share. Match-3 and the flower shop merge-2 are built. The genres (hidden object, merge, match-3, cooking) and the systems are locked by Levon; the rest was rethought on 2026-12-26.
+Portfolio app: small casual games plus the systems they share. Match-3, the flower shop merge-2, the tile match Special Delivery and the first scene of the hidden object game are built. The genres (hidden object, merge, match-3, tile match, cooking) and the systems are locked by Levon; the rest was rethought on 2026-12-26.
 
 Platform: mobile
 
@@ -22,7 +22,7 @@ Platform: mobile
 
 ## Tests
 
-- EditMode: rules (`Gamebox.Match3.Rules.Tests`, `Gamebox.Merge.Rules.Tests`), systems (`Gamebox.Systems.Tests`). PlayMode: `Gamebox.PlayTests`, the whole app.
+- EditMode: rules (`Gamebox.Match3.Rules.Tests`, `Gamebox.Merge.Rules.Tests`, `Gamebox.Tiles.Rules.Tests`), systems (`Gamebox.Systems.Tests`). PlayMode: `Gamebox.PlayTests`, the whole app.
 - Editor closed: `Unity.exe -batchmode -projectPath . -runTests -testPlatform EditMode -testResults Logs/edit.xml` (no `-quit`). PlayMode screenshots need graphics, so no `-nographics`; they land in `Logs/shots`.
 - Files the games write go to `SaveFile.Folder`, so that tests play in a folder of their own and never touch the save of whoever runs them.
 - Runs in the background stay silent (Levon): the play tests mute themselves, the Android emulator starts with `-no-audio`.

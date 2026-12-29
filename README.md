@@ -6,10 +6,12 @@ A playable portfolio of modern mobile gaming in Unity: small games in the main c
 
 - **Candy Match**, a match-3 with 14 levels, goals, time or moves, bonuses, blockers and boosters.
 - **Flower Shop**, a merge-2 with orders: 4 item chains, generators, energy, and coins that repair the shop part by part.
+- **Where's My Umbrella?**, a hidden object game in a lost property office. The first scene is ready.
+- **Special Delivery**, tile match with a shelf for seven stamps: 30 levels, 4 blockers, 4 boosters, a stamp album and a letter for every day of 8 weeks.
 
-Hidden objects and cooking come next.
+Cooking comes next.
 
-![Hub](docs/images/hub.png) ![Match-3](docs/images/match3.png) ![Win](docs/images/win.png) ![Flower shop](docs/images/flowershop.png) ![The repaired shop](docs/images/flowershop-done.png)
+![Hub](docs/images/hub.png) ![Match-3](docs/images/match3.png) ![Win](docs/images/win.png) ![Flower shop](docs/images/flowershop.png) ![The repaired shop](docs/images/flowershop-done.png) ![Special Delivery](docs/images/tiles.png) ![The route](docs/images/tiles-route.png)
 
 ## Run it
 
@@ -32,12 +34,12 @@ Core                      save, clock, signals, sound, haptics, scenes
 - Games tell the shared systems what happened with signals ("level won", "piece cleared"), so quests and achievements need no code in a game.
 - A game shows up on the hub through a `ModuleAsset`. An empty scene address means "Coming soon".
 - All settings, levels, items, quests and texts are assets that are edited in the Inspector.
-- `Games/<name>/Rules` is plain C# without Unity, with one seeded random source, so its tests play whole games. In the flower shop a robot plays 40 shops for days in two seconds to check the balance.
+- `Games/<name>/Rules` is plain C# without Unity, with one seeded random source, so its tests play whole games. In the flower shop a robot plays 40 shops for days in two seconds to check the balance. In Special Delivery every pile that ships is replayed to a win without boosters.
 
 Unity 6 · URP 2D · uGUI · Addressables · VContainer · PrimeTween · TextMeshPro · Input System. Android first, portrait only.
 
 ## Tests
 
-`Window > General > Test Runner`. EditMode covers the rules of both games, their data and the shared systems. PlayMode plays the app from the hub through a won level, and through the flower shop up to a repaired part. The tests are silent.
+`Window > General > Test Runner`. EditMode covers the rules of all games, their data and the shared systems. PlayMode plays the app from the hub through a won level, through the flower shop up to a repaired part, through the lost property office and along the route of Special Delivery. The tests are silent.
 
 The match-3 rules come from [Match3](https://github.com/HarutyunyanLevon/Match3), written for MonoGame first.
