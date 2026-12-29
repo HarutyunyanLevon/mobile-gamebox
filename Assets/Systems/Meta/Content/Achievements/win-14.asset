@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: win-14
   m_EditorClassIdentifier: Gamebox.Meta::Gamebox.Meta.TaskAsset
   Id: win-14
-  Title: Win 14 levels
+  Title: Win 14 levels of Candy Match
   Signal: 0
-  SignalId: 
+  SignalId: match3
   Target: 14
   Reward:
   - Item: {fileID: 11400000, guid: 326d5f70baa1ccd4a8cd6b88fbbda37a, type: 2}

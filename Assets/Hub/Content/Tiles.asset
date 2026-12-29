@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Tiles
   m_EditorClassIdentifier: Gamebox.Core::Gamebox.Core.ModuleAsset
   Id: tiles
-  Title: Tiles
+  Title: Special Delivery
   Icon: {fileID: 0}
   Scene: Tiles

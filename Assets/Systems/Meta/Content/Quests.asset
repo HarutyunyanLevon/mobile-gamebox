@@ -25,4 +25,5 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 65c9b5c07d1d8f644b6614a20a2cdbb6, type: 2}
   - {fileID: 11400000, guid: f2498545e935d5d429fdb8e58a2323c4, type: 2}
   - {fileID: 11400000, guid: 3f0ae64cba750f24ca4fe919bf942beb, type: 2}
+  - {fileID: 11400000, guid: ae10912fb698c7c1fb6ca4acea472a33, type: 2}
   PerDay: 3

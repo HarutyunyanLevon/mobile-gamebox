@@ -1,17 +1,19 @@
 using System;
-using Gamebox.Economy;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace Gamebox.Match3
+namespace Gamebox.Economy
 {
+    // A booster to use in a level: how many the player owns, or the level that opens it.
     public class BoosterButton : MonoBehaviour
     {
         [SerializeField] Button _button;
         [SerializeField] Image _icon;
         [SerializeField] TMP_Text _count;
         [SerializeField] GameObject _armed; // waits for a tap on the board
+        [SerializeField] GameObject _lock; // these two only where Lock is used
+        [SerializeField] TMP_Text _lockLevel;
 
         ItemAsset _item;
         Inventory _inventory;
@@ -26,6 +28,14 @@ namespace Gamebox.Match3
             Armed = false;
             Refresh(null);
             inventory.Changed += Refresh;
+        }
+
+        // Shows a lock with the level that opens it, instead of the count. 0 = open.
+        public void Lock(int level)
+        {
+            _lock.SetActive(level > 0);
+            _lockLevel.SetText("{0}", level);
+            _count.enabled = _button.interactable = level <= 0;
         }
 
         void Refresh(ItemAsset _)
