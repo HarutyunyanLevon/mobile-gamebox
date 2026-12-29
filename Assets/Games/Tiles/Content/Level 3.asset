@@ -1,0 +1,289 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 992fdfa05c6ba235a9061a414f7d5670, type: 3}
+  m_Name: Level 3
+  m_EditorClassIdentifier: Gamebox.Tiles.Data::Gamebox.Tiles.TileLevelAsset
+  Level:
+    Spots:
+    - X: 0
+      Y: 0
+      Layer: 0
+    - X: 2
+      Y: 0
+      Layer: 0
+    - X: 4
+      Y: 0
+      Layer: 0
+    - X: 6
+      Y: 0
+      Layer: 0
+    - X: 8
+      Y: 0
+      Layer: 0
+    - X: 10
+      Y: 0
+      Layer: 0
+    - X: 0
+      Y: 2
+      Layer: 0
+    - X: 2
+      Y: 2
+      Layer: 0
+    - X: 4
+      Y: 2
+      Layer: 0
+    - X: 6
+      Y: 2
+      Layer: 0
+    - X: 8
+      Y: 2
+      Layer: 0
+    - X: 10
+      Y: 2
+      Layer: 0
+    - X: 0
+      Y: 4
+      Layer: 0
+    - X: 2
+      Y: 4
+      Layer: 0
+    - X: 4
+      Y: 4
+      Layer: 0
+    - X: 6
+      Y: 4
+      Layer: 0
+    - X: 8
+      Y: 4
+      Layer: 0
+    - X: 10
+      Y: 4
+      Layer: 0
+    - X: 0
+      Y: 6
+      Layer: 0
+    - X: 2
+      Y: 6
+      Layer: 0
+    - X: 4
+      Y: 6
+      Layer: 0
+    - X: 6
+      Y: 6
+      Layer: 0
+    - X: 8
+      Y: 6
+      Layer: 0
+    - X: 10
+      Y: 6
+      Layer: 0
+    - X: 0
+      Y: 8
+      Layer: 0
+    - X: 2
+      Y: 8
+      Layer: 0
+    - X: 4
+      Y: 8
+      Layer: 0
+    - X: 6
+      Y: 8
+      Layer: 0
+    - X: 8
+      Y: 8
+      Layer: 0
+    - X: 10
+      Y: 8
+      Layer: 0
+    - X: 0
+      Y: 10
+      Layer: 0
+    - X: 2
+      Y: 10
+      Layer: 0
+    - X: 4
+      Y: 10
+      Layer: 0
+    - X: 6
+      Y: 10
+      Layer: 0
+    - X: 8
+      Y: 10
+      Layer: 0
+    - X: 10
+      Y: 10
+      Layer: 0
+    - X: 1
+      Y: 1
+      Layer: 1
+    - X: 3
+      Y: 1
+      Layer: 1
+    - X: 5
+      Y: 1
+      Layer: 1
+    - X: 7
+      Y: 1
+      Layer: 1
+    - X: 9
+      Y: 1
+      Layer: 1
+    - X: 1
+      Y: 3
+      Layer: 1
+    - X: 3
+      Y: 3
+      Layer: 1
+    - X: 5
+      Y: 3
+      Layer: 1
+    - X: 7
+      Y: 3
+      Layer: 1
+    - X: 9
+      Y: 3
+      Layer: 1
+    - X: 1
+      Y: 5
+      Layer: 1
+    - X: 3
+      Y: 5
+      Layer: 1
+    - X: 5
+      Y: 5
+      Layer: 1
+    - X: 7
+      Y: 5
+      Layer: 1
+    - X: 9
+      Y: 5
+      Layer: 1
+    - X: 1
+      Y: 7
+      Layer: 1
+    - X: 3
+      Y: 7
+      Layer: 1
+    - X: 5
+      Y: 7
+      Layer: 1
+    - X: 7
+      Y: 7
+      Layer: 1
+    - X: 9
+      Y: 7
+      Layer: 1
+    - X: 1
+      Y: 9
+      Layer: 1
+    - X: 3
+      Y: 9
+      Layer: 1
+    - X: 5
+      Y: 9
+      Layer: 1
+    - X: 7
+      Y: 9
+      Layer: 1
+    - X: 9
+      Y: 9
+      Layer: 1
+    - X: 2
+      Y: 2
+      Layer: 2
+    - X: 4
+      Y: 2
+      Layer: 2
+    - X: 6
+      Y: 2
+      Layer: 2
+    - X: 8
+      Y: 2
+      Layer: 2
+    - X: 2
+      Y: 4
+      Layer: 2
+    - X: 4
+      Y: 4
+      Layer: 2
+    - X: 6
+      Y: 4
+      Layer: 2
+    - X: 8
+      Y: 4
+      Layer: 2
+    - X: 2
+      Y: 6
+      Layer: 2
+    - X: 4
+      Y: 6
+      Layer: 2
+    - X: 6
+      Y: 6
+      Layer: 2
+    - X: 8
+      Y: 6
+      Layer: 2
+    - X: 2
+      Y: 8
+      Layer: 2
+    - X: 4
+      Y: 8
+      Layer: 2
+    - X: 6
+      Y: 8
+      Layer: 2
+    - X: 8
+      Y: 8
+      Layer: 2
+    - X: 3
+      Y: 3
+      Layer: 3
+    - X: 5
+      Y: 3
+      Layer: 3
+    - X: 7
+      Y: 3
+      Layer: 3
+    - X: 3
+      Y: 5
+      Layer: 3
+    - X: 5
+      Y: 5
+      Layer: 3
+    - X: 7
+      Y: 5
+      Layer: 3
+    - X: 3
+      Y: 7
+      Layer: 3
+    - X: 5
+      Y: 7
+      Layer: 3
+    - X: 7
+      Y: 7
+      Layer: 3
+    - X: 4
+      Y: 4
+      Layer: 4
+    - X: 6
+      Y: 4
+      Layer: 4
+    - X: 4
+      Y: 6
+      Layer: 4
+    - X: 6
+      Y: 6
+      Layer: 4
+    Kinds: 22
+    Tangle: 0.35
+    Seeds: 18a3404e01d7bc39f7f58726u

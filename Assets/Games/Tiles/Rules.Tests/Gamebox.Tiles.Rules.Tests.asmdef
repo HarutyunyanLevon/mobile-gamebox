@@ -1,0 +1,10 @@
+{
+    "name": "Gamebox.Tiles.Rules.Tests",
+    "rootNamespace": "Gamebox.Tiles.Rules.Tests",
+    "references": ["Gamebox.Plain", "Gamebox.Tiles.Rules", "Gamebox.Tiles.Data", "Gamebox.Tiles", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "includePlatforms": ["Editor"],
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

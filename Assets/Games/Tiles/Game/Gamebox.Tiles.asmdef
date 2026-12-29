@@ -1,0 +1,6 @@
+{
+    "name": "Gamebox.Tiles",
+    "rootNamespace": "Gamebox.Tiles",
+    "references": ["Gamebox.Plain", "Gamebox.Tiles.Rules", "Gamebox.Tiles.Data", "Gamebox.Core", "Gamebox.UI", "Gamebox.Cheats", "VContainer", "UnityEngine.UI", "Unity.TextMeshPro", "Unity.InputSystem"],
+    "autoReferenced": false
+}

@@ -1,0 +1,6 @@
+{
+    "name": "Gamebox.Tiles.Data",
+    "rootNamespace": "Gamebox.Tiles",
+    "references": ["Gamebox.Tiles.Rules"],
+    "autoReferenced": false
+}

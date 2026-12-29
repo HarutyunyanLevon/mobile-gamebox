@@ -1,0 +1,8 @@
+{
+    "name": "Gamebox.Tiles.Rules",
+    "rootNamespace": "Gamebox.Tiles.Rules",
+    "references": ["Gamebox.Plain"],
+    "overrideReferences": false,
+    "autoReferenced": false,
+    "noEngineReferences": true
+}
