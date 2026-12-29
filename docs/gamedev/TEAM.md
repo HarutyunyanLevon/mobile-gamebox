@@ -21,3 +21,15 @@ Who made and who checked what. The team lives in `.claude/agents`; its source is
 | 2026-12-27 | Match-3 remake: home button, tips, reduced motion | unity-developer, game-ui-ux-designer | Done | play test, screenshots | |
 | 2026-12-27 | Match-3 remake: goals of 13 levels | game-systems-designer | 85 to 91% wins with 60 s | run again by the producer after the merge | Targets for two kinds of players can conflict: say which one counts |
 | 2026-12-27 | Match-3 remake: review | game-qa-analyst, game-performance-engineer | 13 faults, 9 slow spots, none critical | proven in Unity or by games without it | Play tests that move a save aside can lose it when two run at once |
+| 2026-12-29 | Special Delivery: does the architecture fit | unity-developer, read-only | It fits; a second finger in one frame was the trap | play test | `Pointer.current` is only the first finger, use `IPointerDownHandler` |
+| 2026-12-29 | Special Delivery: can every pile be won | unity-developer | 4,050 deals replayed to a win | run again by the producer | Prove the riskiest rule before the skeleton |
+| 2026-12-29 | Special Delivery: grey skeleton | unity-developer | Playable from the hub | Unity tests | Scenes can be written without the Editor |
+| 2026-12-29 | Special Delivery: design | game-systems-designer | `games/tiles.md` | producer | Look at the robot before trusting its balance; test seeds one by one |
+| 2026-12-29 | Special Delivery: 104 pictures | game-art-director | 30 stamps, blockers, route, album | proof sheets: small, grey, colour-blind, half covered | Test a picture the way it is seen: covered and dark |
+| 2026-12-29 | Special Delivery: 44 sounds | game-audio-designer | Made by code | measured only, nobody has heard them | Add up the loudest moment |
+| 2026-12-29 | Shared parts: hub for 6 games, boosters, quests | unity-developer | Done | Unity tests, screenshots | New boosters must reach old saves |
+| 2026-12-29 | Special Delivery: rules, 30 levels, letters | unity-developer | Robots win within 8 points of the target | 50 rules broken on purpose, 49 caught | A robot looks too good on a seed picked for it |
+| 2026-12-29 | Special Delivery: level screen; route, album, windows | unity-developer (two at once) | Met at one class; opened in Unity at the first try | Unity tests, screenshots | Agree on the class both use before they start |
+| 2026-12-29 | Special Delivery: feel | game-feel-designer | 30 moments filmed and corrected | strips of frames | Film at a fixed step, keep the strips from before |
+| 2026-12-29 | Special Delivery: screens | game-ui-ux-designer | 20 findings: hidden costs, a rule nobody taught | screenshots | List every way to lose and check that each is taught before |
+| 2026-12-29 | Special Delivery: bugs and speed | game-qa-analyst, game-performance-engineer | 9 findings, no crash, no double payment | own tests in Unity | Compare what a tap takes with what is drawn on top |

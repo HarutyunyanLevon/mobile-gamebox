@@ -17,3 +17,7 @@ Levon plays it on a phone and says what feels wrong. The economy numbers in `TUN
 Set: 2026-12-27 (concept approved by Levon)
 
 Design in `games/hidden-object.md`. The office scene is built and playable in every kind of list; feel pass and a look on the Android emulator are done. Levon plays it before scenes 2 and 3 are drawn.
+# Special Delivery: stage 2, Vertical Slice
+Set: 2026-12-29 (inferred, waits for Levon's yes)
+
+Design in `games/tiles.md`. All 30 levels, letters, album and route can be played, with final pictures and sounds. Nobody has heard the sounds or played it on a phone yet. Levon plays it next.

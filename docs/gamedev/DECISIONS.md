@@ -97,3 +97,13 @@ The whole design is in `games/match3.md`.
 | One scene finished and playable first, then two more | The picture is the risk |
 | Descriptions with look-alikes, evening light, station dog, repairs that change the scene | Our own part of the game |
 | Move to Unity 6.7 LTS, in a step of its own | 6.6 is not a long-support version. After the match-3 remake is on main, so that nobody's work breaks |
+## 2026-12-29: Special Delivery, tile match with a shelf (Levon)
+
+| Decision | Why |
+|---|---|
+| Post office in the town of the flower shop and the station; blocks with a toothed edge and one bold picture | One town for all games |
+| A full shelf costs a life, one continue for coins, every deal can be won without boosters | Fair; a test replays the winning order of every deal |
+| Four own ideas: Express, gold stamps with couriers, stamp album, letter of the day | Not only a copy of the genre |
+| 30 shaped levels on a postman's route, a hard one every fifth | Mostly relaxed |
+| Wax seal, string, envelope and wet ink, introduced one by one | |
+| Undo, take 3 out, shuffle, magnet | |

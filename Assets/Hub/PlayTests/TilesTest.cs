@@ -290,7 +290,7 @@ namespace Gamebox.PlayTests
                     for (int i = 0; i < 9; i++)
                     {
                         pile.Pose(tile, out var at, out float size, out _);
-                        at += new Vector2(i % 3 - 1, i / 3 - 1) * (0.35f * size);
+                        at += (new Vector2(i % 3 - 1, i / 3 - 1) * 0.35f + Vector2.one * 0.04f) * size; // never on the edge of a neighbour
                         if (OnTop(at) != tile) continue;
                         Assert.AreEqual(tile, _level.TileAt(Camera.main.WorldToScreenPoint(pile.transform.TransformPoint(pile.Painter.Place(at)))), $"level {level}");
                         (seen, places) = (tile, places + 1);
