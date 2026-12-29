@@ -53,7 +53,7 @@ namespace Gamebox.Tiles
             _cheats.Add(Owner, CommonCheat.Next, "Next level", () => Jump(Game == null || _career.IsLetter ? Mathf.Max(1, _career.Next) : _career.Level % _career.Count + 1));
             InLevel(CommonCheat.Hint, "Show the next tap of the winning order", ShowHint);
             _cheats.Add(Owner, CommonCheat.Autoplay, "Autoplay", () => _autoplay = !_autoplay, () => _autoplay);
-            _cheats.Add(Owner, CommonCheat.Level, "Today's letter", () => { if (CanAct) Enter(_career.JumpToLetter()); }, "forget");
+            _cheats.AddChip(Owner, "Go to level", "Today's letter", () => { if (CanAct) Enter(_career.JumpToLetter()); }, () => _playing && _career.IsLetter);
             _cheats.Add(Owner, CommonCheat.More, "+1 of each booster", () => { foreach (var item in _asset.Boosters) _inventory.Add(item, 1); });
             _cheats.Add(Owner, CommonCheat.Endless, "Endless boosters", () => _endless = !_endless, () => _endless);
             _cheats.Add(Owner, CommonCheat.NoWaiting, "A new day, with its letter", () => MoveDays(1));
@@ -67,8 +67,8 @@ namespace Gamebox.Tiles
             Own(CommonCheat.Board, $"Fill the shelf to {NearlyFull}", () => Game.Fill(NearlyFull), "plus", Key.F);
             Own(CommonCheat.Board, "Take stamps out of the shelf", () => Game.TakeOut(), "items");
             Own(CommonCheat.Board, "Express +1", () => Game.RaiseExpress(), "coins");
-            _cheats.Add(Owner, CommonCheat.Board, "Show what lies beside a seal", () => _marks.Seals = !_marks.Seals, "quests", Key.None, () => _marks.Seals);
-            _cheats.Add(Owner, CommonCheat.Board, "Show how many stamps lie on each", () => _marks.Counts = !_marks.Counts, "board", Key.None, () => _marks.Counts);
+            _cheats.AddChip(Owner, "Show on stamps", "What lies beside a seal", () => _marks.Seals = !_marks.Seals, () => _marks.Seals);
+            _cheats.AddChip(Owner, "Show on stamps", "How many lie on each", () => _marks.Counts = !_marks.Counts, () => _marks.Counts);
             InLevel(CommonCheat.Save, "Save the pile", () => _file.Save(new SavedPile { Level = _career.Level, IsLetter = _career.IsLetter, State = State }));
             _cheats.Add(Owner, CommonCheat.Load, "Load the saved pile, also of another level", () => { if (CanAct) _file.Load(saved => Enter(_career.Load(saved.IsLetter, saved.Level, saved.State))); });
 
@@ -83,18 +83,18 @@ namespace Gamebox.Tiles
                 _cheats.AddChip(Owner, "Autoplay as", _robotNames[i], () => _robot = robot, () => _robot == robot);
             }
 
-            Town("All levels are open", () => _career.OpenAll(), "nolimit");
-            Town("All stars", () => _career.OpenAll(3), "star");
-            Town("Fill the next album page (pays after the next level)", () => _career.FillPage(Mathf.Max(0, Enumerable.Range(0, Words.Pages.Length).FirstOrDefault(p => !_career.IsPageFull(p)))), "board");
-            Town("Forget the album", () => _career.ForgetAlbum(), "forget");
-            Town("Forget the last rewarded letter", () => _career.ForgetLetter(), "clear");
+            Town("All levels are open", () => _career.OpenAll());
+            Town("All stars", () => _career.OpenAll(3));
+            Town("Fill the next album page (pays after the next level)", () => _career.FillPage(Mathf.Max(0, Enumerable.Range(0, Words.Pages.Length).FirstOrDefault(p => !_career.IsPageFull(p)))));
+            Town("Forget the album", () => _career.ForgetAlbum());
+            Town("Forget the last rewarded letter", () => _career.ForgetLetter());
 
             _console = new LogConsole(_cheats, Owner, _log, LogFlag.All, () => { if (Game != null) _log.Pile(Game); }, () => { if (Game != null) LogConsole.Save(_log, "tiles", _log.Export(Game)); });
             AddStamps();
 
             void InLevel(CommonCheat common, string name, Action run) => _cheats.Add(Owner, common, name, () => { if (CanCheat) run(); });
             void Own(string group, string name, Action run, string icon, Key key = Key.None) => _cheats.Add(Owner, group, name, () => { if (CanCheat) run(); }, icon, key);
-            void Town(string name, Action run, string icon) => _cheats.Add(Owner, "Town", name, () => { run(); if (!_playing) RefreshRoute(); }, icon);
+            void Town(string name, Action run) => _cheats.AddChip(Owner, "Town", name, () => { run(); if (!_playing) RefreshRoute(); });
         }
 
         // What a click may do to a stamp: only beside the game.

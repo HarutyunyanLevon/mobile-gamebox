@@ -111,7 +111,7 @@ MonoBehaviour:
   OddityFound: '{0}! Nobody has asked for that. It goes on the shelf.'
   RushStart: Find all you can! The clock starts with your first touch.
   Mended: '{0}: as good as new!'
-  Pause: Your list waits here for you.
+  Pause: Your list waits here for you. Leaving costs nothing.
   PauseRush: This rush hour will not count.
   ToStation: To the station
   RankOpens:

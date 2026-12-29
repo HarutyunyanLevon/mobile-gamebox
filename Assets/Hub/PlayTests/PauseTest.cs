@@ -170,7 +170,7 @@ namespace Gamebox.PlayTests
             _lost.FindNext();
             yield return new WaitForSecondsRealtime(2 * Settle);
             yield return TryPause(hands, "pause-office");
-            Assert.AreEqual("Your list waits here for you.", Cost);
+            Assert.AreEqual("Your list waits here for you. Leaving costs nothing.", Cost);
             yield return Twice("Pause leave");
             Assert.True(Get<StationView>(_office, "_station").IsOpen, "the station");
             Assert.AreEqual(1, _lost.Saved.Finds, "the list waits");

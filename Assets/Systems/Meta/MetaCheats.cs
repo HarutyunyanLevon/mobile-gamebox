@@ -12,7 +12,7 @@ namespace Gamebox.Meta
             cheats.Add(CheatList.Shared, Group, $"Complete: {quests.Title}", quests.CompleteAll, "quests");
             cheats.Add(CheatList.Shared, Group, $"Complete: {achievements.Title}", achievements.CompleteAll, "star");
             cheats.Add(CheatList.Shared, Group, "Forget dialogs and tutorials", story.Forget, "forget");
-            cheats.AddChip(CheatList.Shared, Group, "skip all tutorials", () => { if (story.SkipsAll = !story.SkipsAll) tutorial.Hide(); }, () => story.SkipsAll);
+            cheats.AddChip(CheatList.Shared, Group, "Skip all tutorials", () => { if (story.SkipsAll = !story.SkipsAll) tutorial.Hide(); }, () => story.SkipsAll);
             Tell(quests);
             Tell(achievements);
 

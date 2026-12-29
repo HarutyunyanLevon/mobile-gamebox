@@ -14,7 +14,7 @@ namespace Gamebox.Cheats
     // The cheats and the log for a phone: three fingers open them. F1 opens them too where the sides do not fit. Only in the editor and in development builds.
     public class CheatPanel : MonoBehaviour
     {
-        class Switch { public Func<bool> IsOn; public Image Back; public bool Shown; }
+        class Switch { public Func<bool> IsOn; public Image Back; public TMP_Text Text; public string Name; public bool Shown; } // Text = it also says on or off
 
         [SerializeField] GameObject _panel;
         [SerializeField] ScrollRect _scroll;
@@ -71,6 +71,7 @@ namespace Gamebox.Cheats
                 if (on == s.Shown) continue;
                 s.Shown = on;
                 s.Back.overrideSprite = on ? _on : null;
+                if (s.Text != null) s.Text.text = Say(s.Name, on);
             }
             if (_lastName != _cheats.LastName) _again.text = $"Again: {_lastName = _cheats.LastName}";
             if (_showsLog && (_logWaits -= Time.unscaledDeltaTime) <= 0) ShowLog();
@@ -175,8 +176,14 @@ namespace Gamebox.Cheats
         void Add(RectTransform to, CheatList.Cheat cheat)
         {
             bool goes = cheat.Group.IndexOf("go to", StringComparison.OrdinalIgnoreCase) >= 0;
-            Add(to, cheat.Name, () => { if (goes) Close(); _cheats.Run(cheat); }, cheat.IsOn);
+            bool says = cheat.IsOn != null && !cheat.IsChip; // else it looks like one that does something once
+            var button = Add(to, says ? Say(cheat.Name, false) : cheat.Name, () => { if (goes) Close(); _cheats.Run(cheat); }, cheat.IsOn);
+            if (!says) return;
+            button.name = cheat.Name;
+            (_switches[^1].Text, _switches[^1].Name) = (button.GetComponentInChildren<TMP_Text>(), cheat.Name);
         }
+
+        static string Say(string name, bool on) => $"{name}: {(on ? "on" : "off")}";
 
         Button Add(RectTransform to, string text, Action run, Func<bool> isOn = null, string name = null)
         {
@@ -230,7 +237,7 @@ namespace Gamebox.Cheats
             foreach (var entry in entries.Skip(first))
             {
                 if (entry.Level != LogLevel.Info) _text.Append("<color=#").Append(ColorUtility.ToHtmlStringRGB(entry.Level == LogLevel.Warning ? _warning : _error)).Append('>');
-                if (entry.IsBoard) _text.Append("<mspace=0.6em>");
+                if (entry.IsBoard) _text.Append("<mspace=0.8em>");
                 else _text.Append(FormattableString.Invariant($"{entry.Time:0.00}  "));
                 _text.Append("<noparse>").Append(entry.Text).Append("</noparse>");
                 if (entry.IsBoard) _text.Append("</mspace>");

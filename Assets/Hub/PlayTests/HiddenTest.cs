@@ -352,9 +352,13 @@ namespace Gamebox.PlayTests
             sides.Press(Key.H);
             yield return new WaitForSecondsRealtime(Settle);
             sides.IsOpen = true;
-            yield return null;
+            UnityEditor.PlayModeWindow.SetCustomRenderingResolution(1920, 1080, "Test");
+            yield return Until(() => sides.Fits, "a wide window");
+            yield return new WaitForSecondsRealtime(Settle);
             yield return Wide("office-cheats");
             sides.IsOpen = false;
+            UnityEditor.PlayModeWindow.SetCustomRenderingResolution(1080, 1920, "Test");
+            yield return Until(() => !sides.Fits, "a phone");
             sides.Press(Key.O);
             sides.Press(Key.V);
             Assert.True(_lost.Visit.Evening);

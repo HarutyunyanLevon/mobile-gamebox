@@ -39,7 +39,7 @@ namespace Gamebox.Merge
             _cheats.Add(Owner, CommonCheat.More, $"+{MoreEnergy} energy", () => _game.Energy.Add(MoreEnergy));
             _cheats.Add(Owner, CommonCheat.Endless, "Endless energy", () => _game.EndlessEnergy = !_game.EndlessEnergy, () => _game.EndlessEnergy);
             _cheats.Add(Owner, CommonCheat.NoWaiting, "End all rests and pauses", () => { _game.EndRests(); _stale = true; });
-            _cheats.Add(Owner, CommonCheat.Runs, "Orders come at once", () => _game.NoPause = !_game.NoPause, "limit", isOn: () => _game.NoPause);
+            _cheats.AddChip(Owner, CommonCheat.Runs, "Orders come at once", () => _game.NoPause = !_game.NoPause, () => _game.NoPause);
             _cheats.Add(Owner, CommonCheat.Clear, "Clear the weeds", () => _game.ClearWeeds());
             _cheats.Add(Owner, CommonCheat.Shuffle, "Other orders", () => _game.ReplaceOrders());
             _cheats.Add(Owner, CommonCheat.Board, "Clear the items", () => { _game.ClearItems(); _stale = true; }, "clear");

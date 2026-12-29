@@ -55,7 +55,7 @@ namespace Gamebox.Hidden
             _group.blocksRaycasts = open;
             if (open) gameObject.SetActive(true);
             var fade = Tween.Alpha(_group, open ? 1 : 0, _fade, useUnscaledTime: true);
-            fade.OnComplete(() => { if (open) Covers?.Invoke(); else gameObject.SetActive(false); });
+            fade.OnComplete(() => { if (open) Covers?.Invoke(); else gameObject.SetActive(false); }, warnIfTargetDestroyed: false); // the scene can close under it
         }
 
         public void ShowLoading(bool loading) => _play.interactable = _rush.interactable = _repair.interactable = !loading;
