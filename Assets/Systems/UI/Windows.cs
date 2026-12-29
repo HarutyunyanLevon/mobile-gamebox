@@ -49,6 +49,7 @@ namespace Gamebox.UI
                 _loading++;
                 try { prefab = await load.Task; }
                 finally { _loading--; }
+                if (this == null) throw new OperationCanceledException(); // the app closed while it loaded
                 var window = _resolver.Instantiate(prefab, _root).GetComponent<T>();
                 window.Clicked = Click;
                 setup?.Invoke(window);
