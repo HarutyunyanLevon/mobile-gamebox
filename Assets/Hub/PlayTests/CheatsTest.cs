@@ -118,7 +118,7 @@ namespace Gamebox.PlayTests
             yield return Until(() => Session(game).Sim.AllIdle(), "a resting board");
             sides.Press(Key.S);
             sides.Press(Key.D);
-            Assert.True(Session(game).Sim.Reshuffling);
+            yield return Until(() => Session(game).Sim.Reshuffling, "the reshuffle");
             RunCheat("Go to level", "14");
             sides.Press(Key.N);
             Assert.AreEqual(13, Get<int>(game, "_level"), "there is no next one");

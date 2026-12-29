@@ -105,6 +105,7 @@ namespace Gamebox.PlayTests
             MergeGame Game() => Get<MergeGame>(screen, "_game");
             string State() => JsonUtility.ToJson(Get<MergeState>(screen, "_state"));
             var cheats = Get<CheatList>(screen, "_cheats");
+            RunCheat("Quests and story", "skip all tutorials"); // else a talk of a new customer comes between
             string Look() => string.Join(' ', Game().Cells.Select(c => $"{Game()[c]?.Kind}{Game()[c]?.Level}")) + string.Join(' ', Game().Orders.SelectMany(o => o.Wants).Select(w => $"{w.Kind}{w.Level}"));
 
             sides.Press(Key.G);

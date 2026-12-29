@@ -99,7 +99,7 @@ namespace Gamebox.Match3
             _hammer.Setup(_game.Hammer, inventory, () => UseBooster(_hammer, _game.Hammer));
             _shuffle.Setup(_game.Shuffle, inventory, () => UseBooster(_shuffle, _game.Shuffle));
             _extra.Setup(_game.Extra, inventory, () => UseBooster(_extra, _game.Extra));
-            _home.onClick.AddListener(() => { _windows.Click(); Background.Run(scenes.OpenHub()); });
+            _home.onClick.AddListener(() => { _windows.Click(); if (!_windows.AnyOpen) Background.Run(scenes.OpenHub()); });
             _leave.onClick.AddListener(() => { _windows.Click(); Background.Run(AskToLeave()); });
             _hub.onClick.AddListener(() => { _windows.Click(); Background.Run(AskToLeave(true)); });
             _settingsButton.onClick.AddListener(() => { _windows.Click(); if (!_windows.AnyOpen && !_scenes.IsBusy) Background.Run(_windows.Show<SettingsWindow>()); });
@@ -303,6 +303,7 @@ namespace Gamebox.Match3
             bool best = _progress.Record(_game.Levels[_level], _session.Score, won) | (won && _best);
             _signals.Send(SignalKind.ScoreGained, Id, _session.Score);
             for (float t = 0; _saw && !_hurried && t < _game.Finale.EndPause; t += Time.deltaTime) await Awaitable.NextFrameAsync(destroyCancellationToken); // to see the last blast
+            if (_scenes.IsBusy) return null; // a cheat goes elsewhere
             if (won) await _windows.Queue<RewardWindow>(w => w.Setup(_reward.Title, _reward.Items));
             else if (best) await _rewards.GiveAndShow("Reward", _game.Win);
             if (this == null || _toHub) return null;

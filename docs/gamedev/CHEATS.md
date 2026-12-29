@@ -3,7 +3,7 @@
 Only in the editor and in development builds.
 
 - **Wide window** (width at least 1.2 × height, such as a 16:9 Game view): the cheats are on the right of the game and the log on the left, in every game and in the hub. They start open, F1 hides them. Every icon shows its name and hotkey when the mouse is over it, F2 lists all hotkeys. Hotkeys work while the cheats are open and no text is typed.
-- **Phone**: three fingers open a list with the same cheats, the seed and the log. Switches that are on are lit. F1 opens it in a narrow window. Only placing pieces and clicking goals, orders or cards needs the wide window.
+- **Phone**: three fingers open a list with the same cheats, the seed and the log. Switches that are on are lit. F1 opens it in a narrow window. Choosing the cell for a piece, and clicking goals, orders or cards, needs the wide window: the list puts a match-3 piece somewhere on the board.
 
 ## One key, one meaning
 
@@ -54,7 +54,7 @@ Each game has its own, the hub has one for the whole run. Coins, lives, quests, 
 
 | Group | Cheats |
 |---|---|
-| Go to | the hub or any game, from anywhere. Out of a match-3 level with goals it costs the life that leaving costs |
+| Go to | the hub or any game, from anywhere. A match-3 level with goals that is left like this costs its life when match-3 opens again |
 | Ready states | everything open, middle, new player. Asks first, replaces the progress and starts the app again |
 | Economy | +1000 coins, no coins, +5 of each item, +1 life, no lives, clock +10 minutes, clock +1 day |
 | Quests and story | complete the daily quests, complete the achievements, forget dialogs and tutorials, skip all tutorials |

@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using Gamebox.Core;
 using TMPro;
 using UnityEngine;
@@ -30,7 +31,7 @@ namespace Gamebox.UI
             _goOn.onClick.AddListener(() => Choose(PauseChoice.GoOn));
             _leave.onClick.AddListener(() => Choose(PauseChoice.Leave));
             _games.onClick.AddListener(() => Choose(PauseChoice.Games));
-            _settings.onClick.AddListener(OpenSettings);
+            _settings.onClick.AddListener(() => Background.Run(OpenSettings()));
         }
 
         void Choose(PauseChoice choice)
@@ -40,7 +41,7 @@ namespace Gamebox.UI
             Close();
         }
 
-        async void OpenSettings()
+        async Task OpenSettings()
         {
             if (_taken) return;
             _taken = true;

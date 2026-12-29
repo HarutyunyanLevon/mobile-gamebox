@@ -61,7 +61,7 @@ namespace Gamebox.Hidden
             _lessons = new Lessons(_game, _asset.Words, _view, tutorial);
             _view.PauseTapped += () => Background.Run(Pause());
             _view.WishTapped += TapWish;
-            _station.Setup(_asset, _game, () => Background.Run(Play()), Rush, () => Background.Run(Repair()), () => Background.Run(scenes.OpenHub()), OpenSettings, Pick, windows.Click);
+            _station.Setup(_asset, _game, () => Background.Run(Play()), Rush, () => Background.Run(Repair()), () => { if (CanChoose) Background.Run(scenes.OpenHub()); }, OpenSettings, Pick, windows.Click);
             _station.Covers += () => _view.SetShown(false);
             _view.SetShown(false);
             inventory.Changed += CoinsChanged;
@@ -277,6 +277,7 @@ namespace Gamebox.Hidden
             {
                 await Awaitable.WaitForSecondsAsync(_view.EndTime(_game.Visit.Rush), destroyCancellationToken);
                 _toasts.IsHeld = false;
+                if (_scenes.IsBusy) return; // a cheat goes elsewhere
                 next = (await _windows.Queue(setup)).WantsNext;
                 if (this == null || _ranks == 0) return;
                 int opens = _game.RankOf(_scene) - 2; // the first text is for rank 2

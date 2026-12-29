@@ -91,7 +91,7 @@ namespace Gamebox.Merge
             }
             _bagBar.Setup(_asset.Config.Config.MaxBagSlots, TakeFromBag, () => { _windows.Click(); _game.GrowBag(); });
             _shop.Setup(_asset, () => Background.Run(Restore()), () => { _windows.Click(); _shop.SetOpen(false); });
-            Bind(_home, () => Background.Run(scenes.OpenHub()));
+            Bind(_home, () => { if (!windows.AnyOpen) Background.Run(scenes.OpenHub()); });
             Bind(_shopButton, () => _shop.SetOpen(true));
             Bind(_double, () => { _game.Double = !_game.Double; _stale = true; });
             Bind(_bag, () => ShowBag(!_bagBar.gameObject.activeSelf));

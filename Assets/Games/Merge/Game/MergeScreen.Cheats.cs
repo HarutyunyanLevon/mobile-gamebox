@@ -167,7 +167,7 @@ namespace Gamebox.Merge
         // Coins stay: they belong to all games.
         void Restart(uint seed)
         {
-            if (!CanPlay) return;
+            if (!CanChange()) return;
             _state.Started = false;
             Begin(seed);
         }
@@ -178,9 +178,15 @@ namespace Gamebox.Merge
             else _log.Warning($"Bad seed '{_cheats.Seed}': it is a whole number from 1 to {uint.MaxValue}");
         }
 
+        bool CanChange()
+        {
+            if (!CanPlay) _log.Warning("Not now: close the window first");
+            return CanPlay;
+        }
+
         void LoadBoard()
         {
-            if (!CanPlay) return;
+            if (!CanChange()) return;
             _saved.Load(state =>
             {
                 JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(state), _state); // the save file holds this one

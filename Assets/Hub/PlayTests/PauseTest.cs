@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using Gamebox.Economy;
 using Gamebox.Hidden;
@@ -9,8 +10,10 @@ using Gamebox.Plain;
 using Gamebox.UI;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 using VContainer;
 using Object = UnityEngine.Object;
 
@@ -38,9 +41,21 @@ namespace Gamebox.PlayTests
             yield return Until(() => Find(name), name);
             yield return new WaitForSecondsRealtime(Settle);
             var button = Find(name);
+            Assert.AreSame(button, Hit(button), $"a finger does not reach {name}");
             button.onClick.Invoke();
             button.onClick.Invoke();
             yield return new WaitForSecondsRealtime(Settle);
+        }
+
+        // What a finger in the middle of it taps.
+        static Button Hit(Button button)
+        {
+            var canvas = button.GetComponentInParent<Canvas>().rootCanvas;
+            var rect = (RectTransform)button.transform;
+            var at = RectTransformUtility.WorldToScreenPoint(canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera, rect.TransformPoint(rect.rect.center));
+            var hits = new List<RaycastResult>();
+            EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position = at }, hits);
+            return hits.Count > 0 ? hits[0].gameObject.GetComponentInParent<Button>() : null;
         }
 
         static IEnumerator Back(Hands hands)

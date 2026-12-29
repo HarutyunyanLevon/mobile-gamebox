@@ -158,9 +158,11 @@ namespace Gamebox.PlayTests
                 }
 
             yield return Jump(first);
+            Assert.AreEqual(lives - 1, AllLives.Count, "the level that was left costs its life, once");
             RunCheat("Go to level", "1"); // costs no life
             yield return Press("Leave");
             Assert.NotNull(Paused);
+            yield return Press("Pause settings"); // over it
             yield return Jump("Hub");
             Assert.Null(Paused);
             yield return Press("Settings");
