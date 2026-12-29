@@ -1,0 +1,10 @@
+{
+  "name": "tiles-art",
+  "version": "1.0.0",
+  "scripts": {
+    "all": "node draw.js out && node mock.js out"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2"
+  }
+}
