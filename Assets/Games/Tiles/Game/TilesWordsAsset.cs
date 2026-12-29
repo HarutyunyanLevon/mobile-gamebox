@@ -23,8 +23,8 @@ namespace Gamebox.Tiles
 
         [Header("The shelf is full. {0} = stamps")]
         public string ShelfLeft;
-        [TextArea] public string ShelfText, ShelfTextLast; // Last = going on is not possible any more
-        public string ShelfFree, ShelfOwned; // Owned: {0} = take outs that the player has
+        [TextArea] public string ShelfText, ShelfTextLast, ShelfTextLetter; // Last = going on is not possible any more; Letter = the same for the letter, which costs no life
+        public string ShelfFree, ShelfOwned, ShelfShort; // Owned: {0} = take outs that the player has; Short: {0} = coins that are missing
 
         [Header("A won level")]
         public string Won;
@@ -33,10 +33,10 @@ namespace Gamebox.Tiles
         [Header("Letter of the day")]
         [TextArea] public string LetterNew;
         [TextArea] public string LetterWaiting, LetterDelivered, LetterNoLives;
-        public string LetterLocked, LetterPays, LetterGift, LetterGiftNow, LetterOpen, LetterGoOn, LetterClose; // Locked: {0} = the level; Pays: coins; Gift: letters until it comes
+        public string LetterLocked, LetterPays, LetterGift, LetterGiftNow, LetterOpen, LetterGoOn, LetterClose; // Locked: {0} = the level; Pays: coins; Gift: {0} = letters until it comes, {1} = what; GiftNow: {0} = what
 
         [Header("Album")]
         public string[] Pages = Array.Empty<string>();
-        public string PageCount, PageFull; // PageCount: {0} of {1} stamps are full
+        public string PageCount, PagePays, PageFull; // PageCount: {0} of {1} stamps are full; PagePays: {0} = coins, {1} = the booster
     }
 }

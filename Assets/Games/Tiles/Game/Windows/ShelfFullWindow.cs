@@ -11,19 +11,24 @@ namespace Gamebox.Tiles
     {
         [SerializeField] TMP_Text _left, _text, _price;
         [SerializeField] GameObject _coin; // beside the price
+        [SerializeField] GameObject[] _costs; // the life on the other two buttons
         [SerializeField] Button _goOn, _again, _leave;
 
         public bool WentOn { get; private set; }
         public bool Again { get; private set; }
 
-        public void Setup(TilesGame game, TilesWordsAsset words, ItemAsset takeOut, Inventory inventory)
+        public void Setup(TilesGame game, TilesWordsAsset words, ItemAsset takeOut, Inventory inventory, bool isLetter)
         {
             bool free = game.FreeTakeOuts > 0;
             int owned = inventory.Count(takeOut);
             _left.SetText(words.ShelfLeft, game.Left);
-            _text.text = game.CanContinue ? words.ShelfText : words.ShelfTextLast;
+            int missing = free || owned > 0 ? 0 : takeOut.Price - inventory.Coins;
+            if (!game.CanContinue) _text.text = isLetter ? words.ShelfTextLetter : words.ShelfTextLast;
+            else if (missing > 0) _text.SetText(words.ShelfShort, missing);
+            else _text.text = words.ShelfText;
+            foreach (var cost in _costs) cost.SetActive(!isLetter);
             _goOn.gameObject.SetActive(game.CanContinue);
-            _goOn.interactable = free || owned > 0 || inventory.Coins >= takeOut.Price;
+            _goOn.interactable = missing <= 0;
             _coin.SetActive(!free && owned == 0);
             if (free) _price.text = words.ShelfFree;
             else if (owned > 0) _price.SetText(words.ShelfOwned, owned);

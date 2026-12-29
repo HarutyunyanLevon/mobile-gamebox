@@ -61,6 +61,7 @@ namespace Gamebox.Tiles
             _level.Happened += Read;
             _route.Setup(_asset, _career, sounds, windows.Click);
             _route.HomePressed += GoHome;
+            _route.SettingsPressed += () => Do(() => _windows.Show<SettingsWindow>());
             _route.MainPressed += () => Do(() => Main.Level > 0 ? Begin(Main.Level) : OpenLetter());
             _route.AlbumPressed += () => Do(OpenAlbum);
             _route.LetterPressed += () => Do(() => OpenLetter());
@@ -154,7 +155,7 @@ namespace Gamebox.Tiles
                 _toasts.Show(string.Format(Words.LetterLocked, Config.LetterOpensAfter));
                 return;
             }
-            var card = await _windows.Show<LetterWindow>(w => w.Setup(_career, Config, Words, noLives));
+            var card = await _windows.Show<LetterWindow>(w => w.Setup(_career, _asset, noLives));
             if (this == null) return;
             if (card.Plays && LetterIsOpen) Enter(_career.PlayLetter());
             else RefreshRoute();
@@ -242,7 +243,7 @@ namespace Gamebox.Tiles
             var game = _career.Game;
             if (game.Result == Result.Lost)
             {
-                var full = await _windows.Show<ShelfFullWindow>(w => w.Setup(game, Words, _asset.Boosters[(int)Booster.TakeOut], _inventory));
+                var full = await _windows.Show<ShelfFullWindow>(w => w.Setup(game, Words, _asset.Boosters[(int)Booster.TakeOut], _inventory, _career.IsLetter));
                 if (this == null) return;
                 if (full.WentOn)
                 {

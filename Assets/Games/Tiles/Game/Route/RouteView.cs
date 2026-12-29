@@ -31,14 +31,14 @@ namespace Gamebox.Tiles
         [Header("Postman")]
         [SerializeField] Image _postman;
         [SerializeField] Sprite[] _steps;
-        [SerializeField] Vector2 _postmanAt = new(4, -4); // from the stop
+        [SerializeField] Vector2 _postmanAt = new(110, -4); // from the stop, on the side without its house
         [SerializeField, Min(1)] int _stepCount = 8; // from stop to stop
         [SerializeField] float _walkTime = 1.6f, _walkDelay = 0.4f, _hop = 10;
         [SerializeField, Range(0, 1), Tooltip("Height of the postman on the screen")] float _lookAt = 0.42f;
 
         [Header("Buttons")]
         [SerializeField] Button _home;
-        [SerializeField] Button _main, _album, _letter;
+        [SerializeField] Button _settings, _main, _album, _letter;
         [SerializeField] TMP_Text _mainText;
         [SerializeField] GameObject _albumBadge, _letterBadge, _letterDone, _letterLock;
 
@@ -49,13 +49,14 @@ namespace Gamebox.Tiles
         Tween _walk;
         int _at; // the level where the postman stands, 0 = nowhere yet
 
-        public event Action HomePressed, MainPressed, AlbumPressed, LetterPressed;
+        public event Action HomePressed, SettingsPressed, MainPressed, AlbumPressed, LetterPressed;
         public event Action<int> HouseTapped;
 
         public void Setup(TilesAsset asset, TilesCareer career, SoundPlayer sounds, Action click)
         {
             (_asset, _career, _sounds) = (asset, career, sounds);
             Listen(_home, () => HomePressed?.Invoke());
+            Listen(_settings, () => SettingsPressed?.Invoke());
             Listen(_main, () => MainPressed?.Invoke());
             Listen(_album, () => AlbumPressed?.Invoke());
             Listen(_letter, () => LetterPressed?.Invoke());
@@ -96,9 +97,9 @@ namespace Gamebox.Tiles
             Canvas.ForceUpdateCanvases(); // the screen's size, right after the scene has opened
             _scroll.StopMovement();
             _postman.sprite = _steps[0];
-            Stand(StopOf(from));
+            Stand(PlaceBy(from));
             LookAtPostman();
-            if (from != to) Background.Run(Walk(StopOf(from), StopOf(to), to));
+            if (from != to) Background.Run(Walk(PlaceBy(from), PlaceBy(to), to));
         }
 
         async Task Walk(Vector2 from, Vector2 to, int level)
@@ -120,13 +121,14 @@ namespace Gamebox.Tiles
             _sounds.Play(_asset.HouseOpen);
         }
 
-        void Stand(Vector2 at) => _postman.rectTransform.anchoredPosition = at + _postmanAt;
+        void Stand(Vector2 at) => _postman.rectTransform.anchoredPosition = at;
 
-        // In the scrolled content, from its lower edge.
-        Vector2 StopOf(int level)
+        // Where the postman stands at a stop, in the scrolled content, from its lower edge.
+        Vector2 PlaceBy(int level)
         {
-            int street = (level - 1) / _stops.Length;
-            return _streets[street].anchoredPosition + _stops[(level - 1) % _stops.Length] * new Vector2(street % 2 == 0 ? 1 : -1, 1);
+            int street = (level - 1) / _stops.Length, place = (level - 1) % _stops.Length;
+            var aside = new Vector2(_feet[place].x < _stops[place].x ? _postmanAt.x : -_postmanAt.x, _postmanAt.y);
+            return _streets[street].anchoredPosition + (_stops[place] + aside) * new Vector2(street % 2 == 0 ? 1 : -1, 1);
         }
 
         void LookAtPostman()

@@ -15,14 +15,14 @@ namespace Gamebox.Tiles
     // How a won level went: stars, score, coins, stamps of the album that went up, new boosters. All of it is paid and saved before.
     public class TilesResultWindow : UI.Window
     {
-        [SerializeField] TMP_Text _title, _score, _coins, _opened;
-        [SerializeField] Image[] _stars;
-        [SerializeField] GameObject _coinRow, _stampRow, _itemRow;
+        [SerializeField] TMP_Text _title, _score, _coins, _opened, _about; // About = what the new booster does
+        [SerializeField] Image[] _stars; // empty ones
+        [SerializeField] Sprite _full;
+        [SerializeField] GameObject _coinRow, _stampRow, _itemRow, _pageFull;
         [SerializeField] StampView _stamp; // copied for each
         [SerializeField] ItemView _item; // copied for each
         [SerializeField] Button _next, _route;
-        [SerializeField, Min(1)] int _mostStamps = 5;
-        [SerializeField] Color _missing = new(0.1f, 0.05f, 0.25f, 0.6f);
+        [SerializeField, Min(1)] int _mostStamps = 4;
         [SerializeField] float _delay = 0.35f, _step = 0.3f, _pop = 0.4f, _big = 1.8f, _count = 0.8f;
 
         readonly List<(StampView View, int Before, int Now, bool Full)> _album = new();
@@ -43,7 +43,7 @@ namespace Gamebox.Tiles
             Tween.Custom(_score, 0f, end.Score, _count, (label, value) => label.SetText(words.Score, Mathf.RoundToInt(value)), startDelay: _delay, useUnscaledTime: true);
             _coinRow.SetActive(end.Coins > 0);
             _coins.SetText("+{0}", end.Coins);
-            foreach (var star in _stars) star.color = _missing;
+            _pageFull.SetActive(end.Pages.Count > 0);
 
             // Those that are nearest to full come first; what was full before has nothing to show.
             foreach (var (picture, before, now) in end.Album.Where(a => a.Before < career.ClearsNeeded(a.Picture)).OrderByDescending(a => (float)a.Now / career.ClearsNeeded(a.Picture)).Take(_mostStamps))
@@ -58,9 +58,14 @@ namespace Gamebox.Tiles
             foreach (var amount in items) Instantiate(_item, _item.transform.parent).Show(amount);
             _itemRow.SetActive(items.Count > 0);
             _opened.gameObject.SetActive(end.Opened.Count > 0);
-            if (end.Opened.Count > 0) _opened.text = string.Format(words.NewBooster, string.Join(", ", end.Opened.Select(b => asset.Boosters[(int)b].Title)));
+            _about.gameObject.SetActive(end.Opened.Count > 0);
+            var opened = end.Opened.Select(b => asset.Boosters[(int)b]);
+            _opened.text = string.Format(words.NewBooster, string.Join(", ", opened.Select(b => b.Title)));
+            _about.text = string.Join("\n", opened.Select(b => b.Text));
 
-            _next.gameObject.SetActive(!end.IsLetter && career.Next > 0);
+            bool goesOn = !end.IsLetter && career.Next > 0;
+            _next.gameObject.SetActive(goesOn);
+            if (!goesOn) _route.image.sprite = _next.image.sprite; // the only way on is the main button
             _next.onClick.AddListener(() => { WantsNext = true; Close(); });
             _route.onClick.AddListener(Close);
             Background.Run(Play(end.Stars));
@@ -72,11 +77,11 @@ namespace Gamebox.Tiles
             for (int i = 0; i < stars && i < _stars.Length; i++)
             {
                 if (this == null) return;
-                _stars[i].color = Color.white;
+                _stars[i].sprite = _full;
                 _sounds.Play(_asset.StarSounds[i]);
                 _haptics.Play(Haptic.Click);
                 _stars[i].transform.localScale = Vector3.one * _big;
-                Tween.Scale(_stars[i].transform, 1, _pop, Ease.OutBack, useUnscaledTime: true);
+                _ = Tween.Scale(_stars[i].transform, 1, _pop, Ease.OutBack, useUnscaledTime: true);
                 await Tween.Delay(_step, useUnscaledTime: true);
             }
             foreach (var (view, before, now, full) in _album)

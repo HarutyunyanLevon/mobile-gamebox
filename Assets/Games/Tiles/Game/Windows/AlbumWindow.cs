@@ -19,7 +19,7 @@ namespace Gamebox.Tiles
         [SerializeField] RectTransform _page;
         [SerializeField] Image _header;
         [SerializeField] Sprite[] _headers; // by page
-        [SerializeField] TMP_Text _title, _count;
+        [SerializeField] TMP_Text _title, _count, _pays;
         [SerializeField] StampView[] _stamps;
         [SerializeField] GameObject _gold; // around every page of a full album
         [SerializeField] Button _before, _next;
@@ -60,6 +60,8 @@ namespace Gamebox.Tiles
             _header.sprite = _headers[page];
             _title.text = _asset.Words.Pages[page];
             _count.SetText(_asset.Words.PageCount, (float)_career.FullOn(page), _stamps.Length);
+            var config = _asset.Config.Config;
+            _pays.text = _career.IsPageFull(page) ? "" : string.Format(_asset.Words.PagePays, config.PageCoins, _asset.Boosters[(int)config.PageGift].Title);
             for (int i = 0; i < _stamps.Length; i++)
                 if (page * _stamps.Length + i is var picture) _stamps[i].Show(_asset.Look.Faces[picture], _career.ClearsOf(picture), _career.ClearsNeeded(picture));
             bool all = true;

@@ -1,3 +1,4 @@
+using System.Linq;
 using Gamebox.Tiles.Rules;
 using TMPro;
 using UnityEngine;
@@ -14,16 +15,17 @@ namespace Gamebox.Tiles
 
         public bool Plays { get; private set; }
 
-        public void Setup(TilesCareer career, TilesConfig config, TilesWordsAsset words, bool noLives)
+        public void Setup(TilesCareer career, TilesAsset asset, bool noLives)
         {
+            var (config, words) = (asset.Config.Config, asset.Words);
             var state = career.Letter;
             bool open = state is LetterState.New or LetterState.Waiting;
             _text.text = noLives ? words.LetterNoLives : state == LetterState.Delivered ? words.LetterDelivered : state == LetterState.Waiting ? words.LetterWaiting : words.LetterNew;
             _reward.SetActive(open);
             _pays.SetText(words.LetterPays, config.LetterCoins);
             int left = config.LetterGiftEvery - career.LettersWon % config.LetterGiftEvery;
-            if (open && left == 1) _gift.text = words.LetterGiftNow;
-            else _gift.SetText(words.LetterGift, left);
+            string gifts = string.Join(" + ", config.LetterGifts.Select(b => asset.Boosters[(int)b].Title));
+            _gift.text = left == 1 ? string.Format(words.LetterGiftNow, gifts) : string.Format(words.LetterGift, left, gifts);
             _playText.text = !open ? words.LetterClose : state == LetterState.Waiting ? words.LetterGoOn : words.LetterOpen;
             _play.onClick.AddListener(() => { Plays = open; Close(); });
         }

@@ -9,6 +9,7 @@ using Gamebox.Economy;
 using Gamebox.Hub;
 using Gamebox.Tiles;
 using Gamebox.Tiles.Rules;
+using Gamebox.UI;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -156,6 +157,13 @@ namespace Gamebox.PlayTests
             yield return TheResult("tiles-won-undo");
             yield return Press("Next");
             Assert.AreEqual((3, undos + 3), (Career.Level, Owned.Count(undo)), "straight on, with a gift");
+
+            yield return AtRest();
+            Background.Run(Get<Windows>(_tiles, "_windows").Show<InventoryWindow>());
+            yield return new WaitForSecondsRealtime(2 * Settle);
+            Shoot("tiles-boosters");
+            yield return null;
+            yield return Press("Close");
         }
 
         [UnityTest, Timeout(240000)]
@@ -225,6 +233,9 @@ namespace Gamebox.PlayTests
             Tiles.Lose();
             yield return Until(() => Find("Again"), "the second loss");
             Assert.Null(Find("Go on"), "once in each try");
+            yield return new WaitForSecondsRealtime(Settle);
+            Shoot("tiles-lost-last");
+            yield return null;
             yield return Press("Again");
             Assert.AreEqual((lives - 1, 1, Result.Playing), (LivesLeft, Career[1].Losses, Tiles.Result));
             Assert.AreNotEqual(seed, Tiles.Seed, "another deal");
@@ -243,6 +254,17 @@ namespace Gamebox.PlayTests
             yield return Press("Yes");
             Assert.NotNull(Route);
             Assert.AreEqual((lives - 2, 2), (LivesLeft, Career[1].Losses));
+
+            // Too few coins to go on, and the window says so.
+            yield return Press("Main");
+            yield return AtRest();
+            Assert.True(Owned.TrySpend(Get<TilesAsset>(_tiles, "_asset").Coins, Owned.Coins));
+            Tiles.Lose();
+            yield return Until(() => Find("Again"), "the third loss");
+            Assert.Null(Find("Go on"), "it cannot be paid");
+            yield return new WaitForSecondsRealtime(Settle);
+            Shoot("tiles-lost-poor");
+            yield return null;
         }
 
         [UnityTest, Timeout(240000)]
@@ -271,10 +293,21 @@ namespace Gamebox.PlayTests
             Shoot("tiles-route-done");
             yield return null;
 
+            Owned.Add(Get<TilesAsset>(_tiles, "_asset").Coins, 12345);
+            yield return new WaitForSecondsRealtime(2 * Settle); // it counts up
+            Shoot("tiles-route-rich");
+            yield return null;
+            yield return Press("Settings");
+            Assert.NotNull(Object.FindAnyObjectByType<SettingsWindow>());
+            yield return Press("Close");
+
             // Without lives the letter is a way on.
             while (Get<Lives>(_tiles, "_lives").TrySpend()) { }
             Route.GetComponentsInChildren<RouteHouse>(true).First(h => h.name == "House 29").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
             yield return Until(() => Object.FindAnyObjectByType<NoLivesWindow>(), "no lives");
+            yield return new WaitForSecondsRealtime(Settle);
+            Shoot("tiles-no-lives");
+            yield return null;
             yield return Press("Close");
             yield return Until(() => Object.FindAnyObjectByType<LetterWindow>(), "the letter");
             yield return new WaitForSecondsRealtime(Settle);
@@ -297,6 +330,12 @@ namespace Gamebox.PlayTests
             yield return new WaitForSecondsRealtime(Settle);
             Shoot("tiles-album-second");
             yield return null;
+            for (int page = 3; page <= 5; page++)
+            {
+                yield return Press("Next");
+                Shoot($"tiles-album-{page}");
+                yield return null;
+            }
             yield return Press("Close");
             Assert.NotNull(Route);
             yield return Press("Letter");
