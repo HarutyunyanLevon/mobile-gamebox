@@ -328,6 +328,7 @@ public class BlockerTests
         Assert.That(all.Where(i => s.Places[i] == Place.Tray), Is.EquivalentTo(s.Tray));
         Assert.That(all.Where(i => s.Places[i] == Place.Out), Is.EquivalentTo(s.Out));
         Assert.That(game.Left, Is.EqualTo(all.Count(i => s.Places[i] is Place.Pile or Place.Out)));
+        Assert.That(game.ToDeliver, Is.EqualTo(all.Count(i => s.Places[i] != Place.Gone)));
         Assert.That(all.GroupBy(game.KindOf).All(g => g.Count() % 3 == 0), "kinds come in threes");
         Assert.That(all.Where(i => s.Places[i] == Place.Gone).GroupBy(game.KindOf).All(g => g.Count() % 3 == 0), "and go in threes");
         Assert.That(s.Tray.GroupBy(game.KindOf).All(g => g.Count() < 3 && s.Tray.FindLastIndex(i => game.KindOf(i) == g.Key) - s.Tray.FindIndex(i => game.KindOf(i) == g.Key) == g.Count() - 1), "side by side");

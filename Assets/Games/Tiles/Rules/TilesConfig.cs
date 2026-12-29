@@ -111,6 +111,7 @@ public class TileLevel
 {
     public const int MostKinds = 32; // the robot counts them in one number
     public const int GoldKind = MostKinds - 1;
+    public const int MostStars = 3;
 
     public TileSpot[] Spots = [];
     public int Kinds = 5; // different faces, without the gold one
@@ -119,7 +120,7 @@ public class TileLevel
     public uint[] Seeds = []; // deals that robots have tried, one after the other for each new try
     public int TwoStars, ThreeStars; // points
 
-    public int StarsFor(int score) => score >= ThreeStars ? 3 : score >= TwoStars ? 2 : 1;
+    public int StarsFor(int score) => score >= ThreeStars ? MostStars : score >= TwoStars ? 2 : 1;
 
     public void Validate()
     {

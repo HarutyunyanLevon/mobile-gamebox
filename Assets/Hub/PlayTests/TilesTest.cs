@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using Gamebox.Cheats;
@@ -102,6 +103,51 @@ namespace Gamebox.PlayTests
             Assert.False(_level.IsAtRest, "the last stamp still flies");
         }
 
+        // The renderers can have the right sprites and the screen still another picture, so this reads the screen: free stamps, the shelf and the bag.
+        void LooksAsDrawn()
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) return; // -nographics
+            var canvases = Object.FindObjectsByType<Canvas>(FindObjectsInactive.Exclude).Where(c => c.enabled).ToArray();
+            foreach (var canvas in canvases) canvas.enabled = false; // the hand of the lesson lies over stamps
+            var screen = Screenshots.Draw(1080, 1920);
+            foreach (var canvas in canvases) canvas.enabled = true;
+
+            var look = Get<TilesAsset>(_tiles, "_asset").Look;
+            var free = Enumerable.Range(0, Tiles.Pile.Count).Where(Tiles.IsFree).ToArray();
+            Assert.IsNotEmpty(free);
+            foreach (int tile in free) Compare(look.Faces[Tiles.PictureOf(tile)], _level.WorldOf(tile));
+            Compare(look.Shelf, Vector3.zero);
+            Compare(look.BagOpen, Vector3.zero);
+            Object.Destroy(screen);
+
+            void Compare(Sprite sprite, Vector3 near)
+            {
+                const int Points = 16; // each way
+                const float Part = 0.7f; // of the sprite, around its middle
+                const float MostOff = 0.1f; // right ones are 0.03 off, the two stamps that are most alike 0.18
+                var shown = Object.FindObjectsByType<SpriteRenderer>(FindObjectsInactive.Exclude).Where(r => r.enabled && r.sprite == sprite).OrderBy(r => (r.transform.position - near).sqrMagnitude).FirstOrDefault();
+                Assert.NotNull(shown, $"{sprite.name} is drawn");
+                var file = new Texture2D(2, 2);
+                file.LoadImage(File.ReadAllBytes(UnityEditor.AssetDatabase.GetAssetPath(sprite)));
+                var camera = Camera.main;
+                float off = 0, pixels = screen.height / (2 * camera.orthographicSize);
+                int count = 0;
+                for (int i = 0; i < Points * Points; i++)
+                {
+                    var at = Vector2.one / 2 + (new Vector2(i % Points + 0.5f, i / Points + 0.5f) / Points - Vector2.one / 2) * Part;
+                    var want = file.GetPixel((int)(at.x * file.width), (int)(at.y * file.height));
+                    if (want.a < 1) continue;
+                    var place = (Vector2)(shown.transform.TransformPoint((at * sprite.rect.size - sprite.pivot) / sprite.pixelsPerUnit) - camera.transform.position) * pixels;
+                    var got = screen.GetPixel((int)(screen.width / 2f + place.x), (int)(screen.height / 2f + place.y));
+                    off += (Mathf.Abs(want.r - got.r) + Mathf.Abs(want.g - got.g) + Mathf.Abs(want.b - got.b)) / 3;
+                    count++;
+                }
+                Object.Destroy(file);
+                Assert.Greater(count, 0, $"{sprite.name} has solid points");
+                Assert.Less(off / count, MostOff, $"{sprite.name} at {shown.transform.position} shows another picture");
+            }
+        }
+
         IEnumerator TheResult(string shot)
         {
             yield return Until(() => Object.FindAnyObjectByType<TilesResultWindow>(), "the result");
@@ -119,6 +165,8 @@ namespace Gamebox.PlayTests
             Assert.AreEqual(1, Career.Level);
             yield return AtRest();
             Shoot("tiles-first");
+            yield return null;
+            LooksAsDrawn();
             yield return null;
 
             var sent = new List<Signal>();

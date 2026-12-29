@@ -29,11 +29,13 @@ namespace Gamebox.Tiles
 
         [Header("Plate")]
         [SerializeField] TMP_Text _title;
-        [SerializeField, Tooltip("{0} in both = stamps that are left; the first {0} of a level = its number")] string _levelTitle = "Level {0}\n<size=65%>{{0}} left</size>";
+        [SerializeField, Tooltip("{0} in both = stamps that are not in the mail bag yet; the first {0} of a level = its number")] string _levelTitle = "Level {0}\n<size=65%>{{0}} left</size>";
         [SerializeField] string _letterTitle = "Letter of the day\n<size=65%>{0} left</size>";
         [SerializeField] TMP_Text _score;
         [SerializeField] TMP_Text _express;
+        [SerializeField] string _expressText = "x{0}";
         [SerializeField] TMP_Text _label; // flies up at the shelf
+        [SerializeField] string _labelText = "Express x{0}";
         [SerializeField] Image[] _stars; // the lit ones
 
         [Header("Places, in canvas pixels")]
@@ -56,15 +58,15 @@ namespace Gamebox.Tiles
         Rect _fitted;
         Vector2 _labelHome;
         float _shownScore, _points, _labelAge = float.MaxValue, _expressAge = float.MaxValue;
-        int _factor, _scoreText, _expressText, _starsShown, _starsWon, _leftText;
+        int _factor, _scoreShown, _factorShown, _starsShown, _starsWon, _leftShown;
         float _labelSize, _labelTime;
-        readonly float[] _starAges = new float[3];
+        readonly float[] _starAges = new float[TileLevel.MostStars];
 
         public event Action HomePressed, GiveUpPressed;
         public event Action<BoosterSlot> BoosterPressed;
         public event Action<int> LockPressed; // the level that opens it
 
-        public Vector3 ExpressAt => _express.transform.position;
+        public Vector3 UnderExpress => _express.transform.TransformPoint(0, _express.rectTransform.rect.yMin, 0);
         public bool Speaks => _label.enabled;
         public IEnumerable<ItemAsset> ItemsFrom(BoosterSlot first) => _boosters.OrderBy(b => b != first).Select(b => b.Item);
 
@@ -85,9 +87,9 @@ namespace Gamebox.Tiles
         {
             (_career, _config, _game) = (career, config, career.Game);
             _titleText = career.IsLetter ? _letterTitle : string.Format(_levelTitle, career.Level);
-            _leftText = -1;
+            _leftShown = -1;
             Lock();
-            (_shownScore, _points, _factor, _scoreText, _expressText, _labelAge, _expressAge) = (_game.Score, _game.Score, _game.Express, -1, -1, float.MaxValue, float.MaxValue);
+            (_shownScore, _points, _factor, _scoreShown, _factorShown, _labelAge, _expressAge) = (_game.Score, _game.Score, _game.Express, -1, -1, float.MaxValue, float.MaxValue);
             _starsShown = _starsWon = StarsNow;
             for (int i = 0; i < _starAges.Length; i++) _starAges[i] = float.MaxValue;
             Step(0, true);
@@ -113,7 +115,7 @@ namespace Gamebox.Tiles
             if (express > 0) _factor = express;
             if (express < 2) return;
             (_labelAge, _expressAge, _labelSize, _labelTime) = (0, 0, 1 + _look.LabelGrows * (express - 2), _look.LabelTime);
-            _label.SetText("Express x{0}", express);
+            _label.SetText(_labelText, express);
             _label.color = _look.Colors[Mathf.Clamp(express - 2, 0, _look.Colors.Length - 1)];
         }
 
@@ -124,17 +126,17 @@ namespace Gamebox.Tiles
         public void Step(float dt, bool settled)
         {
             if (settled) (_points, _factor, _starsWon) = (_game.Score, _game.Express, StarsNow);
-            Write(_title, _titleText, _game.Left, ref _leftText);
+            Write(_title, _titleText, _game.ToDeliver, ref _leftShown);
             if (_free.activeSelf != _game.FreeTakeOuts > 0)
             {
                 _free.SetActive(_game.FreeTakeOuts > 0);
                 Lock();
             }
             _shownScore = Mathf.MoveTowards(_shownScore, _points, Mathf.Max(_look.SlowestCount, (_points - _shownScore) * _look.CountSpeed) * dt);
-            Write(_score, "{0}", Mathf.CeilToInt(_shownScore), ref _scoreText);
+            Write(_score, "{0}", Mathf.CeilToInt(_shownScore), ref _scoreShown);
             bool shows = _game.Express > 1 && _factor > 1;
             if (_express.enabled != shows) _express.enabled = shows;
-            if (shows) Write(_express, "x{0}", _factor, ref _expressText);
+            if (shows) Write(_express, _expressText, _factor, ref _factorShown);
             _expressAge += dt;
             _express.transform.localScale = Vector3.one * Pop(_expressAge);
 

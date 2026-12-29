@@ -56,6 +56,7 @@ public partial class TilesGame
     public uint Seed => _state.Seed;
     public int Slots => _cfg.Slots;
     public int Left { get; private set; } // tiles that are not taken yet
+    public int ToDeliver => Left + _state.Tray.Count; // not cleared yet
     public IReadOnlyList<int> Tray => _state.Tray; // equal kinds side by side
     public IReadOnlyList<int> Out => _state.Out;
     public int Taps => _state.Taps;

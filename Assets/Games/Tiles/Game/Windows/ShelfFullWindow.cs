@@ -21,7 +21,7 @@ namespace Gamebox.Tiles
         {
             bool free = game.FreeTakeOuts > 0;
             int owned = inventory.Count(takeOut);
-            _left.SetText(words.ShelfLeft, game.Left);
+            _left.SetText(words.ShelfLeft, game.ToDeliver);
             int missing = free || owned > 0 ? 0 : takeOut.Price - inventory.Coins;
             if (!game.CanContinue) _text.text = isLetter ? words.ShelfTextLetter : words.ShelfTextLast;
             else if (missing > 0) _text.SetText(words.ShelfShort, missing);

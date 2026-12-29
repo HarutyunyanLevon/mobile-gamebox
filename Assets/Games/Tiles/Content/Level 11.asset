@@ -23,8 +23,8 @@ MonoBehaviour:
     - X: 2
       Y: 0
       Layer: 0
-      Blocker: 0
-      Pair: 0
+      Blocker: 2
+      Pair: 1
       Wet: 0
     - X: 4
       Y: 0
@@ -58,69 +58,69 @@ MonoBehaviour:
       Wet: 0
     - X: 2
       Y: 2
-      Layer: 0
-      Blocker: 0
-      Pair: 0
-      Wet: 0
-    - X: 4
-      Y: 2
-      Layer: 0
-      Blocker: 0
-      Pair: 0
-      Wet: 0
-    - X: 8
-      Y: 2
-      Layer: 0
-      Blocker: 0
-      Pair: 0
-      Wet: 0
-    - X: 10
-      Y: 2
-      Layer: 0
-      Blocker: 0
-      Pair: 0
-      Wet: 0
-    - X: 12
-      Y: 2
-      Layer: 0
-      Blocker: 0
-      Pair: 0
-      Wet: 0
-    - X: 0
-      Y: 4
-      Layer: 0
-      Blocker: 0
-      Pair: 0
-      Wet: 0
-    - X: 2
-      Y: 4
-      Layer: 0
-      Blocker: 0
-      Pair: 0
-      Wet: 0
-    - X: 4
-      Y: 4
-      Layer: 0
-      Blocker: 0
-      Pair: 0
-      Wet: 0
-    - X: 8
-      Y: 4
-      Layer: 0
-      Blocker: 0
-      Pair: 0
-      Wet: 0
-    - X: 10
-      Y: 4
-      Layer: 0
-      Blocker: 0
-      Pair: 0
-      Wet: 0
-    - X: 12
-      Y: 4
       Layer: 0
       Blocker: 2
-      Pair: 2
+      Pair: 1
+      Wet: 0
+    - X: 4
+      Y: 2
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 8
+      Y: 2
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 10
+      Y: 2
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 12
+      Y: 2
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 0
+      Y: 4
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 2
+      Y: 4
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 4
+      Y: 4
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 8
+      Y: 4
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 10
+      Y: 4
+      Layer: 0
+      Blocker: 0
+      Pair: 0
+      Wet: 0
+    - X: 12
+      Y: 4
+      Layer: 0
+      Blocker: 0
+      Pair: 0
       Wet: 0
     - X: 0
       Y: 6
@@ -155,20 +155,20 @@ MonoBehaviour:
     - X: 12
       Y: 6
       Layer: 0
-      Blocker: 2
-      Pair: 2
+      Blocker: 0
+      Pair: 0
       Wet: 0
     - X: 0
       Y: 8
       Layer: 0
-      Blocker: 0
-      Pair: 0
+      Blocker: 2
+      Pair: 2
       Wet: 0
     - X: 2
       Y: 8
       Layer: 0
-      Blocker: 0
-      Pair: 0
+      Blocker: 2
+      Pair: 2
       Wet: 0
     - X: 4
       Y: 8
@@ -197,14 +197,14 @@ MonoBehaviour:
     - X: 1
       Y: 1
       Layer: 1
-      Blocker: 2
-      Pair: 1
+      Blocker: 0
+      Pair: 0
       Wet: 0
     - X: 3
       Y: 1
       Layer: 1
-      Blocker: 2
-      Pair: 1
+      Blocker: 0
+      Pair: 0
       Wet: 0
     - X: 9
       Y: 1
@@ -266,9 +266,9 @@ MonoBehaviour:
       Blocker: 0
       Pair: 0
       Wet: 0
-    Kinds: 10
+    Kinds: 13
     Gold: 0
-    Tangle: 0.84
-    Seeds: 728ee61fc5676b8814ee33eau
-    TwoStars: 2100
-    ThreeStars: 2300
+    Tangle: 0.62
+    Seeds: 500756718ff2a6ef6fbcb728u
+    TwoStars: 1900
+    ThreeStars: 2100

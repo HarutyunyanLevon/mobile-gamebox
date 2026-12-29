@@ -40,6 +40,7 @@ switch (args.FirstOrDefault())
         {
             Report($"{n,2}", levels[n - 1], Plan.Route[n - 1].Target);
             CheckLayout($"level {n}", levels[n - 1], n);
+            if (Plan.Route[n - 1] == FirstWithStrings() && !HasFreeString(levels[n - 1])) Console.WriteLine(Bad($"level {n}: no string is free at the start"));
         }
         CheckLetters();
         break;
@@ -175,18 +176,27 @@ TileLevel Place(TileSpot[] spots, Plan plan, Random random)
             if (left.Ink > 0) (s[i].Blocker, s[i].Wet, left.Ink) = (Blocker.Ink, left.Ink % 2 == 0, left.Ink - 1);
         if (left != default) continue;
         var (free, without) = FreeAtStart(level);
-        if (free >= freeAtAll && without >= freeWithout) return level;
+        if (free >= freeAtAll && without >= freeWithout && (plan != FirstWithStrings() || HasFreeString(level))) return level;
     }
     throw new InvalidOperationException($"No room for all blockers of {plan.Name}");
 }
 
 (int Free, int Without) FreeAtStart(TileLevel level)
 {
-    var pile = new Pile(level.Spots);
-    var game = new TilesGame(cfg, level, new TilesState { Random = 1, Pile = pile.Id, Kinds = new int[pile.Count], Places = new Place[pile.Count] }, pile);
-    var free = Enumerable.Range(0, pile.Count).Where(game.IsFree).ToArray();
+    var free = FreeTiles(level);
     return (free.Length, free.Count(i => level.Spots[i].Blocker == Blocker.None));
 }
+
+int[] FreeTiles(TileLevel level)
+{
+    var pile = new Pile(level.Spots);
+    var game = new TilesGame(cfg, level, new TilesState { Random = 1, Pile = pile.Id, Kinds = new int[pile.Count], Places = new Place[pile.Count] }, pile);
+    return Enumerable.Range(0, pile.Count).Where(game.IsFree).ToArray();
+}
+
+// The lesson about strings waits for a pair that can be taken, so its level begins with one.
+static Plan FirstWithStrings() => Plan.Route.First(p => p.Strings > 0);
+bool HasFreeString(TileLevel level) => FreeTiles(level).Any(i => level.Spots[i].Blocker == Blocker.String);
 
 // That can be as hard as wanted.
 int FewestKinds(TileLevel level, double target, int most)

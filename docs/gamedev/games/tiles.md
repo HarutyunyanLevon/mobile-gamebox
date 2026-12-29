@@ -204,7 +204,7 @@ At most 7 x 7 stamps, so that a stamp is at least 48 dp wide on a 360 dp phone. 
 
 - Kinds without the gold one. Target = average robot over all seeds. The robots are those of the project, taught the blockers; careful wins 100% of every first seed.
 - **These are starting values.** They were found with a copy of the rules and another random generator, so seeds are not listed. The level tool must do the same with the real rules: least number of kinds that reaches the target, then Tangle, then 3 seeds of 40 (careful wins, the way out in under a fifth of games, of those near the target the one kindest to the careless robot), then star scores (half / a fifth of the average robot's wins).
-- Blockers are placed by the tool: only on stamps that show at least a quarter, seals not beside each other, ink half wet and half dry. Of 16 random placements it takes the one where the way out is needed least. The places are saved in the asset, a person may move them.
+- Blockers are placed by the tool: only on stamps that show at least a quarter, seals not beside each other, ink half wet and half dry. Of 16 random placements it takes the one where the way out is needed least. The places are saved in the asset, a person may move them. The first level with strings has a pair that is free at the start, for its lesson.
 - **What is weak:** relaxed levels should give the careless robot at least 25% on the first seed. Levels 9, 19, 22, 24, 26, 28 and 29 do not yet. Try fewer kinds there before other seeds.
 - Over all 30 levels the average robot needs 34 tries, the careless one 101, 42 of them in levels 15, 20, 25 and 30. Without boosters, continues and free take outs.
 
@@ -248,7 +248,7 @@ The hub tile opens level 1 at once, without the route. Its first seed must have 
 | [    LEVEL 12       ]|  | [undo][out][mix][mag]|  went up, NEXT, route
 +----------------------+  +----------------------+
 ```
-- **Level, from the top:** bar 56 dp with the level and the stamps that are left; stars (the first one lights at the win), score and Express 40; pile 356 (at most 340 wide); row beside the pile 50; shelf 56 with 7 places of 48; boosters 64 with 12 dp between them (one that is locked or can do nothing shakes and says why in the row over the shelf); safe area. The pile is in the middle of the screen, the shelf at 3/4 of the height, the boosters where the thumb rests. X and home are far from it.
+- **Level, from the top:** bar 56 dp with the level and the stamps that are left (not in the mail bag yet, so also those on the shelf; the window of a full shelf shows the same number); stars (the first one lights at the win), score and Express 40; pile 356 (at most 340 wide); row beside the pile 50; shelf 56 with 7 places of 48; boosters 64 with 12 dp between them (one that is locked or can do nothing shakes and says why in the row over the shelf); safe area. The pile is in the middle of the screen, the shelf at 3/4 of the height, the boosters where the thumb rests. X and home are far from it.
 - A finger up to 0.35 half tiles beside a free stamp takes it. Two thumbs at once both count. On a small phone the pile shrinks, shelf and boosters do not.
 - **Route:** scrolls up, opens at the postman. 30 houses in 6 streets of 5; the fifth is large, with its own door. A tap on a won house plays it again. Later houses are grey. The main button starts the next level: hub, route, play are 3 taps.
 - **Album:** one page on the screen, swipe. A stamp not yet full is grey and shows "5 / 8"; it gets its color bit by bit.

@@ -88,7 +88,7 @@ namespace Gamebox.Tiles
 
         int LevelWithFewStars()
         {
-            for (int level = 1; level <= _career.Count; level++) if (_career[level].Stars < 3) return level;
+            for (int level = 1; level <= _career.Count; level++) if (_career[level].Stars < TileLevel.MostStars) return level;
             return _career.Count;
         }
 
@@ -183,8 +183,10 @@ namespace Gamebox.Tiles
                     Enter(_career.Game);
                     return;
                 }
-                End();
+                var end = End();
                 if (!_playing) RefreshRoute();
+                await ShowLost(end);
+                if (this == null) return;
             }
             if (_career.Waiting != level && _lives.Count == 0)
             {

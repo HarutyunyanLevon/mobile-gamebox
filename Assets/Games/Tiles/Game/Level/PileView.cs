@@ -123,10 +123,18 @@ namespace Gamebox.Tiles
         public Vector3 WorldOf(int tile)
         {
             Home(tile, out var at, out _);
-            return transform.TransformPoint(_painter.Place(at));
+            return World(at);
         }
 
-        public Vector3 WorldOfSlot(int slot) => transform.TransformPoint(_painter.Place(InRow(_fx.Look.Tray, slot, _fx.Look.Tray.Slots)));
+        // The lower edge.
+        public Vector3 Under(int tile)
+        {
+            Home(tile, out var at, out float size);
+            return World(at + new Vector2(0, size / 2));
+        }
+
+        public Vector3 UnderSlot(int slot) => World(InRow(_fx.Look.Tray, slot, _fx.Look.Tray.Slots) + new Vector2(0, _fx.Look.Tray.Size / 2));
+        Vector3 World(Vector2 at) => transform.TransformPoint(_painter.Place(at));
 
         // The stamp that a finger means, or -1.
         public int TileAt(Vector2 world)

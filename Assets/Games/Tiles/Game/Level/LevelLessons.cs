@@ -51,8 +51,11 @@ namespace Gamebox.Tiles
             {
                 case TilesEventKind.Took: _moved = true; break;
                 case TilesEventKind.Refused when e.Value == (int)Blocker.None && _now == Lesson.None: _covered = e.Tile; break;
-                case TilesEventKind.Cleared when _now == Lesson.First: End(); break;
-                case TilesEventKind.Cleared when e.Value > 1: _express = IsNew(Lesson.Express); break;
+                case TilesEventKind.Cleared:
+                    if (_now == Lesson.First) End();
+                    else if (_level == 1) _story.MarkSeen(_ids[(int)Lesson.First]); // under the warning
+                    if (e.Value > 1) _express = IsNew(Lesson.Express);
+                    break;
             }
             _looked = false;
         }
@@ -61,6 +64,11 @@ namespace Gamebox.Tiles
         {
             _age += dt;
             if (!canPlay || _game.Result != Result.Playing || _game.Out.Count > 0 || _hud.Speaks) { Stop(); return; } // the line lies where stamps are set aside and where the level speaks
+            if ((_now is Lesson.None or Lesson.First) && _game.Tray.Count >= _look.ShelfFrom && IsNew(Lesson.Shelf))
+            {
+                Stop();
+                Begin(Lesson.Shelf, -1, -1);
+            }
             if (_now == Lesson.First)
             {
                 if (!_looked) Aim();
@@ -102,7 +110,6 @@ namespace Gamebox.Tiles
             bool covered = IsNew(Lesson.Covered), waits = WaitsTooLong(idleFor);
             if (covered && _covered >= 0) { Begin(Lesson.Covered, _covered, OnTopOf(_covered)); return; }
             _covered = -1;
-            if (_game.Tray.Count >= _look.ShelfFrom && IsNew(Lesson.Shelf)) { Begin(Lesson.Shelf, -1, -1); return; }
             for (int i = 0; i < _game.Pile.Count; i++)
             {
                 if (_game.PlaceOf(i) != Place.Pile || !_game.Pile.IsSeen(i, Gone)) continue;
@@ -114,7 +121,12 @@ namespace Gamebox.Tiles
                     case Blocker.Envelope when _game.IsClosed(i) && IsNew(Lesson.Envelope): Begin(Lesson.Envelope, i, OnTopOf(i)); return;
                     case Blocker.Ink when open && _game.IsWet(i) && IsNew(Lesson.Ink): Begin(Lesson.Ink, i, i); return;
                 }
-                if (_game.KindOf(i) == TileLevel.GoldKind && _game.IsSeen(i) && IsNew(Lesson.Gold)) { Begin(Lesson.Gold, i, i); return; }
+                if (_game.KindOf(i) == TileLevel.GoldKind && _game.IsSeen(i) && IsNew(Lesson.Gold))
+                {
+                    int gold = FreeOf(TileLevel.GoldKind, i);
+                    Begin(Lesson.Gold, gold, gold);
+                    return;
+                }
                 if (waits && !open) { Begin(Lesson.Covered, i, OnTopOf(i)); return; }
             }
         }
@@ -139,24 +151,30 @@ namespace Gamebox.Tiles
             return otherwise;
         }
 
+        int FreeOf(int kind, int otherwise)
+        {
+            for (int i = 0; i < _game.Pile.Count; i++) if (_game.KindOf(i) == kind && _game.IsFree(i)) return i;
+            return otherwise;
+        }
+
         // At the next stamp of the first bundle.
         void Aim()
         {
-            int next = -1;
-            for (int i = 0; i < _game.Pile.Count && next < 0; i++) if (_game.KindOf(i) == _kind && _game.IsFree(i)) next = i;
+            int next = FreeOf(_kind, -1);
             if (next == _to && next >= 0) return;
             (_from, _to) = (next, next);
             Stop();
         }
 
+        // The tip of the hand comes to the lower edge of what it shows, so that it hides nothing of it.
         void Show()
         {
             if (_now is not (Lesson.Express or Lesson.Shelf) && _to < 0) return;
             _shown = true;
             Vector2 to, from, below = Point(_look.HandFrom) - Point(Vector2.zero);
-            if (_now == Lesson.Express) to = from = _hud.ExpressAt;
-            else if (_now == Lesson.Shelf) to = from = Camera.main.WorldToScreenPoint(_pile.WorldOfSlot(_game.Slots - 1));
-            else (from, to) = (Camera.main.WorldToScreenPoint(_pile.WorldOf(_from)), Camera.main.WorldToScreenPoint(_pile.WorldOf(_to)));
+            if (_now == Lesson.Express) to = from = _hud.UnderExpress;
+            else if (_now == Lesson.Shelf) to = from = Camera.main.WorldToScreenPoint(_pile.UnderSlot(_game.Slots - 1));
+            else (from, to) = (Camera.main.WorldToScreenPoint(_pile.Under(_from)), Camera.main.WorldToScreenPoint(_pile.Under(_to)));
             if (_from == _to) from += below;
             _hand.Show(TextOf(_now), from, to, Point(_look.TextAt));
         }
