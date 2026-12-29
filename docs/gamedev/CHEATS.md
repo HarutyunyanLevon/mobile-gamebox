@@ -2,78 +2,71 @@
 
 Only in the editor and in development builds.
 
-- **Wide window** (width at least 1.2 × height, such as a 16:9 Game view): the cheats are on the right of the game and the game's log on the left. They start open, F1 hides them. Every icon shows its name and hotkey when the mouse is over it, F2 lists all hotkeys. Hotkeys work while the cheats are open and no text is typed.
-- **Phone**: three fingers open a plain list. F1 opens it in a narrow window.
+- **Wide window** (width at least 1.2 × height, such as a 16:9 Game view): the cheats are on the right of the game and the log on the left, in every game and in the hub. They start open, F1 hides them. Every icon shows its name and hotkey when the mouse is over it, F2 lists all hotkeys. Hotkeys work while the cheats are open and no text is typed.
+- **Phone**: three fingers open a list with the same cheats, the seed and the log. Switches that are on are lit. F1 opens it in a narrow window. Only placing pieces and clicking goals, orders or cards needs the wide window.
 
-## Time (every game)
+## One key, one meaning
 
-| Key | Does |
+The table is `CommonCheat` in `Assets/Systems/Cheats`. A game says what a key does there, or leaves it out.
+
+| Key | Means | Match-3 | Flower shop | Lost property office | Special Delivery | Hub |
+|---|---|---|---|---|---|---|
+| G | a new one from a new seed | board | shop | visit | pile | |
+| R | again, with the seed in the field | board | shop | visit | pile | |
+| W | win or finish | level | all orders | visit | level | |
+| E | lose or break off | level | | visit | level | |
+| N | one step ahead | next level | next repair, free | next wish; a repair on the station screen | next level | |
+| H | show a move, never play it | swap | merge | where a wish is | next tap of the winning order | |
+| A | autoplay | yes | yes | yes, with the model's times | yes, as the chosen robot | |
+| Q | more of what runs out | +60 seconds and moves | +100 energy | +5 sniffs | +1 of each booster | |
+| T | nothing runs out | time and moves | energy | sniffs | boosters | |
+| Y | skip waiting | | rests and pauses | a new day | a new day, with its letter | |
+| X | clear what is in the way | everything | weeds | parts open | gold stamps | |
+| D | shuffle | board | other orders | | pile | |
+| B | bonus | two bonuses side by side, another pair each time | | | magnet | |
+| O | show what is hidden | | | outlines of what a finger can hit | faces nobody can see | |
+| S, L | save, load the state | board | shop | visit | pile | |
+| P, C | print to the log, clear the log | yes | yes | yes | yes | yes |
+| M | mute | yes | yes | yes | yes | yes |
+| Z | the last cheat again | yes | yes | yes | yes | yes |
+| 1 to 8 | speed 1, 1/2, 1/3, 1/4, 1.25, 1.5, 2, 3 | yes | yes | yes | yes | yes |
+| Space | stop, or go on at the speed before | yes | yes | yes | yes | yes |
+| Left arrow | one frame (1/60 s) while stopped | yes | yes | yes | yes | yes |
+
+Keys of one game only: V evening or day (office), U undo and F fill the shelf to 6 (Special Delivery).
+
+Stopping freezes everything, effects and windows too. Cheats still work. A saved state can also be loaded from another level or scene; it is in `SaveFile.Folder`.
+
+## The log
+
+Each game has its own, the hub has one for the whole run. Coins, lives, quests, windows and changes of scene are in all of them, "(cheat)" behind what a cheat did. Filters for each kind and level, a click on a line frames its cells, and it follows the newest line unless scrolled up. The file button writes it to `Application.persistentDataPath`; the log shows the path. A game's log starts anew with a new level, visit or shop.
+
+## Only in one game
+
+| Game | Cheats |
 |---|---|
-| 1 to 8 | speed 1, 1/2, 1/3, 1/4, 1.25, 1.5, 2, 3 |
-| Space | stop, or go on at the speed before |
-| Left arrow | one frame (1/60 s) while stopped |
+| Match-3 | go to any level; time or moves; goals: − and + change one, a click on its picture finishes it. Pieces: click one, then the board to place it, as often as wanted; the last picked candy gives the bonuses their colour; right click copies the top piece, Esc puts it away. A loaded board replays the same for the same swaps; pieces that are dying are not saved |
+| Flower shop | orders: a click on the number finishes one, the arrows bring another. Orders come at once; clear the items. Pieces as in match-3. Coins stay with a new shop, they belong to all games |
+| Lost property office | a visit with pictures, words, descriptions or outlines, arrangement A, B or C, the scene: each begins a new visit and keeps the rest. +1 rank, all scenes, forget the oddities. A click on a card finds it, a right click asks for something else, but only beside the open cheats: hide them (F1) to tap a card as a player does. Outlines are green, yellow and orange for easy, middle and hard, pink for an oddity, light blue for a part that opens |
+| Special Delivery | go to any level, today's letter, the level's next seed, a day back; the careless, average or careful robot. Hold a face or a blocker and click stamps to change them, right click copies a face, Esc or F1 puts it away. Take stamps out, Express +1, how many stamps lie on each, what lies beside a seal. Town: all levels, all stars, fill an album page (it pays after the next level), forget the album or the last rewarded letter |
 
-Stopping freezes everything, effects and windows too. Cheats still work.
-
-## Match-3
-
-| Part | Cheats |
-|---|---|
-| Seed | new board (G), restart with the seed in the field (R) |
-| Goals | − and + change a goal by one, a click on its picture finishes it. A goal for all pieces on the board cannot go above their number |
-| Pieces | click one, then click the board to place it, as often as wanted. The last picked candy gives the bonuses their colour. Right click on the board copies the top piece, Esc puts it away |
-| Level | win (W), lose (E), +60 seconds and moves, time or moves, limit does not run out (T), possible move (H), autoplay (A) |
-| Board | reshuffle, destroy everything (X), two bonuses side by side (B, another pair each time), save (S) and load (L) one board. A loaded board replays the same for the same swaps. Pieces that are dying are not saved |
-| Log | filters, print the board (P), clear (C), save to a file. A click on a line frames its cells. Follows the newest line unless scrolled up |
-
-The saved board is in `SaveFile.Folder`, the logs are in `Application.persistentDataPath`; the log shows the path.
-
-## Flower shop
-
-| Part | Cheats |
-|---|---|
-| Seed | new shop (G), restart with the seed in the field (R). Coins stay, they belong to all games |
-| Orders | a click on the number finishes the order, the arrows bring another one |
-| Pieces | as in match-3: click one, click the board to place it, right click copies, Esc puts it away |
-| Shop | finish all orders (W), +100 energy (E), endless energy (T), end all rests and pauses (Y), orders come at once, repair the next part for free, possible merge (H), autoplay (A) |
-| Flower board | clear the weeds (X), clear the items, save (S) and load (L) one shop |
-| Log | as in match-3, with filters for merges, generators, orders and coins |
-
-## Lost property office ("Where's My Umbrella?")
-
-| Part | Cheats |
-|---|---|
-| Seed | new visit (G), restart with the seed in the field (R) |
-| A visit with | pictures, words, descriptions or outlines; arrangement A, B or C; the scene. Each begins a new visit and keeps the rest |
-| Wishes | a click on a card finds it, a right click asks for something else. Only while the sides are open: hide them (F1) to tap a card as a player does |
-| Visit | finish (W), find the next wish (N), endless sniffs (T), show where a wish is (H), autoplay with the model's times (A), break off (E), evening or day (V), open all parts (X), outline what a finger can hit (O), save (S) and load (L) one visit |
-| Office | +1 rank, all scenes, the next repair for free (on the station screen), forget the oddities, a new day for double coins and rush hour (Y) |
-| Log | filters for finds, misses, hints and coins; a click on a line frames the thing. A find shows the real time beside the model's |
-
-Outlines are green, yellow and orange for easy, middle and hard, pink for an oddity, light blue for a part that opens.
-
-## Special Delivery
-
-| Part | Cheats |
-|---|---|
-| Seed | the level's next seed (R), a new one (G), the seed in the field |
-| Level | win (W), lose (E), next (N), any of the 30, today's letter, a day back (a day on is in Economy), autoplay (A) as the careless, average or careful robot |
-| Boosters | undo (U), take out (T), shuffle (S), magnet (B), endless ones |
-| Pile | hold a face or a blocker, then click stamps to change them; the same one again puts it down. Gold stamps clear now (Y), Express +1 (X), fill the shelf to 6 (F), next tap of the winning order (H), save (K) and load (L) one pile |
-| Show | faces nobody can see (V), how many stamps lie on each, what lies beside a seal (O) |
-| Town | open all levels, all stars, fill the next album page (it pays after the next level), forget the album, forget the last rewarded letter |
-| Log | filters for taps, clears, blockers and boosters; print the pile (P); a click on a line frames the stamps |
-
-## Shared
+## In every game and the hub
 
 | Group | Cheats |
 |---|---|
+| Go to | the hub or any game, from anywhere. Out of a match-3 level with goals it costs the life that leaving costs |
+| Ready states | everything open, middle, new player. Asks first, replaces the progress and starts the app again |
 | Economy | +1000 coins, no coins, +5 of each item, +1 life, no lives, clock +10 minutes, clock +1 day |
-| Quests and story | complete the daily quests, complete the achievements, forget dialogs and tutorials |
-| App | mute (M), delete the save and quit |
+| Quests and story | complete the daily quests, complete the achievements, forget dialogs and tutorials, skip all tutorials |
+| App | mute, delete the save and quit (asks first) |
 
 Levels played with cheats still give coins, best scores and quest progress.
 
 ## Adding one
 
-`CheatList.Add(group, name, run, icon, key, isOn)`. `icon` is a file name in `Systems/Cheats/Icons` that `Sides` in `Root.prefab` lists; without an icon the cheat is only in the phone's list. A game puts more than icons into `CheatList.Sides.Left` and `.Game`, as `Match3Game.Cheats.cs` does. `LogConsole` shows a game's `Log`.
+- One that several games have: `CheatList.Add(Owner, CommonCheat.Win, name, run, isOn)`. It has its key, icon and place already. A new meaning is a new line in `CommonCheat`.
+- One of a single game: `Add(Owner, group, name, run, icon, key, isOn)`. `icon` is a file name in `Systems/Cheats/Icons` that `Sides` in `Root.prefab` lists. A key is only for what no other game has: two cheats on one key are an error in the log, and `CheatListTests` fails.
+- One of several, such as a level: `AddChip(Owner, group, text, run, isOn)`.
+- `Remove(Owner)` when the scene closes.
+- A game puts more than icons and chips into `CheatList.Sides.Game`, as `Match3Game.Cheats.cs` does. `LogConsole` shows a game's `Log`, `StateFile` saves and loads a state.
+- A ready state is a text file in `Assets/Hub/States`, one line "key json" for each part of the save, listed in `Root.prefab`.

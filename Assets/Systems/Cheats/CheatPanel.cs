@@ -50,7 +50,7 @@ namespace Gamebox.Cheats
             if (!Debug.isDebugBuild) { Destroy(gameObject); return; }
             _sides.Use(cheats);
             _seed.onValueChanged.AddListener(text => cheats.Seed = text);
-            cheats.SeedChanged += () => { if (_seed.isActiveAndEnabled && _seed.text != cheats.Seed) _seed.SetTextWithoutNotify(cheats.Seed); };
+            cheats.SeedChanged += () => { if (_seed != null && _seed.isActiveAndEnabled && _seed.text != cheats.Seed) _seed.SetTextWithoutNotify(cheats.Seed); };
         }
 
         void Update()

@@ -107,3 +107,16 @@ The whole design is in `games/match3.md`.
 | 30 shaped levels on a postman's route, a hard one every fifth | Mostly relaxed |
 | Wax seal, string, envelope and wet ink, introduced one by one | |
 | Undo, take 3 out, shuffle, magnet | |
+
+## 2026-12-29: the same cheats, log and way out everywhere (Levon)
+
+| Decision | Why |
+|---|---|
+| One key means the same in every game, match-3's meaning wins | S saved in one game and shuffled in another |
+| A log for each game and one for the hub; coins, lives, quests and windows are in all | One place to look, wherever it happens |
+| The phone keeps its list, with lit switches, the seed and the log | The panel beside the game does not fit there |
+| One pause window for levels and visits: go on, settings, leave, games, and what leaving costs. The flower shop has no levels: it goes to the hub | Back did something else in every game |
+| Settings and a way to the hub in every game | |
+| Jump to any game, ready states, skip all tutorials, ask before the save is deleted, Z repeats the last cheat | Testing without playing there first |
+| Match-3's home button in a level keeps its own question | It goes to the hub only, there is nothing to choose |
+| No host character: the welcome and match-3's introduction are out, three candies are the icon of Candy Match | Levon does not want one |

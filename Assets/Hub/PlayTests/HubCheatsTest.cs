@@ -54,8 +54,11 @@ namespace Gamebox.PlayTests
         [UnityTest, Timeout(240000)]
         public IEnumerator TheHubHasALog()
         {
+            UnityEditor.PlayModeWindow.SetCustomRenderingResolution(1920, 1080, "Test"); // room for the cheats beside the hub
             yield return StartInHub();
             var sides = Object.FindAnyObjectByType<CheatSides>();
+            sides.IsOpen = true;
+            yield return Until(() => sides.Fits, "a wide window");
             Assert.AreSame(Cheats.AppLog, Cheats.Log);
             sides.Press(Key.C);
             RunCheat("Economy", "+1000 coins");
@@ -187,7 +190,7 @@ namespace Gamebox.PlayTests
                 {
                     yield return Jump(game);
                     yield return new WaitForSecondsRealtime(1);
-                    Screenshots.Take($"state-{state}-{game}");
+                    Screenshots.Take($"state-{state}-{game}".Replace("?", ""));
                     if (state != "Everything open") continue;
                     if (Object.FindAnyObjectByType<MergeScreen>() is { } shop)
                         Assert.AreEqual((8, 3), (Get<MergeState>(shop, "_state").Parts, Get<MergeState>(shop, "_state").Orders.Count));

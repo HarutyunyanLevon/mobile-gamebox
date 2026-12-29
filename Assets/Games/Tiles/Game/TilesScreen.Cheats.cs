@@ -75,7 +75,7 @@ namespace Gamebox.Tiles
             for (int i = 1; i <= _career.Count; i++)
             {
                 int level = i;
-                _cheats.AddChip(Owner, "Level: go to", $"{level}", () => Jump(level), () => _playing && !_career.IsLetter && _career.Level == level);
+                _cheats.AddChip(Owner, "Go to level", $"{level}", () => Jump(level), () => _playing && !_career.IsLetter && _career.Level == level);
             }
             for (int i = 0; i < _robots.Length; i++)
             {
