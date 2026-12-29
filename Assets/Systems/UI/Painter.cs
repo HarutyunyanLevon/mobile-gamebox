@@ -12,8 +12,6 @@ namespace Gamebox.UI
     {
         [SerializeField] Material _normal, _additive;
         [SerializeField] int _firstOrder;
-        // Sprites that obey a mask are put together into one draw call, others get one each (SRP Batcher).
-        [SerializeField, Tooltip("Fewer draw calls. Only for a scene without a sprite mask")] bool _noMask;
 
         readonly List<SpriteRenderer> _renderers = new();
         readonly HashSet<Sprite> _known = new(); // drawn with an effect before
@@ -63,7 +61,7 @@ namespace Gamebox.UI
             r.sprite = sprite;
             r.color = color;
             r.sharedMaterial = material;
-            r.maskInteraction = Clipped ? SpriteMaskInteraction.VisibleInsideMask : _noMask ? SpriteMaskInteraction.VisibleOutsideMask : SpriteMaskInteraction.None;
+            r.maskInteraction = Clipped ? SpriteMaskInteraction.VisibleInsideMask : SpriteMaskInteraction.None;
             var natural = sprite.bounds.size;
             r.transform.SetLocalPositionAndRotation(Place(at) + new Vector3(0, 0, depth), angle == 0 ? Quaternion.identity : Quaternion.Euler(0, 0, -angle * Mathf.Rad2Deg));
             r.transform.localScale = new Vector3(size.x / natural.x, size.y / natural.y, 1);
