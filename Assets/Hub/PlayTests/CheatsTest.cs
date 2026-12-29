@@ -10,7 +10,6 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
-using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 using MouseButton = UnityEngine.InputSystem.LowLevel.MouseButton;
@@ -24,8 +23,7 @@ namespace Gamebox.PlayTests
         [UnityTest, Timeout(240000)]
         public IEnumerator CheatsWorkInAWideWindow()
         {
-            SceneManager.LoadScene("Assets/Hub/Boot.unity");
-            yield return Talk();
+            yield return StartInHub();
             yield return OpenMatch3();
             yield return OpenMix();
             yield return Press("Play");
@@ -97,13 +95,57 @@ namespace Gamebox.PlayTests
             yield return Press("Collect");
         }
 
+        // From the list, where no level runs, and out of a running one: no life goes, and one loop is left.
+        [UnityTest, Timeout(240000)]
+        public IEnumerator MatchThreeCheatsGoToAnyLevel()
+        {
+            yield return StartInHub();
+            yield return OpenMatch3();
+            var game = Object.FindAnyObjectByType<Match3Game>();
+            var sides = Object.FindAnyObjectByType<CheatSides>();
+            int lives = AllLives.Count;
+            sides.Press(Key.W);
+            Assert.Null(Session(game), "nothing to win on the list");
+            RunCheat("Go to level", "5");
+            Assert.AreEqual(4, Get<int>(game, "_level"));
+            sides.Press(Key.N);
+            Assert.AreEqual(5, Get<int>(game, "_level"));
+            sides.Press(Key.Z);
+            Assert.AreEqual(6, Get<int>(game, "_level"), "again");
+            float time = Session(game).TimeLeft;
+            sides.Press(Key.Q);
+            Assert.Greater(Session(game).TimeLeft, time + 50);
+            yield return Until(() => Session(game).Sim.AllIdle(), "a resting board");
+            sides.Press(Key.S);
+            sides.Press(Key.D);
+            Assert.True(Session(game).Sim.Reshuffling);
+            RunCheat("Go to level", "14");
+            sides.Press(Key.N);
+            Assert.AreEqual(13, Get<int>(game, "_level"), "there is no next one");
+            sides.Press(Key.L);
+            Assert.AreEqual(6, Get<int>(game, "_level"), "the board of another level");
+            Cheats.Seed = "x";
+            sides.Press(Key.R);
+            Assert.True(Logged("Bad seed 'x'"));
+            Assert.AreEqual(lives, AllLives.Count);
+
+            sides.Press(Key.W);
+            yield return Press("Collect");
+            yield return Until(() => Find("Levels"), "the win window");
+            yield return new WaitForSecondsRealtime(3 * Settle);
+            Assert.AreEqual(1, Object.FindObjectsByType<LevelEndWindow>().Length, "one loop");
+            yield return Press("Levels");
+            Assert.Null(Session(game));
+            sides.Press(Key.L);
+            Assert.AreEqual(6, Get<int>(game, "_level"), "loaded from the list");
+        }
+
         // The same with a real mouse and keyboard.
         [UnityTest, Timeout(240000)]
         public IEnumerator CheatsTakeTheMouseAndTheKeyboard()
         {
             using var hands = new Hands();
-            SceneManager.LoadScene("Assets/Hub/Boot.unity");
-            yield return Talk();
+            yield return StartInHub();
             yield return OpenMatch3();
             yield return OpenMix();
             yield return Press("Play");

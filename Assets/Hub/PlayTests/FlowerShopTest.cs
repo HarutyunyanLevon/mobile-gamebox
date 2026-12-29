@@ -10,7 +10,6 @@ using Gamebox.Plain;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using MouseButton = UnityEngine.InputSystem.LowLevel.MouseButton;
 using Object = UnityEngine.Object;
@@ -24,9 +23,8 @@ namespace Gamebox.PlayTests
         public IEnumerator PlaysTheFlowerShop()
         {
             using var hands = new Hands();
-            SceneManager.LoadScene("Assets/Hub/Boot.unity");
-            yield return Talk();
-            yield return Open<MergeScreen>(1);
+            yield return StartInHub();
+            yield return Open<MergeScreen>(1, talk: true);
             yield return new WaitForSecondsRealtime(Settle);
             Shoot("shop-start");
             var screen = Object.FindAnyObjectByType<MergeScreen>();
@@ -99,13 +97,14 @@ namespace Gamebox.PlayTests
         public IEnumerator FlowerShopCheatsWorkInAWideWindow()
         {
             using var hands = new Hands();
-            SceneManager.LoadScene("Assets/Hub/Boot.unity");
-            yield return Talk();
-            yield return Open<MergeScreen>(1);
+            yield return StartInHub();
+            yield return Open<MergeScreen>(1, talk: true);
             var screen = Object.FindAnyObjectByType<MergeScreen>();
             var view = Object.FindAnyObjectByType<MergeBoardView>();
             var sides = Object.FindAnyObjectByType<CheatSides>();
             MergeGame Game() => Get<MergeGame>(screen, "_game");
+            string State() => JsonUtility.ToJson(Get<MergeState>(screen, "_state"));
+            var cheats = Get<CheatList>(screen, "_cheats");
             string Look() => string.Join(' ', Game().Cells.Select(c => $"{Game()[c]?.Kind}{Game()[c]?.Level}")) + string.Join(' ', Game().Orders.SelectMany(o => o.Wants).Select(w => $"{w.Kind}{w.Level}"));
 
             sides.Press(Key.G);
@@ -115,6 +114,27 @@ namespace Gamebox.PlayTests
             Assert.True(Game().Cells.All(c => Game().WeedsAt(c) == 0), "no weeds");
             sides.Press(Key.R);
             Assert.AreEqual((seed, first), (Game().Seed, Look()), "the same seed gives the same shop");
+
+            cheats.Log.Info("old");
+            sides.Press(Key.G);
+            Assert.False(cheats.Log.Visible.Any(e => e.Text == "old"), "a new shop begins with an empty log");
+            Assert.AreEqual($"{Game().Seed}", cheats.Seed);
+            string before = State();
+            sides.Press(Key.H);
+            foreach (var key in new[] { Key.E, Key.O, Key.B }) sides.Press(key);
+            Assert.AreEqual(before, State(), "a shown move, and the keys that mean nothing here");
+            int energy = Game().Energy.Count;
+            sides.Press(Key.Q);
+            Assert.AreEqual(energy + 100, Game().Energy.Count);
+            var orders = Game().Orders.ToArray();
+            sides.Press(Key.D);
+            for (int i = 0; i < orders.Length; i++) Assert.AreNotSame(orders[i], Game().Orders[i], "other orders");
+            sides.Press(Key.C);
+            Assert.IsEmpty(cheats.Log.Visible);
+            sides.Press(Key.P);
+            Assert.True(cheats.Log.Visible.Single().IsBoard);
+            Get<Inventory>(screen, "_inventory").Add(Get<MergeAsset>(screen, "_asset").Coins, 7);
+            Assert.True(cheats.Log.Visible.Any(e => e.Flag == CheatList.Wallet), "the log tells about coins");
 
             sides.Press(Key.X);
             Click("honey 5");
@@ -130,11 +150,15 @@ namespace Gamebox.PlayTests
 
             var order = Game().Orders[0];
             Click("order 1");
+            Assert.Greater(Game().Orders[0].ComesAt, 0, "the next one takes a while");
+            sides.Press(Key.Y);
             yield return null;
+            Assert.AreEqual(0, Game().Orders[0].ComesAt, "no more waiting");
             Assert.AreNotSame(order, Game().Orders[0]);
             sides.Press(Key.S);
             string saved = Look();
             sides.Press(Key.T);
+            Assert.True(Game().EndlessEnergy);
             sides.Press(Key.Digit8);
             sides.Press(Key.A);
             yield return new WaitForSecondsRealtime(4);
@@ -146,6 +170,10 @@ namespace Gamebox.PlayTests
             yield return Wide("shop-cheats");
             sides.Press(Key.L);
             Assert.AreEqual(saved, Look(), "the saved board is back");
+            sides.Press(Key.N);
+            Assert.AreEqual(1, Game().Restored, "the next part, for free");
+            sides.Press(Key.W);
+            Assert.True(Game().Orders.All(o => o.ComesAt > 0), "all orders are finished");
         }
 
         static T Get<T>(object from, string field) => (T)from.GetType().GetField(field, BindingFlags.NonPublic | BindingFlags.Instance).GetValue(from);

@@ -1,34 +1,31 @@
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System;
-using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using Gamebox.Cheats;
 using Gamebox.Core;
 using Gamebox.Hidden.Rules;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
-using UnityEngine.UIElements;
 
 namespace Gamebox.Hidden
 {
-    // The office's cheats: its log on the left of a wide window, the seed and what the next visit is on the right.
+    // The office's cheats: its log on the left of a wide window, what the next visit is on the right.
     public partial class HiddenScreen
     {
-        const string VisitCheats = "Visit", OfficeCheats = "Lost property office";
+        const string Owner = "Lost property office";
+        const int MoreSniffs = 5;
 
         HiddenLog _log;
-        const float PhoneWidth = 1080; // of the canvas
-
         LogConsole _console;
         CheatSides _sides;
-        TextField _seedField;
+        StateFile<Visit> _saved;
+        Visit _logged; // the one the log is about
         SceneOutlines _outlines;
         Robot _robot;
         bool _autoplay, _outlined;
         int _framed = -1; // layer
-
-        static string VisitFile => Path.Combine(SaveFile.Folder, "hidden-visit.json");
 
         partial void AddCheats()
         {
@@ -36,57 +33,41 @@ namespace Gamebox.Hidden
             _outlines = new GameObject("Outlines").AddComponent<SceneOutlines>();
             _outlines.transform.SetParent(_view.Scene.transform.parent, false);
 
-            _cheats.Add(OfficeCheats, "+1 rank", () => _game.AddRank(_scene), "more");
-            _cheats.Add(OfficeCheats, "All scenes are open", () => { _game.AllScenes = !_game.AllScenes; _stale = true; }, "nolimit", Key.None, () => _game.AllScenes);
-            _cheats.Add(OfficeCheats, "Next repair for free", FreeRepair, "items");
-            _cheats.Add(OfficeCheats, "Forget the oddities", () => { _game.ForgetOddities(); _stale = true; }, "clear");
-            _cheats.Add(OfficeCheats, "A new day", () => { _game.ResetDay(); _stale = true; }, "clock", Key.Y);
-
-            _cheats.Add(VisitCheats, "Finish the visit", () => _game.FinishNow(), "win", Key.W);
-            _cheats.Add(VisitCheats, "Find the next wish", () => _game.FindNext(), "play", Key.N);
-            _cheats.Add(VisitCheats, "Endless sniffs", () => _game.EndlessSniffs = !_game.EndlessSniffs, "nolimit", Key.T, () => _game.EndlessSniffs);
-            _cheats.Add(VisitCheats, "Show where a wish is", HintNow, "hint", Key.H);
-            _cheats.Add(VisitCheats, "Autoplay", () => _autoplay = !_autoplay, "auto", Key.A, () => _autoplay);
-            _cheats.Add(VisitCheats, "Break the visit off", BreakOff, "lose", Key.E);
-            _cheats.Add(VisitCheats, "Evening or day", SwitchEvening, "limit", Key.V, () => _game.Visit is { Evening: true });
-            _cheats.Add(VisitCheats, "Open all parts", () => _game.OpenParts(), "destroy", Key.X);
-            _cheats.Add(VisitCheats, "Outline what a finger can hit", () => _outlined = !_outlined, "board", Key.O, () => _outlined);
-            _cheats.Add(VisitCheats, "Save the visit", SaveVisit, "save", Key.S);
-            _cheats.Add(VisitCheats, "Load the saved visit", LoadVisit, "load", Key.L);
+            _saved = new StateFile<Visit>("hidden-visit.json", "visit", _log);
+            _cheats.Add(Owner, CommonCheat.NewSeed, "New visit from a new seed", () => StartAs(seed: (uint)UnityEngine.Random.Range(1, int.MaxValue)));
+            _cheats.Add(Owner, CommonCheat.Restart, "New visit with the seed in the field", StartWithSeed);
+            _cheats.Add(Owner, CommonCheat.Win, "Finish the visit", () => _game.FinishNow());
+            _cheats.Add(Owner, CommonCheat.Lose, "Break the visit off", BreakOff);
+            _cheats.Add(Owner, CommonCheat.Next, "Find the next wish, or repair for free", Next);
+            _cheats.Add(Owner, CommonCheat.Hint, "Show where a wish is", HintNow);
+            _cheats.Add(Owner, CommonCheat.Autoplay, "Autoplay", () => _autoplay = !_autoplay, () => _autoplay);
+            _cheats.Add(Owner, CommonCheat.Level, "+1 rank", () => _game.AddRank(_scene), "plus");
+            _cheats.Add(Owner, CommonCheat.Level, "All scenes are open", () => { _game.AllScenes = !_game.AllScenes; _stale = true; }, "board", isOn: () => _game.AllScenes);
+            _cheats.Add(Owner, CommonCheat.More, $"+{MoreSniffs} sniffs", () => { if (!_game.AddSniffs(MoreSniffs)) _log.Warning("Sniffs are for a visit"); });
+            _cheats.Add(Owner, CommonCheat.Endless, "Endless sniffs", () => _game.EndlessSniffs = !_game.EndlessSniffs, () => _game.EndlessSniffs);
+            _cheats.Add(Owner, CommonCheat.NoWaiting, "A new day", () => { _game.ResetDay(); _stale = true; });
+            _cheats.Add(Owner, CommonCheat.Clear, "Open all parts", () => _game.OpenParts());
+            _cheats.Add(Owner, CommonCheat.Reveal, "Outline what a finger can hit", () => _outlined = !_outlined, () => _outlined);
+            _cheats.Add(Owner, CommonCheat.Board, "Evening or day", SwitchEvening, "limit", Key.V, () => _game.Visit is { Evening: true });
+            _cheats.Add(Owner, CommonCheat.Board, "Forget the oddities", () => { _game.ForgetOddities(); _stale = true; }, "forget");
+            _cheats.Add(Owner, CommonCheat.Save, "Save the visit", SaveVisit);
+            _cheats.Add(Owner, CommonCheat.Load, "Load the saved visit", LoadVisit);
+            foreach (WishKind kind in Enum.GetValues(typeof(WishKind))) _cheats.AddChip(Owner, "A visit with", $"{kind}", () => StartAs(kind: kind), () => _game.Visit is { } v && v.Kind == kind);
+            foreach (string a in _game.Scenes.SelectMany(s => s.arrangements).Distinct()) _cheats.AddChip(Owner, "Arrangement", a, () => StartAs(arrangement: a), () => _game.Visit is { } v && v.Arrangement == a);
+            foreach (var scene in _game.Scenes) _cheats.AddChip(Owner, "Scene", scene.name, () => { if (CanChoose) Choose(scene.name); }, () => _scene == scene.name);
 
             _sides = _cheats.Sides;
             if (_sides == null) return;
-            _console = new LogConsole(_sides, _log, LogFlag.All, () => _log.List(_game), () => _log.Clear(), () => LogConsole.Save(_log, "hidden", _log.Export(_game)));
-            var seed = CheatSides.Section(_sides.Game, "Seed");
-            _seedField = new TextField { isDelayed = true };
-            _seedField.AddToClassList("seed");
-            seed.Add(_seedField);
-            _sides.Icon(seed, "generate", "New visit from a new seed", () => StartAs(seed: (uint)UnityEngine.Random.Range(1, int.MaxValue)), Key.G);
-            _sides.Icon(seed, "restart", "New visit with the seed in the field", StartWithSeed, Key.R);
-            var kinds = CheatSides.Section(_sides.Game, "A visit with");
-            foreach (WishKind kind in Enum.GetValues(typeof(WishKind))) Chip(kinds, $"{kind}", () => StartAs(kind: kind), () => _game.Visit is { } v && v.Kind == kind);
-            var arrangements = CheatSides.Section(_sides.Game, "Arrangement");
-            foreach (string a in _game.Scenes.SelectMany(s => s.arrangements).Distinct()) Chip(arrangements, a, () => StartAs(arrangement: a), () => _game.Visit is { } v && v.Arrangement == a);
-            var scenes = CheatSides.Section(_sides.Game, "Scene");
-            foreach (var scene in _game.Scenes) Chip(scenes, scene.name, () => { if (CanChoose) Choose(scene.name); }, () => _scene == scene.name);
+            _console = new LogConsole(_cheats, Owner, _log, LogFlag.All, () => _log.List(_game), () => LogConsole.Save(_log, "hidden", _log.Export(_game)));
             _sides.MoreKeys.Add(("Click a card", "Find that wish"));
             _sides.MoreKeys.Add(("Right click", "Another wish instead"));
-
-            void Chip(VisualElement row, string name, Action run, Func<bool> isOn)
-            {
-                var chip = _sides.Add(row, name, run, Key.None, isOn);
-                (chip.name, chip.text) = (name, name);
-                chip.AddToClassList("chip");
-            }
         }
 
         partial void RemoveCheats()
         {
-            _cheats?.Remove(OfficeCheats);
-            _cheats?.Remove(VisitCheats);
+            _cheats?.Remove(Owner);
             if (_sides == null) return;
             _console.Dispose();
-            _sides.Game.Clear();
             _sides.MoreKeys.Clear();
         }
 
@@ -95,8 +76,10 @@ namespace Gamebox.Hidden
             _robot = new Robot(_game, _game.Visit.Seed);
             _framed = -1;
             _console?.Frame();
+            if (_logged != _game.Visit) _log.Clear(Time.timeSinceLevelLoad); // not when a left one goes on
+            _logged = _game.Visit;
             _log.List(_game);
-            _seedField?.SetValueWithoutNotify($"{_game.Visit.Seed}");
+            _cheats.Seed = $"{_game.Visit.Seed}";
         }
 
         partial void CheatsRead() => _log.Read(_game);
@@ -105,7 +88,12 @@ namespace Gamebox.Hidden
         {
             _log.Time = Time.timeSinceLevelLoad;
             _console?.Refresh();
-            KeepBetweenSides();
+            if (_station.IsOpen && _story.SkipsAll && _game.SkipTutorial()) _stale = true;
+            if (_sides != null)
+            {
+                _sides.KeepBetween((RectTransform)_view.transform);
+                _sides.KeepBetween((RectTransform)_station.transform);
+            }
             if (_view.Scene.Data is not { } scene) return;
             int framed = _console?.Framed is { Count: > 0 } cells ? cells[0].Row : -1;
             if (framed != _framed && framed >= 0) _view.View.LookAt(scene.layers[framed].Middle, _game.Config.ButtonZoom);
@@ -114,16 +102,6 @@ namespace Gamebox.Hidden
             if (_outlines.gameObject.activeSelf != draws) _outlines.gameObject.SetActive(draws);
             if (_outlines.isActiveAndEnabled) _outlines.Show(_game, scene, _outlined, framed, _view.View);
             if (dt > 0 && _autoplay && _robot?.Step(dt) is { } at) _game.Tap(at, _view.View.PxPerDp);
-        }
-
-        // The bars of a wide window reach under the open sides, so the visit gets the width of a phone.
-        void KeepBetweenSides()
-        {
-            var visit = (RectTransform)_view.transform;
-            float edge = _sides != null && _sides.IsOpen && _sides.Fits ? 0.5f : 0;
-            if (visit.anchorMin.x == edge) return;
-            (visit.anchorMin, visit.anchorMax) = (new Vector2(edge, 0), new Vector2(1 - edge, 1));
-            visit.sizeDelta = new Vector2(edge > 0 ? PhoneWidth : 0, 0);
         }
 
         // Only beside the open sides: on a phone the cards work as for a player.
@@ -147,8 +125,8 @@ namespace Gamebox.Hidden
 
         void StartWithSeed()
         {
-            if (uint.TryParse(_seedField.value, out uint seed) && seed > 0) StartAs(seed: seed);
-            else _log.Warning($"Bad seed '{_seedField.value}': it is a whole number from 1 to {uint.MaxValue}");
+            if (uint.TryParse(_cheats.Seed, out uint seed) && seed > 0) StartAs(seed: seed);
+            else _log.Warning($"Bad seed '{_cheats.Seed}': it is a whole number from 1 to {uint.MaxValue}");
         }
 
         void HintNow()
@@ -179,30 +157,43 @@ namespace Gamebox.Hidden
             _loop.Play(_game.Visit.Evening ? _asset.Sounds.Evening : _asset.Sounds.Day);
         }
 
-        void FreeRepair()
+        // In a visit a wish, on the station screen a repair.
+        void Next()
         {
-            if (CanChoose) _game.RepairFree(_scene);
-            else _log.Warning("Repairs are for the station screen");
+            if (_game.IsPlaying) { _game.FindNext(); return; }
+            if (!CanChoose) return;
+            if (_game.NextRepair(_scene) == null) _log.Warning("Everything is repaired here");
+            _game.RepairFree(_scene);
         }
 
         void SaveVisit()
         {
-            if (!_game.IsPlaying) return;
-            File.WriteAllText(VisitFile, JsonUtility.ToJson(_game.Visit, true));
-            _log.Info($"Visit saved to {VisitFile}");
+            if (_game.IsPlaying && !_game.Visit.Rush) _saved.Save(_game.Visit);
+            else _log.Warning("Only a normal visit can be saved, while it is played");
         }
 
         void LoadVisit()
         {
-            if (_pictures == null || !(CanPlay || CanChoose)) return;
-            try
+            if (_pictures != null && (CanPlay || CanChoose)) _saved.Load(visit => Background.Run(Open(visit)));
+        }
+
+        // One of another scene opens that scene first.
+        async Task Open(Visit visit)
+        {
+            if (visit.Scene != _scene && _game.Scenes.Any(s => s.name == visit.Scene))
             {
-                if (!File.Exists(VisitFile)) { _log.Warning("No visit is saved yet"); return; }
-                var visit = JsonUtility.FromJson<Visit>(File.ReadAllText(VisitFile));
-                if (visit.Scene == _scene && _game.Load(visit)) EnterVisit();
-                else _log.Warning("The saved visit does not fit this scene any more");
+                _game.Leave();
+                ShowStation();
+                _scene = visit.Scene;
+                await Load();
+                if (this == null || _scene != visit.Scene || _pictures == null || !CanChoose) return;
             }
-            catch (Exception e) when (e is IOException or ArgumentException) { _log.Error($"The saved visit cannot be loaded: {e.Message}"); }
+            if (visit.Scene == _scene && _game.Load(visit))
+            {
+                _lessons.Stop();
+                EnterVisit();
+            }
+            else _log.Warning("The saved visit does not fit its scene any more");
         }
     }
 }

@@ -16,6 +16,9 @@ namespace Gamebox.Tiles
         [TextArea] public string WaitingText, WaitingLastLife; // LastLife = no life would be left for another level
         public string WaitingYes, WaitingNo;
 
+        [Header("Pause. The button is ToRoute")]
+        public string Pause; // what leaving costs
+
         [Header("Give up")]
         public string GiveUpTitle;
         [TextArea] public string GiveUpText, GiveUpLetterText;

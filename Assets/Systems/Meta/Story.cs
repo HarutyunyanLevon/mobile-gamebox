@@ -9,7 +9,7 @@ namespace Gamebox.Meta
     // What the player has already been told: dialogs and tutorials show once.
     public class Story
     {
-        [Serializable] class Data { public List<string> Seen = new(); }
+        [Serializable] class Data { public List<string> Seen = new(); public bool SkipsAll; }
 
         readonly SaveFile _save;
         readonly Windows _windows;
@@ -17,7 +17,10 @@ namespace Gamebox.Meta
 
         public Story(SaveFile save, Windows windows) => (_save, _windows, _data) = (save, windows, save.Part<Data>("story"));
 
-        public bool IsNew(string id) => !_data.Seen.Contains(id);
+        // A cheat: nothing is new, so no dialog and no tutorial shows.
+        public bool SkipsAll { get => _data.SkipsAll; set { _data.SkipsAll = value; _save.Changed(); } }
+
+        public bool IsNew(string id) => !_data.SkipsAll && !_data.Seen.Contains(id);
 
         public void MarkSeen(string id)
         {
@@ -37,7 +40,7 @@ namespace Gamebox.Meta
         public void Forget()
         {
             _data.Seen.Clear();
-            _save.Changed();
+            SkipsAll = false;
         }
     }
 }

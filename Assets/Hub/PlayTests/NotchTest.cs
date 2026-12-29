@@ -41,7 +41,7 @@ namespace Gamebox.PlayTests
                 AllClear("the pause");
                 Screenshots.Take("notch-pause", 1080, 2400);
                 yield return null;
-                yield return Press("Yes");
+                yield return Press("Pause leave");
                 yield return Until(() => toast.gameObject.activeInHierarchy && Corners(toast)[1].y < Screen.safeArea.yMax, "the toast at the station");
                 yield return Press("Start");
                 _lost.FinishNow();

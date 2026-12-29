@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using Gamebox.Plain;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace Gamebox.Cheats
@@ -28,28 +27,29 @@ namespace Gamebox.Cheats
         public IReadOnlyList<Cell> Framed { get; private set; } = Array.Empty<Cell>();
         public bool HasFramedLine => _framedLine != null;
 
-        // clear gets the log too, because a game may keep its time.
-        public LogConsole(CheatSides sides, Log log, IEnumerable<string> flags, Action printBoard, Action clear, Action save)
+        // Makes log the one of the open scene. printBoard writes the board, or what the scene has instead.
+        public LogConsole(CheatList cheats, string owner, Log log, IEnumerable<string> flags, Action printBoard, Action save)
         {
+            var sides = cheats.Sides;
             (_sides, _log) = (sides, log);
+            cheats.Use(log, flags);
+            cheats.Add(owner, CommonCheat.Print, CommonCheat.Print.Meaning, printBoard);
+            cheats.Add(owner, CommonCheat.ClearLog, CommonCheat.ClearLog.Meaning, () => log.Clear(log.Time));
+            cheats.Add(owner, CommonCheat.Log, "Save the log to a file", save, "savelog");
             var filters = CheatSides.Section(sides.Left, "Log");
-            foreach (string flag in flags) Filter(flag, () => log.Shows(flag), on => log.Show(flag, on));
+            foreach (string flag in cheats.LogFlags) Filter(flag, () => log.Shows(flag), on => log.Show(flag, on));
             foreach (var level in new[] { LogLevel.Info, LogLevel.Warning, LogLevel.Error }) Filter($"{level}", () => log.Shows(level), on => log.Show(level, on));
             _view = new ScrollView();
             _view.AddToClassList("log");
             _view.contentContainer.RegisterCallback<GeometryChangedEvent>(_ => { if (_follow) _view.scrollOffset = new Vector2(0, Mathf.Max(0, End)); });
             sides.Left.Add(_view);
             var row = CheatSides.Box(sides.Left, "row");
-            sides.Icon(row, "board", "Print the board", printBoard, Key.P);
-            sides.Icon(row, "clear", "Clear the log", clear, Key.C);
-            sides.Icon(row, "savelog", "Save the log to a file", save);
+            foreach (var c in cheats.All.Where(c => c.Group == CommonCheat.Log)) sides.Icon(row, c.Icon, c.Name, () => cheats.Run(c), c.Key);
             Application.logMessageReceived += AddProblem;
 
             void Filter(string name, Func<bool> isOn, Action<bool> show)
             {
-                var chip = sides.Add(filters, $"Show or hide: {name}", () => show(!isOn()), Key.None, isOn);
-                chip.text = name;
-                chip.AddToClassList("chip");
+                sides.Chip(filters, name, () => show(!isOn()), isOn, $"Show or hide: {name}");
             }
         }
 

@@ -22,13 +22,16 @@ namespace Gamebox.UI
         IObjectResolver _resolver;
         SoundPlayer _sounds;
         Haptics _haptics;
-        int _loading;
+        int _loading, _age; // whoever opened a window at another _age is gone
+        bool _jumps;
 
         // Also while one still loads, so that a double tap opens one window.
         public bool AnyOpen => _open.Count + _loading > 0;
 
         // Escape, or Android's back button, when no window takes it. The screen in front listens.
         public event Action BackPressed;
+
+        public event Action<Window> Opened, Closed;
 
         // Buttons outside of windows use it too.
         public void Click()
@@ -41,7 +44,9 @@ namespace Gamebox.UI
         public void Construct(IObjectResolver resolver, SoundPlayer sounds, Haptics haptics) => (_resolver, _sounds, _haptics) = (resolver, sounds, haptics);
 
         // Done when the window has closed. setup runs before it is seen.
-        public async Task<T> Show<T>(Action<T> setup = null) where T : Window
+        public Task<T> Show<T>(Action<T> setup = null) where T : Window => Show(setup, _age);
+
+        async Task<T> Show<T>(Action<T> setup, int age) where T : Window
         {
             var load = Addressables.LoadAssetAsync<GameObject>(typeof(T).Name);
             try
@@ -50,14 +55,17 @@ namespace Gamebox.UI
                 _loading++;
                 try { prefab = await load.Task; }
                 finally { _loading--; }
-                if (this == null) throw new OperationCanceledException(); // the app closed while it loaded
+                if (this == null || age != _age) throw new OperationCanceledException(); // the app closed while it loaded, or a jump left its scene
                 var window = _resolver.Instantiate(prefab, _root).GetComponent<T>();
                 window.Clicked = Click;
                 setup?.Invoke(window);
                 _open.Add(window);
                 window.Open();
+                Opened?.Invoke(window);
                 await window.Closed;
                 _open.Remove(window);
+                Closed?.Invoke(window);
+                if (age != _age) throw new OperationCanceledException();
                 return window;
             }
             finally { load.Release(); }
@@ -66,31 +74,55 @@ namespace Gamebox.UI
         // For popups that can come several at once, as after a level.
         public Task<T> Queue<T>(Action<T> setup = null) where T : Window
         {
-            var turn = Next(_queue, setup);
+            var turn = Next(_queue, setup, _age);
             _queue = turn;
             return turn;
         }
 
-        async Task<T> Next<T>(Task before, Action<T> setup) where T : Window
+        async Task<T> Next<T>(Task before, Action<T> setup, int age) where T : Window
         {
             try { await before; }
+            catch (OperationCanceledException) { } // its scene was closed
             catch (Exception e) { Debug.LogException(e); }
-            while (AnyOpen) await Awaitable.NextFrameAsync(destroyCancellationToken);
-            return await Show(setup);
+            while (AnyOpen && age == _age) await Awaitable.NextFrameAsync(destroyCancellationToken);
+            return await Show(setup, age);
         }
 
-        public void CloseAll()
+        // For a cheat: to another scene from anywhere. The windows of the old one close once it is gone, so that it decides nothing any more;
+        // those that load or wait their turn never open.
+        public async Task Jump(Scenes scenes, string scene)
         {
-            foreach (var window in _open.ToArray()) window.Close();
+            if (scenes.IsBusy) return;
+            var old = _open.ToArray();
+            _age++;
+            _jumps = true;
+            scenes.Opened += CloseOld;
+            try { await scenes.Open(scene); }
+            finally
+            {
+                scenes.Opened -= CloseOld;
+                _jumps = false;
+            }
+
+            void CloseOld(string _)
+            {
+                foreach (var window in old)
+                    if (window != null) window.Close();
+            }
         }
 
         void OnEnable() => _back.Enable();
-        void OnDisable() => _back.Disable();
+        void OnDisable()
+        {
+            _age++; // the app closes, or a cheat starts it again
+            _back.Disable();
+        }
+
         void OnDestroy() => _back.Dispose();
 
         void Update()
         {
-            if (!_back.WasPressedThisFrame() || _loading > 0) return;
+            if (!_back.WasPressedThisFrame() || _loading > 0 || _jumps) return;
             if (_open.Count > 0) _open[^1].Back();
             else BackPressed?.Invoke();
         }

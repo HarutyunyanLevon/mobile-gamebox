@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using PrimeTween;
 using UnityEngine;
@@ -13,6 +14,9 @@ namespace Gamebox.Core
         [SerializeField] string _hub = "Hub";
 
         public bool IsBusy { get; private set; }
+        public string Hub => _hub;
+        public string Current { get; private set; }
+        public event Action<string> Opened; // the old scene is gone, the curtain is still closed
 
         public Task OpenHub() => Open(_hub);
 
@@ -25,6 +29,8 @@ namespace Gamebox.Core
             {
                 if (_curtain.alpha < 1) await Tween.Alpha(_curtain, 1, _fade, useUnscaledTime: true);
                 await Addressables.LoadSceneAsync(scene).Task;
+                Current = scene;
+                Opened?.Invoke(scene);
             }
             finally
             {

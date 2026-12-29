@@ -21,6 +21,7 @@ namespace Gamebox.Core
         readonly string _path;
         readonly Dictionary<string, object> _live = new();
         Content _content;
+        bool _replaced;
 
         public SaveFile(string path)
         {
@@ -49,7 +50,7 @@ namespace Gamebox.Core
 
         public void Write()
         {
-            if (!IsDirty) return;
+            if (!IsDirty || _replaced) return;
             _content.Version = Version;
             foreach (var (key, data) in _live)
             {
@@ -72,6 +73,19 @@ namespace Gamebox.Core
             _live.Clear();
             _content = new Content();
             IsDirty = IsUrgent = false;
+        }
+
+        // For cheats: another save in place of this one, a line "key json" for each part. What it leaves out is as for a new player.
+        // The systems still have their old objects, so this file writes nothing more: start the app again.
+        public void Replace(string parts)
+        {
+            _live.Clear();
+            _content = new Content();
+            foreach (string line in parts.Split('\n'))
+                if (line.IndexOf(' ') is > 0 and var i) _content.Parts.Add(new Section { Key = line[..i], Json = line[(i + 1)..].Trim() });
+            IsDirty = true;
+            Write();
+            _replaced = true;
         }
 
         static Content Read(string path)

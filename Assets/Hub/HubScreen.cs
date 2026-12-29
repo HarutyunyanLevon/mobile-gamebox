@@ -11,24 +11,27 @@ using VContainer;
 namespace Gamebox.Hub
 {
     // The first screen: a tile for each module, and the shared windows.
-    public class HubScreen : MonoBehaviour
+    public partial class HubScreen : MonoBehaviour
     {
-        [SerializeField] ModuleAsset[] _modules;
         [SerializeField] ModuleTile _tile; // copied for each module
         [SerializeField] Button _quests, _achievements, _inventory, _settings;
         [SerializeField] GameObject _questsDot, _achievementsDot; // something to claim
-        [SerializeField] DialogAsset _welcome;
+        [SerializeField] RectTransform _between; // all of the screen: goes between the open cheats
+
+        // For HubScreen.Cheats.cs, which a release build has not.
+        partial void CheatsFrame();
+        partial void RemoveCheats();
 
         Tasks _tasks;
         Windows _windows;
         Scenes _scenes;
 
         [Inject]
-        public void Construct(Scenes scenes, Windows windows, Tasks tasks, Story story)
+        public void Construct(ModuleAsset[] modules, Scenes scenes, Windows windows, Tasks tasks)
         {
             (_tasks, _windows, _scenes) = (tasks, windows, scenes);
             windows.BackPressed += AskToQuit;
-            foreach (var module in _modules)
+            foreach (var module in modules)
             {
                 var tile = Instantiate(_tile, _tile.transform.parent);
                 tile.Setup(module, () => Tap(() => scenes.Open(module.Scene)));
@@ -37,7 +40,6 @@ namespace Gamebox.Hub
             Bind(_achievements, () => windows.Show<TasksWindow>(w => w.Setup(tasks.Achievements)));
             Bind(_inventory, () => windows.Show<InventoryWindow>());
             Bind(_settings, () => windows.Show<SettingsWindow>());
-            Background.Run(story.PlayOnce(_welcome));
 
             void Bind(Button button, Func<Task> open) => button.onClick.AddListener(() => Tap(open));
         }
@@ -65,11 +67,13 @@ namespace Gamebox.Hub
         {
             _questsDot.SetActive(_tasks.Quests.AnyToClaim);
             _achievementsDot.SetActive(_tasks.Achievements.AnyToClaim);
+            CheatsFrame();
         }
 
         void OnDestroy()
         {
             if (_windows != null) _windows.BackPressed -= AskToQuit;
+            RemoveCheats();
         }
     }
 }

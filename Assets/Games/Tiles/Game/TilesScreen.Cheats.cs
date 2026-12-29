@@ -3,7 +3,6 @@ using System;
 using System.IO;
 using System.Linq;
 using Gamebox.Cheats;
-using Gamebox.Core;
 using Gamebox.Plain;
 using Gamebox.Tiles.Rules;
 using UnityEngine;
@@ -12,12 +11,11 @@ using UnityEngine.UIElements;
 
 namespace Gamebox.Tiles
 {
-    // The tile game's cheats: its log on the left of a wide window; seeds, levels and what to do to a stamp on the right.
+    // The tile game's cheats: its log on the left of a wide window, and what to do to a stamp on the right.
     public partial class TilesScreen
     {
-        const string LevelCheats = "Level", PileCheats = "Pile", TownCheats = "Special Delivery";
+        const string Owner = "Special Delivery";
         const float RobotPause = 0.25f; // seconds of game time between two taps
-        const float PhoneWidth = 1080; // of the canvas
         const int NearlyFull = 6;
 
         readonly System.Random _random = new();
@@ -25,16 +23,15 @@ namespace Gamebox.Tiles
         readonly string[] _robotNames = { "careless", "average", "careful" };
         TilesLog _log;
         LogConsole _console;
-        CheatSides _sides;
-        TextField _seedField;
+        StateFile<SavedPile> _file;
         TilesMarks _marks;
         string _brushName; // what a click does to a stamp, null = it takes it as in the game
         Func<TilesGame, int, bool> _brush;
         Robot _robot = Robot.Careful;
-        bool _autoplay, _endless;
+        bool _autoplay, _endless, _lends;
+        int[] _counts; // of the boosters, while they are endless
+        bool[] _lent;
         float _robotWaits;
-
-        static string PileFile => Path.Combine(SaveFile.Folder, "tiles-pile.json");
 
         TilesGame Game => _playing ? _career.Game : null;
         bool CanCheat => CanAct && Game != null;
@@ -42,32 +39,49 @@ namespace Gamebox.Tiles
         partial void AddCheats()
         {
             _log = new TilesLog(Config);
+            _file = new StateFile<SavedPile>("tiles-pile.json", "pile", _log);
+            (_counts, _lent) = (new int[_asset.Boosters.Length], new bool[_asset.Boosters.Length]);
             _marks = new GameObject("Marks").AddComponent<TilesMarks>();
             _marks.transform.SetParent(transform, false);
             _marks.Use(_level, _asset.Look.Faces);
-            Add(LevelCheats, "Win", () => Game.Win(), "win", Key.W);
-            Add(LevelCheats, "Lose", () => Game.Lose(), "lose", Key.E);
-            _cheats.Add(LevelCheats, "Next level", () => Jump(Game == null || _career.IsLetter ? Mathf.Max(1, _career.Next) : _career.Level % _career.Count + 1), "more", Key.N);
-            Add(LevelCheats, "Again, from the level's next seed", () => Enter(_career.RestartWithNextSeed()), "restart", Key.R);
-            Add(LevelCheats, "Again, from a new seed", () => Enter(_career.Restart((uint)UnityEngine.Random.Range(1, int.MaxValue))), "generate", Key.G);
-            _cheats.Add(LevelCheats, "Today's letter", () => { if (CanAct) Enter(_career.JumpToLetter()); }, "quests");
-            _cheats.Add(LevelCheats, "Clock -1 day", () => { _clock.Shift -= TimeSpan.FromDays(1); if (!_playing) RefreshRoute(); }, "day");
-            _cheats.Add(LevelCheats, "Autoplay", () => _autoplay = !_autoplay, "auto", Key.A, () => _autoplay);
 
-            Add(PileCheats, "Undo", () => Game.Undo(), "minus", Key.U);
-            Add(PileCheats, "Take stamps out of the shelf", () => Game.TakeOut(), "items", Key.T);
-            Add(PileCheats, "Shuffle", () => Game.Shuffle(), "reshuffle", Key.S);
-            Add(PileCheats, "Magnet", () => Game.Magnet(), "star", Key.B);
-            _cheats.Add(PileCheats, "Endless boosters", () => _endless = !_endless, "nolimit", Key.None, () => _endless);
-            Add(PileCheats, "Clear the gold stamps", () => { if (!Game.ClearGold()) _log.Warning("No gold stamps are left"); }, "coins", Key.Y);
-            Add(PileCheats, "Express +1", () => Game.RaiseExpress(), "plus", Key.X);
-            Add(PileCheats, $"Fill the shelf to {NearlyFull}", () => Game.Fill(NearlyFull), "limit", Key.F);
-            Add(PileCheats, "Next tap of the winning order", Hint, "hint", Key.H);
-            _cheats.Add(PileCheats, "Show hidden faces", () => _marks.Faces = !_marks.Faces, "board", Key.V, () => _marks.Faces);
-            _cheats.Add(PileCheats, "Show how many stamps lie on each", () => _marks.Counts = !_marks.Counts, "items", Key.None, () => _marks.Counts);
-            _cheats.Add(PileCheats, "Show what lies beside a seal", () => _marks.Seals = !_marks.Seals, "destroy", Key.O, () => _marks.Seals);
-            Add(PileCheats, "Save the pile", SavePile, "save", Key.K);
-            Add(PileCheats, "Load the saved pile", LoadPile, "load", Key.L);
+            InLevel(CommonCheat.NewSeed, "Again, from a new seed", () => Enter(_career.Restart((uint)UnityEngine.Random.Range(1, int.MaxValue))));
+            InLevel(CommonCheat.Restart, "Again, with the seed in the field", StartWithSeed);
+            Own(CommonCheat.Seed, "Again, from the level's next seed", () => Enter(_career.RestartWithNextSeed()), "step");
+            InLevel(CommonCheat.Win, "Win", () => Game.Win());
+            InLevel(CommonCheat.Lose, "Lose", () => Game.Lose());
+            _cheats.Add(Owner, CommonCheat.Next, "Next level", () => Jump(Game == null || _career.IsLetter ? Mathf.Max(1, _career.Next) : _career.Level % _career.Count + 1));
+            InLevel(CommonCheat.Hint, "Show the next tap of the winning order", ShowHint);
+            _cheats.Add(Owner, CommonCheat.Autoplay, "Autoplay", () => _autoplay = !_autoplay, () => _autoplay);
+            _cheats.Add(Owner, CommonCheat.Level, "Today's letter", () => { if (CanAct) Enter(_career.JumpToLetter()); }, "forget");
+            _cheats.Add(Owner, CommonCheat.More, "+1 of each booster", () => { foreach (var item in _asset.Boosters) _inventory.Add(item, 1); });
+            _cheats.Add(Owner, CommonCheat.Endless, "Endless boosters", () => _endless = !_endless, () => _endless);
+            _cheats.Add(Owner, CommonCheat.NoWaiting, "A new day, with its letter", () => MoveDays(1));
+            _cheats.Add(Owner, CommonCheat.Runs, "A day back", () => MoveDays(-1), "day");
+
+            InLevel(CommonCheat.Clear, "Clear the gold stamps", () => { if (!Game.ClearGold()) _log.Warning("No gold stamps are left"); });
+            InLevel(CommonCheat.Shuffle, "Shuffle", () => Game.Shuffle());
+            InLevel(CommonCheat.Bonus, "Magnet", () => Game.Magnet());
+            _cheats.Add(Owner, CommonCheat.Reveal, "Show hidden faces", () => _marks.Faces = !_marks.Faces, () => _marks.Faces);
+            Own(CommonCheat.Board, "Undo", () => Game.Undo(), "minus", Key.U);
+            Own(CommonCheat.Board, $"Fill the shelf to {NearlyFull}", () => Game.Fill(NearlyFull), "plus", Key.F);
+            Own(CommonCheat.Board, "Take stamps out of the shelf", () => Game.TakeOut(), "items");
+            Own(CommonCheat.Board, "Express +1", () => Game.RaiseExpress(), "coins");
+            _cheats.Add(Owner, CommonCheat.Board, "Show what lies beside a seal", () => _marks.Seals = !_marks.Seals, "quests", Key.None, () => _marks.Seals);
+            _cheats.Add(Owner, CommonCheat.Board, "Show how many stamps lie on each", () => _marks.Counts = !_marks.Counts, "board", Key.None, () => _marks.Counts);
+            InLevel(CommonCheat.Save, "Save the pile", () => _file.Save(new SavedPile { Level = _career.Level, IsLetter = _career.IsLetter, State = State }));
+            _cheats.Add(Owner, CommonCheat.Load, "Load the saved pile, also of another level", () => { if (CanAct) _file.Load(saved => Enter(_career.Load(saved.IsLetter, saved.Level, saved.State))); });
+
+            for (int i = 1; i <= _career.Count; i++)
+            {
+                int level = i;
+                _cheats.AddChip(Owner, "Level: go to", $"{level}", () => Jump(level), () => _playing && !_career.IsLetter && _career.Level == level);
+            }
+            for (int i = 0; i < _robots.Length; i++)
+            {
+                var robot = _robots[i];
+                _cheats.AddChip(Owner, "Autoplay as", _robotNames[i], () => _robot = robot, () => _robot == robot);
+            }
 
             Town("All levels are open", () => _career.OpenAll(), "nolimit");
             Town("All stars", () => _career.OpenAll(3), "star");
@@ -75,70 +89,59 @@ namespace Gamebox.Tiles
             Town("Forget the album", () => _career.ForgetAlbum(), "forget");
             Town("Forget the last rewarded letter", () => _career.ForgetLetter(), "clear");
 
-            _sides = _cheats.Sides;
-            if (_sides == null) return;
-            _console = new LogConsole(_sides, _log, LogFlag.All, () => { if (Game != null) _log.Pile(Game); }, () => _log.Clear(), () => { if (Game != null) LogConsole.Save(_log, "tiles", _log.Export(Game)); });
-            var seed = CheatSides.Section(_sides.Game, "Seed");
-            _seedField = new TextField { isDelayed = true };
-            _seedField.AddToClassList("seed");
-            seed.Add(_seedField);
-            _sides.Icon(seed, "restart", "Again, with the seed in the field", StartWithSeed);
-            var levels = CheatSides.Section(_sides.Game, "Level");
-            for (int i = 1; i <= _career.Count; i++)
-            {
-                int level = i;
-                Chip(levels, $"{level}", () => Jump(level), () => _playing && !_career.IsLetter && _career.Level == level);
-            }
-            var robots = CheatSides.Section(_sides.Game, "Autoplay as");
-            for (int i = 0; i < _robots.Length; i++)
-            {
-                var robot = _robots[i];
-                Chip(robots, _robotNames[i], () => _robot = robot, () => _robot == robot);
-            }
-            var stamp = CheatSides.Section(_sides.Game, "Click one, then a stamp");
-            foreach (Blocker blocker in Enum.GetValues(typeof(Blocker))) Chip(stamp, blocker == Blocker.None ? "no blocker" : $"{blocker}".ToLowerInvariant(), () => Hold($"{blocker}", (game, tile) => game.SetBlocker(tile, blocker)), () => _brushName == $"{blocker}");
-            var faces = CheatSides.Section(_sides.Game, "New face");
+            _console = new LogConsole(_cheats, Owner, _log, LogFlag.All, () => { if (Game != null) _log.Pile(Game); }, () => { if (Game != null) LogConsole.Save(_log, "tiles", _log.Export(Game)); });
+            AddStamps();
+
+            void InLevel(CommonCheat common, string name, Action run) => _cheats.Add(Owner, common, name, () => { if (CanCheat) run(); });
+            void Own(string group, string name, Action run, string icon, Key key = Key.None) => _cheats.Add(Owner, group, name, () => { if (CanCheat) run(); }, icon, key);
+            void Town(string name, Action run, string icon) => _cheats.Add(Owner, "Town", name, () => { run(); if (!_playing) RefreshRoute(); }, icon);
+        }
+
+        // What a click may do to a stamp: only beside the game.
+        void AddStamps()
+        {
+            var sides = _cheats.Sides;
+            var blockers = CheatSides.Section(sides.Game, "Click one, then a stamp");
+            foreach (Blocker blocker in Enum.GetValues(typeof(Blocker)))
+                sides.Chip(blockers, blocker == Blocker.None ? "no blocker" : $"{blocker}".ToLowerInvariant(), () => Pick($"{blocker}", (game, tile) => game.SetBlocker(tile, blocker)), () => _brushName == $"{blocker}");
+            var faces = CheatSides.Section(sides.Game, "New face");
             for (int i = 0; i < _asset.Look.Faces.Length; i++)
             {
                 int picture = i;
                 string name = Config.Pictures[i];
-                var button = _sides.Add(faces, name, () => Hold(name, (game, tile) => SetPicture(game, tile, picture)), Key.None, () => _brushName == name);
+                var button = sides.Add(faces, name, () => PickFace(picture), Key.None, () => _brushName == name);
+                button.name = name;
                 button.AddToClassList("piece");
                 CheatSides.Box(button, "icon").style.backgroundImage = new StyleBackground(_asset.Look.Faces[i]);
             }
-
-            void Add(string group, string name, Action run, string icon, Key key) => _cheats.Add(group, name, () => { if (CanCheat) run(); }, icon, key);
-            void Town(string name, Action run, string icon) => _cheats.Add(TownCheats, name, () => { run(); if (!_playing) RefreshRoute(); }, icon);
-
-            void Chip(VisualElement row, string name, Action run, Func<bool> isOn)
-            {
-                var chip = _sides.Add(row, name, run, Key.None, isOn);
-                (chip.name, chip.text) = (name, name);
-                chip.AddToClassList("chip");
-            }
+            sides.MoreKeys.Add(("Right click", "Copy the face of a stamp"));
+            sides.MoreKeys.Add(("Esc", "Put the stamp away"));
         }
 
         partial void RemoveCheats()
         {
-            foreach (string group in new[] { LevelCheats, PileCheats, TownCheats }) _cheats?.Remove(group);
-            if (_sides == null) return;
+            if (_console == null) return;
+            _cheats.Remove(Owner);
             _console.Dispose();
-            _sides.Game.Clear();
+            _cheats.Sides.Game.Clear();
+            _cheats.Sides.MoreKeys.Clear();
         }
 
         partial void CheatsStarted()
         {
             var game = _marks.Game = _career.Game; // at once: the view has the new pile already
-            _log.Clear();
-            _console?.Frame();
+            _log.Clear(_log.Time);
+            _console.Frame();
             Hold(null, null);
             _log.Info($"{(_career.IsLetter ? "letter of day" : "level")} {_career.Level}, seed {game.Seed}");
-            _seedField?.SetValueWithoutNotify($"{game.Seed}");
+            _cheats.Seed = $"{game.Seed}";
         }
 
         // The log reads all events of a frame at once, the view tells them one by one: at the first one.
         partial void CheatsRead(TilesEvent e)
         {
+            // The shown tap is old.
+            if (e.Kind is TilesEventKind.Took or TilesEventKind.Undone or TilesEventKind.PutOut or TilesEventKind.Shuffled && _console is { HasFramedLine: false, Framed: { Count: > 0 } }) _console.Frame();
             var game = _career.Game;
             if (game == null) return;
             if (game.Events.Count > 0 && e == game.Events[0]) _log.Read(game);
@@ -146,28 +149,71 @@ namespace Gamebox.Tiles
 
         partial void CheatsEnding() => _log.End(_career.Game, _career.Level, _career.IsLetter ? 1 : _career[_career.Level].Losses + 1);
 
+        // Escape or back only puts the stamp away.
+        partial void CheatsBack(ref bool taken)
+        {
+            if (_brush == null) return;
+            Hold(null, null);
+            taken = true;
+        }
+
         partial void CheatsFrame()
         {
+            var sides = _cheats.Sides;
             _log.Time = Time.timeSinceLevelLoad;
-            _console?.Refresh();
-            _marks.Game = Game;
-            if (_console != null) _marks.Frames = _console.Framed;
-            if (_brush != null && CanCheat && Mouse.current is { leftButton: { wasPressedThisFrame: true } } mouse) Change(_level.TileAt(mouse.position.ReadValue()));
-            KeepBetweenSides();
-            if (_endless && CanCheat) foreach (var item in _asset.Boosters) if (_inventory.Count(item) == 0) _inventory.Add(item, 1);
+            _console.Refresh();
+            (_marks.Game, _marks.Frames) = (Game, _console.Framed);
+            sides.KeepBetween((RectTransform)_route.transform);
+            LendBoosters(_endless && Game != null && !_scenes.IsBusy);
+            UseMouse(sides.IsOpen && sides.Fits && Game is { Result: Result.Playing });
             if (!_autoplay || !CanCheat || Game.Result != Result.Playing || (_robotWaits += Time.deltaTime) < RobotPause) return;
             _robotWaits = 0;
             Game.Tap(_robot.Choose(Game, _random));
         }
 
-        // The route of a wide window reaches under the open sides, so it gets the width of a phone.
-        void KeepBetweenSides()
+        // A held stamp blocks the level, so it goes away with the sides.
+        void UseMouse(bool can)
         {
-            var route = (RectTransform)_route.transform;
-            float edge = _sides != null && _sides.IsOpen && _sides.Fits ? 0.5f : 0;
-            if (route.anchorMin.x == edge) return;
-            (route.anchorMin, route.anchorMax) = (new Vector2(edge, 0), new Vector2(1 - edge, 1));
-            route.sizeDelta = new Vector2(edge > 0 ? PhoneWidth : 0, 0);
+            if (!can && _brush != null) Hold(null, null);
+            if (!can || !CanCheat || Mouse.current is not { } mouse) return;
+            bool copies = mouse.rightButton.wasPressedThisFrame;
+            if (!copies && (_brush == null || !mouse.leftButton.wasPressedThisFrame)) return;
+            int tile = _level.TileAt(mouse.position.ReadValue());
+            if (tile < 0) return;
+            if (copies) HoldFace(Game.PictureOf(tile));
+            else Change(tile);
+        }
+
+        // What is used comes back. An empty one gets one lent, because the game opens the shop there; it goes back with the switch or the level.
+        // shortcut: an app that is killed in a level keeps what is lent, a switch in LevelView.UseBooster would lend nothing.
+        void LendBoosters(bool on)
+        {
+            if (!on && !_lends) return;
+            for (int i = 0; i < _counts.Length; i++)
+            {
+                var item = _asset.Boosters[i];
+                if (!on)
+                {
+                    if (_lent[i]) _inventory.TryTakeBack(item, 1);
+                    _lent[i] = false;
+                    continue;
+                }
+                int count = _inventory.Count(item), used = _lends ? _counts[i] - count : 0;
+                if (used > 0) _inventory.Add(item, used);
+                else if (count == 0)
+                {
+                    _inventory.Add(item, 1);
+                    _lent[i] = true;
+                }
+                _counts[i] = _inventory.Count(item);
+            }
+            _lends = on;
+        }
+
+        void MoveDays(int days)
+        {
+            _clock.Shift += TimeSpan.FromDays(days);
+            if (!_playing) RefreshRoute();
         }
 
         void Jump(int level)
@@ -177,28 +223,41 @@ namespace Gamebox.Tiles
 
         void StartWithSeed()
         {
-            if (!CanCheat) return;
-            if (uint.TryParse(_seedField.value, out uint seed) && seed > 0) Enter(_career.Restart(seed));
-            else _log.Warning($"Bad seed '{_seedField.value}': it is a whole number from 1 to {uint.MaxValue}");
+            if (uint.TryParse(_cheats.Seed, out uint seed) && seed > 0) Enter(_career.Restart(seed));
+            else _log.Warning($"Bad seed '{_cheats.Seed}': it is a whole number from 1 to {uint.MaxValue}");
         }
 
-        void Hint()
+        void ShowHint()
         {
             int tile = Game.Hint();
-            if (tile >= 0) Game.Tap(tile);
-            else _log.Warning("The winning order was left: shuffle for a new one");
+            if (tile < 0) { _log.Warning("The winning order was left: shuffle for a new one"); return; }
+            _log.Hint(Game, tile);
+            _console.Frame(new Cell(tile, 0));
         }
 
         // The same one again puts it down.
+        void Pick(string name, Func<TilesGame, int, bool> brush)
+        {
+            if (_brushName == name) Hold(null, null);
+            else Hold(name, brush);
+        }
+
+        void PickFace(int picture)
+        {
+            if (_brushName == Config.Pictures[picture]) Hold(null, null);
+            else HoldFace(picture);
+        }
+
+        void HoldFace(int picture) => Hold(Config.Pictures[picture], (game, tile) => SetPicture(game, tile, picture));
+
         void Hold(string name, Func<TilesGame, int, bool> brush)
         {
-            (_brushName, _brush) = _brushName == name ? (null, null) : (name, brush);
-            _level.Blocked = _brush != null;
+            (_brushName, _brush) = (name, brush);
+            _level.Blocked = brush != null;
         }
 
         void Change(int tile)
         {
-            if (tile < 0) return;
             if (_brush(Game, tile)) _log.Info($"Stamp {tile}: {_brushName}", LogFlag.Pile, new Cell(tile, 0));
             else _log.Warning($"Stamp {tile} cannot be changed like that");
         }
@@ -219,24 +278,6 @@ namespace Gamebox.Tiles
         }
 
         TilesState State => _save.Part<TilesProgress>(SaveId) is var all && _career.IsLetter ? all.Letter.Game : all.Route.Game;
-
-        void SavePile()
-        {
-            File.WriteAllText(PileFile, JsonUtility.ToJson(new SavedPile { Level = _career.Level, IsLetter = _career.IsLetter, State = State }, true));
-            _log.Info($"Pile saved to {PileFile}");
-        }
-
-        void LoadPile()
-        {
-            try
-            {
-                if (!File.Exists(PileFile)) { _log.Warning("No pile is saved yet"); return; }
-                var saved = JsonUtility.FromJson<SavedPile>(File.ReadAllText(PileFile));
-                if (saved.IsLetter != _career.IsLetter || saved.Level != _career.Level) _log.Warning($"The saved pile is of {(saved.IsLetter ? "the letter of day" : "level")} {saved.Level}: open that first");
-                else Enter(_career.Load(saved.State));
-            }
-            catch (Exception e) when (e is IOException or ArgumentException) { _log.Error($"The saved pile cannot be loaded: {e.Message}"); }
-        }
     }
 }
 #endif

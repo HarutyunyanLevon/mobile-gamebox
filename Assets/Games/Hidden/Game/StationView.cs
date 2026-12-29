@@ -16,7 +16,7 @@ namespace Gamebox.Hidden
         [SerializeField] TMP_Text _plan, _news, _playText;
         [SerializeField] Color _plain = new Color32(220, 201, 247, 255), _gold = new Color32(255, 226, 120, 255); // of _news
         [SerializeField] GameObject _new;
-        [SerializeField] Button _play, _home, _repair, _rush;
+        [SerializeField] Button _play, _home, _settings, _repair, _rush;
         [SerializeField] GameObject _offer, _allDone;
         [SerializeField] TMP_Text _repairName, _price, _rushText;
         [SerializeField] Image[] _shelf;
@@ -30,13 +30,14 @@ namespace Gamebox.Hidden
         public bool IsOpen { get; private set; } = true;
         public event Action Covers; // nothing behind it is seen any more
 
-        public void Setup(HiddenAsset asset, HiddenGame game, Action play, Action rush, Action repair, Action home, Action<HiddenAsset.Place> picked, Action click)
+        public void Setup(HiddenAsset asset, HiddenGame game, Action play, Action rush, Action repair, Action home, Action settings, Action<HiddenAsset.Place> picked, Action click)
         {
             (_asset, _game) = (asset, game);
             Bind(_play, play);
             Bind(_rush, rush);
             Bind(_repair, repair);
             Bind(_home, home);
+            Bind(_settings, settings);
             for (int i = 0; i < _places.Length; i++)
             {
                 var place = asset.Places[i];

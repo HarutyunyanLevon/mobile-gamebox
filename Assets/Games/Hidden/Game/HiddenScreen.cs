@@ -61,7 +61,7 @@ namespace Gamebox.Hidden
             _lessons = new Lessons(_game, _asset.Words, _view, tutorial);
             _view.PauseTapped += () => Background.Run(Pause());
             _view.WishTapped += TapWish;
-            _station.Setup(_asset, _game, () => Background.Run(Play()), Rush, () => Background.Run(Repair()), () => Background.Run(scenes.OpenHub()), Pick, windows.Click);
+            _station.Setup(_asset, _game, () => Background.Run(Play()), Rush, () => Background.Run(Repair()), () => Background.Run(scenes.OpenHub()), OpenSettings, Pick, windows.Click);
             _station.Covers += () => _view.SetShown(false);
             _view.SetShown(false);
             inventory.Changed += CoinsChanged;
@@ -95,6 +95,8 @@ namespace Gamebox.Hidden
         }
 
         // ---- The station
+
+        void OpenSettings() { if (CanChoose) Background.Run(_windows.Show<SettingsWindow>()); }
 
         void Pick(HiddenAsset.Place place)
         {
@@ -220,11 +222,12 @@ namespace Gamebox.Hidden
         async Task Pause()
         {
             if (!CanPlay || !_game.IsPlaying) return;
-            string text = _game.Visit.Rush ? "This rush hour will not count." : "Your list waits here for you.";
-            var ask = await _windows.Show<MessageWindow>(w => w.Setup("Pause", text, "Leave", "Go on", mainIsNo: true));
-            if (this == null || !ask.Confirmed) return;
+            var words = _asset.Words;
+            var pause = await _windows.Show<PauseWindow>(w => w.Setup(_game.Visit.Rush ? words.PauseRush : words.Pause, words.ToStation));
+            if (this == null || pause.Choice == PauseChoice.GoOn) return;
             _game.Leave();
             ShowStation();
+            if (pause.Choice == PauseChoice.Games) await _scenes.OpenHub();
         }
 
         void ReadEvents()

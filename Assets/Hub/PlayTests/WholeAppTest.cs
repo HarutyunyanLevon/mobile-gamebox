@@ -57,8 +57,7 @@ namespace Gamebox.PlayTests
         [UnityTest, Timeout(240000)]
         public IEnumerator PlaysFromTheHubToAWonLevelAndBack()
         {
-            SceneManager.LoadScene("Assets/Hub/Boot.unity");
-            yield return Talk();
+            yield return StartInHub();
             Shoot("hub");
             foreach (string window in new[] { "Quests", "Achievements", "Boosters", "Settings" })
             {
@@ -88,7 +87,7 @@ namespace Gamebox.PlayTests
             yield return Until(() => !Session(game).Sim.Reshuffling, "the reshuffle");
             yield return Press("Leave");
             Screenshots.Take("leave");
-            yield return Press("No");
+            yield return Press("Go on");
 
             Session(game).ForceEnd(Result.Lost);
             yield return Until(() => Find("Continue"), "the fail window");
@@ -115,8 +114,7 @@ namespace Gamebox.PlayTests
         [UnityTest, Timeout(240000)]
         public IEnumerator TellsAboutBonusesAndGoesHomeFromALevel()
         {
-            SceneManager.LoadScene("Assets/Hub/Boot.unity");
-            yield return Talk();
+            yield return StartInHub();
             yield return Press("Settings");
             Toggle Motion() => Object.FindObjectsByType<Toggle>(FindObjectsInactive.Exclude).Single(t => t.name == "Reduce motion");
             Assert.False(Motion().isOn, "off at first");
@@ -199,7 +197,7 @@ namespace Gamebox.PlayTests
             yield return new WaitForSecondsRealtime(Settle);
             Assert.AreEqual((before - 1, 1), (lives.Count, lost), "a life, once");
 
-            yield return Open<Match3Game>(0, talk: false);
+            yield return OpenMatch3();
             yield return OpenMix();
             yield return Press("Play");
             game = Object.FindAnyObjectByType<Match3Game>();
@@ -217,10 +215,17 @@ namespace Gamebox.PlayTests
             Assert.AreEqual((before - 1, 1, 1), (lives.Count, lost, won), "the win is kept");
         }
 
+        static IEnumerator StartInHub()
+        {
+            SceneManager.LoadScene("Assets/Hub/Boot.unity");
+            yield return Until(() => Object.FindAnyObjectByType<HubScreen>(), "the hub");
+            yield return new WaitForSecondsRealtime(Settle);
+        }
+
         static IEnumerator OpenMatch3() => Open<Match3Game>(0);
 
         // The tiles of the games that can be played, in the hub's order.
-        static IEnumerator Open<T>(int tile, bool talk = true) where T : MonoBehaviour
+        static IEnumerator Open<T>(int tile, bool talk = false) where T : MonoBehaviour
         {
             Object.FindObjectsByType<ModuleTile>(FindObjectsInactive.Exclude).OrderBy(t => t.transform.GetSiblingIndex()).Select(t => t.GetComponent<Button>()).Where(b => b.interactable).ElementAt(tile).onClick.Invoke();
             yield return Until(() => Object.FindAnyObjectByType<T>(), typeof(T).Name);

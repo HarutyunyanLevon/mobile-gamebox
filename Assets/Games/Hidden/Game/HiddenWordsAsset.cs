@@ -37,6 +37,7 @@ namespace Gamebox.Hidden
         public Kind[] Kinds = Array.Empty<Kind>();
         public LessonText[] Lessons = Array.Empty<LessonText>();
         [TextArea] public string FirstEvening, NoSniffs, LookAlike, CatFound, OddityFound, RushStart, Mended; // OddityFound, Mended: {0} = its name
+        public string Pause, PauseRush, ToStation; // what leaving a visit costs, and the button
         public string[] RankOpens = Array.Empty<string>(); // for rank 2, 3, ...
 
         public Passenger Of(string name) => Array.Find(Passengers, p => p.Name == name) ?? throw new InvalidOperationException($"{this.name} has no passenger '{name}'");

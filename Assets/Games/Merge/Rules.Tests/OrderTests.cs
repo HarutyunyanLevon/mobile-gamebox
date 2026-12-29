@@ -146,6 +146,18 @@ public class OrderTests
     }
 
     [Test]
+    public void OtherOrdersComeOnlyForThoseThatAreHere()
+    {
+        _shop.Cfg.Orders = [_shop.Cfg.Orders[0], new() { MinTaps = 2, MaxTaps = 8, PairChance = 0 }];
+        Game.FinishOrder(0);
+        var (waits, here) = (Game.Orders[0], Game.Orders[1]);
+        Game.ReplaceOrders();
+        Assert.That(Game.Orders[0], Is.SameAs(waits));
+        Assert.That(Game.Orders[1], Is.Not.SameAs(here));
+        Assert.That(Game.Orders[1].ComesAt, Is.Zero);
+    }
+
+    [Test]
     public void TheLogTellsWhatHappenedAndPrintsTheBoard()
     {
         var log = new MergeLog(_shop.Cfg);

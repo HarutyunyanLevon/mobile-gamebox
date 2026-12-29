@@ -18,7 +18,7 @@ namespace Gamebox.Meta
         readonly Data _data;
         List<TaskAsset> _tasks = new();
 
-        public event Action<TaskAsset> Completed;
+        public event Action<TaskAsset> Completed, Claimed;
         public event Action<TaskAsset> Missed; // done but not claimed when its day ended: the listener gives the reward
 
         public TaskBook(TaskListAsset list, SaveFile save, Signals signals, Clock clock)
@@ -53,6 +53,7 @@ namespace Gamebox.Meta
             if (!Tasks.Contains(task) || !CanClaim(task)) return false;
             Find(task).Claimed = true;
             _save.Changed();
+            Claimed?.Invoke(task);
             _signals.Send(SignalKind.QuestClaimed, _list.Id);
             return true;
         }

@@ -260,7 +260,7 @@ public class CareerTests
         game = _career.Game!;
         var saved = _progress.Route.Game.Copy();
         game.Tap(game.Hint());
-        Assert.That(_career.Load(saved).Left, Is.EqualTo(30));
+        Assert.That(_career.Load(false, 20, saved).Left, Is.EqualTo(30));
         _career.OpenAll(3);
         Assert.That((_career.Next, _career[30].Stars, _career.Letter), Is.EqualTo((0, 3, LetterState.New)));
         End(_career.JumpToLetter(), true);
@@ -269,6 +269,28 @@ public class CareerTests
         Assert.That(_career.Letter, Is.EqualTo(LetterState.New));
         _career.ForgetAlbum();
         Assert.That(_progress.Clears.Sum() + _progress.PaidPages.Count, Is.Zero);
+    }
+
+    [Test]
+    public void ASavedPileOpensItsOwnLevelOrLetter()
+    {
+        var game = _career.Jump(20);
+        game.Tap(game.Hint());
+        var level = _progress.Route.Game.Copy();
+        game = _career.JumpToLetter();
+        game.Tap(game.Hint());
+        var letter = _progress.Letter.Game.Copy();
+        int left = game.Left;
+        _day++;
+        _career.Jump(3);
+        Assert.That((_career.Load(false, 20, level).Left, _career.Level, _career.Waiting), Is.EqualTo((29, 20, 20)));
+        Assert.That((_career.Load(true, 100, letter).Left, _career.Level, _career.IsLetter), Is.EqualTo((left, 100, true)));
+
+        var look = _career.Game;
+        Assert.Throws<InvalidDataException>(() => _career.Load(false, Levels + 1, level.Copy()), "no such level");
+        Assert.Throws<InvalidDataException>(() => _career.Load(false, 0, new()), "an empty file");
+        Assert.Throws<InvalidDataException>(() => _career.Load(true, 100, level.Copy()), "another layout");
+        Assert.That((_career.Game, _career.Level), Is.EqualTo((look, 100)), "a refused one changes nothing");
     }
 
     [Test]
@@ -307,10 +329,11 @@ public class CareerTests
         var log = new TilesLog(new()) { Time = 12 };
         log.Read(t.Game);
         log.Pile(t.Game);
+        log.Hint(t.Game, 0);
         log.End(t.Game, 12, 1);
         var lines = log.Visible.Select(e => e.Text).ToArray();
         Assert.That(lines, Does.Contain("tap 3 tulip, shelf 2").And.Contain("clear tulip, Express 1, +100").And.Contain("seal 0 broken by 1").And.Contain("clear gold, Express 1, +100")
-            .And.Contain("ink 2 dry").And.Contain("refused 2, ink").And.Contain($"level 12 seed 12345 try 1: lost, 3 left, 12 s, tap 6, boosters 0"));
+            .And.Contain("ink 2 dry").And.Contain("refused 2, ink").And.Contain("next tap: 0 cactus").And.Contain($"level 12 seed 12345 try 1: lost, 3 left, 12 s, tap 6, boosters 0"));
         Assert.That(log.Visible.First(e => e.Text.StartsWith("clear tulip")).Cells.Select(c => c.Row), Is.EqualTo(new[] { 1, 3, 4 }));
         Assert.That(lines, Has.Some.Contains("layer 0").And.Some.Contains("b~"));
     }

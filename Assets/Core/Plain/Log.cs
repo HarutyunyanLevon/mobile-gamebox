@@ -28,6 +28,7 @@ public class Log
     public int Version { get; private set; }
     public float Time { get; set; } // what the next entries carry
     public IEnumerable<LogEntry> Visible => _entries.Where(e => Shows(e.Level) && (e.Flag == "" || Shows(e.Flag))).TakeLast(MaxVisible);
+    public string AsText => string.Join('\n', Lines);
     protected IEnumerable<string> Lines => _entries.Select(e => e.Line);
 
     public bool Shows(LogLevel level) => !_hiddenLevels.Contains(level);

@@ -12,7 +12,7 @@ public partial class TilesCareer
 
     public TilesGame RestartWithNextSeed()
     {
-        var seeds = IsLetter ? _letters[Slot.Number % _letters.Length].On(_route).Seeds : _route[Slot.Number - 1].Seeds;
+        var seeds = Layout(IsLetter, Slot.Number).Seeds;
         return Restart(seeds[(Array.IndexOf(seeds, Game!.Seed) + 1) % seeds.Length]);
     }
 
@@ -29,12 +29,18 @@ public partial class TilesCareer
         return Begin(true, _today());
     }
 
-    // A saved pile of the open level.
-    public TilesGame Load(TilesState state)
+    // A saved pile, also of another level or day than the open one. What waits there is forgotten for free.
+    public TilesGame Load(bool letter, int number, TilesState state)
     {
-        Slot.Game = state;
-        return Begin(IsLetter, Slot.Number);
+        if (number < 1 || (!letter && number > Count)) throw new InvalidDataException($"there is no level {number}");
+        if (!state.IsDealt || state.Pile != new Pile(Layout(letter, number).Spots).Id) throw new InvalidDataException($"level {number} has another layout now");
+        var slot = letter ? _progress.Letter : _progress.Route;
+        if (letter && slot.Number != number) _progress.LetterLosses = 0;
+        (slot.Number, slot.Game) = (number, state);
+        return Begin(letter, number);
     }
+
+    TileLevel Layout(bool letter, int number) => letter ? _letters[number % _letters.Length].On(_route) : _route[number - 1];
 
     public void OpenAll(int stars = 1)
     {

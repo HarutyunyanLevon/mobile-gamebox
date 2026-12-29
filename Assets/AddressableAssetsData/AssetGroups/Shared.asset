@@ -117,6 +117,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: dcc4f2fa209113cd90963ecfd210cd7b
+    m_Address: PauseWindow
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: de3e120efa6e14543a724f185da4d173
     m_Address: Assets/UI/Camera.prefab
     m_ReadOnly: 0

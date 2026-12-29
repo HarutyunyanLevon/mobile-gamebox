@@ -31,7 +31,7 @@ namespace Gamebox.Match3
         [SerializeField] BoardView _board;
         [SerializeField] Hud _hud;
         [SerializeField] BoosterButton _hammer, _shuffle, _extra;
-        [SerializeField] Button _leave, _home, _hub; // _home is on the list of levels, _hub in a level
+        [SerializeField] Button _leave, _home, _hub, _settingsButton; // _home and _settingsButton are on the list of levels, the others in a level
         [SerializeField] Flights _flights; // what counts for a goal flies there
         [SerializeField] float _dragDistance = 0.4f; // cells: a drag this far swaps
         [SerializeField] Vector2 _tapHintFrom = new(0, -0.9f), _tapHintTo = new(0, -0.3f); // cells from a bonus: the hand comes from below and leaves it in sight
@@ -102,12 +102,12 @@ namespace Gamebox.Match3
             _home.onClick.AddListener(() => { _windows.Click(); Background.Run(scenes.OpenHub()); });
             _leave.onClick.AddListener(() => { _windows.Click(); Background.Run(AskToLeave()); });
             _hub.onClick.AddListener(() => { _windows.Click(); Background.Run(AskToLeave(true)); });
+            _settingsButton.onClick.AddListener(() => { _windows.Click(); if (!_windows.AnyOpen && !_scenes.IsBusy) Background.Run(_windows.Show<SettingsWindow>()); });
             windows.BackPressed += GoBack;
             AddCheats();
             TakeLife(); // the app was closed in a level
             ShowLevels();
             Background.Run(_board.WarmUp());
-            Background.Run(story.PlayOnce(_game.Intro));
         }
 
         void ShowLevels()
@@ -317,7 +317,7 @@ namespace Gamebox.Match3
             if (!taken) Background.Run(_session == null ? _scenes.OpenHub() : AskToLeave());
         }
 
-        // To the list of levels, or to the hub.
+        // The pause window, or for the home button (toHub) its own question.
         async Task AskToLeave(bool toHub = false)
         {
             if (_session == null || _windows.AnyOpen) return;
@@ -335,9 +335,19 @@ namespace Gamebox.Match3
             }
             _paused = true;
             bool costs = Costs(_level);
-            var ask = await _windows.Show<MessageWindow>(w => w.Setup("Leave the level?", (costs ? "You lose a life." : "Your score will not count.") + (toHub ? "\nYou go back to the games." : ""), "Leave", "Stay", mainIsNo: true));
+            bool leaves;
+            if (toHub)
+            {
+                var ask = await _windows.Show<MessageWindow>(w => w.Setup("Leave the level?", (costs ? "You lose a life." : "Your score will not count.") + "\nYou go back to the games.", "Leave", "Stay", mainIsNo: true));
+                leaves = ask.Confirmed;
+            }
+            else
+            {
+                var pause = await _windows.Show<PauseWindow>(w => w.Setup(costs ? "Leaving costs a life." : "Your score will not count.", "To the levels"));
+                (leaves, toHub) = (pause.Choice != PauseChoice.GoOn, pause.Choice == PauseChoice.Games);
+            }
             _paused = false;
-            if (this == null || !ask.Confirmed || _session is not { IsOver: false }) return;
+            if (this == null || !leaves || _session is not { IsOver: false }) return;
             if (costs) Lose();
             (_session, _toHub) = (null, toHub);
         }

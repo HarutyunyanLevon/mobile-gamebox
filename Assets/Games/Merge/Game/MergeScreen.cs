@@ -31,7 +31,7 @@ namespace Gamebox.Merge
         [SerializeField] EnergyLabel _energy;
         [SerializeField] ShopView _shop;
         [SerializeField] Flights _flights;
-        [SerializeField] Button _home, _shopButton, _double, _bag, _giftButton, _book, _buyEnergy;
+        [SerializeField] Button _home, _shopButton, _double, _bag, _giftButton, _book, _buyEnergy, _settings;
         [SerializeField] GameObject _doubleOn, _shopReady;
         [SerializeField] RectTransform _shopFill;
         [SerializeField] TMP_Text _bagCount, _giftCount;
@@ -97,6 +97,7 @@ namespace Gamebox.Merge
             Bind(_bag, () => ShowBag(!_bagBar.gameObject.activeSelf));
             Bind(_giftButton, () => _game.PlaceGift());
             Bind(_book, () => Background.Run(windows.Show<BookWindow>(w => w.Setup(_game, _asset.Look))));
+            Bind(_settings, () => { if (CanPlay) Background.Run(windows.Show<SettingsWindow>()); });
             Bind(_buyEnergy, () => Background.Run(AskForEnergy()));
             inventory.Changed += CoinsChanged;
             windows.BackPressed += Back;

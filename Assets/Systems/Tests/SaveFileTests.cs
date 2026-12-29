@@ -41,6 +41,17 @@ namespace Gamebox.Tests
         }
 
         [Test]
+        public void AReplacedSaveIsNotOverwrittenByTheOldOne()
+        {
+            Set(7);
+            Save.Replace("b {\"Number\":3}\n");
+            Save.Part<Data>("a").Number = 9;
+            Save.Changed();
+            Restart();
+            Assert.AreEqual((0, 3), (Save.Part<Data>("a").Number, Save.Part<Data>("b").Number));
+        }
+
+        [Test]
         public void OnlyChangesAreWritten()
         {
             Save.Part<Data>("a").Number = 1;

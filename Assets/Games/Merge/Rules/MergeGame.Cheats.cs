@@ -37,6 +37,13 @@ public partial class MergeGame
     public void FinishOrder(int slot) { if (_state.Orders[slot].ComesAt == 0) Finish(slot, []); }
     public void ReplaceOrder(int slot) => NewOrder(slot);
 
+    // Those that are here. A slot that waits goes on waiting.
+    public void ReplaceOrders()
+    {
+        for (int i = 0; i < _state.Orders.Count; i++)
+            if (_state.Orders[i].ComesAt == 0) NewOrder(i);
+    }
+
     public void EndRests()
     {
         foreach (var p in _state.Spots.Select(s => s.Piece).OfType<Piece>().Concat(_state.Bag)) (p.RestsUntil, p.Taps) = (0, 0);

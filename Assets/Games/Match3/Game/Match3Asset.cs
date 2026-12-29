@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using Gamebox.Economy;
 using Gamebox.Match3.Rules;
-using Gamebox.Meta;
 using UnityEngine;
 
 namespace Gamebox.Match3
@@ -48,7 +47,6 @@ namespace Gamebox.Match3
         public int ExtraSeconds = 15, ExtraMoves = 5;
 
         [Header("Story")]
-        public DialogAsset Intro;
         public string SwapHint = "Swap two candies to line up 3 of the same colour";
         public string BonusHint = "Tap it, or swap it with a neighbour";
         public string ComboHint = "Swap two bonuses for a combo";

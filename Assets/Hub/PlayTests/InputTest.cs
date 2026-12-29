@@ -9,7 +9,6 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
-using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using MouseButton = UnityEngine.InputSystem.LowLevel.MouseButton;
 using Object = UnityEngine.Object;
@@ -23,8 +22,7 @@ namespace Gamebox.PlayTests
         public IEnumerator AFingerThatStaysDownMovesNothingLater()
         {
             using var hands = new Hands();
-            SceneManager.LoadScene("Assets/Hub/Boot.unity");
-            yield return Talk();
+            yield return StartInHub();
             yield return OpenMatch3();
             yield return OpenMix();
             yield return Press("Play");
@@ -37,11 +35,11 @@ namespace Gamebox.PlayTests
             foreach (var (type, _) in session.GoalsLeft.ToArray()) session.SetGoal(type, 999);
             Vector2 At(Cell cell) => Camera.main.WorldToScreenPoint(view.WorldOf(cell));
 
-            // The app goes to the background, "Stay".
+            // The app goes to the background, "Go on".
             yield return Hold();
             Call(game, "OnApplicationPause", true);
-            yield return Press("No");
-            yield return LetGo("Stay");
+            yield return Press("Go on");
+            yield return LetGo("Go on");
 
             // The game is lost, "Continue".
             yield return Hold();
@@ -83,8 +81,7 @@ namespace Gamebox.PlayTests
         [UnityTest, Timeout(240000)]
         public IEnumerator HomeWorksRightAfterTheFinale()
         {
-            SceneManager.LoadScene("Assets/Hub/Boot.unity");
-            yield return Talk();
+            yield return StartInHub();
             yield return OpenMatch3();
             yield return OpenMix();
             yield return Press("Play");
@@ -103,8 +100,7 @@ namespace Gamebox.PlayTests
         public IEnumerator TheFirstShortBackPressClosesAWindow()
         {
             using var hands = new Hands();
-            SceneManager.LoadScene("Assets/Hub/Boot.unity");
-            yield return Talk();
+            yield return StartInHub();
             yield return Press("Settings");
             Assert.NotNull(Object.FindAnyObjectByType<SettingsWindow>());
             var keys = InputSystem.AddDevice<Keyboard>();

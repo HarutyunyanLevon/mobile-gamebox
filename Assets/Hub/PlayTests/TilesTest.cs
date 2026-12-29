@@ -16,7 +16,6 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
-using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.TestTools.Constraints;
 using AllocatesNothing = UnityEngine.TestTools.Constraints.Is;
@@ -42,19 +41,17 @@ namespace Gamebox.PlayTests
         ItemAsset TakeOuts => Get<TilesAsset>(_tiles, "_asset").Boosters[(int)Booster.TakeOut];
         RouteView Route => Object.FindAnyObjectByType<RouteView>(); // null while a level is in front
 
-        IEnumerator OpenTiles(bool talk = true)
+        IEnumerator OpenTiles()
         {
             UnityEditor.PlayModeWindow.SetCustomRenderingResolution(1080, 1920, "Test"); // without the cheats beside the game
-            SceneManager.LoadScene("Assets/Hub/Boot.unity");
-            if (talk) yield return Talk();
-            else yield return Until(() => Object.FindAnyObjectByType<HubScreen>(), "the hub");
+            yield return StartInHub();
             yield return EnterTiles();
         }
 
         IEnumerator EnterTiles()
         {
             yield return new WaitForSecondsRealtime(Settle);
-            yield return Open<TilesScreen>(TilesTile, talk: false);
+            yield return Open<TilesScreen>(TilesTile);
             _tiles = Object.FindAnyObjectByType<TilesScreen>();
             _level = Get<LevelView>(_tiles, "_level");
             yield return new WaitForSecondsRealtime(2 * Settle); // the curtain
@@ -197,7 +194,8 @@ namespace Gamebox.PlayTests
             yield return AtRest();
             int left = Tiles.Left;
             yield return Press("Home");
-            Assert.NotNull(Route, "home goes to the route first");
+            yield return Press("Pause leave");
+            Assert.NotNull(Route, "the pause window goes to the route first");
             yield return Press("Home");
             yield return Until(() => Object.FindAnyObjectByType<HubScreen>(), "the hub");
             yield return EnterTiles();
@@ -269,7 +267,7 @@ namespace Gamebox.PlayTests
             Get<SaveFile>(_tiles, "_save").Write();
             Object.DestroyImmediate(_tiles.gameObject); // before the window, whose end would be an answer
             Object.DestroyImmediate(Object.FindAnyObjectByType<RootScope>().gameObject);
-            yield return OpenTiles(talk: false);
+            yield return OpenTiles();
             yield return Until(() => Find("Go on"), "the loss again");
             Assert.AreEqual((coins, lives), (Owned.Coins, LivesLeft));
 
@@ -373,6 +371,7 @@ namespace Gamebox.PlayTests
             yield return AtRest();
             int left = Tiles.Left;
             yield return Press("Home");
+            yield return Press("Pause leave");
             while (LivesLeft > 1) Get<Lives>(_tiles, "_lives").TrySpend();
             TapHouse(1);
             yield return Until(() => Object.FindAnyObjectByType<MessageWindow>(), "the question");
@@ -390,11 +389,13 @@ namespace Gamebox.PlayTests
             using var hands = new Hands();
             yield return OpenTiles();
             var inventory = Owned;
-            yield return Press("Home"); // the route was never seen
+            yield return Press("Home");
+            yield return Press("Games"); // the route was never seen
             yield return HubWithoutTheDead();
             yield return EnterTiles();
             Career.OpenAll();
             yield return Press("Home");
+            yield return Press("Pause leave");
             yield return Press("Home");
             yield return HubWithoutTheDead();
             yield return EnterTiles(); // no level is seen
@@ -432,6 +433,7 @@ namespace Gamebox.PlayTests
             yield return OpenTiles();
             Career.OpenAll();
             yield return Press("Home");
+            yield return Press("Pause leave");
             Assert.NotNull(Route);
             Shoot("tiles-route-done");
             yield return null;

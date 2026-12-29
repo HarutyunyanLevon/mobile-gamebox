@@ -18,6 +18,9 @@ public class TilesLog : Log
 
     public TilesLog(TilesConfig cfg) => _cfg = cfg;
 
+    // The next tap, which nobody has played yet.
+    public void Hint(TilesGame game, int tile) => Info($"next tap: {tile} {_cfg.Pictures[game.PictureOf(tile)]}", "", new Cell(tile, 0));
+
     // Call before the events are cleared.
     public void Read(TilesGame game)
     {

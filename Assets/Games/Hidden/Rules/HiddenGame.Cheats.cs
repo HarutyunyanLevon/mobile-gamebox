@@ -21,6 +21,7 @@ public partial class HiddenGame
     {
         if (!CanGoOn(visit)) return false;
         _state.Visit = visit;
+        _state.LastScene = visit.Scene;
         Enter(visit);
         return true;
     }
@@ -30,6 +31,25 @@ public partial class HiddenGame
         Leave();
         _state.Visit = new Visit();
         _changed();
+    }
+
+    // The first visit is a normal one. A tutorial that was begun is gone, but not while it is played. False = there was nothing to skip.
+    public bool SkipTutorial()
+    {
+        if (_state.TutorialDone || IsPlaying) return false;
+        _state.TutorialDone = true;
+        if (_state.Visit.Tutorial) _state.Visit = new Visit();
+        _changed();
+        return true;
+    }
+
+    // Also more than he can hold.
+    public bool AddSniffs(int count)
+    {
+        if (!IsPlaying) return false;
+        _visit!.Sniffs += count;
+        _changed();
+        return true;
     }
 
     public void FindWish(int slot)

@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using Gamebox.Core;
 using Gamebox.Cheats;
 using Gamebox.Match3.Rules;
@@ -10,13 +11,14 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
+using Background = Gamebox.Core.Background;
 
 namespace Gamebox.Match3
 {
-    // The match-3 cheats: the board's log on the left of a wide window, the seed, pieces to place and goals on the right.
+    // The match-3 cheats: the board's log on the left of a wide window, pieces to place and goals on the right.
     public partial class Match3Game
     {
-        const string LevelCheats = "Level", BoardCheats = "Board";
+        const string Owner = "Match-3";
         const int MoreTime = 60, MoreMoves = 60;
 
         readonly GameLog _log = new();
@@ -27,42 +29,50 @@ namespace Gamebox.Match3
         PieceColor _color;
         (PieceType Type, PieceColor? Color)? _picked; // what a click on the board places
         CheatSides _sides;
-        TextField _seedField;
         VisualElement _candies, _bonuses, _others, _goals;
         LogConsole _console;
+        StateFile<BoardSave> _file;
 
-        static string BoardFile => Path.Combine(SaveFile.Folder, "match3-board.json");
-        bool Playing => _session is { IsOver: false } && !_paused && !_windows.AnyOpen;
+        bool Playing => _session is { IsOver: false } && !_paused && !_windows.AnyOpen && !_scenes.IsBusy;
 
         partial void AddCheats()
         {
-            _cheats.Add(BoardCheats, "Reshuffle", () => _session?.TryReshuffle(), "reshuffle");
-            _cheats.Add(BoardCheats, "Destroy everything", () => _session?.DestroyAll(), "destroy", Key.X);
-            _cheats.Add(BoardCheats, "Save the board", SaveBoard, "save", Key.S);
-            _cheats.Add(BoardCheats, "Load the saved board", LoadBoard, "load", Key.L);
-            _cheats.Add(BoardCheats, "Place two bonuses side by side: another pair each time", PlacePair, "star", Key.B);
-            foreach (var type in _types.Values) _cheats.Add(BoardCheats, $"Place {type.Id}", () => PlaceSomewhere(type));
-
-            _cheats.Add(LevelCheats, "Win", () => { if (Playing) _session.ForceEnd(Result.Won); }, "win", Key.W);
-            _cheats.Add(LevelCheats, "Lose", () => { if (Playing) _session.ForceEnd(Result.Lost); }, "lose", Key.E);
-            _cheats.Add(LevelCheats, $"+{MoreTime} seconds and +{MoreMoves} moves", () => _session?.Extend(MoreTime, MoreMoves), "more");
-            _cheats.Add(LevelCheats, "Play by moves instead of time", () => { if (_session != null) _session.Limit = _session.Limit == Limit.Time ? Limit.Moves : Limit.Time; }, "limit", Key.None, () => _session?.Limit == Limit.Moves);
-            _cheats.Add(LevelCheats, "Time and moves do not run out", () => { _limitStopped = !_limitStopped; if (_session != null) _session.LimitStopped = _limitStopped; }, "nolimit", Key.T, () => _limitStopped);
-            _cheats.Add(LevelCheats, "Show a possible move", HintNow, "hint", Key.H);
-            _cheats.Add(LevelCheats, "Autoplay", () => _autoplay = !_autoplay, "auto", Key.A, () => _autoplay);
+            _file = new StateFile<BoardSave>("match3-board.json", "board", _log);
+            InLevel(CommonCheat.NewSeed, "New board from a new seed", () => StartLevel(_level));
+            InLevel(CommonCheat.Restart, "New board with the seed in the field", StartWithSeed);
+            InLevel(CommonCheat.Win, "Win", () => _session.ForceEnd(Result.Won));
+            InLevel(CommonCheat.Lose, "Lose", () => _session.ForceEnd(Result.Lost));
+            _cheats.Add(Owner, CommonCheat.Next, "Next level", NextLevel);
+            InLevel(CommonCheat.Hint, "Show a possible move", HintNow);
+            _cheats.Add(Owner, CommonCheat.Autoplay, "Autoplay", () => _autoplay = !_autoplay, () => _autoplay);
+            InLevel(CommonCheat.More, $"+{MoreTime} seconds and +{MoreMoves} moves", () => _session.Extend(MoreTime, MoreMoves));
+            _cheats.Add(Owner, CommonCheat.Endless, "Time and moves do not run out", () => { _limitStopped = !_limitStopped; if (_session != null) _session.LimitStopped = _limitStopped; }, () => _limitStopped);
+            _cheats.Add(Owner, CommonCheat.Runs, "Play by moves instead of time", () => { if (Playing) _session.Limit = _session.Limit == Limit.Time ? Limit.Moves : Limit.Time; }, "limit", isOn: () => _session?.Limit == Limit.Moves);
+            InLevel(CommonCheat.Clear, "Destroy everything", () => _session.DestroyAll());
+            InLevel(CommonCheat.Shuffle, "Reshuffle", () => _session.TryReshuffle());
+            InLevel(CommonCheat.Bonus, "Place two bonuses side by side: another pair each time", PlacePair);
+            InLevel(CommonCheat.Save, "Save the board", () => _file.Save(_session.Save(_seed)));
+            _cheats.Add(Owner, CommonCheat.Load, "Load the saved board, also of another level", () => _file.Load(LoadBoard));
+            for (int i = 0; i < _levels.Length; i++)
+            {
+                int level = i;
+                _cheats.AddChip(Owner, "Go to level", $"{level + 1}", () => Change(() => StartLevel(level)), () => _session != null && _level == level);
+            }
+            foreach (var type in _types.Values) _cheats.Add(Owner, "Place", type.Id, () => PlaceSomewhere(type)); // the sides have the pieces themselves
 
             _sides = _cheats.Sides;
             if (_sides == null) return;
-            _console = new LogConsole(_sides, _log, LogFlag.All, () => { if (_session != null) _log.Board(_session.Sim.Board); }, () => _log.Clear(_session?.Elapsed ?? 0), SaveLog);
+            _console = new LogConsole(_cheats, Owner, _log, LogFlag.All, () => { if (_session != null) _log.Board(_session.Sim.Board); }, () => { if (_session != null) LogConsole.Save(_log, "match3", _log.Export(_session, _seed)); });
             AddPieces();
             _sides.MoreKeys.Add(("Right click", "Copy a piece from the board"));
             _sides.MoreKeys.Add(("Esc", "Put the piece away"));
+
+            void InLevel(CommonCheat common, string name, Action run) => _cheats.Add(Owner, common, name, () => { if (Playing) run(); });
         }
 
         partial void RemoveCheats()
         {
-            _cheats?.Remove(BoardCheats);
-            _cheats?.Remove(LevelCheats);
+            _cheats?.Remove(Owner);
             if (_sides == null) return;
             _console.Dispose();
             _sides.Game.Clear();
@@ -71,13 +81,6 @@ namespace Gamebox.Match3
 
         void AddPieces()
         {
-            var seed = CheatSides.Section(_sides.Game, "Seed");
-            _seedField = new TextField { isDelayed = true };
-            _seedField.AddToClassList("seed");
-            seed.Add(_seedField);
-            _sides.Icon(seed, "generate", "New board from a new seed", () => { if (Playing) StartLevel(_level); }, Key.G);
-            _sides.Icon(seed, "restart", "Restart with the seed in the field", Restart, Key.R);
-
             _goals = CheatSides.Section(_sides.Game, "Goals: click one to finish it");
             _candies = CheatSides.Section(_sides.Game, "Candies: also the colour of paint and chameleons");
             _bonuses = CheatSides.Section(_sides.Game, "Bonuses");
@@ -113,11 +116,36 @@ namespace Gamebox.Match3
             }
         }
 
-        void Restart()
+        void StartWithSeed()
         {
-            if (!Playing) return;
-            if (int.TryParse(_seedField.value, out int seed)) StartLevel(_level, seed);
-            else _log.Warning($"Bad seed '{_seedField.value}': it is a whole number up to {int.MaxValue}");
+            if (int.TryParse(_cheats.Seed, out int seed)) StartLevel(_level, seed);
+            else _log.Warning($"Bad seed '{_cheats.Seed}': it is a whole number up to {int.MaxValue}");
+        }
+
+        // From the list of levels: the first one that is not won.
+        void NextLevel()
+        {
+            int next = _session != null ? _level + 1 : Array.FindIndex(_game.Levels, l => !_progress.IsWon(l));
+            if (next >= 0 && next < _levels.Length) Change(() => StartLevel(next));
+            else _log.Warning("There is no next level");
+        }
+
+        // Another board in place of the running one, whose PlayToTheEnd goes on with it, or from the list of levels, where none runs.
+        void Change(Action begin)
+        {
+            if (Playing) begin();
+            else if (_session == null && _levelsView.activeSelf && !_windows.AnyOpen && !_scenes.IsBusy) Background.Run(PlayFromList(begin));
+            else _log.Warning("Not now: close the window first");
+        }
+
+        async Task PlayFromList(Action begin)
+        {
+            begin();
+            bool? next = await PlayToTheEnd();
+            if (this == null) return;
+            if (next != null) await Open(next == true ? _level + 1 : _level);
+            else if (_toHub) await _scenes.OpenHub();
+            else ShowLevels();
         }
 
         partial void CheatsStarted(int seed)
@@ -128,9 +156,9 @@ namespace Gamebox.Match3
             _log.Clear(_session.Elapsed);
             _log.Info($"{_session.Level.Name}, seed {seed}");
             _log.Board(_session.Sim.Board);
+            _cheats.Seed = $"{seed}";
             if (_sides == null) return;
             _console.Frame();
-            _seedField.SetValueWithoutNotify($"{seed}");
             ShowGoals();
         }
 
@@ -175,7 +203,7 @@ namespace Gamebox.Match3
             _board.Framed = _console?.Framed ?? Array.Empty<Cell>();
             if (_session == null) return;
             foreach (var (type, left) in _goalLines) left.text = $"{_session.GoalsLeft.First(g => g.Type == type).Left}";
-            if (!Playing || _scenes.IsBusy) return;
+            if (!Playing) return;
             if (_autoplay && _session.TakesInput && _session.Sim.AllIdle() && Time.deltaTime > 0 && Matcher.FindMove(_session.Sim.Board) is var (a, b)) Swap(a, b);
             if (_sides == null || !_sides.IsOpen || !_sides.Fits) { _picked = null; return; }
 
@@ -247,31 +275,12 @@ namespace Gamebox.Match3
             _console?.Frame(a, b);
         }
 
-        void SaveBoard()
+        void LoadBoard(BoardSave save)
         {
-            if (_session is not { IsOver: false }) return;
-            File.WriteAllText(BoardFile, JsonUtility.ToJson(_session.Save(_seed), true));
-            _log.Info($"Board saved to {BoardFile}");
-        }
-
-        void LoadBoard()
-        {
-            if (!Playing) return;
-            try
-            {
-                if (!File.Exists(BoardFile)) { _log.Warning("No board is saved yet"); return; }
-                var save = JsonUtility.FromJson<BoardSave>(File.ReadAllText(BoardFile));
-                int level = Array.FindIndex(_levels, l => l.Name == save.Level);
-                if (level < 0) { _log.Warning($"The saved level '{save.Level}' is gone"); return; }
-                Begin(level, GameSession.Load(save, _config, _types, _levels[level]), save.Seed);
-            }
-            catch (Exception e) when (e is IOException or InvalidDataException or ArgumentException) { _log.Error($"The saved board cannot be loaded: {e.Message}"); }
-        }
-
-        void SaveLog()
-        {
-            if (_session == null) return;
-            LogConsole.Save(_log, "match3", _log.Export(_session, _seed));
+            int level = Array.FindIndex(_levels, l => l.Name == save.Level);
+            if (level < 0) throw new InvalidDataException($"its level '{save.Level}' is gone");
+            var session = GameSession.Load(save, _config, _types, _levels[level]);
+            Change(() => Begin(level, session, save.Seed));
         }
     }
 }

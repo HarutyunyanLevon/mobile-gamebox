@@ -10,7 +10,6 @@ using Gamebox.Hub;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.TestTools.Constraints;
 using AllocatesNothing = UnityEngine.TestTools.Constraints.Is;
@@ -28,9 +27,8 @@ namespace Gamebox.PlayTests
 
         IEnumerator OpenOffice()
         {
-            SceneManager.LoadScene("Assets/Hub/Boot.unity");
-            yield return Talk();
-            yield return Open<HiddenScreen>(OfficeTile, talk: false);
+            yield return StartInHub();
+            yield return Open<HiddenScreen>(OfficeTile);
             _office = Object.FindAnyObjectByType<HiddenScreen>();
             (_lost, _visit) = (Get<HiddenGame>(_office, "_game"), Get<VisitView>(_office, "_view"));
             yield return Until(() => Get<SceneAsset>(_office, "_pictures") != null, "the pictures of the scene");
@@ -171,7 +169,7 @@ namespace Gamebox.PlayTests
             yield return FindByHand(hands, Wishes[0]);
             yield return Press("Pause");
             Screenshots.Take("office-pause");
-            yield return Press("Yes");
+            yield return Press("Pause leave");
             Assert.True(Get<StationView>(_office, "_station").IsOpen);
             Assert.AreEqual(1, _lost.Saved.Finds);
             Shoot("office-station-go-on");
@@ -189,7 +187,7 @@ namespace Gamebox.PlayTests
             yield return new WaitForSecondsRealtime(2 * Settle);
             Shoot("office-next");
             yield return Press("Pause");
-            yield return Press("Yes");
+            yield return Press("Pause leave");
 
             Assert.False(_lost.CanRush("office"));
             while (!_lost.CanRush("office")) _lost.AddRank("office");
@@ -218,7 +216,9 @@ namespace Gamebox.PlayTests
             yield return OpenOffice();
             var sides = Object.FindAnyObjectByType<CheatSides>();
             while (_lost.NextRankStars("office") != null) _lost.AddRank("office");
-            foreach (var _ in new int[3]) _lost.RepairFree("office");
+            foreach (var _ in new int[3]) sides.Press(Key.N);
+            Assert.True(_lost.IsRepaired("office", "clock"), "on the station screen the next step is a repair");
+            var cheats = Get<CheatList>(_office, "_cheats");
             yield return null;
             Click("Pictures");
             Click("A");
@@ -227,8 +227,7 @@ namespace Gamebox.PlayTests
             string first = Asked();
             sides.Press(Key.G);
             Assert.AreNotEqual(first, Asked());
-            Get<UnityEngine.UIElements.TextField>(_office, "_seedField").value = $"{seed}";
-            yield return null;
+            cheats.Seed = $"{seed}";
             sides.Press(Key.R);
             Assert.AreEqual((seed, first), (_lost.Visit.Seed, Asked()), "the same seed asks for the same things");
             yield return new WaitForSecondsRealtime(2 * Settle);
@@ -322,9 +321,34 @@ namespace Gamebox.PlayTests
                 Screenshots.Take($"office-scene-{arrangement}", 2400, 2400);
             }
 
+            Assert.IsNotEmpty(_lost.Visit.Open, "X opens the parts");
+            cheats.Log.Info("old");
+            sides.Press(Key.G);
+            Assert.False(cheats.Log.Visible.Any(e => e.Text == "old"), "a new visit begins with an empty log");
+            Assert.AreEqual($"{_lost.Visit.Seed}", cheats.Seed);
+            string State() => JsonUtility.ToJson(Get<HiddenState>(_lost, "_state")) + JsonUtility.ToJson(_lost.Visit);
+            string untouched = State();
+            foreach (var key in new[] { Key.H, Key.D, Key.B }) sides.Press(key);
+            Assert.AreEqual(untouched, State(), "a shown wish, and the keys that mean nothing here");
+            int held = _lost.Visit.Sniffs, found = _lost.Visit.Finds;
+            sides.Press(Key.Q);
+            Assert.Greater(_lost.Visit.Sniffs, held);
+            sides.Press(Key.T);
+            Assert.True(_lost.EndlessSniffs);
+            sides.Press(Key.T);
+            sides.Press(Key.N);
+            Assert.AreEqual(found + 1, _lost.Visit.Finds, "in a visit the next step is a wish");
+            sides.Press(Key.C);
+            Assert.IsEmpty(cheats.Log.Visible);
+            sides.Press(Key.P);
+            Assert.True(cheats.Log.Visible.Single().IsBoard);
+            Get<Inventory>(_office, "_inventory").Add(Get<HiddenAsset>(_office, "_asset").Coins, 7);
+            Assert.True(cheats.Log.Visible.Any(e => e.Flag == CheatList.Wallet), "the log tells about coins");
+
             sides.Press(Key.S);
             string saved = Asked();
             sides.Press(Key.O);
+            Assert.True(Get<bool>(_office, "_outlined"));
             sides.Press(Key.H);
             yield return new WaitForSecondsRealtime(Settle);
             sides.IsOpen = true;
@@ -346,6 +370,13 @@ namespace Gamebox.PlayTests
             Assert.AreEqual(saved, Asked(), "the saved visit is back");
             sides.Press(Key.W);
             yield return SkipResult("office-result-cheat");
+            Assert.AreEqual(_lost.Config.DoubleVisits - 1, _lost.DoublesLeft);
+            sides.Press(Key.Y);
+            Assert.AreEqual(_lost.Config.DoubleVisits, _lost.DoublesLeft, "a new day");
+            sides.Press(Key.G);
+            Assert.True(_lost.IsPlaying);
+            sides.Press(Key.E);
+            Assert.AreEqual((false, true), (_lost.IsPlaying, _lost.Saved == null), "broken off");
 
             string Asked() => string.Join(' ', _lost.Visit.Wishes.Select(w => w.Thing));
             bool Alike(string a, string b) => _lost.SceneOf("office").ThingOf(a).IsAlike(_lost.SceneOf("office").ThingOf(b));

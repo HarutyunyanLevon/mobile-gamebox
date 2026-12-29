@@ -233,6 +233,42 @@ public class ProgressTests
     }
 
     [Test]
+    public void ASkippedTutorialMakesTheFirstVisitANormalOne()
+    {
+        _s.Cfg.Tutorial = Station.Lessons;
+        Game.Start(Station.Office);
+        Assert.That((Game.SkipTutorial(), _s.Visit.Tutorial), Is.EqualTo((false, true)), "not while it is played");
+        Game.Leave();
+        Assert.That(Game.SkipTutorial());
+        Assert.That((Game.Saved, Game.Plan(Station.Office).Tutorial, Game.SkipTutorial()), Is.EqualTo(((Visit?)null, false, false)));
+        Game.Start(Station.Office);
+        Assert.That((_s.Visit.Tutorial, _s.Visit.Wishes.Count), Is.EqualTo((false, 12)));
+        _s.Reopen();
+        Assert.That(Game.Saved!.Tutorial, Is.False);
+    }
+
+    [Test]
+    public void MoreSniffsGoOverTheMost()
+    {
+        Assert.That(Game.AddSniffs(5), Is.False, "nobody plays");
+        Game.Start(Station.Office);
+        Assert.That(Game.AddSniffs(5));
+        _s.Wait(50);
+        Assert.That(_s.Visit.Sniffs, Is.EqualTo(_s.Cfg.Sniffs + 5));
+    }
+
+    [Test]
+    public void ALoadedVisitBringsItsScene()
+    {
+        Game.AllScenes = true;
+        Game.Start(Station.Carriage);
+        string saved = Station.ToJson(_s.Visit);
+        Game.Start(Station.Office);
+        Assert.That(Game.Load(Station.FromJson<Visit>(saved)));
+        Assert.That((Game.Visit!.Scene, Game.LastScene), Is.EqualTo((Station.Carriage, Station.Carriage)));
+    }
+
+    [Test]
     public void TheCheatsWork()
     {
         Game.Start(Station.Office);

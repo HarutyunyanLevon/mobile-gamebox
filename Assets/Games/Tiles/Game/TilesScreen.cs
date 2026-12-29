@@ -46,6 +46,7 @@ namespace Gamebox.Tiles
         partial void CheatsFrame();
         partial void CheatsRead(TilesEvent e);
         partial void CheatsEnding();
+        partial void CheatsBack(ref bool taken); // the back button was for them
 
         [Inject]
         public void Construct(Windows windows, Scenes scenes, SoundPlayer sounds, Haptics haptics, Signals signals, Inventory inventory, Lives lives, Rewards rewards,
@@ -66,7 +67,7 @@ namespace Gamebox.Tiles
             _route.AlbumPressed += () => Do(OpenAlbum);
             _route.LetterPressed += () => Do(() => OpenLetter());
             _route.HouseTapped += level => Do(() => TapHouse(level));
-            windows.BackPressed += GoHome;
+            windows.BackPressed += GoBack;
             foreach (var clip in _asset.StarSounds.Concat(_asset.StepSounds).Append(_asset.AlbumStamp).Append(_asset.PageFull).Append(_asset.HouseOpen)) clip.LoadAudioData(); // or the first one comes late
             AddCheats();
             // A new player sees the first level at once.
@@ -112,12 +113,23 @@ namespace Gamebox.Tiles
             if (_playing && _ended) Do(AfterLevel);
         }
 
-        // From a level to the route, and from there to the hub. What is open waits.
-        void GoHome()
+        void GoBack()
         {
-            if (!CanAct) return;
-            if (_playing && _career.Next != 1) ShowRoute();
-            else Background.Run(_scenes.OpenHub());
+            bool taken = false;
+            CheatsBack(ref taken);
+            if (!taken) GoHome();
+        }
+
+        // From a level by the pause window, from the route to the hub.
+        void GoHome() => Do(_playing ? Pause : _scenes.OpenHub);
+
+        // What is open waits. A new player has no route yet.
+        async Task Pause()
+        {
+            var pause = await _windows.Show<PauseWindow>(w => w.Setup(Words.Pause, _career.Next == 1 ? null : Words.ToRoute));
+            if (this == null) return;
+            if (pause.Choice == PauseChoice.Leave) ShowRoute();
+            else if (pause.Choice == PauseChoice.Games) await _scenes.OpenHub();
         }
 
         // ---- The route
@@ -312,7 +324,7 @@ namespace Gamebox.Tiles
         {
             RemoveCheats();
             if (_toasts != null) _toasts.IsHeld = false;
-            if (_windows != null) _windows.BackPressed -= GoHome;
+            if (_windows != null) _windows.BackPressed -= GoBack;
         }
     }
 }

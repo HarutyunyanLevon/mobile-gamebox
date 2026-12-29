@@ -22,6 +22,7 @@ MonoBehaviour:
   WaitingLastLife: 'Its stamps are still on the table, and you have no life to spare for another level. Finish this one first.'
   WaitingYes: 'Give it up'
   WaitingNo: 'Not now'
+  Pause: 'Your stamps wait here for you. Leaving costs nothing.'
   GiveUpTitle: 'Give up?'
   GiveUpText: 'The stamps go back into the box, and it costs a life. The home button keeps them on the table for free.'
   GiveUpLetterText: 'The letter does not mind. You can try it again.'
