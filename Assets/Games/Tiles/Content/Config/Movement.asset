@@ -172,7 +172,7 @@ MonoBehaviour:
   NudgeTime: 0.18
   NudgeWidth: 0.05
   ShakeTime: 0.3
-  ShakeWidth: 0.08
+  ShakeWidth: 0.12
   HopTime: 0.28
   Hop:
     serializedVersion: 2
@@ -227,15 +227,16 @@ MonoBehaviour:
     m_RotationOrder: 4
   LightTime: 0.18
   FreedGap: 0.04
-  FallTime: 0.38
+  FallTime: 0.45
+  FallHit: 0.315
   Fall:
     serializedVersion: 2
     m_Curve:
     - serializedVersion: 3
       time: 0
-      value: 5
-      inSlope: -7.142857
-      outSlope: -7.142857
+      value: 12.5
+      inSlope: -17.85714
+      outSlope: -17.85714
       tangentMode: 0
       weightedMode: 0
       inWeight: 0
@@ -306,4 +307,4 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  TurnGap: 0.02
+  TurnGap: 0.035

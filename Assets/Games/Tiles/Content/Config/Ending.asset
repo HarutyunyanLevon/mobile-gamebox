@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: effc934641728df0a4794952557a8025, type: 3}
   m_Name: Ending
   m_EditorClassIdentifier: Gamebox.Tiles::Gamebox.Tiles.EndingAsset
-  PostmarkAt: 0.3
+  PostmarkAt: 0.2
   PostmarkTime: 0.22
   PostmarkSize:
     serializedVersion: 2
@@ -149,8 +149,8 @@ MonoBehaviour:
       m_PostInfinity: 2
       m_RotationOrder: 4
   GlowColor: {r: 1, g: 0.8392157, b: 0.509804, a: 1}
-  StarsAt: 0.85
-  StarGap: 0.28
+  StarsAt: 0.65
+  StarGap: 0.24
   StarTime: 0.35
   StarSize:
     serializedVersion: 2
@@ -277,8 +277,8 @@ MonoBehaviour:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-  WonRest: 0.65
-  SkipAfter: 0.6
+  WonRest: 0.45
+  SkipAfter: 0.45
   Silence: 0.4
   TipTime: 0.6
   TipAngle: 7

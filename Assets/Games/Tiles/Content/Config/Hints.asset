@@ -20,9 +20,17 @@ MonoBehaviour:
   HandFrom: {x: 0, y: 0.6}
   First: "Three of a kind make a bundle!"
   Covered: Take the ones on top first
-  Seal: Bundle a stamp from beside it
+  Seal: Bundle a stamp with a red drop to break the seal
   String: These two go together
   Envelope: It opens when nothing lies on it
   Ink: Wet now, dry after your next tap
-  Gold: Three of these call the couriers
-  Express: "Bundles close together are Express!"
+  Gold: "Bundle three gold ones: pigeons bring stamps you need"
+  Express: "Bundle again within 2 taps: Express!"
+  Shelf: Careful! 7 stamps fill the shelf and end the level
+  ShelfFrom: 5
+  Locked: Opens after level {0}
+  Refused:
+  - Nothing to put back
+  - The shelf is empty
+  - A shuffle cannot help now
+  - Nothing to pull

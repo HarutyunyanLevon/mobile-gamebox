@@ -8,11 +8,13 @@ namespace Gamebox.Tiles
     public class ExpressAsset : ScriptableObject
     {
         [Header("Label at the shelf, from x2")]
-        [Min(0.01f)] public float LabelTime = 0.95f;
-        public AnimationCurve LabelSize = Curves.Through((0, 0.4f), (0.14f, 1.2f), (0.26f, 1), (0.85f, 1), (1, 0.9f));
-        public AnimationCurve LabelFade = Curves.Through((0, 0), (0.08f, 1), (0.75f, 1), (1, 0));
+        [Min(0.01f)] public float LabelTime = 0.85f;
+        public AnimationCurve LabelSize = Curves.Through((0, 0.8f), (0.1f, 1.2f), (0.24f, 1), (0.85f, 1), (1, 0.9f));
+        public AnimationCurve LabelFade = Curves.Through((0, 0.7f), (0.04f, 1), (0.75f, 1), (1, 0));
         [Tooltip("Pixels upwards")] public AnimationCurve LabelRise = Curves.Through((0, 0), (0.3f, 12), (1, 46));
         [Tooltip("Larger with each step")] public float LabelGrows = 0.12f;
+        [Tooltip("Size of a line of words there")] public float LineSize = 0.6f;
+        [Tooltip("And how long it can be read")] public float LineTime = 1.6f;
         [Tooltip("x2, x3, x4, x5 and more")] public Color[] Colors = { new Color32(255, 240, 190, 255), new Color32(255, 214, 72, 255), new Color32(255, 158, 58, 255), new Color32(255, 112, 150, 255) };
 
         [Header("Score plate")]

@@ -20,6 +20,7 @@ namespace Gamebox.Tiles
     public class BlockersAsset : ScriptableObject
     {
         [Header("Wax seal")]
+        [Tooltip("Smaller shows more of the picture under it")] public float SealSize = 0.75f;
         [Tooltip("After the rubber stamp of the clear that breaks it")] public float SealAfter = 0.08f;
         public ShardLook Wax = new() { Count = 7, Speed = 3.6f, Up = 3.2f, MinSize = 0.45f, MaxSize = 0.8f };
         public Color WaxGlow = new Color32(255, 96, 84, 255);

@@ -26,7 +26,7 @@ namespace Gamebox.Tiles
 
         [Header("Not free")]
         [Min(0.01f)] public float ShakeTime = 0.3f;
-        public float ShakeWidth = 0.08f;
+        public float ShakeWidth = 0.12f;
 
         [Header("Hop: freed, what holds another one, hints")]
         [Min(0.01f)] public float HopTime = 0.28f;
@@ -37,14 +37,15 @@ namespace Gamebox.Tiles
         [Tooltip("After the one on it left, and from one to the next")] public float FreedGap = 0.04f;
 
         [Header("The pile falls into place")]
-        [Min(0.01f)] public float FallTime = 0.38f;
-        [Tooltip("Units over its place")] public AnimationCurve Fall = Curves.Through((0, 5), (0.7f, 0), (0.82f, 0.12f), (1, 0));
+        [Min(0.01f)] public float FallTime = 0.45f;
+        [Tooltip("When it hits. The first of each layer sounds")] public float FallHit = 0.315f;
+        [Tooltip("Units over its place. It waits there, so the start must be over the screen")] public AnimationCurve Fall = Curves.Through((0, 12.5f), (0.7f, 0), (0.82f, 0.12f), (1, 0));
         [Tooltip("Later for each layer")] public float FallLayerGap = 0.09f;
         [Tooltip("Later for each half stamp to the right")] public float FallSideGap = 0.01f;
 
         [Header("Shuffle: they turn over")]
         [Min(0.01f)] public float TurnTime = 0.34f;
         [Tooltip("Width. The face changes in the middle")] public AnimationCurve Turn = Curves.Through((0, 1), (0.5f, 0), (1, 1));
-        [Tooltip("Later for each half stamp to the right")] public float TurnGap = 0.02f;
+        [Tooltip("Later for each half stamp to the right")] public float TurnGap = 0.035f;
     }
 }

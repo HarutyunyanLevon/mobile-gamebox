@@ -46,6 +46,7 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  Lift: 0.55
   Stack: 0.05
   TieAt: 0.1
   TieTime: 0.08

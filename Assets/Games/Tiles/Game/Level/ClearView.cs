@@ -16,7 +16,7 @@ namespace Gamebox.Tiles
             public Vector2 A, B, C; // where they lay
             public float Size, Age;
             public bool IsGold, IsStamped;
-            public readonly Vector2 Middle => (A + B + C) / 3;
+            public Vector2 Middle; // where the stack lies
         }
 
         const float LongAgo = 1000; // seconds
@@ -42,6 +42,7 @@ namespace Gamebox.Tiles
 
         public void Add(Bundle bundle)
         {
+            bundle.Middle = (bundle.A + bundle.B + bundle.C) / 3 - new Vector2(0, Look.Lift * bundle.Size);
             _all.Add(bundle);
             _fx.Play(_fx.Look.Sounds.Clear);
         }
@@ -50,6 +51,7 @@ namespace Gamebox.Tiles
         {
             BagIsClosed = true;
             _sinceDrop = 0;
+            if (!_fx.Screen.IsReduced) _sinceJump = 0;
         }
 
         public void Step(float dt)

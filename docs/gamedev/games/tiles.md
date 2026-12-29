@@ -225,7 +225,7 @@ The hub tile opens level 1 at once, without the route. Its first seed must have 
 | 30 | Level 2: a tap on a covered stamp, or 5 s without one: "Take the ones on top first" |
 | 60 | Level 2 is won, undo opens as a gift |
 
-- Later lessons: one line and the hand, once each, at the first stamp of the new sort, when all is at rest. Seal: "Bundle a stamp from beside it". String: "These two go together". Envelope: "It opens when nothing lies on it". Ink: "Wet now, dry after your next tap". Gold: "Three of these call the couriers". Express: "Bundles close together are Express!" at the first x2.
+- Later lessons: one line and the hand, once each, at the first stamp of the new sort, when all is at rest. Seal: "Bundle a stamp with a red drop to break the seal". String: "These two go together". Envelope: "It opens when nothing lies on it". Ink: "Wet now, dry after your next tap". Gold: "Bundle three gold ones: pigeons bring stamps you need". Express: "Bundle again within 2 taps: Express!" at the first x2, when the big word is gone. Shelf: "Careful! 7 stamps fill the shelf and end the level" the first time it holds 5, the hand at the last free place. No line while stamps are set aside in that row.
 - 5 s without a tap: a free stamp whose kind is on the shelf hops, else three free ones of a kind. Never when the shelf has 5 or more: there the player should think.
 
 ## 7. Screens (portrait, 360 x 800 dp)
@@ -248,7 +248,7 @@ The hub tile opens level 1 at once, without the route. Its first seed must have 
 | [    LEVEL 12       ]|  | [undo][out][mix][mag]|  went up, NEXT, route
 +----------------------+  +----------------------+
 ```
-- **Level, from the top:** bar 56 dp; stars, score and Express 40; pile 356 (at most 340 wide); row beside the pile 50; shelf 56 with 7 places of 48; boosters 64 with 12 dp between them; safe area. The pile is in the middle of the screen, the shelf at 3/4 of the height, the boosters where the thumb rests. X and home are far from it.
+- **Level, from the top:** bar 56 dp with the level and the stamps that are left; stars (the first one lights at the win), score and Express 40; pile 356 (at most 340 wide); row beside the pile 50; shelf 56 with 7 places of 48; boosters 64 with 12 dp between them (one that is locked or can do nothing shakes and says why in the row over the shelf); safe area. The pile is in the middle of the screen, the shelf at 3/4 of the height, the boosters where the thumb rests. X and home are far from it.
 - A finger up to 0.35 half tiles beside a free stamp takes it. Two thumbs at once both count. On a small phone the pile shrinks, shelf and boosters do not.
 - **Route:** scrolls up, opens at the postman. 30 houses in 6 streets of 5; the fifth is large, with its own door. A tap on a won house plays it again. Later houses are grey. The main button starts the next level: hub, route, play are 3 taps.
 - **Album:** one page on the screen, swipe. A stamp not yet full is grey and shows "5 / 8"; it gets its color bit by bit.

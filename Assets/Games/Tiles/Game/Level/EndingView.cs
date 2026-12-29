@@ -15,7 +15,7 @@ namespace Gamebox.Tiles
         public EndingView(LevelFx fx, PileView pile) => (_fx, _pile) = (fx, pile);
 
         EndingAsset Look => _fx.Look.Ending;
-        float Length => _won ? Look.StarsAt + _stars * Look.StarGap + Look.StarTime + Look.WonRest : Look.Silence + Look.LostTime;
+        float Length => _won ? Look.StarsAt + (_stars - 1) * Look.StarGap + Look.StarTime + Look.WonRest : Look.Silence + Look.LostTime;
         public bool IsOver => _shows && _age >= Length;
         public bool CanSkip => _shows && _won && _age >= Look.SkipAfter;
 

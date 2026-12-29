@@ -10,6 +10,7 @@ namespace Gamebox.Tiles
         [Header("From the landing of the third. The sound Clear has its thump at 0.17 and the bag at 0.37")]
         [Min(0.01f), Tooltip("They are one stack")] public float TogetherTime = 0.12f;
         [Tooltip("Way from their slots (0) to the middle (1)")] public AnimationCurve Together = Curves.Through((0, 0), (0.15f, -0.06f), (1, 1));
+        [Tooltip("The stack lies so much higher, so that the shelf under it can be read")] public float Lift = 0.55f;
         [Tooltip("How far each lies beside the one under it")] public float Stack = 0.05f;
         public float TieAt = 0.1f;
         [Min(0.01f)] public float TieTime = 0.08f;

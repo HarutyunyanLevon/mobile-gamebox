@@ -27,6 +27,8 @@ namespace Gamebox.Tiles
 
         [Header("Plate")]
         [SerializeField] TMP_Text _title;
+        [SerializeField, Tooltip("{0} in both = stamps that are left; the first {0} of a level = its number")] string _levelTitle = "Level {0}\n<size=65%>{{0}} left</size>";
+        [SerializeField] string _letterTitle = "Letter of the day\n<size=65%>{0} left</size>";
         [SerializeField] TMP_Text _score;
         [SerializeField] TMP_Text _express;
         [SerializeField] TMP_Text _label; // flies up at the shelf
@@ -46,16 +48,20 @@ namespace Gamebox.Tiles
 
         ExpressAsset _look;
         TilesGame _game;
+        string _titleText;
         Rect _fitted;
         Vector2 _labelHome;
         float _shownScore, _points, _labelAge = float.MaxValue, _expressAge = float.MaxValue;
-        int _factor, _scoreText, _expressText, _starsShown;
+        int _factor, _scoreText, _expressText, _starsShown, _starsWon, _leftText;
+        float _labelSize, _labelTime;
         readonly float[] _starAges = new float[3];
 
         public event Action HomePressed, GiveUpPressed;
         public event Action<BoosterSlot> BoosterPressed;
+        public event Action<int> LockPressed; // the level that opens it
 
         public Vector3 ExpressAt => _express.transform.position;
+        public bool Speaks => _label.enabled;
 
         public void Use(ExpressAsset look, Inventory inventory)
         {
@@ -63,38 +69,47 @@ namespace Gamebox.Tiles
             _labelHome = _label.rectTransform.anchoredPosition;
             _home.onClick.AddListener(() => HomePressed?.Invoke());
             _giveUp.onClick.AddListener(() => GiveUpPressed?.Invoke());
-            foreach (var slot in _boosters) slot.Button.Setup(slot.Item, inventory, () => BoosterPressed?.Invoke(slot));
+            foreach (var slot in _boosters)
+            {
+                slot.Button.Setup(slot.Item, inventory, () => BoosterPressed?.Invoke(slot));
+                slot.Button.LockPressed += level => LockPressed?.Invoke(level);
+            }
         }
 
         public void Show(TilesCareer career, TilesConfig config)
         {
             _game = career.Game;
-            if (career.IsLetter) _title.text = "Letter of the day";
-            else _title.SetText("Level {0}", career.Level);
+            _titleText = career.IsLetter ? _letterTitle : string.Format(_levelTitle, career.Level);
+            _leftText = -1;
             foreach (var slot in _boosters) slot.Button.Lock(career.IsOpen(slot.Booster) ? 0 : Array.Find(config.Boosters, b => b.Booster == slot.Booster).OpensAfter);
             (_shownScore, _points, _factor, _scoreText, _expressText, _labelAge, _expressAge) = (_game.Score, _game.Score, _game.Express, -1, -1, float.MaxValue, float.MaxValue);
-            _starsShown = StarsNow;
+            _starsShown = _starsWon = StarsNow;
             for (int i = 0; i < _starAges.Length; i++) _starAges[i] = float.MaxValue;
             Step(0, true);
         }
 
-        int StarsNow => _points > 0 ? _game.Stars : 0;
+        // The last one is for winning.
+        int StarsNow => _game.Stars - (_game.Result == Result.Won ? 0 : 1);
 
         // A bundle got its rubber stamp: now its points count here too.
         public void Count(int express)
         {
-            _points = _game.Score;
+            (_points, _starsWon) = (_game.Score, StarsNow);
             if (express > 0) _factor = express;
             if (express < 2) return;
-            _labelAge = _expressAge = 0;
+            (_labelAge, _expressAge, _labelSize, _labelTime) = (0, 0, 1 + _look.LabelGrows * (express - 2), _look.LabelTime);
             _label.SetText("Express x{0}", express);
             _label.color = _look.Colors[Mathf.Clamp(express - 2, 0, _look.Colors.Length - 1)];
         }
 
+        // One line over the shelf.
+        public void Say(string line) => (_labelAge, _labelSize, _labelTime, _label.text, _label.color) = (0, _look.LineSize, _look.LineTime, line, Color.white);
+
         // settled = no bundle is on its way.
         public void Step(float dt, bool settled)
         {
-            if (settled) (_points, _factor) = (_game.Score, _game.Express);
+            if (settled) (_points, _factor, _starsWon) = (_game.Score, _game.Express, StarsNow);
+            Write(_title, _titleText, _game.Left, ref _leftText);
             if (_free.activeSelf != _game.FreeTakeOuts > 0) _free.SetActive(_game.FreeTakeOuts > 0);
             _shownScore = Mathf.MoveTowards(_shownScore, _points, Mathf.Max(_look.SlowestCount, (_points - _shownScore) * _look.CountSpeed) * dt);
             Write(_score, "{0}", Mathf.CeilToInt(_shownScore), ref _scoreText);
@@ -104,7 +119,7 @@ namespace Gamebox.Tiles
             _expressAge += dt;
             _express.transform.localScale = Vector3.one * Pop(_expressAge);
 
-            while (_starsShown < StarsNow) _starAges[_starsShown++] = 0;
+            while (_starsShown < _starsWon) _starAges[_starsShown++] = 0;
             for (int i = 0; i < _stars.Length; i++)
             {
                 if (_stars[i].enabled != i < _starsShown) _stars[i].enabled = i < _starsShown;
@@ -113,13 +128,13 @@ namespace Gamebox.Tiles
             }
 
             _labelAge += dt;
-            bool flies = _labelAge < _look.LabelTime;
+            bool flies = _labelAge < _labelTime;
             if (_label.enabled != flies) _label.enabled = flies;
             if (!flies) return;
-            float t = _labelAge / _look.LabelTime;
+            float t = _labelAge / _labelTime;
             _label.alpha = _look.LabelFade.Evaluate(t);
             _label.rectTransform.anchoredPosition = _labelHome + new Vector2(0, _look.LabelRise.Evaluate(t));
-            _label.transform.localScale = Vector3.one * (_look.LabelSize.Evaluate(t) * (1 + _look.LabelGrows * Mathf.Max(0, _factor - 2)));
+            _label.transform.localScale = Vector3.one * (_look.LabelSize.Evaluate(t) * _labelSize);
         }
 
         float Pop(float age) => age < _look.PopTime ? _look.Pop.Evaluate(age / _look.PopTime) : 1;

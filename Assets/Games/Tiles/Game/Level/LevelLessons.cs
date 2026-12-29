@@ -7,12 +7,12 @@ namespace Gamebox.Tiles
     // One line and a hand for everything that is new, each once. Nothing is blocked and nothing waits for them.
     public class LevelLessons
     {
-        enum Lesson { None, First, Covered, Seal, String, Envelope, Ink, Gold, Express }
+        enum Lesson { None, First, Covered, Seal, String, Envelope, Ink, Gold, Express, Shelf }
 
         const int CoveredLevel = 2; // here a player who only looks is told too
 
         // In saves: never change them.
-        static readonly string[] _ids = { "", "tiles.first", "tiles.covered", "tiles.seal", "tiles.string", "tiles.envelope", "tiles.ink", "tiles.gold", "tiles.express" };
+        static readonly string[] _ids = { "", "tiles.first", "tiles.covered", "tiles.seal", "tiles.string", "tiles.envelope", "tiles.ink", "tiles.gold", "tiles.express", "tiles.shelf" };
 
         readonly HintsAsset _look;
         readonly PileView _pile;
@@ -24,18 +24,18 @@ namespace Gamebox.Tiles
         Lesson _now;
         int _from, _to, _kind, _covered; // stamps the hand goes between; the kind of the first bundle; a covered one that was tapped, or -1
         float _age;
-        bool _moved, _looked, _shown;
+        bool _moved, _looked, _shown, _express;
 
         public LevelLessons(HintsAsset look, PileView pile, LevelHud hud, Story story, TutorialOverlay hand) =>
             (_look, _pile, _hud, _story, _hand) = (look, pile, hud, story, hand);
 
-        public bool IsOn => _now != Lesson.None;
+        public bool IsOn => _shown;
         bool IsNew(Lesson lesson) => _story.IsNew(_ids[(int)lesson]);
 
         public void Start(TilesGame game, int level)
         {
             Stop();
-            (_game, _level, _now, _covered, _looked) = (game, level, Lesson.None, -1, false);
+            (_game, _level, _now, _covered, _looked, _express) = (game, level, Lesson.None, -1, false, false);
         }
 
         // Also when a window opens: the line comes back after it.
@@ -52,21 +52,26 @@ namespace Gamebox.Tiles
                 case TilesEventKind.Took: _moved = true; break;
                 case TilesEventKind.Refused when e.Value == (int)Blocker.None && _now == Lesson.None: _covered = e.Tile; break;
                 case TilesEventKind.Cleared when _now == Lesson.First: End(); break;
-                case TilesEventKind.Cleared when e.Value > 1 && _now == Lesson.None && IsNew(Lesson.Express): Begin(Lesson.Express, -1, -1); break;
+                case TilesEventKind.Cleared when e.Value > 1: _express = IsNew(Lesson.Express); break;
             }
             _looked = false;
         }
 
         public void Step(float dt, bool canPlay, bool atRest, float idleFor)
         {
-            if (!canPlay || _game.Result != Result.Playing) { Stop(); return; }
             _age += dt;
+            if (!canPlay || _game.Result != Result.Playing || _game.Out.Count > 0 || _hud.Speaks) { Stop(); return; } // the line lies where stamps are set aside and where the level speaks
             if (_now == Lesson.First)
             {
                 if (!_looked) Aim();
                 _looked = true;
             }
             else if (_now != Lesson.None && _moved && _age >= _look.LeastTime) End();
+            if (_now == Lesson.None && _express && atRest)
+            {
+                _express = false;
+                if (_game.Express > 1) Begin(Lesson.Express, -1, -1);
+            }
             if (_now == Lesson.None && (atRest || _covered >= 0) && (!_looked || WaitsTooLong(idleFor)))
             {
                 Look(idleFor);
@@ -97,6 +102,7 @@ namespace Gamebox.Tiles
             bool covered = IsNew(Lesson.Covered), waits = WaitsTooLong(idleFor);
             if (covered && _covered >= 0) { Begin(Lesson.Covered, _covered, OnTopOf(_covered)); return; }
             _covered = -1;
+            if (_game.Tray.Count >= _look.ShelfFrom && IsNew(Lesson.Shelf)) { Begin(Lesson.Shelf, -1, -1); return; }
             for (int i = 0; i < _game.Pile.Count; i++)
             {
                 if (_game.PlaceOf(i) != Place.Pile || !_game.Pile.IsSeen(i, Gone)) continue;
@@ -145,10 +151,11 @@ namespace Gamebox.Tiles
 
         void Show()
         {
-            if (_now != Lesson.Express && _to < 0) return;
+            if (_now is not (Lesson.Express or Lesson.Shelf) && _to < 0) return;
             _shown = true;
             Vector2 to, from, below = Point(_look.HandFrom) - Point(Vector2.zero);
             if (_now == Lesson.Express) to = from = _hud.ExpressAt;
+            else if (_now == Lesson.Shelf) to = from = Camera.main.WorldToScreenPoint(_pile.WorldOfSlot(_game.Slots - 1));
             else (from, to) = (Camera.main.WorldToScreenPoint(_pile.WorldOf(_from)), Camera.main.WorldToScreenPoint(_pile.WorldOf(_to)));
             if (_from == _to) from += below;
             _hand.Show(TextOf(_now), from, to, Point(_look.TextAt));
@@ -166,6 +173,7 @@ namespace Gamebox.Tiles
             Lesson.Envelope => _look.Envelope,
             Lesson.Ink => _look.Ink,
             Lesson.Gold => _look.Gold,
+            Lesson.Shelf => _look.Shelf,
             _ => _look.Express,
         };
     }

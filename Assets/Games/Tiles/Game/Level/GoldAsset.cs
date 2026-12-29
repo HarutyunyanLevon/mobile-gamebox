@@ -13,9 +13,9 @@ namespace Gamebox.Tiles
 
         [Header("Clear")]
         public Color Color = new Color32(255, 206, 84, 255);
-        public FlashLook Glow = new() { Time = 0.45f, From = 2, To = 7, Alpha = 0.8f };
-        public FlashLook Rays = new() { Time = 0.8f, From = 2, To = 6, Alpha = 0.7f };
-        public FlashLook Ring = new() { Time = 0.5f, From = 1, To = 6.5f, Alpha = 0.8f };
+        public FlashLook Glow = new() { Time = 0.3f, From = 1.2f, To = 3.4f, Alpha = 0.7f };
+        public FlashLook Rays = new() { Time = 0.55f, From = 1.5f, To = 4.6f, Alpha = 0.45f };
+        public FlashLook Ring = new() { Time = 0.5f, From = 1, To = 6.5f, Alpha = 0.55f };
 
         [Header("Pigeons")]
         [Tooltip("After the rubber stamp")] public float FirstAfter = 0.12f;
@@ -28,7 +28,7 @@ namespace Gamebox.Tiles
         public AnimationCurve Come = Curves.Through((0, 0), (0.6f, 0.8f), (1, 1));
         public AnimationCurve Leave = Curves.Through((0, 0), (0.4f, 0.2f), (1, 1));
         [Tooltip("Times the size of the picture")] public float Size = 0.62f;
-        [Tooltip("Units over the stamp it carries")] public float Above = 0.62f;
+        [Tooltip("Units over the stamp it carries")] public float Above = 0.98f;
         [Min(0.01f), Tooltip("One beat of the wings")] public float FlapTime = 0.2f;
     }
 }

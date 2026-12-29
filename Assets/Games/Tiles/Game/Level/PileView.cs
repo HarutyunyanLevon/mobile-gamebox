@@ -53,6 +53,7 @@ namespace Gamebox.Tiles
         float _size; // of a stamp in the pile
         float _crowd, _outCrowd; // stamps in the tray and beside the pile, on the way to the right number
         int _left; // not taken yet, as read
+        int _landed; // layers of the falling pile that have hit the table
         bool _changed; // the depths must be counted again
 
         // Everything has landed and is packed: what the player sees is what the game says.
@@ -103,7 +104,7 @@ namespace Gamebox.Tiles
             Measure();
             CountDepths();
             for (int i = 0; i < _bodies.Length; i++) (_bodies[i].Shade, _bodies[i].Uncovered) = (_bodies[i].Depth, _bodies[i].Depth == 0);
-            IsAtRest = !falls;
+            (IsAtRest, _landed) = (!falls, 0);
             if (falls) _fx.Play(Sounds.Shuffle);
         }
 
@@ -124,6 +125,8 @@ namespace Gamebox.Tiles
             Home(tile, out var at, out _);
             return transform.TransformPoint(_painter.Place(at));
         }
+
+        public Vector3 WorldOfSlot(int slot) => transform.TransformPoint(_painter.Place(InRow(_fx.Look.Tray, slot, _fx.Look.Tray.Slots)));
 
         // The stamp that a finger means, or -1.
         public int TileAt(Vector2 world)
@@ -368,6 +371,11 @@ namespace Gamebox.Tiles
                 body.Turned += dt;
                 if (body.Turned >= Look.TurnTime / 2) body.Face = _game.PictureOf(i);
                 moves |= body.Turned < Look.TurnTime || body.Fallen < Look.FallTime;
+                if (body.Fallen >= Look.FallHit && body.Fallen < Look.FallTime && _game.Pile.Spots[i].Layer >= _landed)
+                {
+                    _landed = _game.Pile.Spots[i].Layer + 1;
+                    _fx.Play(Sounds.Land);
+                }
 
                 bool waits = body.FreedIn > 0;
                 if (waits && (body.FreedIn -= dt) <= 0)
@@ -375,7 +383,7 @@ namespace Gamebox.Tiles
                     Hop(i);
                     _fx.Play(Sounds.Freed);
                 }
-                if (!waits) body.Shade = Mathf.MoveTowards(body.Shade, body.Depth, dt / Look.LightTime);
+                if (!waits) body.Shade = Mathf.MoveTowards(body.Shade, body.Depth, dt / Look.LightTime * Mathf.Max(1, Mathf.Abs(body.Shade - body.Depth))); // one from deep down too
 
                 var blocker = _game.BlockerOn(i);
                 body.Shut = Mathf.MoveTowards(body.Shut, _game.IsClosed(i) ? 1 : 0, dt / blockers.OpenTime);
@@ -450,7 +458,7 @@ namespace Gamebox.Tiles
             _painter.transform.SetLocalPositionAndRotation(_painter.Place(_fx.Screen.Shift), Quaternion.Euler(0, 0, _fx.Screen.Roll));
             var white = Vector2.one;
             _fx.Draw(_fx.Look.Mat, _fx.Look.MatAt, white, Color.white);
-            _shelf.Draw(_game.Tray.Count);
+            _shelf.Draw(Mathf.Max(_game.Tray.Count, _tray.Count));
             var order = _game.Pile.DrawOrder;
             for (int i = 0; i < order.Length; i++)
             {
@@ -495,7 +503,7 @@ namespace Gamebox.Tiles
                 if (open < 0.25f) _fx.DrawOnStamp(look.Envelope, at, size, color, angle);
                 else _fx.DrawOnStamp(look.EnvelopeOpen, at + new Vector2(0, look.Blockers.OpenFall.Evaluate(open) * length), size, color.Faded(look.Blockers.OpenFade.Evaluate(open)), angle);
             }
-            if (body.Sealed) _fx.DrawOnStamp(look.Seal, at, size, color, angle);
+            if (body.Sealed) _fx.DrawOnStamp(look.Seal, at, size * look.Blockers.SealSize, color, angle);
             if (body.Drop > 0) _fx.DrawOnStamp(look.WaxDrop, at + look.WaxDropAt * size, size * body.Drop, color, angle);
             if (body.Face == look.Faces.Length - 1 && body.Shut <= 0) _fx.DrawOnStamp(look.GoldLight, at, size, Color.white.Faded(look.Gold.Sparkle.Loop(Time.time + tile, look.Gold.SparkleTime) * color.g), angle, true);
         }

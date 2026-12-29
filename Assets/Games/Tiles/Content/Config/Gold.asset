@@ -57,10 +57,10 @@ MonoBehaviour:
     m_RotationOrder: 4
   Color: {r: 1, g: 0.8078431, b: 0.3294118, a: 1}
   Glow:
-    Time: 0.45
-    From: 2
-    To: 7
-    Alpha: 0.8
+    Time: 0.3
+    From: 1.2
+    To: 3.4
+    Alpha: 0.7
     Grow:
       serializedVersion: 2
       m_Curve:
@@ -146,10 +146,10 @@ MonoBehaviour:
       m_PostInfinity: 2
       m_RotationOrder: 4
   Rays:
-    Time: 0.8
-    From: 2
-    To: 6
-    Alpha: 0.7
+    Time: 0.55
+    From: 1.5
+    To: 4.6
+    Alpha: 0.45
     Grow:
       serializedVersion: 2
       m_Curve:
@@ -238,7 +238,7 @@ MonoBehaviour:
     Time: 0.5
     From: 1
     To: 6.5
-    Alpha: 0.8
+    Alpha: 0.55
     Grow:
       serializedVersion: 2
       m_Curve:
@@ -397,5 +397,5 @@ MonoBehaviour:
     m_PostInfinity: 2
     m_RotationOrder: 4
   Size: 0.62
-  Above: 0.62
+  Above: 0.98
   FlapTime: 0.2

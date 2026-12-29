@@ -65,6 +65,7 @@ namespace Gamebox.Tiles
             _pile.Clears.Stamped += bundle => _hud.Count(bundle.Express);
             _pointer.Pressed += Tap;
             _hud.BoosterPressed += UseBooster;
+            _hud.LockPressed += level => Refuse(string.Format(look.Hints.Locked, level));
             _hud.HomePressed += () => Press(HomePressed);
             _hud.GiveUpPressed += () => Press(GiveUpPressed);
         }
@@ -139,9 +140,20 @@ namespace Gamebox.Tiles
                 Booster.Shuffle => _game.Shuffle(),
                 _ => _game.Magnet(),
             };
-            if (!worked) { _fx.Play(_fx.Look.Sounds.Refuse); return; }
+            if (!worked)
+            {
+                slot.Button.Shake();
+                Refuse(_fx.Look.Hints.Refused[(int)slot.Booster]);
+                return;
+            }
             if (!free) _inventory.TrySpend(slot.Item);
             ReadEvents();
+        }
+
+        void Refuse(string why)
+        {
+            _hud.Say(why);
+            _fx.Play(_fx.Look.Sounds.Refuse);
         }
 
         // Also what cheats have done.
@@ -173,7 +185,7 @@ namespace Gamebox.Tiles
             _fx.Step(time);
             _pile.Step(time);
             _ending.Step(time);
-            _hud.Step(time, _pile.IsAtRest);
+            _hud.Step(player, _pile.IsAtRest); // words go on too
             _heartbeat.Wanted = _pile.Shelf.IsAlarmed && !IsHeld;
 
             bool waits = !IsHeld && _pile.IsAtRest && _game.Result == Result.Playing;

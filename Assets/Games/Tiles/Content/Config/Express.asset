@@ -12,21 +12,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: de917a7ac847361f1ce338f3b7f9bb95, type: 3}
   m_Name: Express
   m_EditorClassIdentifier: Gamebox.Tiles::Gamebox.Tiles.ExpressAsset
-  LabelTime: 0.95
+  LabelTime: 0.85
   LabelSize:
     serializedVersion: 2
     m_Curve:
     - serializedVersion: 3
       time: 0
-      value: 0.4
-      inSlope: 5.714286
-      outSlope: 5.714286
+      value: 0.8
+      inSlope: 4
+      outSlope: 4
       tangentMode: 0
       weightedMode: 0
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
-      time: 0.14
+      time: 0.1
       value: 1.2
       inSlope: 0
       outSlope: 0
@@ -35,7 +35,7 @@ MonoBehaviour:
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
-      time: 0.26
+      time: 0.24
       value: 1
       inSlope: 0
       outSlope: 0
@@ -69,15 +69,15 @@ MonoBehaviour:
     m_Curve:
     - serializedVersion: 3
       time: 0
-      value: 0
-      inSlope: 12.5
-      outSlope: 12.5
+      value: 0.7
+      inSlope: 7.5
+      outSlope: 7.5
       tangentMode: 0
       weightedMode: 0
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
-      time: 0.08
+      time: 0.04
       value: 1
       inSlope: 0
       outSlope: 0
@@ -140,6 +140,8 @@ MonoBehaviour:
     m_PostInfinity: 2
     m_RotationOrder: 4
   LabelGrows: 0.12
+  LineSize: 0.6
+  LineTime: 1.6
   Colors:
   - {r: 1, g: 0.9411765, b: 0.7450981, a: 1}
   - {r: 1, g: 0.8392157, b: 0.282353, a: 1}

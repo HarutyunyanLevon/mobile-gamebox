@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3451c93ccf6efc901d5f6f06f8fc1c24, type: 3}
   m_Name: Blockers
   m_EditorClassIdentifier: Gamebox.Tiles::Gamebox.Tiles.BlockersAsset
+  SealSize: 0.75
   SealAfter: 0.08
   Wax:
     Count: 7

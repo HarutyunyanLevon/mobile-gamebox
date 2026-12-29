@@ -100,7 +100,7 @@ exports.level={ // on the atlas page of the stamps
  ...Object.fromEntries(paper.map((f,i)=>['Mail/paper_'+(i+1),[52,52,f]])),
  'Light/gold_light':over(goldLight),'Light/slot_light':[192,202,slotLight],'Light/rays':[F,F,rays],'Light/streak':[F,64,streak],'Light/ring':[F,F,ring]};
 exports.big={ // each a texture of its own
- 'Big/room':[ROOM,1680,room],'Big/counter':[ROOM,860,counter],'Big/shelf':grow([1072,200,shelf],[2,2,2,2]),'Big/mat':[1060,160,mat],'Big/sign':[480,200,()=>board(460,'POST OFFICE')],'Big/plate':[640,200,()=>board(620)],'Big/postmark':[512,512,()=>inkRing('#7a1c4c',.9)],
+ 'Big/room':[ROOM,1680,room],'Big/counter':[ROOM,860,counter],'Big/shelf':grow([1072,200,shelf],[2,2,2,2]),'Big/mat':[1060,160,mat],'Big/sign':[480,200,()=>board(460,'POST OFFICE')],'Big/plate':[640,200,()=>board(620)],'Big/postmark':[512,512,()=>inkRing('#fff4dc',.9)],
  'Icons/undo':[F,F,icon(undo)],'Icons/takeout':[F,F,icon(takeOut)],'Icons/magnet':[F,F,icon(magnet)],'Icons/lock':[128,128,()=>low(at(lock(),62,68,.8),{k:.7})]};
 exports.hub=[F,F,icon(()=>at(hub(),-2,-4,.8))];
 Object.assign(exports,{text,low,blob,letter,bag,hornlet,parcel,SLOT,TOP,grow});
