@@ -44,6 +44,13 @@ namespace Gamebox.PlayTests
             Canvas.ForceUpdateCanvases();
             foreach (var layout in canvases.SelectMany(c => c.GetComponentsInChildren<LayoutGroup>())) LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)layout.transform);
             Canvas.ForceUpdateCanvases();
+            // A level of the tile game places its bar, pile and bag by the size of the screen, else only in its next Update.
+            foreach (var level in Object.FindObjectsByType<Tiles.LevelView>())
+            {
+                level.SendMessage("Fit");
+                level.SendMessage("Draw");
+            }
+            Canvas.ForceUpdateCanvases();
             camera.Render();
             if (over != null) Lay(over, target);
 

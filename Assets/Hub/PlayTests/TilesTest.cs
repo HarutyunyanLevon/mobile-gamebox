@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,6 +15,8 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.TestTools.Constraints;
+using AllocatesNothing = UnityEngine.TestTools.Constraints.Is;
 using Object = UnityEngine.Object;
 using TouchPhase = UnityEngine.InputSystem.TouchPhase;
 
@@ -172,6 +175,13 @@ namespace Gamebox.PlayTests
             Tiles.Tap(covered);
             yield return null;
             Assert.AreEqual(left - 2, Tiles.Left);
+
+            yield return AtRest();
+            var update = (Action)Delegate.CreateDelegate(typeof(Action), _level, typeof(LevelView).GetMethod("Update", BindingFlags.NonPublic | BindingFlags.Instance));
+            Tiles.Tap(Tiles.Hint());
+            update();
+            Assert.IsFalse(_level.IsAtRest);
+            Assert.That(() => update(), AllocatesNothing.Not.AllocatingGCMemory(), "a frame of a flight");
         }
 
         [UnityTest, Timeout(240000)]

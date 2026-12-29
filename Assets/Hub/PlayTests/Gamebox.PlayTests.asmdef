@@ -1,7 +1,7 @@
 {
     "name": "Gamebox.PlayTests",
     "rootNamespace": "Gamebox.PlayTests",
-    "references": ["Unity.InternalAPIEngineBridge.020", "Gamebox.Plain", "Gamebox.Core", "Gamebox.Match3.Rules", "Gamebox.Match3", "Gamebox.Merge.Rules", "Gamebox.Hidden", "Gamebox.Hidden.Rules", "Gamebox.Hidden.Data", "Gamebox.Merge", "Gamebox.Merge.Data", "Gamebox.Tiles", "Gamebox.Tiles.Rules", "Gamebox.Tiles.Data", "Gamebox.Economy", "Gamebox.UI", "Gamebox.Cheats", "Unity.InputSystem", "Gamebox.Hub", "VContainer", "UnityEngine.UI", "UnityEngine.TestRunner"],
+    "references": ["Unity.InternalAPIEngineBridge.020", "Gamebox.Plain", "Gamebox.Core", "Gamebox.Match3.Rules", "Gamebox.Match3", "Gamebox.Merge.Rules", "Gamebox.Hidden", "Gamebox.Hidden.Rules", "Gamebox.Hidden.Data", "Gamebox.Merge", "Gamebox.Merge.Data", "Gamebox.Tiles", "Gamebox.Tiles.Rules", "Gamebox.Tiles.Data", "Gamebox.Economy", "Gamebox.Meta", "Gamebox.UI", "Gamebox.Cheats", "Unity.InputSystem", "Gamebox.Hub", "VContainer", "UnityEngine.UI", "UnityEngine.TestRunner"],
     "overrideReferences": true,
     "precompiledReferences": ["nunit.framework.dll"],
     "defineConstraints": ["UNITY_INCLUDE_TESTS"],
