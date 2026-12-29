@@ -30,8 +30,8 @@ for n, (folder, j) in defs.items():
     (out / n / f'{n}.csproj').write_text(f'''<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>netstandard2.1</TargetFramework><LangVersion>12</LangVersion><EnableDefaultCompileItems>false</EnableDefaultCompileItems>
 <GenerateAssemblyInfo>false</GenerateAssemblyInfo><AllowUnsafeBlocks>true</AllowUnsafeBlocks><DisableTransitiveProjectReferences>true</DisableTransitiveProjectReferences><DefineConstants>{DEFINES}</DefineConstants>
 <NoWarn>8632;4014;0169;0649;0414;1701;1702;MSB3277;MSB3243</NoWarn></PropertyGroup><ItemGroup>{"".join(items)}</ItemGroup></Project>''')
-(out / 'all.proj').write_text('<Project DefaultTargets="Build"><ItemGroup><P Include="*/*.csproj"/></ItemGroup>' + ''.join(f'<Target Name="{t}"><MSBuild Projects="@(P)" Targets="{t}" BuildInParallel="true" ContinueOnError="ErrorAndContinue"/></Target>' for t in ('Restore', 'Build')) + '</Project>')
-env = os.environ | {'NUGET_SCRATCH': str((out / 'nuget').resolve())}  # shared, two runs at once fail with "file already exists"
+(out / 'all.proj').write_text('<Project DefaultTargets="Build"><ItemGroup><P Include="*/*.csproj"/></ItemGroup>' + ''.join(f'<Target Name="{t}"><MSBuild Projects="@(P)" Targets="{t}" BuildInParallel="{t == 'Build'}" ContinueOnError="ErrorAndContinue"/></Target>' for t in ('Restore', 'Build')) + '</Project>')
+env = os.environ | {'NUGET_SCRATCH': str((out / 'nuget').resolve())}  # own folder, and one restore at a time (above): else now and then "file already exists"
 log = subprocess.run(['dotnet', 'build', str(out / 'all.proj'), '-v', 'q', '--nologo'], capture_output=True, text=True, env=env).stdout
 lines = {l.strip() for l in log.splitlines() if ' error ' in l or (' warning ' in l and 'Assets' in l)}
 bad = 0
