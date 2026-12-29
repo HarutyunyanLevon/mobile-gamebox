@@ -1,66 +1,62 @@
-// node mock.js [out]   one screen of the game, 1080x2340 (mock.png) and at phone size (mock_small.png).
-const fs=require('fs'),path=require('path'),{Resvg}=require('@resvg/resvg-js');const {lin,rad,p,line,c,el,rr,at,rng,svg}=require('./lib'),T=require('./tiles');const {st,shine,many}=T;
-const OUT=process.argv[2]||'out',UI=path.join(__dirname,'../../Assets/UI'),W=1080,H=2340;fs.mkdirSync(OUT,{recursive:true});
-const file=f=>'data:image/png;base64,'+fs.readFileSync(f).toString('base64'),icon=(f,x,y,s)=>`<image x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}" href="${file(path.join(UI,'Icons',f+'.png'))}"/>`;
-const text=(s,x,y,size,fill='#fff',edge='#2a1238',a='middle')=>`<text x="${x}" y="${y}" font-family="Poppins" font-size="${size}" text-anchor="${a}" fill="${fill}" stroke="${edge}" stroke-width="${size*.18}" stroke-linejoin="round" paint-order="stroke">${s}</text>`;
-
-// ---------- the pile. Places in half tiles, a tile is 2 x 2.
-const LAYERS=[[[0,0],[2,0],[8,0],[10,0],[0,2],[10,2],[0,4],[4,4],[6,4],[10,4],[4,8],[6,8],[0,10],[4,10],[6,10],[10,10]],
- [[1,1],[3,1],[7,1],[9,1],[1,3],[5,3],[9,3],[1,5],[9,5],[3,7],[7,7],[1,9],[9,9]],
- [[2,2],[4,2],[6,2],[8,2],[4,4],[6,4],[4,6],[6,6],[2,8],[8,8]],[[5,1],[3,3],[7,3],[5,5],[5,7]]];
-const over=(a,b)=>Math.abs(a[0]-b[0])<2&&Math.abs(a[1]-b[1])<2;
-const pile=LAYERS.flatMap((l,z)=>l.map(a=>({a,z,free:!LAYERS.slice(z+1).flat().some(b=>over(a,b))})));
-LAYERS.slice(1).flat().forEach((a,i)=>{const z=LAYERS.findIndex(l=>l.includes(a));if(!LAYERS[z-1].some(b=>over(a,b)))throw Error(`nothing under ${a}`);});
-const SHELF=['train','train','cat','pear'],kinds=Object.keys(T.all),left=[];
-kinds.forEach((k,i)=>{const n=(i<4?6:3)-SHELF.filter(s=>s===k).length;for(let j=0;j<n;j++)left.push(k);}); // with the shelf, every kind comes in threes
-if(left.length!==pile.length||pile.filter(t=>t.free).length<8)throw Error(`${left.length} pictures, ${pile.length} tiles, ${pile.filter(t=>t.free).length} free`);
-// A deal that shows many kinds, and the third train.
-const open=()=>new Set(pile.map((t,i)=>t.free&&left[i]).filter(Boolean));
-for(let seed=1;open().size<9||!open().has('train');seed++){const r=rng(seed);for(let i=left.length-1;i>0;i--){const j=r()*(i+1)|0;[left[i],left[j]]=[left[j],left[i]];}}
-const cache={},tile=(k,x,y,step,covered)=>{const s=Math.round(step*256/T.STEP);cache[k+s+covered]??='data:image/png;base64,'+new Resvg(svg(T.tile(k,covered),s,false)).render().asPng().toString('base64');
- return `<image x="${(x-s/2).toFixed(1)}" y="${(y-s*119/256).toFixed(1)}" width="${s}" height="${s}" href="${cache[k+s+covered]}"/>`;}; // 119: the middle of the block
-
-// ---------- the post office
-const e='#2a1210',wood=['#8a5232','#5f3420'],dark='#3a1c1a';
-const letter=(x,y,w,k,a=0)=>at(rr(-w/2,-w*.62,w,w*.62,4,k,st('#5a3a2a',3))+line(`M${-w/2+3} ${-w*.6}L0 ${-w*.25}L${w/2-3} ${-w*.6}`,'#5a3a2a',3),x,y,1,a);
-const parcel=(x,y,w,h,k,b)=>at(rr(-w/2,-h,w,h,6,lin(k),st('#4a2814',5))+rr(-8,-h,16,h,0,b)+rr(-w/2+3,-h*.6,w-6,14,0,b)+p(`M0 ${-h}C-14 ${-h-26} -38 ${-h-20} -30 ${-h-4}ZM0 ${-h}C14 ${-h-26} 38 ${-h-20} 30 ${-h-4}Z`,b,st('#4a1420',4)),x,y);
-const backdrop=()=>{const q=rng(5),TOP=446,cell=[154,150];
- let s=rr(0,0,W,H,0,lin(['#8a4348','#5e2a36']))+many(14,i=>rr(i*80+20,0,34,TOP,0,'#fff','opacity=".035"'));
- // the cabinet of pigeonholes: quiet, for the pile lies before it
- s+=rr(-20,TOP,W+40,1080,0,dark)+many(7,j=>many(7,i=>{const x=8+i*153,y=TOP+34+j*152;let t=rr(x,y,139,138,6,lin(['#33181a','#54302a']));
-  const n=q()*4|0,col=['#a07a62','#8d6a5c','#94705e','#7d5a58'];
-  for(let m=0;m<n;m++)t+=letter(x+44+q()*50,y+134-m*13,78,col[q()*4|0],q()*10-5);
-  return t+line(`M${x} ${y+138}H${x+139}`,'#7a4a34',6);}));
- s+=rr(-20,TOP-8,W+40,30,8,lin(['#b5744a','#7a4629']),st(e,6));
- // on top of it
- s+=parcel(120,TOP-10,150,96,['#d9a468','#a8703c'],'#c9384e')+parcel(150,TOP-106,96,60,['#c98f86','#96564e'],'#f0d9a8')+parcel(948,TOP-10,130,112,['#d9a468','#a8703c'],'#3f7f8c')+[0,1,2].map(i=>letter(806+i*10,TOP-12-i*12,100,['#ead3ac','#d9b98c','#f0dfbe'][i],i*3-4)).join('')
-  +at(p('M-34 0L-26 -26H26L34 0Z',lin(['#d1454f','#8d2030']),st(e,5))+rr(-7,-52,14,28,3,'#8d2030',st(e,5))+el(0,-56,50,10,lin(['#ffe08a','#c98a2c']),st(e,5)),268+30,TOP-10);
- return s;};
-const sign=()=>[-170,170].map(x=>line(`M${540+x} 0V250`,'#2a1210',10)+line(`M${540+x} 0V250`,'#d9a24a',4)).join('')+rr(310,238,460,124,22,lin(['#e8b04a','#a86c20']),st('#4a2410',6))+rr(324,252,432,96,14,lin(['#a52a4a','#74163a']),st('#4a0c22',4))+text('POST OFFICE',540,320,54,'#ffeec2','#4a0c22');
-const light=()=>rr(0,0,W,H,0,rad([[0,'#ffcf7a',.42],[.5,'#ffb050',.12],[1,'#ffb050',0]],.18,.08,.55))+rr(0,0,W,H,0,rad([[0,'#1c0818',0],[.62,'#1c0818',.05],[1,'#1c0818',.5]],.5,.42,.72));
-
-// ---------- the counter: shelf, bag, boosters
-const SLOT=143,SY=1652;
-const counter=()=>rr(-20,1516,W+40,900,0,lin(['#a8683e','#6b3a24']))+rr(-20,1500,W+40,34,8,lin(['#d9965a','#a8683e']),st(e,6))+many(6,i=>line(`M0 ${1800+i*96}H${W}`,'#4a2416',4,'opacity=".35"'));
-const shelf=()=>rr(14,SY-94,W-28,190,24,lin(['#c98048','#7a4426']),st(e,7))+shine(`M44 ${SY-83}H${W-44}`,5,.35)+many(7,i=>rr(540+(i-3)*SLOT*1.01-66,SY-74,134,148,12,lin(['#2a1216','#4a2622']),st('#43200f',5)))
- +SHELF.map((k,i)=>tile(k,540+(i-3)*SLOT*1.01,SY+1,130)).join('');
-const bag=()=>{const b='#5a2c10',s=st(b,8);return at(el(0,176,128,20,'#1c0818','opacity=".45"')
- +letter(-34,-66,96,'#fff4da',-14)+letter(38,-62,92,'#ffd9de',12)+letter(2,-60,90,'#e2f0ff',-2)
- +p('M-92 -70C-120 40 -134 176 -84 178H84C134 176 120 40 92 -70Q0 -44 -92 -70Z',lin(['#f0c070','#c07f34']),s)+p('M-98 -92Q0 -60 98 -92L96 -54Q0 -22 -96 -54Z',lin(['#d1454f','#8d2030']),st('#4a0c1c',8))
- +rr(-58,14,116,84,8,'#fff4da',st('#8d2030',8))+line('M-52 20L0 62L52 20','#8d2030',8)+shine('M-94 0C-102 50 -106 90 -102 130',10,.4)+line('M-60 -20Q-66 0 -64 10M60 -20Q66 0 64 10',b,5,'opacity=".5"'),540,2035,1.2);};
+// node mock.js [out]   screens made of the pictures in Assets, to judge them on: the level on three screens, the route, the album; and each at phone size (_360).
+const fs=require('fs'),path=require('path'),{Resvg}=require('@resvg/resvg-js');const {lin,p,line,c,rr,at,rng,svg}=require('./lib'),T=require('./tiles'),{text,SLOT}=require('./pieces'),W=require('./town');const {st,many}=T;
+const OUT=process.argv[2]||'out',ROOT=path.join(__dirname,'../../Assets/');fs.mkdirSync(OUT,{recursive:true});
+const seen={},load=f=>seen[f]??=(()=>{const b=fs.readFileSync(ROOT+f+'.png'),m=fs.readFileSync(ROOT+f+'.png.meta','utf8'),v=/spritePivot: \{x: ([\d.]+), y: ([\d.]+)/.exec(m);return {w:b.readUInt32BE(16),h:b.readUInt32BE(20),x:+v[1],y:1-v[2],href:'data:image/png;base64,'+b.toString('base64')};})();
+// A sprite with its pivot at x, y, as Unity places it.
+const sprite=(f,x,y,k=1,e='')=>{const i=load(f);return `<image x="${(x-i.x*i.w*k).toFixed(1)}" y="${(y-i.y*i.h*k).toFixed(1)}" width="${i.w*k}" height="${i.h*k}" href="${i.href}" ${e}/>`;};
+const art=(f,...a)=>sprite('Games/Tiles/Art/'+f,...a),icon=(f,x,y,s)=>sprite('UI/Icons/'+f,x,y,s/256);
+const tint=(id,k)=>`<filter id="${id}" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feColorMatrix values="${k[0]} 0 0 0 0 0 ${k[1]} 0 0 0 0 0 ${k[2]} 0 0 0 0 0 1 0"/></filter>`;
+const TINTS=T.DEPTH.map((d,i)=>tint('depth'+(i+1),d)).join('')+tint('later',[.50,.46,.66])+tint('unlit',[.46,.41,.49]);
 const button=(x,y,s)=>rr(x-s/2,y-s/2+8,s,s,36,'#1c0818','opacity=".5"')+rr(x-s/2,y-s/2,s,s,36,lin(['#7d52a8','#4a2670']),st('#b98be0',4));
-const badge=(x,y,n)=>c(x,y,29,lin(['#ff7aa8','#e0286e']),st('#fff',5))+text(n,x,y+12,34,'#fff','#8c1244');
-const undo=(x,y)=>icon2('undo',x,y,122),icon2=(f,x,y,s)=>`<image x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}" href="${file(path.join(__dirname,'../../Assets/Games/Merge/Art/Icons',f+'.png'))}"/>`;
-const small=(x,y,s,a=0)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${s/256}) translate(-128 -119)">${T.body()}</g>`;
-const takeOut=(x,y)=>small(x-40,y+30,44)+small(x,y+30,44)+small(x+40,y+30,44)+at(p('M0 -46L34 -10H15V20H-15V-10H-34Z',lin(['#8ff08a','#1fa85a']),st('#0c4a2c',7)),x,y-20,.95);
-const magnet=(x,y)=>at(p('M-46 40V-8A46 46 0 0 1 46 -8V40H18V-8A18 18 0 0 0 -18 -8V40Z',lin(['#ff7a8a','#d1284a']),st('#5c0c22',7))+rr(-46,24,28,22,2,'#eef0fa',st('#5c0c22',7))+rr(18,24,28,22,2,'#eef0fa',st('#5c0c22',7))+shine('M-32 -14Q-28 -34 -10 -40',6),x,y,1.05,180);
-const boosters=()=>[[106,undo,3],[286,takeOut,2],[794,magnet,1],[974,(x,y)=>icon('shuffle',x,y,126),3]].map(([x,f,n])=>button(x,2090,164)+f(x,2090)+badge(x+62,2158,n)).join('');
-const bar=()=>button(100,130,124)+icon('home',100,128,88)+rr(400,76,280,108,54,lin(['#5a2f86','#34184f']),st('#b98be0',4))+text('Level 12',540,148,50)+rr(812,84,228,92,30,'#23103a',st('#b98be0',4))+icon('coin',822,130,108)+text('200',954,147,48);
+const bar=(y,t)=>button(-440,y,118)+icon('home',-440,y-2,84)+rr(-150,y-52,300,104,52,lin(['#5a2f86','#34184f']),st('#b98be0',4))+text(t,0,y+17,48)+rr(272,y-44,228,88,30,'#23103a',st('#b98be0',4))+icon('coin',284,y,104)+text('200',414,y+17,46);
+const badge=(x,y,n)=>c(x,y,28,lin(['#ff7aa8','#e0286e']),st('#fff',5))+text(n,x,y+12,32,'#fff','#8c1244');
 
-const STEP=166,PX=540-5*STEP/2,PY=560;
-const draw=()=>backdrop()+sign()+counter()+light()+`<filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="26"/></filter>`+rr(50,PY-90,980,1040,60,'#14060f','opacity=".3" filter="url(#soft)"')
- +pile.map((t,i)=>tile(left[i],PX+t.a[0]*STEP/2,PY+t.a[1]*STEP/2,STEP,!t.free)).join('')+shelf()+bag()+boosters()+bar();
-draw(); // draws the tiles into the cache: svg() inside svg() would mix up the colours
-const screen=svg(draw,[W,H],false,[W,H]);
-for(const [f,w] of [['mock.png',W],['mock_small.png',360]])fs.writeFileSync(path.join(OUT,f),new Resvg(screen,{fitTo:{mode:'width',value:w},font:{fontFiles:[path.join(UI,'Fonts/Poppins-Bold.ttf')],loadSystemFonts:false}}).render().asPng());
-console.log(`${pile.length} tiles, ${pile.filter(t=>t.free).length} free`);
+// ---------- a level, 7 stamps wide: the pile "Main post office" without its top layer, the layers as in the design
+const MASK='...X.../..XXX../XXXXXXX/XXXXXXX/XXXXXXX/XXX.XXX/XXX.XXX'.split('/'),SHIFT=[[0,0],[1,1],[0,1],[1,0]],USE=[()=>1,()=>1,c=>c%2,(c,r)=>r%2];
+const at2=(x,y)=>MASK[y]?.[x]=='X',spots=[],over=(a,b)=>Math.abs(a.x-b.x)<2&&Math.abs(a.y-b.y)<2;
+USE.forEach((use,z)=>{const [dx,dy]=SHIFT[z],now=[];for(let r=0;r<7;r++)for(let q=0;q<7;q++){const s={x:2*q+dx,y:2*r+dy,z};if(!use(q,r))continue;let ok=true;for(let X=s.x>>1;X<=(s.x+1)>>1;X++)for(let Y=s.y>>1;Y<=(s.y+1)>>1;Y++)ok&&=at2(X,Y);if(ok&&(!z||spots.some(b=>b.z==z-1&&over(b,s))))now.push(s);}spots.push(...now);});
+const above=s=>spots.filter(b=>b.z>s.z&&over(b,s)),depth=s=>s.d??=above(s).reduce((m,b)=>Math.max(m,1+depth(b)),0);spots.forEach(depth);
+const r=rng(8),KINDS=['horn','postbox','key','candy','bee','tulip','boat','hat','pretzel','butterfly','acorn','cherries','rocket','stamp'];spots.forEach(s=>s.kind=KINDS[r()*KINDS.length|0]);
+const free=spots.filter(s=>!s.d),beside=(a,b)=>{const x=Math.abs(a.x-b.x),y=Math.abs(a.y-b.y);return x==2&&y<2||y==2&&x<2;};
+const sideways=spots.flatMap(a=>spots.filter(b=>b.z==a.z&&a.d==0&&b.d==0&&b.y==a.y&&b.x==a.x+2).map(b=>[a,b]))[0],upright=spots.flatMap(a=>spots.filter(b=>b.z==a.z&&a.d<=1&&b.d<=1&&b.x==a.x&&b.y==a.y+2).map(b=>[a,b])).find(q=>!sideways?.some(s=>q.includes(s)));
+const plain=()=>free.filter(s=>!s.b);const mark=(s,b)=>{if(s)s.b=b;};
+sideways?.forEach(s=>mark(s,'string'));upright?.forEach(s=>mark(s,'string'));
+{const q=plain();mark(q[2],'seal');mark(q[5],'ink_wet');mark(q[7],'ink_dry');q[4].kind='gold';}
+spots.filter(s=>s.d==1&&!s.b).filter((_,i)=>i%5==2).forEach(s=>mark(s,'envelope'));
+const sealed=spots.find(s=>s.b=='seal');spots.forEach(s=>s.drop=beside(s,sealed)&&!s.b);
+const U=127,PITCH=145;
+const level=(H,tablet)=>()=>{const T0=-H/2,tall=H>2150,k=PITCH/T.STEP,pos=s=>[(s.x+1-7)*PITCH/2,-1.2*U+(s.y+1-7)*PITCH/2];
+ let q=TINTS+art('Big/room',0,-1200+840)+art('Big/counter',0,384+430);
+ if(tall)q+=art('Big/sign',0,T0+318,.86);
+ q+=art('Big/plate',0,tall?T0+430:T0+215)+[-210,-145,-80].map((x,i)=>art(i<2?'Town/star':'Town/star_empty',x,(tall?T0+430:T0+215)+30,.52)).join('')+text('1300',60,(tall?T0+430:T0+215)+46,44,'#ffeec2','#4a0c22')+text('x3',215,(tall?T0+430:T0+215)+46,50,'#ffd23a','#4a0c22')+bar(T0+(tall?150:84),'Level 25');
+ for(const s of spots){const [x,y]=pos(s),f=s.d?`filter="url(#depth${Math.min(3,s.d)})"`:'';q+=art('Stamps/'+s.kind,x,y,k,f);
+  if(s.b&&s.b!='string')q+=art('Blockers/'+s.b,x,y,k,f);if(s.drop)q+=art('Blockers/wax_drop',x-76*k,y+44*k,k,f);if(s.kind=='gold')q+=art('Light/gold_light',x,y,k,'style="mix-blend-mode:screen"');
+  for(const [pair,n] of [[sideways,'string_h'],[upright,'string_v']])if(pair&&s==pair[1]){const a=pos(pair[0]);q+=art('Blockers/'+n,(x+a[0])/2,(y+a[1])/2,k,f);}}
+ q+=art('Big/mat',0,3.7*U)+[-1,0,1].map((i,j)=>art('Stamps/'+['robin','watch','cat'][j],i*138,3.7*U-4,.5)).join('');
+ q+=art('Big/shelf',0,5.2*U)+[-3,-2,-1,0,1].map((i,j)=>art('Stamps/'+['train','train','mitten','moon','pear'][j],i*SLOT,5.2*U-2,.53)).join('')+[2,3].map(i=>art('Light/slot_light',i*SLOT,5.2*U-2,1,'style="mix-blend-mode:screen"')).join('');
+ const low=tall?H/2-190:H/2-102,B=tall?164:150;q+=art('Mail/bag_open',0,H/2-(tall?70:6),tall?1:.52);
+ return `<g transform="translate(540 ${H/2})">`+q+[[-434,'Icons/undo',3],[-258,'Icons/takeout',2],[258,'Icons/magnet',1],[434,'',3]].map(([x,f,n])=>button(x,low,B)+(f?art(f,x,low,.52):icon('shuffle',x,low,122))+(n==1?art('Icons/lock',x+58,low+56,.62):badge(x+58,low+60,n))).join('')+'</g>';};
+
+// ---------- the route: streets 1, 2 mirrored, 3, 1 mirrored, 2, 3 mirrored
+const PLAN=[[1,2,3,4,'big'],[5,1,4,2,'flower_shop'],[3,5,2,1,'station'],[4,3,1,5,'big'],[2,4,5,3,'big'],[1,5,3,4,'post_office']];
+const route=(H,from,now)=>()=>{let q='',top='';const base=i=>H-from-i*W.SH;
+ for(let s=5;s>=-1;s--){const Y=base(s+1);if(Y>H||Y+W.SH<0)continue;const flip=s&1;
+  q+=`<g transform="translate(${flip?1260:-180} ${Y}) scale(${flip?-1:1} 1)">${art('Big/street_'+((s+3)%3+1),W.SW/2,W.SH/2)}</g>`;
+  if(s>=0)for(let i=4;i>=0;i--){const n=s*5+i+1,m=v=>flip?W.SW-v-180:v-180,[hx,hy]=W.HOUSES[i],[x,y]=W.STOPS[i],h=PLAN[s][i],last=h=='post_office',dim=n>now?'filter="url(#later)"':'';
+   top=art('Town/'+(typeof h=='number'?'house_'+h:h=='big'?'house_big':h),m(hx),Y+hy,last?.8:typeof h=='number'?.94:.9,dim)+top;
+   top+=art(i==4?'Town/stop_hard':'Town/stop',m(x),Y+y,1,dim)+text(n,m(x),Y+y+11,34,'#fff6e0','#3a1c2a')+(n<now?[0,1,2].map(j=>art(j<(n*7%3)+1?'Town/star':'Town/star_empty',m(x)-38+j*38,Y+y+52,.36)).join(''):n==now?art('Town/postman_1',m(x)+4,Y+y+4,1):'');}}
+ if(base(6)>0)q+=art('Big/town_end',540,base(6)-W.EH/2);
+ return TINTS+q+top+`<g transform="translate(540 0)">`+bar(110,'Route')+'</g>'+rr(30,H-190,320,150,40,lin(['#7d52a8','#4a2670']),st('#b98be0',5))+text('Album',215,H-98,42)+art('Stamps/tulip',88,H-112,.36)+rr(370,H-190,420,150,40,lin(['#ff7aa8','#d8286e']),st('#ffd0e0',5))+text('Level '+now,580,H-98,56)+rr(810,H-190,240,150,40,lin(['#7d52a8','#4a2670']),st('#b98be0',5))+art('Town/letter',930,H-115,.8);};
+
+// ---------- an album page: what is not full shows its colour from below
+const album=(name,title,gold,H=1920)=>()=>{const X=540,Y=960;let q=TINTS+rr(0,0,1080,H,0,lin(['#5a2f6e','#2c1240']))+art('Big/page',X,Y+40)+art('Album/header_'+name,X,Y+40-700+212)+text(title,490,Y+40-700+230,46,'#fff','#4a1c3a');
+ T.pages[name].forEach((k,i)=>{const x=X+(i%2*2-1)*210,y=Y+40-700+488+(i/2|0)*326,have=[8,8,3,5,0,8][i];const full=gold||have==8;q+=art(full?'Album/place_full':'Album/place',x,y);
+  const s=.92,y0=y-26;if(full)q+=art('Stamps/'+k,x,y0,s);else q+=art('Stamps/'+k,x,y0,s,'filter="url(#unlit)"')+`<clipPath id="f${i}"><rect x="${x-150}" y="${y0+103*s-194*s*have/8}" width="300" height="400"/></clipPath><g clip-path="url(#f${i})">${art('Stamps/'+k,x,y0,s)}</g>`;q+=text(full?'8 / 8':have+' / 8',x,y+116,30,'#fff','#4a1c3a');});
+ return q+(gold?art('Big/gold_frame',X,Y+40):'')+`<g transform="translate(540 0)">`+bar(100,'Album')+'</g>';};
+
+const shot=(f,[w,h],view,draw)=>{draw();const s=svg(draw,[w,h],false,view);for(const [n,W] of [[f,w],[f+'_360',360]])fs.writeFileSync(path.join(OUT,n+'.png'),new Resvg(s,{fitTo:{mode:'width',value:W},font:{fontFiles:[ROOT+'UI/Fonts/Poppins-Bold.ttf'],loadSystemFonts:false}}).render().asPng());};
+shot('level_1920',[1080,1920],[1080,1920],level(1920));shot('level_2400',[1080,2400],[1080,2400],level(2400));
+{const d=level(1920),s=svg(d,[1536,2048],false,[1440,1920]).replace('viewBox="0 0','viewBox="-180 0');fs.writeFileSync(path.join(OUT,'level_tablet.png'),new Resvg(s,{fitTo:{mode:'width',value:1080},font:{fontFiles:[ROOT+'UI/Fonts/Poppins-Bold.ttf'],loadSystemFonts:false}}).render().asPng());}
+shot('route_start',[1080,2340],[1080,2340],route(2340,260,7));shot('route_end',[1080,2340],[1080,2340],route(2340,-5190,29));
+for(const [n,t] of [['shop','Flower shop'],['town','Our town']])shot('album_'+n,[1080,1920],[1080,1920],album(n,t,n=='town'));
+console.log(spots.length,'stamps,',free.length,'uncovered, strings',!!sideways,!!upright);

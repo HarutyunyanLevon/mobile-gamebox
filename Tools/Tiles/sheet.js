@@ -1,0 +1,15 @@
+// node sheet.js [out]   sheet_1.png and sheet_2.png: all 30 stamps at 86 px (they stand 78 apart on a phone of 540 px), to judge them on.
+const fs=require('fs'),path=require('path'),{Resvg}=require('@resvg/resvg-js');const {svg,at}=require('./lib'),T=require('./tiles');
+const OUT=process.argv[2]||'out',S=86,P=100,X=140,O=S*T.STEP/256/2;fs.mkdirSync(OUT,{recursive:true});
+const cache={},href=(k,f,s=S)=>cache[k+s]??='data:image/png;base64,'+new Resvg(svg(f,[s,s],false,256)).render().asPng().toString('base64');
+const pic=(k,x,y,e='',s=S)=>`<image x="${x}" y="${y}" width="${s}" height="${s}" href="${href(k,T.tile(k),s)}" ${e}/>`,shape=(k,x,y)=>`<image x="${x}" y="${y}" width="${S}" height="${S}" href="${href(k+'#',()=>at(T.all[k](),128,105,.96))}" filter="url(#black)"/>`;
+const row9=(...v)=>v.map(r=>r.join(' ')+' 0 0').join(' ')+' 0 0 0 1 0',tint=c=>row9([c[0],0,0],[0,c[1],0],[0,0,c[2]]);
+const FILTER=Object.entries({black:'0 0 0 0 .05 0 0 0 0 .03 0 0 0 0 .08 0 0 0 1 0',d1:tint(T.DEPTH[0]),d2:tint(T.DEPTH[1]),d3:tint(T.DEPTH[2]),grey:row9([.3,.59,.11],[.3,.59,.11],[.3,.59,.11])}).map(([i,v])=>`<filter id="${i}" color-interpolation-filters="sRGB"><feColorMatrix values="${v}"/></filter>`).join('')
+ +`<filter id="greyd" color-interpolation-filters="sRGB"><feColorMatrix values="${tint(T.DEPTH[1])}"/><feColorMatrix values="${row9([.3,.59,.11],[.3,.59,.11],[.3,.59,.11])}"/></filter>`
+ +Object.entries({protan:[[.152,1.053,-.205],[.115,.786,.099],[-.004,-.048,1.052]],deutan:[[.367,.861,-.228],[.280,.673,.047],[-.012,.043,.969]]}).map(([i,m])=>`<filter id="${i}"><feColorMatrix values="${row9(...m)}"/></filter>`).join('');
+[0,1].forEach(n=>{const kinds=T.kinds.slice(n*15,n*15+15);let y=12,q='';
+ const row=(name,f,h=P)=>{q+=`<text x="10" y="${y+h/2}" font-family="Poppins" font-size="15" fill="#f3dfc0">${name}</text>`+kinds.map((k,i)=>f(k,X+i*P,y)).join('');y+=h;},F=n=>`filter="url(#${n})"`;
+ row('86 px',(k,x,y)=>pic(k,x,y));row('48 px',(k,x,y)=>pic(k,x+18,y,'',48),60);row('Shape',(k,x,y)=>`<rect x="${x}" y="${y}" width="90" height="90" fill="#f3e6cc"/>`+shape(k,x+2,y+8));
+ row('Depth 1',(k,x,y)=>pic(k,x,y,F('d1')));row('Depth 2',(k,x,y)=>pic(k,x,y,F('d2')));row('Depth 3',(k,x,y)=>pic(k,x,y,F('d3')));row('Grey',(k,x,y)=>pic(k,x,y,F('grey')));row('Grey, depth 2',(k,x,y)=>pic(k,x,y,F('greyd')));row('No red',(k,x,y)=>pic(k,x,y,F('protan')));row('No green',(k,x,y)=>pic(k,x,y,F('deutan')));
+ [['Left covered',-1,0],['Right covered',1,0],['Top covered',0,-1],['Low covered',0,1]].forEach(([t,dx,dy])=>row(t,(k,x,y)=>`<svg x="${x}" y="${y}" width="${P-6}" height="${P-4}">${pic(k,3,3,F('d1'))}<image x="${3+dx*O}" y="${3+dy*O}" width="${S}" height="${S}" href="${href('blank',()=>T.body())}"/></svg>`));
+ fs.writeFileSync(path.join(OUT,`sheet_${n+1}.png`),new Resvg(`<svg xmlns="http://www.w3.org/2000/svg" width="${X+15*P+4}" height="${y+6}">${FILTER}<rect width="100%" height="100%" fill="#4a2a2c"/>${q}</svg>`,{font:{fontFiles:[path.join(__dirname,'../../Assets/UI/Fonts/Poppins-Bold.ttf')],loadSystemFonts:false}}).render().asPng());});
