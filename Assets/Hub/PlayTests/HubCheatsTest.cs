@@ -468,6 +468,16 @@ namespace Gamebox.PlayTests
             yield return Until(() => Flying == 0, "both");
             Assert.AreEqual(250, CoinsShown);
 
+            // Several in one frame, as when the shop pays for three orders
+            var rewards = Root.Container.Resolve<Rewards>();
+            var coins = Get<EconomyAsset>(Root, "_economy").Coins;
+            foreach (int count in new[] { 4, 30, 16 }) inventory.Add(coins, count, "a test");
+            foreach (int count in new[] { 4, 30, 16 }) rewards.Fly(coins, count, default);
+            yield return CountsAsTheyLand(250, 300);
+            Assert.True(inventory.TrySpend(coins, 50, "a test"));
+            yield return new WaitForSecondsRealtime(Settle);
+            Assert.AreEqual(250, CoinsShown);
+
             // Less motion, time that stands still, and a window over them
             Root.Container.Resolve<Settings>().ReduceMotion = true;
             Time.timeScale = 0;
@@ -478,7 +488,7 @@ namespace Gamebox.PlayTests
             yield return Press("Close");
 
             RunCheat("rewards", "give", 20);
-            Assert.True(inventory.TrySpend(Get<EconomyAsset>(Root, "_economy").Coins, 100, "a test"));
+            Assert.True(inventory.TrySpend(coins, 100, "a test"));
             yield return Until(() => Flying == 0, "those of the third");
             yield return new WaitForSecondsRealtime(Settle);
             Assert.AreEqual((190, 190), (inventory.Coins, CoinsShown), "spent while they flew");

@@ -288,6 +288,15 @@ public class CareerTests
     }
 
     [Test]
+    public void ALostLevelThatACheatWentToCanBeTriedAgain()
+    {
+        _career.Jump(20);
+        Assert.That(_career.End().Won, Is.False);
+        Assert.That(_career.Play(20).Result, Is.EqualTo(Result.Playing));
+        Assert.Throws<ArgumentException>(() => _career.Play(21));
+    }
+
+    [Test]
     public void ASavedPileOpensItsOwnLevelOrLetter()
     {
         var game = _career.Jump(20);
