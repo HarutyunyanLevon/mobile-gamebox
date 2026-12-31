@@ -4,10 +4,12 @@ Only in the editor and in development builds.
 
 - **Wide window** (width at least 1.2 × height, such as a 16:9 Game view): the cheats are on the right of the game and the log on the left, in every game and in the hub. They start open, F1 hides them. Every icon shows its name and hotkey when the mouse is over it, F2 lists all hotkeys. Hotkeys work while the cheats are open and no text is typed.
 - **Phone**: three fingers open a list with the same cheats, the seed and the log. Switches that are on are lit. F1 opens it in a narrow window. Choosing the cell for a piece, and clicking goals, orders or cards, needs the wide window: the list puts a match-3 piece somewhere on the board.
+- **Tabs**, the same in both: the open game, Wallet, Lives and energy, Boosters, Rewards, Quests, Story, Windows, Time, Save, Settings. The last one stays selected. Hotkeys work whatever tab is open.
+- **Amounts** are buttons, and a field takes any other number.
 
 ## One key, one meaning
 
-The table is `CommonCheat` in `Assets/Systems/Cheats`. A game says what a key does there, or leaves it out.
+The table is the sheet `Assets/Systems/Cheats/Sheets/Common.asset`; `CommonCheat` has its ids. A game says what a key does there, or leaves it out.
 
 | Key | Means | Match-3 | Flower shop | Lost property office | Special Delivery | Hub |
 |---|---|---|---|---|---|---|
@@ -39,34 +41,44 @@ Stopping freezes everything, effects and windows too. Cheats still work. A saved
 
 ## The log
 
-Each game has its own, the hub has one for the whole run. Coins, lives, quests, windows and changes of scene are in all of them, "(cheat)" behind what a cheat did. Filters for each kind and level, a click on a line frames its cells, and it follows the newest line unless scrolled up. The file button writes it to `Application.persistentDataPath`; the log shows the path. A game's log starts anew with a new level, visit or shop.
+Each game has its own, the hub has one for the whole run. What the shared systems do is in all of them, with its reason, and "(cheat)" behind what a cheat did. The first row of filters is the same everywhere: Windows, Buttons, Wallet, Lives, Boosters, Quests, Story, App; the open game's own are in the second. All, none, and a search. Sounds, vibrations and taps on the board are recorded but hidden at first. A click on a line frames its cells, and it follows the newest line unless scrolled up. The file button writes it to `Application.persistentDataPath`; the log shows the path. A game's log starts anew with a new level, visit or shop. Besides, every run writes a file of its own in `SaveFile.Folder/logs`, and the last few are kept.
 
 ## Only in one game
 
 | Game | Cheats |
 |---|---|
 | Match-3 | go to any level; time or moves; goals: − and + change one, a click on its picture finishes it. Pieces: click one, then the board to place it, as often as wanted; the last picked candy gives the bonuses their colour; right click copies the top piece, Esc puts it away. A loaded board replays the same for the same swaps; pieces that are dying are not saved |
-| Flower shop | orders: a click on the number finishes one, the arrows bring another. Orders come at once; clear the items. Pieces as in match-3. Coins stay with a new shop, they belong to all games |
-| Lost property office | a visit with pictures, words, descriptions or outlines, arrangement A, B or C, the scene: each begins a new visit and keeps the rest. +1 rank, all scenes, forget the oddities. A click on a card finds it, a right click asks for something else, but only beside the open cheats: hide them (F1) to tap a card as a player does. Outlines are green, yellow and orange for easy, middle and hard, pink for an oddity, light blue for a part that opens |
-| Special Delivery | go to any level, today's letter, the level's next seed, a day back; the careless, average or careful robot. Hold a face or a blocker and click stamps to change them, right click copies a face, Esc or F1 puts it away. Take stamps out, Express +1, how many stamps lie on each, what lies beside a seal. Town: all levels, all stars, fill an album page (it pays after the next level), forget the album or the last rewarded letter |
+| Flower shop | orders: a click on the number finishes one, the arrows bring another. Orders come at once; clear the items. Pieces as in match-3. Coins and energy stay with a new shop and with a loaded one, they belong to the shared systems |
+| Lost property office | a loaded visit begins with a full dog; a visit with pictures, words, descriptions or outlines, arrangement A, B or C, the scene: each begins a new visit and keeps the rest. +1 rank, all scenes, forget the oddities. A click on a card finds it, a right click asks for something else, but only beside the open cheats: hide them (F1) to tap a card as a player does. Outlines are green, yellow and orange for easy, middle and hard, pink for an oddity, light blue for a part that opens |
+| Special Delivery | go to any level, today's letter, the level's next seed, a day back; the careless, average or careful robot. Hold a face or a blocker and click stamps to change them, right click copies a face, Esc or F1 puts it away. Endless boosters cost nothing and lend nothing. Take stamps out, Express +1, how many stamps lie on each, what lies beside a seal. Town: all levels, all stars, fill an album page (it pays after the next level), forget the album or the last rewarded letter |
 
 ## In every game and the hub
 
-| Group | Cheats |
-|---|---|
-| Go to | the hub or any game, from anywhere. A match-3 level with goals that is left like this costs its life when match-3 opens again |
-| Ready states | everything open, middle, new player. Asks first, replaces the progress and starts the app again |
-| Economy | +1000 coins, no coins, +5 of each item, +1 life, no lives, clock +10 minutes, clock +1 day |
-| Quests and story | complete the daily quests, complete the achievements, forget dialogs and tutorials, skip all tutorials |
-| App | mute, delete the save and quit (asks first) |
+| Tab | Cheats | Goes through |
+|---|---|---|
+| Wallet | coins, no coins | `Inventory` |
+| Lives and energy | lives, energy, sniffs, no lives, fill all of them | `Refills` |
+| Boosters | of one or of each, none | `Boosters` |
+| Rewards | give anything as a reward: a small one flies, a big one opens the window | `Rewards` |
+| Quests | finish all daily quests or all achievements, finish one, set its progress | `Quests` |
+| Story | forget what was told, tell nothing, hide the tutorial, tell any dialog or lesson of the open game | `Story` |
+| Windows | go to the hub or any game, open any window with sample data: it pays, costs and saves nothing. Windows of one game are in the tab of that game | `Scenes`, `Windows` |
+| Time | move the clock by minutes or days, forward or back, back to the real time | `Clock` |
+| Save | start from a ready save (everything open, middle, new player; asks first), write it now, delete it and quit (asks first) | `SaveFile` |
+| Settings | mute, sound, vibration, reduce motion | `Settings` |
+
+A match-3 level with goals that is left by "go to" costs its life when match-3 opens again.
 
 Levels played with cheats still give coins, best scores and quest progress.
 
 ## Adding one
 
-- One that several games have: `CheatList.Add(Owner, CommonCheat.Win, name, run, isOn)`. It has its key, icon and place already. A new meaning is a new line in `CommonCheat`.
-- One of a single game: `Add(Owner, group, name, run, icon, key, isOn)`. `icon` is a file name in `Systems/Cheats/Icons` that `Sides` in `Root.prefab` lists. A key is only for what no other game has: two cheats on one key are an error in the log, and `CheatListTests` fails.
-- One of several, such as a level: `AddChip(Owner, group, text, run, isOn)`.
-- `Remove(Owner)` when the scene closes.
-- A game puts more than icons and chips into `CheatList.Sides.Game`, as `Match3Game.Cheats.cs` does. `LogConsole` shows a game's `Log`, `StateFile` saves and loads a state.
-- A ready state is a text file in `Assets/Hub/States`, one line "key json" for each part of the save, listed in `Root.prefab`.
+What a cheat is called and looks like is in a sheet, what it does is in code. The contract is `SYSTEMS.md`.
+
+- Each system and each game has a `CheatSheetAsset` in `Assets/Systems/Cheats/Sheets`, listed in `Root.prefab`: tab title, icon and order, then name, icon, group, key and amounts of each cheat, then its log filters.
+- In code: `CheatList.Bind(owner, id, run, isOn)`, `BindAmount(owner, id, run)` for a number, `BindChoices(owner, id, choices)` for one of several, such as a level. `Remove(owner)` when the scene closes.
+- One that several games have is in the sheet Common with its key and icon. The game's own sheet only says what it is called there. A key of its own is only for what no other game has: two cheats on one key are an error in the log, and `KeysMeanTheSameEverywhere` fails.
+- `ContractTests` fails if a system has no cheats or no log filter.
+- A window that a cheat shows: `Windows.ShowSample<T>`, with a state of its own.
+- A game puts more than buttons into `CheatList.Sides.Game`, as `Match3Game.Cheats.cs` does. `LogConsole` shows a game's `Log`, `StateFile` saves and loads a state.
+- A ready save is a text file in `Assets/Hub/States`, one line "key json" for each part of the save, listed in `Root.prefab`.

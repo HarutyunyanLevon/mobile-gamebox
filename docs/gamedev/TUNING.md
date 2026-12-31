@@ -14,12 +14,12 @@
 | How the hint moves | `Games/Match3/Content/Config/Hints.asset` | leans 0.16 cells, twice in 0.7 s, then rests 0.9 s |
 | Win rewards | same | first win 50 coins and a hammer, later wins 20 coins |
 | Extra | same | +15 s or +5 moves |
-| Flower shop: chains, generators, orders, prices, energy, bubbles, start board | `Games/Merge/Content/Config.asset` | 100 energy, 1 back every 2 min, 300 at the start |
+| Flower shop: chains, generators, orders, prices, bubbles, start board | `Games/Merge/Content/Config.asset` | |
 | Taps and rests of seed bag, watering can and ribbon box, by level | same, `Generators` | 60 / 70 / 85 / 105 taps, then 120 / 96 / 72 / 48 s of rest: the only bag at the start must last until the second one comes |
 | Shop parts and what they bring | same, `Parts` | 240, 90, 180, 280, 380, 480, 580, 730 coins, 2960 together: the second part brings the watering can, so it is cheap |
 | When the shop shows a possible merge | `Games/Merge/Content/Merge.asset`, `HintAfter` | 5 s |
 | Customers and their talks | same | after 2 and 8 orders |
-| Lost property office: times, points, stars, ranks, prices, sniffs, light, rush hour, first visit | `Games/Hidden/Content/Config.asset` | from the design's model, checked by `BalanceTests` with a robot |
+| Lost property office: times, points, stars, ranks, prices, light, rush hour, first visit | `Games/Hidden/Content/Config.asset` | from the design's model, checked by `BalanceTests` with a robot |
 | How a find, a hint, the evening and a repair look and how long they last, hops with less motion | `Games/Hidden/Content/Look.asset` | judged on pictures every 33 ms (test `StripsOfTheLostPropertyOffice`, then `Tools/strip.py`), not yet on a phone with sound |
 | What the passengers say, names of the lists, what a rank opens | `Games/Hidden/Content/Words.asset` | 5 passengers and Biscuit; the talk has room for 3 lines of 25 letters |
 | Scenes, their pictures and the names of the repairs | `Games/Hidden/Content/Hidden.asset` | the office; two are closed |
@@ -30,8 +30,14 @@
 | What the windows around a level say, names of the album's pages | `Games/Tiles/Content/Words.asset` | {0} is a number |
 | Houses, stops, the postman's walk | `Tiles.unity`, `RouteView` on `Route` | 1.6 s and 8 steps to the next house; he stands at 42% of the height |
 | Result and album windows | `Games/Tiles/Windows/` | 5 stamps at most, 0.3 s each; a swipe of 120 units turns the page |
-| Start items, lives | `Systems/Economy/Content/Economy.asset` | 200 coins, 3 hammers, 3 shuffles, 2 extras; 5 lives, 20 min each |
-| Prices | `Systems/Economy/Content/` | hammer 40, shuffle 30, extra 60, life 50, undo 20, take out 60 (also to go on in Special Delivery), magnet 80 |
+| Start items | `Systems/Economy/Content/Economy.asset` | 200 coins, 3 hammers, 3 shuffles, 2 extras |
+| Lives: most, start, time for one, pack, price | `Systems/Economy/Content/Refills/Lives.asset` | 5, 5, 20 min, 1 for 50 coins |
+| Energy of the flower shop, the same numbers | `Systems/Economy/Content/Refills/Energy.asset` | 100, 300, 2 min, 50 for 150 coins |
+| Sniffs of the station dog, the same numbers | `Systems/Economy/Content/Refills/Sniffs.asset` | 2, 2, 45 s of play, not sold |
+| From how many on a reward opens the window instead of flying | `BigFrom` of each item in `Systems/Economy/Content/` | 100 coins, 100 energy, 2 lives, 1 of everything else |
+| How many pictures fly, and how big | `Systems/Economy/Content/Economy.asset` | 8, 90 units |
+| Names, icons, keys and amounts of cheats, log filters | `Systems/Cheats/Sheets/` | one sheet for each tab |
+| Prices | `Systems/Economy/Content/` | hammer 40, shuffle 30, extra 60, undo 20, take out 60 (also to go on in Special Delivery), magnet 80 |
 | How long after a change the game is saved | `Hub/Root.prefab`, `SaveWriter` | 10 s; 1 s when coins or other items change or a lost thing is found (`ChangedUrgently`) |
 | Quests and achievements | `Systems/Meta/Content/` | 3 of 11 quests a day, 16 achievements |
 
