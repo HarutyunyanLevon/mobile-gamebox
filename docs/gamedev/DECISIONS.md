@@ -120,3 +120,26 @@ The whole design is in `games/match3.md`.
 | Jump to any game, ready states, skip all tutorials, ask before the save is deleted, Z repeats the last cheat | Testing without playing there first |
 | Match-3's home button in a level keeps its own question | It goes to the hub only, there is nothing to choose |
 | No host character: the welcome and match-3's introduction are out, three candies are the icon of Candy Match | Levon does not want one |
+
+## 2026-12-31: one set of systems for all games (Levon)
+
+The whole contract is in `SYSTEMS.md`.
+
+| Decision | Why |
+|---|---|
+| Unify what exists, no shop and no live events yet | |
+| Lives, flower shop energy and office sniffs are one system, each with its own amount and timer | |
+| One booster system, no new boosters | |
+| Small rewards fly to the counter, big ones open the window, everywhere | |
+| Quests open inside games too, that game's first | |
+| One progress system, shown on the hub's tiles | |
+| The save starts fresh, ready states are made anew | No code that carries old saves over |
+| A cheat tab for the open game and one for each system, the last one stays selected | |
+| Amounts from the config and a field for any number | |
+| New cheats: open any window, give any reward, set or finish one quest, play any dialog or tutorial, move the clock by any time | |
+| No tuning screen in the game | The Inspector does it |
+| Numbers, keys, icons, names of cheats, tabs and filters and the player's text are in assets, one for each system; only log sentences stay in code | |
+| The same log filters everywhere, the game's own in a second row; all, none, search; noisy lines hidden at first | |
+| Every run writes its own log file, the last few are kept | |
+| A line about coins names their source | |
+| A test fails when a system has no cheats or no log | |

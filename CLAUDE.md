@@ -28,7 +28,7 @@ Platform: mobile
 - Runs in the background stay silent (Levon): the play tests mute themselves, the Android emulator starts with `-no-audio`.
 - Android emulator without a window: add `-gpu host`, and start a development build with `am start -n com.levon.mobilegamebox/com.unity3d.player.UnityPlayerGameActivity -e unity '-force-gles'`. The emulator's Vulkan driver crashes on development builds.
 
-Decisions and their reasons: `docs/gamedev/DECISIONS.md`.
+Shared systems, and what every system and game must have: `docs/gamedev/SYSTEMS.md`. Decisions and their reasons: `docs/gamedev/DECISIONS.md`.
 
 <!-- unity-gamedev-team:start -->
 # Unity Game Dev Team
