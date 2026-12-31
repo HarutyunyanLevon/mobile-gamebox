@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -13,6 +14,8 @@ namespace Gamebox.Core
         AudioSource[] _sources;
         Settings _settings;
         int _next;
+
+        public event Action<AudioClip> Played;
 
         public void Use(Settings settings)
         {
@@ -32,10 +35,11 @@ namespace Gamebox.Core
             if (clip == null || !_settings.Sound || (_readyAt.TryGetValue(clip, out float ready) && now < ready)) return;
             _readyAt[clip] = now + (gap > 0 ? gap : _gap);
             var source = Free();
-            source.pitch = pitch + Random.Range(-_pitchSpread, _pitchSpread);
+            source.pitch = pitch + UnityEngine.Random.Range(-_pitchSpread, _pitchSpread);
             source.volume = volume;
             source.clip = clip;
             source.Play();
+            Played?.Invoke(clip);
         }
 
         // A silent voice, or else the next one in turn: many small sounds must not cut off a big one.

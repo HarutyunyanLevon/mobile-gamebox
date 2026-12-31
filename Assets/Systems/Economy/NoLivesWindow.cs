@@ -1,3 +1,5 @@
+using Gamebox.Core;
+using Gamebox.Plain;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -8,19 +10,21 @@ namespace Gamebox.Economy
     // Out of lives: wait for the next one or buy one. Closes by itself once there is a life.
     public class NoLivesWindow : UI.Window
     {
+        const string Reason = "buying";
+
         [SerializeField] TMP_Text _next, _price;
         [SerializeField] Button _buy;
 
-        Lives _lives;
+        IRefill _lives;
         int _shown = -1;
 
         [Inject]
-        public void Construct(Lives lives, Inventory inventory, EconomyAsset config)
+        public void Construct(Refills refills, EconomyAsset config)
         {
-            _lives = lives;
-            _price.SetText("{0}", config.Life.Price);
-            _buy.interactable = inventory.Coins >= config.Life.Price;
-            _buy.onClick.AddListener(() => { if (inventory.TrySpend(config.Coins, config.Life.Price)) lives.Add(1); });
+            _lives = refills.Lives;
+            _price.SetText("{0}", config.Lives.Price);
+            _buy.interactable = refills.CanBuy(config.Lives);
+            _buy.Bind(() => refills.TryBuy(config.Lives, Reason));
         }
 
         void Update()

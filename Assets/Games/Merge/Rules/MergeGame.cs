@@ -1,25 +1,19 @@
 namespace Gamebox.Merge.Rules;
 
-// The coins are shared with the other games.
-public interface IShopPurse : IPurse
-{
-    bool TryTakeBack(int coins); // what was given by mistake: does not count as spent
-}
-
 // The flower shop. Each action changes the state at once and adds what happened to Events.
 // Time comes from outside: utcNow for everything that waits, today for the flower of the day.
 public partial class MergeGame
 {
     readonly MergeConfig _cfg;
     readonly MergeState _state;
-    readonly IShopPurse _purse;
+    readonly IPurse _purse;
     readonly Func<DateTime> _utcNow;
     readonly Func<int> _today;
     readonly Action _changed;
     int _day;
     (Cell Cell, Piece Piece, int Coins)? _sale;
 
-    public MergeGame(MergeConfig cfg, MergeState state, IShopPurse purse, Func<DateTime> utcNow, Func<int> today, uint seed, Action? changed = null)
+    public MergeGame(MergeConfig cfg, MergeState state, IPurse purse, Func<DateTime> utcNow, Func<int> today, uint seed, Action? changed = null)
     {
         (_cfg, _state, _purse, _utcNow, _today, _changed) = (cfg, state, purse, utcNow, today, changed ?? (() => { }));
         Cells = [.. Enumerable.Range(0, cfg.Columns * cfg.Rows).Select(i => new Cell(i / cfg.Columns, i % cfg.Columns))];
@@ -146,7 +140,7 @@ public partial class MergeGame
                 if (p.BubbleUntil > now) continue;
                 int coins = Math.Max(1, (int)(_cfg.WorthOf(p.Level) * _cfg.BubbleRest));
                 spot.Piece = null;
-                _purse.Add(coins);
+                _purse.Add(coins, "a bubble that was gone");
                 Add(new BubbleGone(cell, p, coins));
             }
             else if (p.RestsUntil > 0 && WakesUp(p, now)) Add(new RestEnded(cell, p));
@@ -286,7 +280,7 @@ public partial class MergeGame
     {
         if (this[cell] is not { IsBubble: true } p) return false;
         int price = BubblePrice(p);
-        if (!_purse.TrySpend(price)) return Refuse(Refusal.NoCoins, cell);
+        if (!_purse.TrySpend(price, "a bubble")) return Refuse(Refusal.NoCoins, cell);
         p.BubbleUntil = 0;
         Add(new BubblePopped(cell, p, price));
         return true;
@@ -301,7 +295,7 @@ public partial class MergeGame
         var p = this[cell]!;
         int coins = SalePrice(p);
         At(cell).Piece = null;
-        _purse.Add(coins);
+        _purse.Add(coins, "a sale");
         _sale = (cell, p, coins);
         Add(new Sold(cell, p, coins));
         return true;
@@ -314,7 +308,7 @@ public partial class MergeGame
     {
         if (_sale is not var (cell, p, coins)) return false;
         if (FreeNear(cell) is not { } to) return Refuse(Refusal.NoRoom);
-        if (!_purse.TryTakeBack(coins)) return Refuse(Refusal.NoCoins);
+        if (!_purse.TryTakeBack(coins, "a sale taken back")) return Refuse(Refusal.NoCoins);
         At(to).Piece = p;
         _sale = null;
         Add(new Unsold(to, p, coins));
@@ -345,14 +339,14 @@ public partial class MergeGame
     public bool GrowBag()
     {
         if (BagPrice is not { } price) return false;
-        if (!_purse.TrySpend(price)) return Refuse(Refusal.NoCoins);
+        if (!_purse.TrySpend(price, "a bag slot")) return Refuse(Refusal.NoCoins);
         Add(new BagGrew(++_state.BagSlots, price));
         return true;
     }
 
     public bool BuyEnergy()
     {
-        if (!_purse.TrySpend(_cfg.EnergyPrice)) return Refuse(Refusal.NoCoins);
+        if (!_purse.TrySpend(_cfg.EnergyPrice, "energy")) return Refuse(Refusal.NoCoins);
         Energy.Add(_cfg.EnergyPack);
         Add(new EnergyBought(_cfg.EnergyPack, _cfg.EnergyPrice));
         return true;
@@ -378,7 +372,7 @@ public partial class MergeGame
     public bool Restore()
     {
         if (NextPart is not { } part) return false;
-        if (!_purse.TrySpend(part.Price)) return Refuse(Refusal.NoCoins);
+        if (!_purse.TrySpend(part.Price, "a repair")) return Refuse(Refusal.NoCoins);
         FinishPart(part);
         return true;
     }

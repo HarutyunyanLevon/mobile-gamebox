@@ -1,0 +1,229 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07503916bf61465669c41c3c7e15c622, type: 3}
+  m_Name: "Lost property office"
+  m_EditorClassIdentifier: 
+  Id: "hidden"
+  Title: "Lost property office"
+  Icon: "umbrella"
+  Order: 0
+  Cheats:
+  - Id: "newseed"
+    Name: "New visit from a new seed"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "restart"
+    Name: "New visit with the seed in the field"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "win"
+    Name: "Finish the visit"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "lose"
+    Name: "Break the visit off"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "next"
+    Name: "Find the next wish, or repair for free"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "hint"
+    Name: "Show where a wish is"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "autoplay"
+    Name: "Autoplay"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "rank"
+    Name: "+1 rank"
+    Group: "Level"
+    Icon: "plus"
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "allscenes"
+    Name: "All scenes are open"
+    Group: "Level"
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "more"
+    Name: "Sniffs"
+    Group: "What runs out"
+    Icon: 
+    Key: 0
+    Amounts: 05000000i
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "endless"
+    Name: "Endless sniffs"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "nowaiting"
+    Name: "A new day"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "clear"
+    Name: "Open all parts"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "reveal"
+    Name: "Outline what a finger can hit"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "evening"
+    Name: "Evening or day"
+    Group: "Board"
+    Icon: 
+    Key: 36
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "forgetoddities"
+    Name: "Forget the oddities"
+    Group: "Board"
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "save"
+    Name: "Save the visit"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "load"
+    Name: "Load the saved visit"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "kind"
+    Name: "A visit with"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "arrangement"
+    Name: "Arrangement"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "scene"
+    Name: "Scene"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  Filters:
+  - Id: "Finds"
+    Title: "Finds"
+    Shown: 1
+  - Id: "Misses"
+    Title: "Misses"
+    Shown: 1
+  - Id: "Hints"
+    Title: "Hints"
+    Shown: 1
+  - Id: "Coins"
+    Title: "Coins"
+    Shown: 1
+  - Id: "Board"
+    Title: "List"
+    Shown: 1
+  Hands:
+  - Keys: "Click a card"
+    Does: "Find that wish"
+  - Keys: "Right click"
+    Does: "Another wish instead"

@@ -47,8 +47,8 @@ namespace Gamebox.Tiles
         public void Setup(TilesCareer career, TilesAsset asset, int page)
         {
             (_career, _asset) = (career, asset);
-            _before.onClick.AddListener(() => Background.Run(Turn(-1)));
-            _next.onClick.AddListener(() => Background.Run(Turn(1)));
+            _before.Bind(() => Background.Run(Turn(-1)));
+            _next.Bind(() => Background.Run(Turn(1)));
             Show(page);
         }
 

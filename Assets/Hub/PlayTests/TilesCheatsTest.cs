@@ -82,7 +82,7 @@ namespace Gamebox.PlayTests
             var before = Counts();
             sides.Press(Key.Q);
             Assert.AreEqual(before.Select(n => n + 1), Counts(), "one more of each");
-            while (Owned.TrySpend(undo)) { }
+            while (Owned.TrySpend(undo, 1, "a test")) { }
             before = Counts();
             Click("10");
             sides.Press(Key.T);
@@ -121,7 +121,7 @@ namespace Gamebox.PlayTests
             Assert.True(Logged("layer 0"));
             sides.Press(Key.C);
             Assert.IsEmpty(log.Visible);
-            Owned.Add(asset.Coins, 7);
+            Owned.Add(asset.Coins, 7, "a test");
             Assert.True(log.Visible.Any(e => e.Flag == CheatList.Wallet), "coins show in the log");
 
             sides.Press(Key.Digit8);

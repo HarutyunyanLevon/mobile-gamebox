@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace Gamebox.Core
@@ -7,6 +8,8 @@ namespace Gamebox.Core
     public class Haptics
     {
         readonly Settings _settings;
+
+        public event Action<Haptic> Played;
 
         public Haptics(Settings settings) => _settings = settings;
 
@@ -24,6 +27,7 @@ namespace Gamebox.Core
         {
             if (!_settings.Haptics || Time.unscaledTime < _readyAt) return;
             _readyAt = Time.unscaledTime + Gap;
+            Played?.Invoke(haptic);
             if (_effects == null) Load();
             if (_effects.Length > 0) _vibrator.Call("vibrate", _effects[(int)haptic]);
             else if (haptic == Haptic.Heavy) Handheld.Vibrate(); // old phones: only the strongest; this call also adds the permission
@@ -39,11 +43,11 @@ namespace Gamebox.Core
             _vibrator = activity.Call<AndroidJavaObject>("getSystemService", "vibrator");
             if (_vibrator == null || !_vibrator.Call<bool>("hasVibrator")) return;
             using var effect = new AndroidJavaClass("android.os.VibrationEffect");
-            _effects = System.Array.ConvertAll(Effects, id => effect.CallStatic<AndroidJavaObject>("createPredefined", id));
+            _effects = Array.ConvertAll(Effects, id => effect.CallStatic<AndroidJavaObject>("createPredefined", id));
         }
 #else
         // shortcut: silent on other platforms, iOS needs its own plugin when it comes
-        public void Play(Haptic haptic) { }
+        public void Play(Haptic haptic) { if (_settings.Haptics) Played?.Invoke(haptic); }
 #endif
     }
 }

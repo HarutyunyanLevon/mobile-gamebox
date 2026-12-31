@@ -1,5 +1,5 @@
-using System;
 using System.Threading.Tasks;
+using Gamebox.Core;
 using PrimeTween;
 using UnityEngine;
 using UnityEngine.UI;
@@ -19,14 +19,13 @@ namespace Gamebox.UI
         CanvasGroup _group;
         bool _closing;
 
-        internal Action Clicked;
+        internal string Chosen; // the button pressed last
         internal Task Closed => _closed.Task;
 
         internal void Open()
         {
             _group = GetComponent<CanvasGroup>();
-            if (_close != null) _close.onClick.AddListener(Close);
-            foreach (var button in GetComponentsInChildren<Button>(true)) button.onClick.AddListener(() => Clicked?.Invoke());
+            if (_close != null) _close.Bind(Close);
             _group.alpha = 0;
             var home = _panel.anchoredPosition;
             Tween.Alpha(_group, 1, _time / 2, useUnscaledTime: true);

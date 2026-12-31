@@ -8,7 +8,7 @@ using UnityEngine.UIElements;
 
 namespace Gamebox.Cheats
 {
-    // A game's log on the left of a wide window: filters, lines that frame their cells when clicked, and what Unity reports as a problem.
+    // The log of the open scene on the left of a wide window: filters, a search, and lines that frame their cells when clicked.
     // Follows the newest line unless scrolled up.
     public class LogConsole : IDisposable
     {
@@ -20,46 +20,48 @@ namespace Gamebox.Cheats
         readonly List<(LogEntry Entry, Label Line)> _lines = new();
         Label _framedLine;
         Font _evenFont; // keeps the columns of a printed board
-        string _lastProblem;
         int _version;
         bool _follow;
 
         public IReadOnlyList<Cell> Framed { get; private set; } = Array.Empty<Cell>();
         public bool HasFramedLine => _framedLine != null;
 
-        // Makes log the one of the open scene. printBoard writes the board, or what the scene has instead.
-        public LogConsole(CheatList cheats, string owner, Log log, IEnumerable<string> flags, Action printBoard, Action save)
+        // For the log that the owner has opened. printBoard writes the board, or what the scene has instead. export = the text of a file, null = there is none now.
+        public LogConsole(CheatList cheats, string owner, Action printBoard, Func<string> export)
         {
             var sides = cheats.Sides;
+            var log = cheats.Log;
             (_sides, _log) = (sides, log);
-            cheats.Use(log, flags);
-            cheats.Add(owner, CommonCheat.Print, CommonCheat.Print.Meaning, printBoard);
-            cheats.Add(owner, CommonCheat.ClearLog, CommonCheat.ClearLog.Meaning, () => log.Clear(log.Time));
-            cheats.Add(owner, CommonCheat.Log, "Save the log to a file", save, "savelog");
-            var filters = CheatSides.Section(sides.Left, "Log");
-            foreach (string flag in cheats.LogFlags) Filter(flag, () => log.Shows(flag), on => log.Show(flag, on));
-            foreach (var level in new[] { LogLevel.Info, LogLevel.Warning, LogLevel.Error }) Filter($"{level}", () => log.Shows(level), on => log.Show(level, on));
+            cheats.Bind(owner, CommonCheat.Print, printBoard);
+            cheats.Bind(owner, CommonCheat.ClearLog, () => log.Clear(log.Time));
+            cheats.Bind(owner, CommonCheat.SaveLog, () => { if (export() is { } text) Save(log, owner, text); });
+            Filters(cheats.Filters);
+            Filters(cheats.OwnFilters);
+            var row = CheatSides.Box(sides.Left, "row");
+            foreach (var level in new[] { LogLevel.Info, LogLevel.Warning, LogLevel.Error }) sides.Chip(row, $"{level}", () => cheats.Show(level, !cheats.Shows(level)), () => cheats.Shows(level));
+            sides.Chip(row, cheats.NameOf(CommonCheat.All), () => cheats.ShowAll(true)).name = CommonCheat.All;
+            sides.Chip(row, cheats.NameOf(CommonCheat.None), () => cheats.ShowAll(false)).name = CommonCheat.None;
+            var search = new TextField { tooltip = cheats.NameOf(CommonCheat.Search), value = cheats.Search };
+            search.AddToClassList("seed");
+            search.RegisterValueChangedCallback(e => cheats.Search = e.newValue);
+            row.Add(search);
             _view = new ScrollView();
             _view.AddToClassList("log");
             _view.contentContainer.RegisterCallback<GeometryChangedEvent>(_ => { if (_follow) _view.scrollOffset = new Vector2(0, Mathf.Max(0, End)); });
             sides.Left.Add(_view);
-            var row = CheatSides.Box(sides.Left, "row");
-            foreach (var c in cheats.All.Where(c => c.Group == CommonCheat.Log)) sides.Icon(row, c.Icon, c.Name, () => cheats.Run(c), c.Key);
-            Application.logMessageReceived += AddProblem;
+            var buttons = CheatSides.Box(sides.Left, "row");
+            foreach (var c in cheats.ForLog) sides.Icon(buttons, c.Icon, c.Name, () => cheats.Run(c), c.Key);
 
-            void Filter(string name, Func<bool> isOn, Action<bool> show)
+            void Filters(IEnumerable<CheatSheetAsset.Filter> filters)
             {
-                sides.Chip(filters, name, () => show(!isOn()), isOn, $"Show or hide: {name}");
+                var chips = CheatSides.Box(sides.Left, "row");
+                foreach (var f in filters) sides.Chip(chips, f.Title, () => cheats.Show(f.Id, !cheats.Shows(f.Id)), () => cheats.Shows(f.Id));
             }
         }
 
         float End => _view.contentContainer.layout.height - _view.contentViewport.layout.height;
 
-        public void Dispose()
-        {
-            Application.logMessageReceived -= AddProblem;
-            _sides.Left.Clear();
-        }
+        public void Dispose() => _sides.Left.Clear();
 
         // Frames cells that no line is about, or none.
         public void Frame(params Cell[] cells) => Frame(null, cells);
@@ -72,19 +74,12 @@ namespace Gamebox.Cheats
         }
 
         // Writes the text to a new file and logs where it is.
-        public static void Save(Log log, string game, string text)
+        static void Save(Log log, string owner, string text)
         {
-            string file = Path.Combine(Application.persistentDataPath, $"{game}-{DateTime.Now:yyyyMMdd-HHmmss}.txt");
+            string file = LogWriter.NewFile($"{owner}-");
+            Directory.CreateDirectory(LogWriter.Folder);
             File.WriteAllText(file, text);
             log.Info($"Log saved to {file}");
-        }
-
-        void AddProblem(string text, string stack, LogType type)
-        {
-            if (text == _lastProblem || type == LogType.Log) return; // one that comes every frame shows once
-            _lastProblem = text;
-            if (type == LogType.Warning) _log.Warning(text);
-            else _log.Error(text);
         }
 
         // Once per frame. Adds the new lines; a filter or a clear shows all anew.

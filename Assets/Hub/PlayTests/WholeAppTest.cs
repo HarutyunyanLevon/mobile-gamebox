@@ -173,7 +173,7 @@ namespace Gamebox.PlayTests
             yield return new WaitForSecondsRealtime(Settle);
             Assert.Null(Lesson(), "once each");
 
-            var lives = Get<Lives>(game, "_lives");
+            var lives = Get<IRefill>(game, "_lives");
             int before = lives.Count, lost = 0, won = 0, fired = 0;
             void Count(Signal signal)
             {

@@ -17,3 +17,4 @@ MonoBehaviour:
   Text: More time or moves.
   Icon: {fileID: 21300000, guid: e19049b582cb60c4b82374b915d04c5e, type: 3}
   Price: 60
+  BigFrom: 1

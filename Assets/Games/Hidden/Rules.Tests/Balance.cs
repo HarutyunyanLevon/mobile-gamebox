@@ -30,8 +30,9 @@ class Balance : IPurse
     // A copy of what Tools/HiddenObject makes. After a new export copy it again: out/office/scene.json.
     public static SceneData Scene([CallerFilePath] string here = "") => SceneTests.Parse(File.ReadAllText(Path.Combine(Path.GetDirectoryName(here)!, "office.json")), strict: false);
 
-    public void Add(int coins) => Coins += coins;
-    public bool TrySpend(int coins) { if (Coins < coins) return false; Coins -= coins; return true; }
+    public void Add(int coins, string reason) => Coins += coins;
+    public bool TryTakeBack(int coins, string reason) => TrySpend(coins, reason);
+    public bool TrySpend(int coins, string reason) { if (Coins < coins) return false; Coins -= coins; return true; }
 
     public Balance Play(int days, int visitsADay)
     {

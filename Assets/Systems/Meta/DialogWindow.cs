@@ -1,3 +1,4 @@
+using Gamebox.Core;
 using PrimeTween;
 using TMPro;
 using UnityEngine;
@@ -20,7 +21,7 @@ namespace Gamebox.Meta
         public void Setup(DialogAsset dialog)
         {
             _dialog = dialog;
-            _tap.onClick.AddListener(Next);
+            _tap.Bind(Next);
             Show();
         }
 

@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Gamebox.Cheats;
 using Gamebox.Core;
 using Gamebox.Economy;
 using Gamebox.Match3.Rules;
 using Gamebox.Meta;
+using Gamebox.Plain;
 using Gamebox.UI;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -37,6 +39,7 @@ namespace Gamebox.Match3
         [SerializeField] Vector2 _tapHintFrom = new(0, -0.9f), _tapHintTo = new(0, -0.3f); // cells from a bonus: the hand comes from below and leaves it in sight
 
         readonly List<LevelTile> _tiles = new();
+        Match3WordsAsset Words => _game.Words;
         GameConfig _config;
         Dictionary<string, PieceType> _types;
         Level[] _levels;
@@ -62,6 +65,7 @@ namespace Gamebox.Match3
         partial void CheatsStarted(int seed);
         partial void CheatsFrame(ref bool taken); // taken = the pointer is not for playing
         partial void CheatsTicked();
+        partial void CheatsTapped(Cell cell);
         partial void CheatsBack(ref bool taken); // taken = the back button was for them
 
         Windows _windows;
@@ -71,19 +75,20 @@ namespace Gamebox.Match3
         Settings _settings;
         Signals _signals;
         Inventory _inventory;
-        Lives _lives;
+        IRefill _lives;
+        Boosters _boosters;
         Rewards _rewards;
         Story _story;
-        TutorialOverlay _tutorial;
         CheatList _cheats;
         Progress _progress;
+        Match3State _state;
 
         [Inject]
-        public void Construct(Windows windows, Scenes scenes, SoundPlayer sounds, Haptics haptics, Signals signals, Inventory inventory, Lives lives,
-            Rewards rewards, Story story, TutorialOverlay tutorial, CheatList cheats, SaveFile save, Settings settings)
+        public void Construct(Windows windows, Scenes scenes, SoundPlayer sounds, Haptics haptics, Signals signals, Inventory inventory, Refills refills,
+            Boosters boosters, Rewards rewards, Story story, Progress progress, CheatList cheats, SaveFile save, Settings settings)
         {
             (_windows, _scenes, _sounds, _haptics, _signals, _inventory) = (windows, scenes, sounds, haptics, signals, inventory);
-            (_lives, _rewards, _story, _tutorial, _cheats, _progress, _settings) = (lives, rewards, story, tutorial, cheats, new Progress(save, _game), settings);
+            (_lives, _boosters, _rewards, _story, _progress, _cheats, _state, _settings) = (refills.Lives, boosters, rewards, story, progress, cheats, new Match3State(save, _game), settings);
 
             _config = _game.CreateConfig();
             _config.Validate();
@@ -93,17 +98,18 @@ namespace Gamebox.Match3
             {
                 int level = i;
                 var tile = Instantiate(_tile, _tile.transform.parent);
-                tile.Setup(i, _levels[i], _game, _types, () => { _windows.Click(); Background.Run(Open(level)); });
+                tile.Setup(i, _levels[i], _game, _types, () => Background.Run(Open(level)));
                 _tiles.Add(tile);
             }
-            _hammer.Setup(_game.Hammer, inventory, () => UseBooster(_hammer, _game.Hammer));
-            _shuffle.Setup(_game.Shuffle, inventory, () => UseBooster(_shuffle, _game.Shuffle));
-            _extra.Setup(_game.Extra, inventory, () => UseBooster(_extra, _game.Extra));
-            _home.onClick.AddListener(() => { _windows.Click(); if (!_windows.AnyOpen) Background.Run(scenes.OpenHub()); });
-            _leave.onClick.AddListener(() => { _windows.Click(); Background.Run(AskToLeave()); });
-            _hub.onClick.AddListener(() => { _windows.Click(); Background.Run(AskToLeave(true)); });
-            _settingsButton.onClick.AddListener(() => { _windows.Click(); if (!_windows.AnyOpen && !_scenes.IsBusy) Background.Run(_windows.Show<SettingsWindow>()); });
+            _hammer.Setup(_game.Hammer, boosters, () => UseBooster(_hammer, _game.Hammer));
+            _shuffle.Setup(_game.Shuffle, boosters, () => UseBooster(_shuffle, _game.Shuffle));
+            _extra.Setup(_game.Extra, boosters, () => UseBooster(_extra, _game.Extra));
+            _home.Bind(() => { if (!_windows.AnyOpen) Background.Run(scenes.OpenHub()); });
+            _leave.Bind(() => Background.Run(AskToLeave()));
+            _hub.Bind(() => Background.Run(AskToLeave(true)));
+            _settingsButton.Bind(() => { if (!_windows.AnyOpen && !_scenes.IsBusy) Background.Run(_windows.Show<SettingsWindow>()); });
             windows.BackPressed += GoBack;
+            story.SetTales(new(SwapTutorial, Words.SwapHint), new(BonusTutorial, Words.BonusHint), new(ComboTutorial, Words.ComboHint));
             AddCheats();
             TakeLife(); // the app was closed in a level
             ShowLevels();
@@ -113,12 +119,18 @@ namespace Gamebox.Match3
         void ShowLevels()
         {
             _session = null;
-            _tutorial.Hide();
+            StopTeaching();
             _playView.SetActive(false);
             _board.gameObject.SetActive(false);
             _levelsView.SetActive(true);
-            for (int i = 0; i < _tiles.Count; i++) _tiles[i].Refresh(_progress.IsWon(_game.Levels[i]));
+            for (int i = 0; i < _tiles.Count; i++) _tiles[i].Refresh(IsWon(i));
+            _progress.Tell(Id, Enumerable.Range(0, _levels.Length).Count(IsWon), _levels.Length); // for the hub
         }
+
+        bool IsWon(int level) => _progress.IsWon(Id, _game.Levels[level].name);
+        int Best(int level) => _progress.Best(Id, _game.Levels[level].name);
+        bool Record(Outcome outcome) => _progress.Record(Id, _game.Levels[_level].name, outcome, _session.Score);
+        string Reason => $"level {_level + 1}"; // for the log
 
         // From the start window to the end of the level, and on to the next.
         async Task Open(int level)
@@ -126,7 +138,7 @@ namespace Gamebox.Match3
             if (_windows.AnyOpen) return;
             while (true)
             {
-                var start = await _windows.Show<LevelStartWindow>(w => w.Setup(_game, _progress, _levels[level], _progress.Best(_game.Levels[level])));
+                var start = await _windows.Show<LevelStartWindow>(w => w.Setup(_game, _state, _levels[level], Best(level)));
                 if (this == null) return;
                 if (!start.Play) { ShowLevels(); return; }
                 if (Costs(level) && _lives.Count == 0)
@@ -151,7 +163,7 @@ namespace Gamebox.Match3
         void StartLevel(int level, int? withSeed = null)
         {
             int seed = withSeed ?? UnityEngine.Random.Range(0, int.MaxValue);
-            Begin(level, new GameSession(_config, new System.Random(seed), _types, _levels[level], _progress.Seconds, _progress.Moves) { Limit = _progress.Limit }, seed);
+            Begin(level, new GameSession(_config, new System.Random(seed), _types, _levels[level], _state.Seconds, _state.Moves) { Limit = _state.Limit }, seed);
         }
 
         void Begin(int level, GameSession session, int seed)
@@ -160,7 +172,7 @@ namespace Gamebox.Match3
             StopTeaching();
             (_selected, _pressed, _second, _paused, _toHub, _idleFor, _saved, _saw, _skipping, _hurried) = (null, null, 0, false, false, 0, false, false, false, false);
             _hammer.Armed = _shuffle.Armed = false;
-            _progress.Playing = Costs(level);
+            _state.Playing = Costs(level);
             _levelsView.SetActive(false);
             _playView.SetActive(true);
             _board.gameObject.SetActive(true);
@@ -184,8 +196,8 @@ namespace Gamebox.Match3
             if (next is not var (id, a, b)) return;
             Vector3 from = _board.WorldOf(a), to = _board.WorldOf(b);
             if (a == b) (from, to) = (from + (Vector3)_tapHintFrom, to + (Vector3)_tapHintTo);
-            string text = id == SwapTutorial ? _game.SwapHint : id == BonusTutorial ? _game.BonusHint : _game.ComboHint;
-            _tutorial.Show(text, _camera.WorldToScreenPoint(from), _camera.WorldToScreenPoint(to));
+            string text = id == SwapTutorial ? Words.SwapHint : id == BonusTutorial ? Words.BonusHint : Words.ComboHint;
+            _story.Teach(id, text, _camera.WorldToScreenPoint(from), _camera.WorldToScreenPoint(to));
         }
 
         (string Id, Cell A, Cell B)? NextLesson()
@@ -214,9 +226,8 @@ namespace Gamebox.Match3
 
         void StopTeaching()
         {
-            if (_lesson == null) return;
             _lesson = null;
-            _tutorial.Hide();
+            _story.StopTeaching();
         }
 
         // True = the next level, false = the same again, null = back to the levels, or to the hub.
@@ -233,13 +244,12 @@ namespace Gamebox.Match3
                 _haptics.Play(Haptic.Heavy);
                 if (!lost) return await Finish(won);
 
-                string extra = _session.Limit == Limit.Time ? $"+{_game.ExtraSeconds} seconds" : $"+{_game.ExtraMoves} moves";
-                var fail = await _windows.Show<LevelFailWindow>(w => w.Setup(WhyOver, _session.Score, _session.CanExtend, extra, _game.Extra, _inventory));
+                string extra = _session.Limit == Limit.Time ? string.Format(Words.ExtraSeconds, _game.ExtraSeconds) : string.Format(Words.ExtraMoves, _game.ExtraMoves);
+                var fail = await _windows.Show<LevelFailWindow>(w => w.Setup(WhyOver, _session.Score, _session.CanExtend, extra, _game.Extra, _inventory, _boosters, Words, Reason));
                 if (this == null) return null;
                 if (fail.Continue)
                 {
                     _session.Extend(_game.ExtraSeconds, _game.ExtraMoves);
-                    _signals.Send(SignalKind.BoosterUsed, _game.Extra.Id);
                     continue;
                 }
                 Lose();
@@ -253,31 +263,30 @@ namespace Gamebox.Match3
             _sounds.Play(clip);
         }
 
-        string WhyOver => _session.Sim.IsStuck ? "No moves left" : _session.Limit == Limit.Time ? "Time is up" : "Out of moves";
+        string WhyOver => _session.Sim.IsStuck ? Words.NoMoves : _session.Limit == Limit.Time ? Words.TimeUp : Words.OutOfMoves;
 
         // Once for each level with goals that was begun and not won.
         void TakeLife()
         {
-            if (!_progress.Playing) return;
-            _progress.Playing = false;
-            _lives.TrySpend();
+            if (!_state.Playing) return;
+            _state.Playing = false;
+            _lives.TrySpend(1, _session == null ? "a level that was left" : Reason);
         }
 
         void Lose()
         {
             TakeLife();
-            _progress.Record(_game.Levels[_level], _session.Score, false);
+            Record(Outcome.Lost);
             _signals.Send(SignalKind.LevelLost, Id);
         }
 
         // Once the goals are reached: closing the app in the finale or on a window loses nothing but the points still to come.
         void SaveWin()
         {
-            var level = _game.Levels[_level];
-            _progress.Playing = false;
-            _reward = _progress.IsWon(level) ? ("Reward", _game.Win) : ("First win!", _game.FirstWin);
-            _best = _progress.Record(level, _session.Score, true);
-            _rewards.Give(_reward.Items);
+            _state.Playing = false;
+            _reward = IsWon(_level) ? (Words.Reward, _game.Win) : (Words.FirstWin, _game.FirstWin);
+            _best = Record(Outcome.Won);
+            _rewards.Give(_reward.Items, Reason);
             _signals.Send(SignalKind.LevelWon, Id);
             _saved = true;
         }
@@ -299,15 +308,15 @@ namespace Gamebox.Match3
         async Task<bool?> Finish(bool won)
         {
             if (won && !_saved) SaveWin();
-            _progress.Playing = false;
-            bool best = _progress.Record(_game.Levels[_level], _session.Score, won) | (won && _best);
+            _state.Playing = false;
+            bool best = Record(Outcome.Played) | (won && _best);
             _signals.Send(SignalKind.ScoreGained, Id, _session.Score);
             for (float t = 0; _saw && !_hurried && t < _game.Finale.EndPause; t += Time.deltaTime) await Awaitable.NextFrameAsync(destroyCancellationToken); // to see the last blast
             if (_scenes.IsBusy) return null; // a cheat goes elsewhere
-            if (won) await _windows.Queue<RewardWindow>(w => w.Setup(_reward.Title, _reward.Items));
-            else if (best) await _rewards.GiveAndShow("Reward", _game.Win);
+            if (won) await _rewards.Show(_reward.Title, _reward.Items);
+            else if (best) await _rewards.GiveAndShow(Words.Reward, _game.Win, Reason);
             if (this == null || _toHub) return null;
-            var end = await _windows.Show<LevelEndWindow>(w => w.Setup(won ? "Level complete" : WhyOver, won, _session.Score, best, _level + 1 < _levels.Length));
+            var end = await _windows.Show<LevelEndWindow>(w => w.Setup(won ? Words.Won : WhyOver, Words.Score, won, _session.Score, best, _level + 1 < _levels.Length));
             return end.Next ? true : end.Again ? false : null;
         }
 
@@ -339,12 +348,12 @@ namespace Gamebox.Match3
             bool leaves;
             if (toHub)
             {
-                var ask = await _windows.Show<MessageWindow>(w => w.Setup("Leave the level?", (costs ? "You lose a life." : "Your score will not count.") + "\nYou go back to the games.", "Leave", "Stay", mainIsNo: true));
+                var ask = await _windows.Show<MessageWindow>(w => w.Setup(Words.Leave, costs ? Words.LeaveLife : Words.LeaveScore));
                 leaves = ask.Confirmed;
             }
             else
             {
-                var pause = await _windows.Show<PauseWindow>(w => w.Setup(costs ? "Leaving costs a life." : "Your score will not count.", "To the levels"));
+                var pause = await _windows.Show<PauseWindow>(w => w.Setup(costs ? Words.PauseLife : Words.PauseScore, Words.ToLevels));
                 (leaves, toHub) = (pause.Choice != PauseChoice.GoOn, pause.Choice == PauseChoice.Games);
             }
             _paused = false;
@@ -356,18 +365,11 @@ namespace Gamebox.Match3
         void UseBooster(BoosterButton button, ItemAsset item)
         {
             if (_session is not { TakesInput: true } || _paused) return;
-            _windows.Click();
-            if (_inventory.Count(item) == 0) { Background.Run(BuyBoosters()); return; }
+            if (_boosters.Count(item) == 0) { Background.Run(BuyBoosters()); return; }
             if (button == _hammer) { _hammer.Armed = !_hammer.Armed; _selected = null; return; } // spent once it hits
             if (button == _shuffle) { _shuffle.Armed |= _session.TryReshuffle(); return; } // spent once it starts
             _session.Extend(_game.ExtraSeconds, _game.ExtraMoves);
-            Spend(item);
-        }
-
-        void Spend(ItemAsset item)
-        {
-            _inventory.TrySpend(item);
-            _signals.Send(SignalKind.BoosterUsed, item.Id);
+            _boosters.TryUse(item, Reason);
         }
 
         async Task BuyBoosters()
@@ -457,7 +459,7 @@ namespace Gamebox.Match3
                     break;
                 case FinaleEnded: _saw = true; break;
                 case ReshuffleStarted r:
-                    if (_shuffle.Armed && r.Requested) Spend(_game.Shuffle); // a board without moves is reshuffled for free
+                    if (_shuffle.Armed && r.Requested) _boosters.TryUse(_game.Shuffle, Reason); // a board without moves is reshuffled for free
                     _shuffle.Armed = false;
                     break;
             }
@@ -505,6 +507,7 @@ namespace Gamebox.Match3
 
         void Tap(Cell cell)
         {
+            CheatsTapped(cell);
             var board = _session.Sim.Board;
             _pressedPiece = board[cell];
             if (_pressedPiece is { State: PieceState.Idle } && board.CanSwap(cell)) _board.Press(_pressedPiece);
@@ -512,7 +515,7 @@ namespace Gamebox.Match3
             {
                 _hammer.Armed = false;
                 _pressed = null;
-                if (_session.TrySmash(cell)) Spend(_game.Hammer);
+                if (_session.TrySmash(cell)) _boosters.TryUse(_game.Hammer, Reason);
             }
             else if (Matcher.CanFire(board, cell)) _selected = null; // once it is let go
             else if (_selected is { } s && s.IsAdjacent(cell)) Swap(s, cell);
@@ -541,7 +544,9 @@ namespace Gamebox.Match3
             RemoveCheats();
             OnDemandRendering.renderFrameInterval = 1;
             if (_windows != null) _windows.BackPressed -= GoBack;
-            if (_tutorial != null) _tutorial.Hide();
+            if (_story == null) return;
+            _story.StopTeaching();
+            _story.SetTales();
         }
     }
 }

@@ -11,8 +11,17 @@ namespace Gamebox.Core
 
         public Settings(SaveFile save) => (_save, _data) = (save, save.Part<Data>("settings"));
 
-        public bool Sound { get => _data.Sound; set { _data.Sound = value; _save.Changed(); } }
-        public bool Haptics { get => _data.Haptics; set { _data.Haptics = value; _save.Changed(); } }
-        public bool ReduceMotion { get => _data.ReduceMotion; set { _data.ReduceMotion = value; _save.Changed(); } } // no shake, wave, freeze or full screen flash
+        public event Action<string, bool> Changed; // which one
+
+        public bool Sound { get => _data.Sound; set => Set(ref _data.Sound, value, nameof(Sound)); }
+        public bool Haptics { get => _data.Haptics; set => Set(ref _data.Haptics, value, nameof(Haptics)); }
+        public bool ReduceMotion { get => _data.ReduceMotion; set => Set(ref _data.ReduceMotion, value, nameof(ReduceMotion)); } // no shake, wave, freeze or full screen flash
+
+        void Set(ref bool field, bool value, string name)
+        {
+            field = value;
+            _save.Changed();
+            Changed?.Invoke(name, value);
+        }
     }
 }

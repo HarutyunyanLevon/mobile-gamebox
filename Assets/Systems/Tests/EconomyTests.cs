@@ -1,6 +1,8 @@
 using System;
+using System.Linq;
 using Gamebox.Core;
 using Gamebox.Economy;
+using Gamebox.Plain;
 using NUnit.Framework;
 
 namespace Gamebox.Tests
@@ -8,21 +10,26 @@ namespace Gamebox.Tests
     public class EconomyTests : SystemTest
     {
         ItemAsset _coins, _hammer, _life;
+        RefillAsset _lives, _sniffs;
         EconomyAsset _config;
 
         [SetUp]
         public void MakeItems()
         {
-            _coins = Asset<ItemAsset>(i => i.Id = "coins");
-            _life = Asset<ItemAsset>(i => i.Id = "life");
-            _hammer = Asset<ItemAsset>(i => (i.Id, i.Price) = ("hammer", 60));
-            _config = Asset<EconomyAsset>(e => (e.Coins, e.Life, e.Items, e.Start, e.MaxLives, e.MinutesPerLife) =
-                (_coins, _life, new[] { _hammer }, new[] { new ItemAmount { Item = _coins, Count = 100 } }, 3, 20));
+            _coins = Asset<ItemAsset>(i => (i.Id, i.Title) = ("coins", "Coins"));
+            _life = Asset<ItemAsset>(i => (i.Id, i.Title) = ("life", "Life"));
+            _hammer = Asset<ItemAsset>(i => (i.Id, i.Title, i.Price) = ("hammer", "Hammer", 60));
+            _lives = Asset<RefillAsset>(r => (r.Id, r.Item, r.Most, r.Start, r.Seconds, r.Price, r.Pack) = ("lives", _life, 3, 3, 1200, 50, 2));
+            _sniffs = Asset<RefillAsset>(r => (r.Id, r.Item, r.Most, r.Start, r.Seconds, r.PlayTime) = ("sniffs", _life, 2, 2, 45, true));
+            _config = Asset<EconomyAsset>(e => (e.Coins, e.Items, e.Start, e.Lives, e.Refills) =
+                (_coins, new[] { _hammer }, new[] { new ItemAmount { Item = _coins, Count = 100 } }, _lives, new[] { _lives, _sniffs }));
         }
 
-        Inventory Inventory() => new(Save, _config, Signals);
-        Lives Lives() => new(Save, _config, Clock);
+        Inventory Inventory() => new(Save, _config, Signals, Cheats);
+        Refills Refills(Inventory inventory = null) => new(Save, _config, Clock, inventory ?? Inventory(), Cheats);
+        IRefill Lives() => Refills().Lives;
         void Wait(double minutes) => Clock.Shift += TimeSpan.FromMinutes(minutes);
+        string LastNote => Cheats.AppLog.Visible.Last().Text;
 
         [Test]
         public void ANewPlayerGetsTheStartOnce()
@@ -38,9 +45,9 @@ namespace Gamebox.Tests
             var inventory = Inventory();
             int spent = 0;
             Signals.Sent += s => spent += s.Kind == SignalKind.CoinsSpent ? s.Amount : 0;
-            Assert.IsTrue(inventory.TryBuy(_hammer));
-            Assert.IsFalse(inventory.TryBuy(_hammer));
-            Assert.IsFalse(inventory.TryBuy(_coins)); // not for sale
+            Assert.IsTrue(inventory.TryBuy(_hammer, "a test"));
+            Assert.IsFalse(inventory.TryBuy(_hammer, "a test"));
+            Assert.IsFalse(inventory.TryBuy(_coins, "a test")); // not for sale
             Assert.AreEqual((40, 1, 60), (inventory.Coins, inventory.Count(_hammer), spent));
             Restart();
             Assert.AreEqual((40, 1), (Inventory().Coins, Inventory().Count(_hammer)));
@@ -49,8 +56,8 @@ namespace Gamebox.Tests
         [Test]
         public void ANegativeAmountIsRefused()
         {
-            Assert.Throws<ArgumentOutOfRangeException>(() => Inventory().Add(_coins, -1));
-            Assert.Throws<ArgumentOutOfRangeException>(() => Inventory().TrySpend(_coins, -1));
+            Assert.Throws<ArgumentOutOfRangeException>(() => Inventory().Add(_coins, -1, ""));
+            Assert.Throws<ArgumentOutOfRangeException>(() => Inventory().TrySpend(_coins, -1, ""));
         }
 
         [Test]
@@ -58,10 +65,19 @@ namespace Gamebox.Tests
         {
             var inventory = Inventory();
             Signals.Sent += _ => Assert.Fail("no signal");
-            Assert.IsTrue(inventory.TryTakeBack(_coins, 30));
-            Assert.IsFalse(inventory.TryTakeBack(_coins, 71));
+            Assert.IsTrue(inventory.TryTakeBack(_coins, 30, "a test"));
+            Assert.IsFalse(inventory.TryTakeBack(_coins, 71, "a test"));
             Assert.AreEqual(70, inventory.Coins);
-            Assert.Throws<ArgumentOutOfRangeException>(() => inventory.TryTakeBack(_coins, -1));
+            Assert.Throws<ArgumentOutOfRangeException>(() => inventory.TryTakeBack(_coins, -1, ""));
+        }
+
+        [Test]
+        public void TheLogSaysHowManyAndWhy()
+        {
+            Inventory().Add(_coins, 20, "level 5");
+            Assert.AreEqual("Coins +20, now 120, from level 5", LastNote);
+            Lives().TrySpend(1, "level 6");
+            Assert.AreEqual("Life -1, now 2, from level 6", LastNote);
         }
 
         [Test]
@@ -69,10 +85,10 @@ namespace Gamebox.Tests
         {
             var (inventory, lives) = (Inventory(), Lives());
             Save.Write();
-            inventory.Add(_coins, 1);
+            inventory.Add(_coins, 1, "");
             Assert.IsTrue(Save.IsUrgent);
             Save.Write();
-            lives.TrySpend();
+            lives.TrySpend(1, "");
             Assert.IsTrue(Save.IsUrgent);
         }
 
@@ -80,9 +96,9 @@ namespace Gamebox.Tests
         public void LivesComeBackOneByOneAlsoWhileTheAppIsClosed()
         {
             var lives = Lives();
-            Assert.IsTrue(lives.TrySpend());
+            Assert.IsTrue(lives.TrySpend(1, ""));
             Wait(5);
-            Assert.IsTrue(lives.TrySpend()); // does not start the wait again
+            Assert.IsTrue(lives.TrySpend(1, "")); // does not start the wait again
             Assert.AreEqual((1, TimeSpan.FromMinutes(15)), (lives.Count, lives.Next));
             Restart();
             Wait(15);
@@ -95,8 +111,8 @@ namespace Gamebox.Tests
         public void WithoutLivesThereIsNothingToSpend()
         {
             var lives = Lives();
-            for (int i = 0; i < 3; i++) Assert.IsTrue(lives.TrySpend());
-            Assert.IsFalse(lives.TrySpend());
+            for (int i = 0; i < 3; i++) Assert.IsTrue(lives.TrySpend(1, ""));
+            Assert.IsFalse(lives.TrySpend(1, ""));
             Assert.AreEqual(0, lives.Count);
         }
 
@@ -104,12 +120,12 @@ namespace Gamebox.Tests
         public void ExtraLivesStayAndTheWaitStartsBelowTheMost()
         {
             var lives = Lives();
-            lives.Add(1);
+            lives.Add(1, "");
             Wait(1000);
             Assert.AreEqual(4, lives.Count);
-            lives.TrySpend();
+            lives.TrySpend(1, "");
             Assert.IsTrue(lives.IsFull);
-            lives.TrySpend();
+            lives.TrySpend(1, "");
             Assert.AreEqual(TimeSpan.FromMinutes(20), lives.Next);
         }
 
@@ -117,9 +133,68 @@ namespace Gamebox.Tests
         public void AClockSetBackGivesNoLivesAndNoEndlessWait()
         {
             var lives = Lives();
-            lives.TrySpend();
+            lives.TrySpend(1, "");
             Wait(-1000);
             Assert.AreEqual((2, TimeSpan.FromMinutes(20)), (lives.Count, lives.Next));
+        }
+
+        [Test]
+        public void PlayTimeCountsOnlyWhileTheGameStepsIt()
+        {
+            var sniffs = Refills().Of(_sniffs);
+            sniffs.TrySpend(1, "");
+            Wait(1000);
+            Assert.AreEqual(1, sniffs.Count);
+            sniffs.Step(44);
+            Assert.AreEqual((1, TimeSpan.FromSeconds(1)), (sniffs.Count, sniffs.Next));
+            sniffs.Step(1);
+            Assert.AreEqual(2, sniffs.Count);
+            sniffs.TrySpend(2, "");
+            sniffs.Set(2, "a new visit");
+            Assert.AreEqual((2, TimeSpan.Zero), (sniffs.Count, sniffs.Next));
+        }
+
+        [Test]
+        public void APackIsPaidOnce()
+        {
+            var inventory = Inventory();
+            var refills = Refills(inventory);
+            Assert.IsTrue(refills.TryBuy(_lives, "a test"));
+            Assert.AreEqual((50, 5), (inventory.Coins, refills.Lives.Count));
+            Assert.IsTrue(refills.TryBuy(_lives, "a test"));
+            Assert.IsFalse(refills.TryBuy(_lives, "a test"), "too few coins");
+            Assert.IsFalse(refills.TryBuy(_sniffs, "a test"), "not for sale");
+            Assert.AreEqual((0, 7), (inventory.Coins, refills.Lives.Count));
+        }
+
+        [Test]
+        public void ABoosterIsSpentWhenItIsUsedAndNotWhileItIsLocked()
+        {
+            var inventory = Inventory();
+            var boosters = new Boosters(inventory, Signals, Cheats);
+            int used = 0;
+            Signals.Sent += s => used += s.Kind == SignalKind.BoosterUsed && s.Id == "hammer" ? 1 : 0;
+            Assert.IsFalse(boosters.TryUse(_hammer, "level 1"), "none");
+            boosters.Give(_hammer, 1, "level 1");
+            boosters.Lock(_hammer, 3);
+            Assert.IsFalse(boosters.CanUse(_hammer) || boosters.TryUse(_hammer, "level 1"), "locked");
+            Assert.IsTrue(boosters.TryUse(_hammer, "level 1", free: true));
+            Assert.AreEqual((1, 1), (boosters.Count(_hammer), used), "a free one is not spent");
+            boosters.OpenAll();
+            Assert.IsTrue(boosters.TryUse(_hammer, "level 1"));
+            Assert.AreEqual((0, 2), (boosters.Count(_hammer), used));
+            Assert.IsTrue(boosters.TryUseOrBuy(_hammer, "level 1"));
+            Assert.IsFalse(boosters.TryUseOrBuy(_hammer, "level 1"), "too few coins");
+            Assert.AreEqual((0, 3, 40), (boosters.Count(_hammer), used, inventory.Coins));
+        }
+
+        [Test]
+        public void ARewardOfLivesGoesToTheLives()
+        {
+            var inventory = Inventory();
+            var refills = Refills(inventory);
+            new Rewards(inventory, refills, _config, null, null, new Counters(), Cheats).Give(new[] { new ItemAmount { Item = _life, Count = 2 }, new ItemAmount { Item = _hammer, Count = 1 } }, "a test");
+            Assert.AreEqual((5, 0, 1), (refills.Lives.Count, inventory.Count(_life), inventory.Count(_hammer)));
         }
     }
 }

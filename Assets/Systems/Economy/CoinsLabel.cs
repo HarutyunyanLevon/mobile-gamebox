@@ -12,13 +12,15 @@ namespace Gamebox.Economy
         [SerializeField] float _time = 0.5f;
 
         Inventory _inventory;
+        EconomyAsset _config;
+        Counters _counters;
         int _shown;
         Tween _tween;
 
         [Inject]
-        public void Construct(Inventory inventory)
+        public void Construct(Inventory inventory, EconomyAsset config, Counters counters)
         {
-            _inventory = inventory;
+            (_inventory, _config, _counters) = (inventory, config, counters);
             if (isActiveAndEnabled) OnEnable();
         }
 
@@ -28,6 +30,7 @@ namespace Gamebox.Economy
             if (_inventory == null) return;
             _inventory.Changed -= Refresh;
             _inventory.Changed += Refresh;
+            _counters.Add(_config.Coins, this);
             Show(_inventory.Coins);
         }
 
@@ -47,7 +50,9 @@ namespace Gamebox.Economy
         void OnDisable()
         {
             _tween.Stop();
-            if (_inventory != null) _inventory.Changed -= Refresh;
+            if (_inventory == null) return;
+            _inventory.Changed -= Refresh;
+            _counters.Remove(this);
         }
     }
 }

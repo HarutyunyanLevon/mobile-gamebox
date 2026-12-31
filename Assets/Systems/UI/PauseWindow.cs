@@ -28,10 +28,10 @@ namespace Gamebox.UI
         {
             (_cost.text, _leaveText.text) = (cost, leave);
             _leave.gameObject.SetActive(leave != null);
-            _goOn.onClick.AddListener(() => Choose(PauseChoice.GoOn));
-            _leave.onClick.AddListener(() => Choose(PauseChoice.Leave));
-            _games.onClick.AddListener(() => Choose(PauseChoice.Games));
-            _settings.onClick.AddListener(() => Background.Run(OpenSettings()));
+            _goOn.Bind(() => Choose(PauseChoice.GoOn));
+            _leave.Bind(() => Choose(PauseChoice.Leave));
+            _games.Bind(() => Choose(PauseChoice.Games));
+            _settings.Bind(() => Background.Run(OpenSettings()));
         }
 
         void Choose(PauseChoice choice)

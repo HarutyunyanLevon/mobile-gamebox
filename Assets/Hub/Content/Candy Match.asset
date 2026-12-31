@@ -16,3 +16,4 @@ MonoBehaviour:
   Title: Candy Match
   Icon: {fileID: 21300000, guid: 17cb38631f174a77bf0467e7159391b4, type: 3}
   Scene: Match3
+  Progress: '{0} of {1} levels'

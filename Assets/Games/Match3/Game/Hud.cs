@@ -66,7 +66,7 @@ namespace Gamebox.Match3
         {
             Fit();
             bool timed = _session.Limit == Limit.Time;
-            _limitName.text = timed ? "TIME" : "MOVES";
+            _limitName.text = timed ? _game.Words.TimeLeft : _game.Words.MovesLeft;
             float left = timed ? _session.TimeLeft : _session.MovesLeft;
             (_moves, _moveAge) = (_session.MovesLeft, _moves == _session.MovesLeft ? _moveAge + dt : 0);
 

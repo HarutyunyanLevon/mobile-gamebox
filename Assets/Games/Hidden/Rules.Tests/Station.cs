@@ -20,9 +20,10 @@ class Station : IPurse
 
     public HiddenGame Game => _game ??= new HiddenGame(Cfg, Scenes, State, this, () => Time, Seed, () => Changes++);
 
-    public void Add(int coins) => Coins += coins;
+    public void Add(int coins, string reason) => Coins += coins;
 
-    public bool TrySpend(int coins)
+    public bool TryTakeBack(int coins, string reason) => TrySpend(coins, reason);
+    public bool TrySpend(int coins, string reason)
     {
         if (Coins < coins) return false;
         Coins -= coins;

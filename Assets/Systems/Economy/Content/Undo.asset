@@ -17,3 +17,4 @@ MonoBehaviour:
   Text: Puts the last stamp back on the pile.
   Icon: {fileID: 21300000, guid: 40461916f51ef23720a1acd18ab7a7e2, type: 3}
   Price: 20
+  BigFrom: 1

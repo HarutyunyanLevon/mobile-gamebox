@@ -83,7 +83,7 @@ public partial class HiddenGame
     // False = the scene is closed, all is repaired, or there are too few coins.
     public bool TryRepair(string scene)
     {
-        if (!IsOpen(scene) || NextRepair(scene) is not { } next || !_purse.TrySpend(next.Price)) return false;
+        if (!IsOpen(scene) || NextRepair(scene) is not { } next || !_purse.TrySpend(next.Price, "a repair")) return false;
         Repair(scene, next.Name, next.Price);
         return true;
     }

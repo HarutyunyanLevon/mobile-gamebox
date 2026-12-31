@@ -61,7 +61,7 @@ namespace Gamebox.Tests
 
         [TestCase("")]
         [TestCase("{\"Version\":1,\"Parts\":[{\"Key\"")]
-        [TestCase("{\"Version\":99}")]
+        [TestCase("{\"Parts\":[]}")]
         public void ABrokenFileFallsBackToTheBackup(string broken)
         {
             Set(1);
@@ -69,6 +69,20 @@ namespace Gamebox.Tests
             File.WriteAllText(Path, broken);
             LogAssert.Expect(LogType.Error, new Regex("^Save .*"));
             Assert.AreEqual(1, new SaveFile(Path).Part<Data>("a").Number);
+        }
+
+        [Test]
+        public void AFileOfAnotherVersionStartsFreshAndIsKept()
+        {
+            Set(1);
+            Set(2);
+            string other = Regex.Replace(File.ReadAllText(Path), "\"Version\": ?\\d+", "\"Version\":1");
+            File.WriteAllText(Path, other);
+            LogAssert.Expect(LogType.Warning, new Regex("save.old.json"));
+            var fresh = new SaveFile(Path);
+            Assert.AreEqual(0, fresh.Part<Data>("a").Number, "not the backup either");
+            Assert.AreEqual(other, File.ReadAllText(System.IO.Path.Combine(Folder, "save.old.json")));
+            Assert.AreEqual(0, new SaveFile(Path).Part<Data>("a").Number, "again");
         }
 
         [Test]

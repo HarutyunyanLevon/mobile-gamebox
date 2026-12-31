@@ -25,11 +25,16 @@ public class Log
     readonly HashSet<LogLevel> _hiddenLevels = [];
     readonly HashSet<string> _hiddenFlags = [];
 
+    string _search = "";
+
+    public event Action<LogEntry>? Added;
     public int Version { get; private set; }
     public float Time { get; set; } // what the next entries carry
-    public IEnumerable<LogEntry> Visible => _entries.Where(e => Shows(e.Level) && (e.Flag == "" || Shows(e.Flag))).TakeLast(MaxVisible);
+    public IEnumerable<LogEntry> Visible => _entries.Where(e => Shows(e.Level) && (e.Flag == "" || Shows(e.Flag)) && e.Text.Contains(_search, StringComparison.OrdinalIgnoreCase)).TakeLast(MaxVisible);
     public string AsText => string.Join('\n', Lines);
     protected IEnumerable<string> Lines => _entries.Select(e => e.Line);
+
+    public string Search { get => _search; set { if (_search == value) return; _search = value; Version++; } } // only entries with this text are visible
 
     public bool Shows(LogLevel level) => !_hiddenLevels.Contains(level);
     public bool Shows(string flag) => !_hiddenFlags.Contains(flag);
@@ -48,10 +53,12 @@ public class Log
         Version++;
     }
 
-    void Add(LogLevel level, string flag, string text, Cell[] cells)
+    public void Add(LogLevel level, string flag, string text, params Cell[] cells)
     {
-        _entries.Add(new(Time, level, flag, text) { Cells = cells });
+        var entry = new LogEntry(Time, level, flag, text) { Cells = cells };
+        _entries.Add(entry);
         Version++;
+        Added?.Invoke(entry);
     }
 
     // 1-based, so a person can count the cells on screen.

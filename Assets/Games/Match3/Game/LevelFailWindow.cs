@@ -1,3 +1,4 @@
+using Gamebox.Core;
 using Gamebox.Economy;
 using TMPro;
 using UnityEngine;
@@ -15,23 +16,23 @@ namespace Gamebox.Match3
         public bool Continue { get; private set; }
         public bool Again { get; private set; }
 
-        // Without an extra left the player can buy one on the spot.
-        public void Setup(string title, int score, bool canContinue, string extra, ItemAsset item, Inventory inventory)
+        // Without an extra left the player can buy one on the spot. reason = for the log
+        public void Setup(string title, int score, bool canContinue, string extra, ItemAsset item, Inventory inventory, Boosters boosters, Match3WordsAsset words, string reason)
         {
             _title.text = title;
-            _score.text = $"Score: {score}";
-            _extra.text = $"Continue with {extra}";
+            _score.text = string.Format(words.Score, score);
+            _extra.text = string.Format(words.Continue, extra);
             int owned = inventory.Count(item);
-            _price.text = owned > 0 ? $"You have {owned}" : $"{item.Price}";
+            _price.text = owned > 0 ? string.Format(words.Owned, owned) : $"{item.Price}";
             _coins.SetActive(owned == 0);
             _continue.gameObject.SetActive(canContinue);
             _continue.interactable = owned > 0 || inventory.Coins >= item.Price;
-            _continue.onClick.AddListener(() =>
+            _continue.Bind(() =>
             {
-                Continue = (inventory.Count(item) > 0 || inventory.TryBuy(item)) && inventory.TrySpend(item);
+                Continue = boosters.TryUseOrBuy(item, reason);
                 Close();
             });
-            _again.onClick.AddListener(() => { Again = true; Close(); });
+            _again.Bind(() => { Again = true; Close(); });
         }
     }
 }

@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using Gamebox.Cheats;
 using Gamebox.Core;
@@ -27,12 +28,16 @@ namespace Gamebox.PlayTests
     // The cheats that are the same everywhere: the hub's log, the phone's list, the way between the games and the ready saves.
     public partial class WholeAppTest
     {
-        const string GoToGroup = "Go to", States = "Ready states";
+        const string Match3 = "match3", Hub = "Hub"; // the tab, and the scene
 
         static RootScope Root => Object.FindAnyObjectByType<RootScope>();
         static CheatList Cheats => Root.Container.Resolve<CheatList>();
 
-        static void RunCheat(string group, string name) => Cheats.Run(Cheats.All.First(c => c.Group == group && c.Name == name));
+        static CheatList.Cheat Cheat(string tab, string id) => Cheats.All.First(c => c.Owner == tab && c.Id == id);
+        static CheatList.Choice Choice(string tab, string id, string text) => Cheat(tab, id).Choices().First(c => c.Text == text);
+        static void RunCheat(string tab, string id) => Cheats.Run(Cheat(tab, id));
+        static void RunCheat(string tab, string id, int amount) => Cheats.Run(Cheat(tab, id), amount);
+        static void RunCheat(string tab, string id, string choice) => Cheats.Run(Cheat(tab, id), Choice(tab, id, choice));
         static bool Logged(string text) => Cheats.Log.Visible.Any(e => e.Text.Contains(text));
 
         static IEnumerator Arrive(string what)
@@ -43,13 +48,13 @@ namespace Gamebox.PlayTests
 
         static IEnumerator Jump(string to)
         {
-            RunCheat(GoToGroup, to);
+            RunCheat("windows", "scene", to);
             Assert.True(Root.Container.Resolve<Scenes>().IsBusy, to);
             yield return Arrive(to);
-            Assert.True(Cheats.All.First(c => c.Group == GoToGroup && c.Name == to).IsOn(), to);
+            Assert.True(Choice("windows", "scene", to).IsOn(), to);
         }
 
-        static string[] Games => Cheats.All.Where(c => c.Group == GoToGroup && c.Name != "Hub").Select(c => c.Name).ToArray();
+        static string[] Games => Cheat("windows", "scene").Choices().Select(c => c.Text).Where(t => t != Hub).ToArray();
 
         [UnityTest, Timeout(240000)]
         public IEnumerator TheHubHasALog()
@@ -61,16 +66,17 @@ namespace Gamebox.PlayTests
             yield return Until(() => sides.Fits, "a wide window");
             Assert.AreSame(Cheats.AppLog, Cheats.Log);
             sides.Press(Key.C);
-            RunCheat("Economy", "+1000 coins");
-            Assert.True(Logged("+1000, now 1200 (cheat)"), "coins");
+            RunCheat("wallet", "coins", 1000);
+            Assert.True(Logged("Coins +1000, now 1200, from a cheat (cheat)"), "coins");
             Cheats.RunLast();
-            Assert.True(Logged("+1000, now 2200 (cheat)"), "again");
-            RunCheat("Economy", "No lives");
-            Assert.True(Logged("-1, now 0"), "lives");
+            Assert.True(Logged("Coins +1000, now 2200, from a cheat (cheat)"), "again");
+            RunCheat("lives", "nolives");
+            Assert.True(Logged("-5, now 0"), "lives");
             yield return Press("Settings");
             yield return Press("Close");
-            Assert.True(Logged("Opened SettingsWindow") && Logged("Closed SettingsWindow"), "windows");
-            RunCheat("Quests and story", "Complete: Achievements");
+            Assert.True(Logged("SettingsWindow opened") && Logged("SettingsWindow closed after"), "windows");
+            Assert.True(Logged("Settings on Hub") && Logged("with Close"), "buttons");
+            RunCheat("quests", "allachievements");
             Assert.True(Cheats.Log.Visible.Any(e => e.Flag == CheatList.Quests), "achievements");
             sides.Press(Key.P);
             Assert.True(Logged("2200 coins, 0 of 5 lives"));
@@ -79,7 +85,7 @@ namespace Gamebox.PlayTests
             yield return OpenMatch3();
             Assert.True(Logged("Scene "), "a game's log tells it too");
             Assert.AreNotSame(Cheats.AppLog, Cheats.Log);
-            RunCheat("Economy", "+1 life");
+            RunCheat("lives", "lives", 1);
             Assert.True(Logged("+1, now 1"));
             yield return Jump("Hub");
             Assert.True(Logged("+1, now 1"), "the hub keeps all");
@@ -90,13 +96,32 @@ namespace Gamebox.PlayTests
         {
             yield return StartInHub();
             yield return OpenMatch3();
-            RunCheat("Go to level", "14");
+            RunCheat(Match3, CommonCheat.Level, "14");
             var game = Object.FindAnyObjectByType<Match3Game>();
             var panel = Object.FindAnyObjectByType<CheatPanel>();
             int lives = AllLives.Count;
             panel.Toggle();
-            yield return Until(() => Find("Everything open"), "the whole list");
-            Assert.True(Find("bomb"), "pieces");
+            yield return Until(() => Find("New board with the seed in the field") && Find("bomb"), "the game's tab, with its pieces");
+            foreach (string tab in Cheats.Tabs.Select(t => t.Id).ToArray())
+            {
+                Find($"tab {tab}").onClick.Invoke();
+                yield return null;
+                yield return null;
+                Assert.AreEqual(tab, Cheats.Tab.Id);
+            }
+            Find("tab savefile").onClick.Invoke();
+            yield return Until(() => Find("Everything open"), "the ready states");
+            Find("tab wallet").onClick.Invoke();
+            yield return Until(() => Find("coins 100"), "the coins");
+            int coins = Root.Container.Resolve<Inventory>().Coins;
+            Find("coins 100").onClick.Invoke();
+            var other = GameObject.Find("coins amount").GetComponent("TMP_InputField"); // the tests don't reference TextMeshPro
+            ((UnityEngine.Events.UnityEvent<string>)other.GetType().GetProperty("onSubmit").GetValue(other)).Invoke("-7");
+            Assert.AreEqual(coins + 93, Root.Container.Resolve<Inventory>().Coins, "any number");
+            yield return new WaitForSecondsRealtime(Settle);
+            Screenshots.Take("phone-cheats-wallet");
+            Find("tab match3").onClick.Invoke();
+            yield return Until(() => Find("bomb"), "pieces");
             Assert.Greater(Object.FindObjectsByType<UnityEngine.UI.Button>(FindObjectsInactive.Exclude).Count(b => b.transform.parent == Find("7").transform.parent && b.transform.position.y == Find("7").transform.position.y), 3, "several in a row");
             string Behind(string name) => Find(name).image.overrideSprite.name;
             string off = Behind("Autoplay");
@@ -104,12 +129,12 @@ namespace Gamebox.PlayTests
             yield return null;
             yield return null;
             Assert.AreNotEqual(off, Behind("Autoplay"), "a switch that is on");
-            Find("Again").onClick.Invoke();
+            Find("again").onClick.Invoke();
             yield return null;
             yield return null;
             Assert.AreEqual(off, Behind("Autoplay"), "again = off");
 
-            var field = GameObject.Find("Seed").GetComponent("TMP_InputField"); // the tests don't reference TextMeshPro
+            var field = GameObject.Find("Seed").GetComponent("TMP_InputField");
             var text = field.GetType().GetProperty("text");
             Assert.AreEqual(Cheats.Seed, text.GetValue(field));
             text.SetValue(field, "1234");
@@ -118,14 +143,14 @@ namespace Gamebox.PlayTests
             yield return new WaitForSecondsRealtime(Settle);
             Screenshots.Take("phone-cheats");
 
-            yield return Press("Log");
-            Find("Print the board to the log").onClick.Invoke();
+            yield return Press("log");
+            Find("Print the board").onClick.Invoke();
             Cheats.Log.Warning("A warning <b>");
-            Find("Swaps").onClick.Invoke();
+            Find("filter Swaps").onClick.Invoke();
             Assert.False(Cheats.Log.Shows("Swaps"), "the same filters");
             yield return new WaitForSecondsRealtime(Settle);
             Screenshots.Take("phone-cheats-log");
-            yield return Press("Log");
+            yield return Press("log");
             yield return Until(() => Find("3"), "the list again");
             Find("3").onClick.Invoke();
             Assert.AreEqual((false, 2, lives), (panel.IsOpen, Get<int>(game, "_level"), AllLives.Count), "the list closes before a jump");
@@ -139,7 +164,7 @@ namespace Gamebox.PlayTests
             yield return OpenMatch3();
             int lives = AllLives.Count;
             string first = Games[0];
-            RunCheat("Go to level", "14");
+            RunCheat(Match3, CommonCheat.Level, "14");
             Session(Object.FindAnyObjectByType<Match3Game>()).ForceEnd(Result.Lost);
             yield return Until(() => Object.FindAnyObjectByType<LevelFailWindow>(), "the fail window");
             foreach (string to in Games.Skip(1).Append("Hub"))
@@ -159,7 +184,7 @@ namespace Gamebox.PlayTests
 
             yield return Jump(first);
             Assert.AreEqual(lives - 1, AllLives.Count, "the level that was left costs its life, once");
-            RunCheat("Go to level", "1"); // costs no life
+            RunCheat(Match3, CommonCheat.Level, "1"); // costs no life
             yield return Press("Leave");
             Assert.NotNull(Paused);
             yield return Press("Pause settings"); // over it
@@ -176,10 +201,10 @@ namespace Gamebox.PlayTests
             foreach (var (state, coins) in new[] { ("Middle", 340), ("Everything open", 2450), ("New player", 200) })
             {
                 var old = Root;
-                RunCheat(States, state);
+                RunCheat("savefile", "state", state);
                 yield return Press("No");
                 Assert.AreSame(old, Root, "it asks first");
-                RunCheat(States, state);
+                RunCheat("savefile", "state", state);
                 yield return Until(() => Find("Yes"), "the question");
                 yield return new WaitForSecondsRealtime(Settle);
                 Find("Yes").onClick.Invoke();
@@ -209,9 +234,9 @@ namespace Gamebox.PlayTests
         public IEnumerator DeletingTheSaveAsksFirst()
         {
             yield return StartInHub();
-            RunCheat("Economy", "+1000 coins");
-            RunCheat(CommonCheat.App, "Delete the save and quit");
-            RunCheat(CommonCheat.App, "Delete the save and quit");
+            RunCheat("wallet", "coins", 1000);
+            RunCheat("savefile", "delete");
+            RunCheat("savefile", "delete");
             yield return Until(() => Find("No"), "the question");
             yield return new WaitForSecondsRealtime(Settle);
             Assert.AreEqual(1, Object.FindObjectsByType<MessageWindow>().Length, "one question");
@@ -223,17 +248,90 @@ namespace Gamebox.PlayTests
         public IEnumerator KeysMeanTheSameEverywhere()
         {
             yield return StartInHub();
-            var owners = new Dictionary<Key, string>();
-            foreach (string place in Games.Prepend("Hub").ToArray())
+            var meanings = new Dictionary<Key, string>();
+            foreach (string place in Games.Prepend(Hub).ToArray())
             {
-                if (place != "Hub") yield return Jump(place);
-                foreach (var cheat in Cheats.All.Where(c => c.Key != Key.None && c.Common == null))
+                if (place != Hub) yield return Jump(place);
+                Cheats.Check(); // an error in the log fails the test: something in a sheet that no code does
+                foreach (var tab in Cheats.Tabs) Assert.IsNotEmpty(Cheats.In(tab), tab.Id);
+                Assert.AreEqual(place == Hub ? 0 : 1, Cheats.Tabs.Count(t => t.Order == 0), $"{place}: the open game's tab, and no other");
+                foreach (var cheat in Cheats.All.Where(c => c.Key != Key.None))
                 {
-                    Assert.Null(CommonCheat.MeaningOf(cheat.Key), cheat.Name);
-                    Assert.True(!owners.TryGetValue(cheat.Key, out string owner) || owner == cheat.Owner, $"{cheat.Key} is for {owner} and for {cheat.Owner}");
-                    owners[cheat.Key] = cheat.Owner;
+                    Assert.True(!meanings.TryGetValue(cheat.Key, out string id) || id == cheat.Id, $"{cheat.Key} is for {id} and for {cheat.Id}");
+                    meanings[cheat.Key] = cheat.Id;
                 }
             }
+        }
+
+        // With texts and numbers of its own: nothing is paid, spent or saved, and the systems work as before.
+        [UnityTest, Timeout(480000)]
+        public IEnumerator EveryWindowOpensWithSampleData()
+        {
+            yield return StartInHub();
+            yield return OpenMatch3();
+            var inventory = Root.Container.Resolve<Inventory>();
+            Root.Container.Resolve<SaveFile>().Write();
+            string save = File.ReadAllText(Path.Combine(SaveFile.Folder, "save.json"));
+            foreach (string tab in new[] { "windows", Match3 })
+                foreach (string window in Cheat(tab, CommonCheat.Window).Choices().Select(c => c.Text).ToArray())
+                {
+                    RunCheat(tab, CommonCheat.Window, window);
+                    yield return Until(() => GameObject.Find($"{window}(Clone)"), window);
+                    yield return new WaitForSecondsRealtime(Settle);
+                    Screenshots.Take($"sample-{window}");
+                    foreach (string button in new[] { "Buy", "Claim", "Continue" }) Find(button)?.onClick.Invoke();
+                    yield return new WaitForSecondsRealtime(Settle);
+                    while (Object.FindAnyObjectByType<UI.Window>() is { } open)
+                    {
+                        open.Close();
+                        yield return new WaitForSecondsRealtime(Settle);
+                    }
+                    Assert.False(Root.Container.Resolve<Windows>().AnyOpen, window);
+                }
+            Assert.AreEqual((200, 5), (inventory.Coins, AllLives.Count));
+            Root.Container.Resolve<SaveFile>().Write();
+            Assert.AreEqual(save, File.ReadAllText(Path.Combine(SaveFile.Folder, "save.json")));
+        }
+
+        // A small reward flies to its counter, a big one and one that is counted nowhere open the window. Both are given before.
+        [UnityTest, Timeout(240000)]
+        public IEnumerator RewardsFlyOrOpenAWindow()
+        {
+            yield return StartInHub();
+            var inventory = Root.Container.Resolve<Inventory>();
+            RunCheat("rewards", "pick", "Coins");
+            RunCheat("rewards", "give", 20);
+            Assert.AreEqual(220, inventory.Coins);
+            Assert.True(Logged("flies"));
+            yield return new WaitForSecondsRealtime(Settle);
+            Screenshots.Take("reward-flies");
+            Assert.Null(Object.FindAnyObjectByType<RewardWindow>());
+            RunCheat("rewards", "give", 500);
+            Assert.AreEqual(720, inventory.Coins);
+            yield return Press("Collect");
+            RunCheat("rewards", "pick", "Hammer");
+            RunCheat("rewards", "give", 1);
+            yield return Press("Collect");
+            Assert.AreEqual(720, inventory.Coins, "shown, not given twice");
+        }
+
+        // The same button in the hub and in a game, there with the game's own first.
+        [UnityTest, Timeout(240000)]
+        public IEnumerator TheGameHasItsQuestsFirst()
+        {
+            yield return StartInHub();
+            RunCheat("quests", "allquests");
+            yield return OpenMatch3();
+            yield return Press("Quests");
+            Screenshots.Take("quests-match3");
+            yield return Press("Close");
+            RunCheat("story", "tell", "match3.combo");
+            yield return new WaitForSecondsRealtime(Settle);
+            Screenshots.Take("tutorial-by-cheat");
+            Assert.True(Logged("Tutorial match3.combo"));
+            yield return Jump(Hub);
+            Assert.True(Logged("Tutorial match3.combo"));
+            Assert.IsEmpty(Root.Container.Resolve<Meta.Story>().Tales, "the closed game tells nothing");
         }
     }
 }

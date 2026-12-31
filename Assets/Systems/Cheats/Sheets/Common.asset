@@ -1,0 +1,399 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07503916bf61465669c41c3c7e15c622, type: 3}
+  m_Name: "Common"
+  m_EditorClassIdentifier: 
+  Id: "common"
+  Title: "All games"
+  Icon: 
+  Order: 0
+  Cheats:
+  - Id: "newseed"
+    Name: "New one from a new seed"
+    Group: "Seed"
+    Icon: "generate"
+    Key: 21
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "restart"
+    Name: "Again, with the seed in the field"
+    Group: "Seed"
+    Icon: "restart"
+    Key: 32
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "win"
+    Name: "Win"
+    Group: "Level"
+    Icon: "win"
+    Key: 37
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "lose"
+    Name: "Lose"
+    Group: "Level"
+    Icon: "lose"
+    Key: 19
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "next"
+    Name: "Next"
+    Group: "Level"
+    Icon: "play"
+    Key: 28
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "hint"
+    Name: "Hint"
+    Group: "Level"
+    Icon: "hint"
+    Key: 22
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "autoplay"
+    Name: "Autoplay"
+    Group: "Level"
+    Icon: "auto"
+    Key: 15
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "more"
+    Name: "More of what runs out"
+    Group: "What runs out"
+    Icon: "more"
+    Key: 31
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "endless"
+    Name: "Nothing runs out"
+    Group: "What runs out"
+    Icon: "nolimit"
+    Key: 34
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "nowaiting"
+    Name: "End the waiting"
+    Group: "What runs out"
+    Icon: "clock"
+    Key: 39
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "clear"
+    Name: "Clear"
+    Group: "Board"
+    Icon: "destroy"
+    Key: 38
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "shuffle"
+    Name: "Shuffle"
+    Group: "Board"
+    Icon: "reshuffle"
+    Key: 18
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "bonus"
+    Name: "Bonus"
+    Group: "Board"
+    Icon: "star"
+    Key: 16
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "reveal"
+    Name: "Show what is hidden"
+    Group: "Board"
+    Icon: "reveal"
+    Key: 29
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "save"
+    Name: "Save this state"
+    Group: "State"
+    Icon: "save"
+    Key: 33
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "load"
+    Name: "Load the saved state"
+    Group: "State"
+    Icon: "load"
+    Key: 26
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "print"
+    Name: "Print the board"
+    Group: "Log"
+    Icon: "board"
+    Key: 30
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "clearlog"
+    Name: "Clear the log"
+    Group: "Log"
+    Icon: "clear"
+    Key: 17
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "savelog"
+    Name: "Save the log to a file"
+    Group: "Log"
+    Icon: "savelog"
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "mute"
+    Name: "Mute"
+    Group: "App"
+    Icon: "mute"
+    Key: 27
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "level"
+    Name: "Go to level"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "window"
+    Name: "Show a window with sample data"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 1
+    OnlyPhone: 0
+    Ask: 
+  - Id: "again"
+    Name: "Again"
+    Group: 
+    Icon: "again"
+    Key: 40
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "stop"
+    Name: "Stop or go on"
+    Group: 
+    Icon: "pause"
+    Key: 1
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "step"
+    Name: "One frame, while time is stopped"
+    Group: 
+    Icon: "step"
+    Key: 61
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "keys"
+    Name: "Hotkeys"
+    Group: 
+    Icon: "keys"
+    Key: 95
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "open"
+    Name: "Show or hide the cheats"
+    Group: 
+    Icon: 
+    Key: 94
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "speed1"
+    Name: "Speed 1"
+    Group: 
+    Icon: 
+    Key: 41
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "speed2"
+    Name: "Speed 1/2"
+    Group: 
+    Icon: 
+    Key: 42
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "speed3"
+    Name: "Speed 1/3"
+    Group: 
+    Icon: 
+    Key: 43
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "speed4"
+    Name: "Speed 1/4"
+    Group: 
+    Icon: 
+    Key: 44
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "speed5"
+    Name: "Speed 1.25"
+    Group: 
+    Icon: 
+    Key: 45
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "speed6"
+    Name: "Speed 1.5"
+    Group: 
+    Icon: 
+    Key: 46
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "speed7"
+    Name: "Speed 2"
+    Group: 
+    Icon: 
+    Key: 47
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "speed8"
+    Name: "Speed 3"
+    Group: 
+    Icon: 
+    Key: 48
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "all"
+    Name: "All"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "none"
+    Name: "None"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "search"
+    Name: "Search the log"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "close"
+    Name: "Close"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "log"
+    Name: "Log"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "other"
+    Name: "Any other number, also below zero"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "no"
+    Name: "No"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  Filters: []
+  Hands: []

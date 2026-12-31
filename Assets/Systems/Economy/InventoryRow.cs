@@ -1,4 +1,5 @@
 using System;
+using Gamebox.Core;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -23,7 +24,7 @@ namespace Gamebox.Economy
             _text.text = item.Text;
             _price.SetText("{0}", item.Price);
             _buy.gameObject.SetActive(item.Price > 0);
-            _buy.onClick.AddListener(() => buy());
+            _buy.Bind(buy);
         }
 
         public void Refresh(Inventory inventory)

@@ -6,6 +6,7 @@ using Gamebox.Cheats;
 using Gamebox.Core;
 using Gamebox.Economy;
 using Gamebox.Meta;
+using Gamebox.Plain;
 using Gamebox.Tiles.Rules;
 using Gamebox.UI;
 using UnityEngine;
@@ -26,7 +27,7 @@ namespace Gamebox.Tiles
         Scenes _scenes;
         Signals _signals;
         Inventory _inventory;
-        Lives _lives;
+        IRefill _lives;
         Rewards _rewards;
         Story _story;
         Toasts _toasts;
@@ -49,13 +50,13 @@ namespace Gamebox.Tiles
         partial void CheatsBack(ref bool taken); // the back button was for them
 
         [Inject]
-        public void Construct(Windows windows, Scenes scenes, SoundPlayer sounds, Haptics haptics, Signals signals, Inventory inventory, Lives lives, Rewards rewards,
+        public void Construct(Windows windows, Scenes scenes, SoundPlayer sounds, Haptics haptics, Signals signals, Inventory inventory, Refills refills, Boosters boosters, Rewards rewards,
             Story story, Toasts toasts, Settings settings, CheatList cheats, SaveFile save, Clock clock)
         {
-            (_windows, _scenes, _signals, _inventory, _lives, _rewards, _story, _toasts, _save, _cheats, _clock) = (windows, scenes, signals, inventory, lives, rewards, story, toasts, save, cheats, clock);
+            (_windows, _scenes, _signals, _inventory, _lives, _rewards, _story, _toasts, _save, _cheats, _clock) = (windows, scenes, signals, inventory, refills.Lives, rewards, story, toasts, save, cheats, clock);
             _asset.Config.Config.Validate();
             _career = new TilesCareer(_asset.Config.Config, Array.ConvertAll(_asset.Levels, l => l.Level), _asset.Letters.Letters, save.Part<TilesProgress>(SaveId), () => clock.Today, save.Changed);
-            _level.Use(_asset.Look, sounds, haptics, settings, inventory, windows);
+            _level.Use(_asset.Look, sounds, haptics, settings, inventory, boosters, windows);
             _level.Ended += _ => _ended = true;
             _level.HomePressed += GoHome;
             _level.GiveUpPressed += () => Do(GiveUp);
@@ -305,15 +306,18 @@ namespace Gamebox.Tiles
 
         List<ItemAmount> ItemsOf(LevelEnd end) => end.Items.ConvertAll(i => new ItemAmount { Item = _asset.Boosters[(int)i.Booster], Count = i.Count });
 
+        string Reason => _career.IsLetter ? "a letter" : $"level {_career.Level}"; // for the log
+
         // Takes and gives everything in the same frame, before any window: closing the app loses nothing and pays nothing twice.
         LevelEnd End()
         {
             CheatsEnding();
+            string reason = Reason;
             bool begun = HasBegun(_career.Game);
             var end = _career.End();
-            if (end.TakesLife) _lives.TrySpend();
-            if (end.Coins > 0) _inventory.Add(_asset.Coins, end.Coins);
-            _rewards.Give(ItemsOf(end));
+            if (end.TakesLife) _lives.TrySpend(1, reason);
+            if (end.Coins > 0) _inventory.Add(_asset.Coins, end.Coins, reason);
+            _rewards.Give(ItemsOf(end), reason);
             _save.ChangedUrgently();
             if (end.Won || begun) _signals.Send(end.Won ? SignalKind.LevelWon : SignalKind.LevelLost, SaveId);
             foreach (int _ in end.Pages) _signals.Send(SignalKind.PageFilled, SaveId);

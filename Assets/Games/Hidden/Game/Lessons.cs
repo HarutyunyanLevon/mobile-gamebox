@@ -14,13 +14,13 @@ namespace Gamebox.Hidden
         readonly HiddenGame _game;
         readonly HiddenWordsAsset _words;
         readonly VisitView _view;
-        readonly TutorialOverlay _hand;
+        readonly Story _story;
         Lesson _lesson;
         System.Numerics.Vector2 _startMiddle;
         (Vector2 From, Vector2 To)? _shown;
         bool _done;
 
-        public Lessons(HiddenGame game, HiddenWordsAsset words, VisitView view, TutorialOverlay hand) => (_game, _words, _view, _hand) = (game, words, view, hand);
+        public Lessons(HiddenGame game, HiddenWordsAsset words, VisitView view, Story story) => (_game, _words, _view, _story) = (game, words, view, story);
 
         public void Read(HiddenEvent e)
         {
@@ -41,13 +41,13 @@ namespace Gamebox.Hidden
             if (next is null && _shown is null) return;
             if (next is { } n && _shown is { } s && (n.From - s.From).sqrMagnitude < 4 && (n.To - s.To).sqrMagnitude < 4) return;
             _shown = next;
-            if (next is { } hand) _hand.Show(null, hand.From, hand.To);
-            else _hand.Hide();
+            if (next is { } hand) _story.Teach($"hidden.{_lesson}", null, hand.From, hand.To);
+            else _story.StopTeaching();
         }
 
         public void Stop()
         {
-            if (_shown != null) _hand.Hide();
+            if (_shown != null) _story.StopTeaching();
             _shown = null;
         }
 

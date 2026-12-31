@@ -63,6 +63,4 @@ MonoBehaviour:
   Extra: {fileID: 11400000, guid: 803591497a667724999df634802c7d10, type: 2}
   ExtraSeconds: 15
   ExtraMoves: 5
-  SwapHint: Swap two candies to line up 3 of the same colour
-  BonusHint: Tap it, or swap it with a neighbour
-  ComboHint: Swap two bonuses for a combo
+  Words: {fileID: 11400000, guid: 774f60c883a592c9caea0f648a33f7fc, type: 2}

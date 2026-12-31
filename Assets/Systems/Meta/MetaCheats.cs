@@ -1,26 +1,45 @@
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
+using System.Linq;
 using Gamebox.Cheats;
+using Gamebox.Core;
+using UnityEngine;
 
 namespace Gamebox.Meta
 {
+    // The tabs Quests and Story.
     public static class MetaCheats
     {
-        const string Group = "Quests and story";
+        const string Quests = "quests", AllQuests = "allquests", AllAchievements = "allachievements", Pick = "pick", Progress = "progress", Finish = "finish";
+        const string Tales = "story", Tell = "tell", StopTelling = "stoptelling", Forget = "forget", Skip = "skip";
 
-        public static void Add(CheatList cheats, TaskBook quests, TaskBook achievements, Story story, TutorialOverlay tutorial)
+        public static void Add(CheatList cheats, Tasks tasks, Story story)
         {
-            cheats.Add(CheatList.Shared, Group, $"Complete: {quests.Title}", quests.CompleteAll, "quests");
-            cheats.Add(CheatList.Shared, Group, $"Complete: {achievements.Title}", achievements.CompleteAll, "star");
-            cheats.Add(CheatList.Shared, Group, "Forget dialogs and tutorials", story.Forget, "forget");
-            cheats.AddChip(CheatList.Shared, Group, "Skip all tutorials", () => { if (story.SkipsAll = !story.SkipsAll) tutorial.Hide(); }, () => story.SkipsAll);
-            Tell(quests);
-            Tell(achievements);
+            cheats.Open(Quests);
+            cheats.Bind(Quests, AllQuests, tasks.Quests.CompleteAll);
+            cheats.Bind(Quests, AllAchievements, tasks.Achievements.CompleteAll);
+            TaskAsset picked = null;
+            cheats.BindChoices(Quests, Pick, () => tasks.Quests.Tasks.Concat(tasks.Achievements.Tasks).Select(t => new CheatList.Choice(t.Title, () => picked = t, () => picked == t)));
+            cheats.Bind(Quests, Finish, () => Set(int.MaxValue));
+            cheats.BindAmount(Quests, Progress, Set);
 
-            void Tell(TaskBook book)
+            cheats.Open(Tales);
+            cheats.Bind(Tales, Forget, story.Forget);
+            cheats.Bind(Tales, Skip, () => story.SkipsAll = !story.SkipsAll, () => story.SkipsAll);
+            cheats.Bind(Tales, StopTelling, story.StopTeaching);
+            cheats.BindChoices(Tales, Tell, () => story.Tales.Select(t => new CheatList.Choice(t.Id, () => Play(t))));
+
+            void Set(int progress)
             {
-                book.Completed += task => cheats.Note(CheatList.Quests, $"{book.Title}: {task.Title} is done");
-                book.Claimed += task => cheats.Note(CheatList.Quests, $"{book.Title}: {task.Title} is claimed");
-                book.Missed += task => cheats.Note(CheatList.Quests, $"{book.Title}: {task.Title} was not claimed in its day, its reward comes by itself");
+                if (picked == null) return;
+                (tasks.Quests.Tasks.Contains(picked) ? tasks.Quests : tasks.Achievements).Set(picked, progress);
+            }
+
+            // A tutorial shows in the middle of the screen until the cheat that stops it, or until the game teaches something.
+            void Play(Story.Tale tale)
+            {
+                var middle = new Vector2(Screen.width, Screen.height) / 2;
+                if (tale.Dialog != null) Background.Run(story.Play(tale.Dialog));
+                else story.Teach(tale.Id, tale.Text, middle, middle);
             }
         }
     }

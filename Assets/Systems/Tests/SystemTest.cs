@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using Gamebox.Cheats;
 using Gamebox.Core;
 using NUnit.Framework;
 using UnityEngine;
@@ -14,6 +15,7 @@ namespace Gamebox.Tests
         protected SaveFile Save { get; private set; }
         protected Clock Clock { get; private set; }
         protected Signals Signals { get; private set; }
+        protected CheatList Cheats { get; private set; }
 
         [SetUp]
         public void MakeSystems()
@@ -22,6 +24,7 @@ namespace Gamebox.Tests
             Directory.CreateDirectory(Folder);
             Clock = new Clock(() => new DateTime(2026, 1, 10, 12, 0, 0, DateTimeKind.Utc));
             Signals = new Signals();
+            Cheats = new CheatList();
             Save = new SaveFile(Path);
         }
 

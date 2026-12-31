@@ -106,7 +106,7 @@ namespace Gamebox.PlayTests
             int lives = AllLives.Count;
             sides.Press(Key.W);
             Assert.Null(Session(game), "nothing to win on the list");
-            RunCheat("Go to level", "5");
+            RunCheat(Match3, CommonCheat.Level, "5");
             Assert.AreEqual(4, Get<int>(game, "_level"));
             sides.Press(Key.N);
             Assert.AreEqual(5, Get<int>(game, "_level"));
@@ -119,7 +119,7 @@ namespace Gamebox.PlayTests
             sides.Press(Key.S);
             sides.Press(Key.D);
             yield return Until(() => Session(game).Sim.Reshuffling, "the reshuffle");
-            RunCheat("Go to level", "14");
+            RunCheat(Match3, CommonCheat.Level, "14");
             sides.Press(Key.N);
             Assert.AreEqual(13, Get<int>(game, "_level"), "there is no next one");
             sides.Press(Key.L);
@@ -174,11 +174,11 @@ namespace Gamebox.PlayTests
             Assert.False(sides.IsStopped, "the button under the mouse");
             yield return hands.Press(Key.Digit4);
             Assert.AreEqual(0.25f, Time.timeScale);
-            root.Q<TextField>().Focus();
+            root.Q<TextField>(CommonCheat.Restart).Focus();
             yield return null;
             yield return hands.Press(Key.Digit8);
             Assert.AreEqual(0.25f, Time.timeScale, "typing a seed presses no hotkey");
-            root.Q<TextField>().Blur();
+            root.Q<TextField>(CommonCheat.Restart).Blur();
             yield return hands.Press(Key.F1);
             Assert.False(sides.IsOpen, "F1");
         }

@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Gamebox.Meta::Gamebox.Meta.TaskAsset
   Id: score-100000
   Title: Score 100000 points
+  Game: match3
   Signal: 4
   SignalId: 
   Target: 100000

@@ -51,6 +51,7 @@ namespace Gamebox.Tiles
         [SerializeField, Tooltip("From the plate down to its lower edge")] float _plateEnd = 90;
 
         ExpressAsset _look;
+        Boosters _opened; // which of them are
         TilesCareer _career;
         TilesConfig _config;
         TilesGame _game;
@@ -70,15 +71,15 @@ namespace Gamebox.Tiles
         public bool Speaks => _label.enabled;
         public IEnumerable<ItemAsset> ItemsFrom(BoosterSlot first) => _boosters.OrderBy(b => b != first).Select(b => b.Item);
 
-        public void Use(ExpressAsset look, Inventory inventory)
+        public void Use(ExpressAsset look, Boosters boosters)
         {
-            _look = look;
+            (_look, _opened) = (look, boosters);
             _labelHome = _label.rectTransform.anchoredPosition;
             _home.onClick.AddListener(() => HomePressed?.Invoke());
             _giveUp.onClick.AddListener(() => GiveUpPressed?.Invoke());
             foreach (var slot in _boosters)
             {
-                slot.Button.Setup(slot.Item, inventory, () => BoosterPressed?.Invoke(slot));
+                slot.Button.Setup(slot.Item, boosters, () => BoosterPressed?.Invoke(slot));
                 slot.Button.LockPressed += level => LockPressed?.Invoke(level);
             }
         }
@@ -101,9 +102,11 @@ namespace Gamebox.Tiles
             foreach (var slot in _boosters)
             {
                 bool open = _career.IsOpen(slot.Booster) || (slot.Booster == Booster.TakeOut && _game.FreeTakeOuts > 0);
-                slot.Button.Lock(open ? 0 : Array.Find(_config.Boosters, b => b.Booster == slot.Booster).OpensAfter);
+                _opened.Lock(slot.Item, open ? 0 : Array.Find(_config.Boosters, b => b.Booster == slot.Booster).OpensAfter);
             }
         }
+
+        void OnDestroy() => _opened?.OpenAll(); // the other games have them too
 
         // The last one is for winning.
         int StarsNow => _game.Stars - (_game.Result == Result.Won ? 0 : 1);

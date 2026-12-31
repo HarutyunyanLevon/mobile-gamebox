@@ -1,3 +1,4 @@
+using Gamebox.Core;
 using PrimeTween;
 using TMPro;
 using UnityEngine;
@@ -16,14 +17,14 @@ namespace Gamebox.Match3
         public bool Next { get; private set; }
         public bool Again { get; private set; }
 
-        public void Setup(string title, bool won, int score, bool isBest, bool hasNext)
+        public void Setup(string title, string scoreText, bool won, int score, bool isBest, bool hasNext)
         {
             _title.text = title;
             _best.gameObject.SetActive(isBest);
             _next.gameObject.SetActive(hasNext);
-            _next.onClick.AddListener(() => { Next = true; Close(); });
-            _again.onClick.AddListener(() => { Again = true; Close(); });
-            Tween.Custom(_score, 0, score, _count, (text, value) => text.SetText("Score: {0}", Mathf.Round(value)), startDelay: _delay, useUnscaledTime: true);
+            _next.Bind(() => { Next = true; Close(); });
+            _again.Bind(() => { Again = true; Close(); });
+            Tween.Custom(_score, 0, score, _count, (text, value) => text.SetText(scoreText, Mathf.Round(value)), startDelay: _delay, useUnscaledTime: true);
             for (int i = 0; i < _crown.Length; i++)
             {
                 _crown[i].gameObject.SetActive(won);

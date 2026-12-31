@@ -1,4 +1,5 @@
 using System;
+using Gamebox.Core;
 using Gamebox.Economy;
 using TMPro;
 using UnityEngine;
@@ -16,12 +17,14 @@ namespace Gamebox.Meta
 
         TaskAsset _task;
 
+        public Vector2 RewardPlace => Counters.PlaceOf((RectTransform)_claim.transform); // on the screen
+
         public void Setup(TaskAsset task, Action claim)
         {
             _task = task;
             _title.text = task.Title;
             foreach (var amount in task.Reward) Instantiate(_reward, _reward.transform.parent).Show(amount);
-            _claim.onClick.AddListener(() => claim());
+            _claim.Bind(claim);
         }
 
         public void Refresh(TaskBook book)

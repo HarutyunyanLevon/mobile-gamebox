@@ -1,0 +1,352 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07503916bf61465669c41c3c7e15c622, type: 3}
+  m_Name: "Special Delivery"
+  m_EditorClassIdentifier: 
+  Id: "tiles"
+  Title: "Special Delivery"
+  Icon: "stamp"
+  Order: 0
+  Cheats:
+  - Id: "newseed"
+    Name: "Again, from a new seed"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "restart"
+    Name: "Again, with the seed in the field"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "nextseed"
+    Name: "Again, from the level's next seed"
+    Group: "Seed"
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "win"
+    Name: "Win"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "lose"
+    Name: "Lose"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "next"
+    Name: "Next level"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "hint"
+    Name: "Show the next tap of the winning order"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "autoplay"
+    Name: "Autoplay"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "letter"
+    Name: "Today's letter"
+    Group: "Level"
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "more"
+    Name: "Of each booster"
+    Group: "What runs out"
+    Icon: 
+    Key: 0
+    Amounts: 01000000i
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "endless"
+    Name: "Endless boosters"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "nowaiting"
+    Name: "A new day, with its letter"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "dayback"
+    Name: "A day back"
+    Group: "What runs out"
+    Icon: "day"
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "clear"
+    Name: "Clear the gold stamps"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "shuffle"
+    Name: "Shuffle"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "bonus"
+    Name: "Magnet"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "reveal"
+    Name: "Show hidden faces"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "undo"
+    Name: "Undo"
+    Group: "Board"
+    Icon: "minus"
+    Key: 35
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "fillshelf"
+    Name: "Fill the shelf to"
+    Group: "Board"
+    Icon: 
+    Key: 20
+    Amounts: 06000000i
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "takeout"
+    Name: "Take stamps out of the shelf"
+    Group: "Board"
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "express"
+    Name: "Express +1"
+    Group: "Board"
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "seals"
+    Name: "What lies beside a seal"
+    Group: "Show on stamps"
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "counts"
+    Name: "How many lie on each"
+    Group: "Show on stamps"
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "save"
+    Name: "Save the pile"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "load"
+    Name: "Load the saved pile, also of another level"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "level"
+    Name: "Go to level"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 1
+    OnlyPhone: 0
+    Ask: 
+  - Id: "autoplayas"
+    Name: "Autoplay as"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "openlevels"
+    Name: "All levels are open"
+    Group: "Town"
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "allstars"
+    Name: "All stars"
+    Group: "Town"
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "fillpage"
+    Name: "Fill the next album page (pays after the next level)"
+    Group: "Town"
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "forgetalbum"
+    Name: "Forget the album"
+    Group: "Town"
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "forgetletter"
+    Name: "Forget the last rewarded letter"
+    Group: "Town"
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "blocker"
+    Name: "Click one, then a stamp"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "noblocker"
+    Name: "No blocker"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "face"
+    Name: "New face"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  Filters:
+  - Id: "Taps"
+    Title: "Taps"
+    Shown: 1
+  - Id: "Clears"
+    Title: "Clears"
+    Shown: 1
+  - Id: "Blockers"
+    Title: "Blockers"
+    Shown: 1
+  - Id: "Board"
+    Title: "Pile"
+    Shown: 1
+  Hands:
+  - Keys: "Right click"
+    Does: "Copy the face of a stamp"
+  - Keys: "Esc"
+    Does: "Put the stamp away"

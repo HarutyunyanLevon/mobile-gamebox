@@ -1,10 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Gamebox.Cheats;
 using Gamebox.Core;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 using VContainer;
 using VContainer.Unity;
 
@@ -19,9 +22,10 @@ namespace Gamebox.UI
         readonly InputAction _back = new(binding: "<Keyboard>/escape"); // the key itself misses the first press of a keyboard when it is as short as Android's back gesture
         readonly List<Window> _open = new();
         Task _queue = Task.CompletedTask;
-        IObjectResolver _resolver;
+        IObjectResolver _resolver, _samples; // _samples = the systems of a window that a cheat shows
         SoundPlayer _sounds;
         Haptics _haptics;
+        CheatList _cheats;
         int _loading, _age; // whoever opened a window at another _age is gone
         bool _jumps;
 
@@ -31,9 +35,7 @@ namespace Gamebox.UI
         // Escape, or Android's back button, when no window takes it. The screen in front listens.
         public event Action BackPressed;
 
-        public event Action<Window> Opened, Closed;
-
-        // Buttons outside of windows use it too.
+        // For buttons that do not use Bind yet.
         public void Click()
         {
             _sounds.Play(_click);
@@ -41,7 +43,19 @@ namespace Gamebox.UI
         }
 
         [Inject]
-        public void Construct(IObjectResolver resolver, SoundPlayer sounds, Haptics haptics) => (_resolver, _sounds, _haptics) = (resolver, sounds, haptics);
+        public void Construct(IObjectResolver resolver, SoundPlayer sounds, Haptics haptics, CheatList cheats)
+        {
+            (_resolver, _sounds, _haptics, _cheats) = (resolver, sounds, haptics, cheats);
+            Buttons.Pressed = Press;
+        }
+
+        void Press(Button button)
+        {
+            Click();
+            var window = button.GetComponentInParent<Window>(true);
+            if (window != null) window.Chosen = button.name;
+            _cheats.Note(CheatList.Buttons, $"{button.name} on {(window != null ? window.GetType().Name : SceneManager.GetActiveScene().name)}");
+        }
 
         // Done when the window has closed. setup runs before it is seen.
         public Task<T> Show<T>(Action<T> setup = null) where T : Window => Show(setup, _age);
@@ -56,20 +70,32 @@ namespace Gamebox.UI
                 try { prefab = await load.Task; }
                 finally { _loading--; }
                 if (this == null || age != _age) throw new OperationCanceledException(); // the app closed while it loaded, or a jump left its scene
-                var window = _resolver.Instantiate(prefab, _root).GetComponent<T>();
-                window.Clicked = Click;
+                var window = (_samples ?? _resolver).Instantiate(prefab, _root).GetComponent<T>();
                 setup?.Invoke(window);
                 _open.Add(window);
                 window.Open();
-                Opened?.Invoke(window);
+                float since = Time.realtimeSinceStartup;
+                _cheats.Note(CheatList.Windows, $"{typeof(T).Name} opened");
                 await window.Closed;
                 _open.Remove(window);
-                Closed?.Invoke(window);
+                _cheats.Note(CheatList.Windows, $"{typeof(T).Name} closed after {Time.realtimeSinceStartup - since:0.0} s with {window.Chosen ?? "no button"}");
                 if (age != _age) throw new OperationCanceledException();
                 return window;
             }
             finally { load.Release(); }
         }
+
+        // For a cheat: a window with systems of its own, so that it pays, costs and saves nothing. Windows that it opens get them too.
+        public async Task ShowSample<T>(Action<T, IObjectResolver> setup = null) where T : Window
+        {
+            if (AnyOpen) return;
+            using var samples = MakeSamples();
+            _samples = samples;
+            try { await Show<T>(w => setup?.Invoke(w, samples)); }
+            finally { _samples = null; }
+        }
+
+        public Func<IScopedObjectResolver> MakeSamples { get; set; }
 
         // For popups that can come several at once, as after a level.
         public Task<T> Queue<T>(Action<T> setup = null) where T : Window
@@ -118,7 +144,11 @@ namespace Gamebox.UI
             _back.Disable();
         }
 
-        void OnDestroy() => _back.Dispose();
+        void OnDestroy()
+        {
+            _back.Dispose();
+            if (Buttons.Pressed?.Target as Windows == this) Buttons.Pressed = null;
+        }
 
         void Update()
         {

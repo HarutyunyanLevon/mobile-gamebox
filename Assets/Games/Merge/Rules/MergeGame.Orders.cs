@@ -101,7 +101,7 @@ public partial class MergeGame
     void Finish(int slot, Cell[] cells)
     {
         var order = _state.Orders[slot];
-        _purse.Add(order.Coins);
+        _purse.Add(order.Coins, "an order");
         int customer = Array.IndexOf(_cfg.Customers, order.Customer);
         if (customer >= 0) _state.Served[customer]++;
         if (SellsDaily(order)) _state.DailyDone = _day;

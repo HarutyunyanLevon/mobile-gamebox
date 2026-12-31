@@ -1,0 +1,265 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07503916bf61465669c41c3c7e15c622, type: 3}
+  m_Name: "Match-3"
+  m_EditorClassIdentifier: 
+  Id: "match3"
+  Title: "Candy Match"
+  Icon: "candy"
+  Order: 0
+  Cheats:
+  - Id: "newseed"
+    Name: "New board from a new seed"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "restart"
+    Name: "New board with the seed in the field"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "win"
+    Name: "Win"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "lose"
+    Name: "Lose"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "next"
+    Name: "Next level"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "hint"
+    Name: "Show a possible move"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "autoplay"
+    Name: "Autoplay"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "more"
+    Name: "Seconds and moves"
+    Group: "What runs out"
+    Icon: 
+    Key: 0
+    Amounts: 3c000000i
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "endless"
+    Name: "Time and moves do not run out"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "limit"
+    Name: "Play by moves instead of time"
+    Group: "What runs out"
+    Icon: "limit"
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "clear"
+    Name: "Destroy everything"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "shuffle"
+    Name: "Reshuffle"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "bonus"
+    Name: "Place two bonuses side by side: another pair each time"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "save"
+    Name: "Save the board"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "load"
+    Name: "Load the saved board, also of another level"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "level"
+    Name: "Go to level"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 1
+    OnlyPhone: 0
+    Ask: 
+  - Id: "window"
+    Name: "Show a window with sample data"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 1
+    OnlyPhone: 0
+    Ask: 
+  - Id: "piece"
+    Name: "Place somewhere"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 1
+    Ask: 
+  - Id: "goals"
+    Name: "Goals: click one to finish it"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "finish"
+    Name: "Finish:"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "minus"
+    Name: "One less"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "plus"
+    Name: "One more"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "candies"
+    Name: "Candies: also the colour of paint and chameleons"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "bonuses"
+    Name: "Bonuses"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "others"
+    Name: "Other pieces"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  Filters:
+  - Id: "Swaps"
+    Title: "Swaps"
+    Shown: 1
+  - Id: "Matches"
+    Title: "Matches"
+    Shown: 1
+  - Id: "Bonuses"
+    Title: "Bonuses"
+    Shown: 1
+  - Id: "Board"
+    Title: "Board"
+    Shown: 1
+  - Id: "BoardTaps"
+    Title: "Taps"
+    Shown: 0
+  Hands:
+  - Keys: "Right click"
+    Does: "Copy a piece from the board"
+  - Keys: "Esc"
+    Does: "Put the piece away"

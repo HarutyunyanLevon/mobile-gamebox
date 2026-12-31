@@ -9,7 +9,7 @@ namespace Gamebox.Core
     // A write goes to a new file first, and the last good file stays as a backup.
     public class SaveFile
     {
-        const int Version = 1;
+        const int Version = 2;
 
         // Where the games keep their files. Tests play in a folder of their own.
         public static string Folder { get => _folder ?? Application.persistentDataPath; set => _folder = value; }
@@ -26,11 +26,15 @@ namespace Gamebox.Core
         public SaveFile(string path)
         {
             _path = path;
-            _content = Read(path) ?? Read(Backup) ?? new Content();
+            _content = Read(path) ?? Read(Backup);
+            if (_content is { Version: not Version }) KeepOld(_content.Version);
+            _content ??= new Content();
         }
 
         string Backup => _path + ".bak";
+        string Old => Path.ChangeExtension(_path, ".old.json");
         public bool IsDirty { get; private set; }
+        public event Action Written;
         public bool IsUrgent { get; private set; }
 
         // The system's own object: it changes the fields and calls Changed.
@@ -63,6 +67,7 @@ namespace Gamebox.Core
             if (File.Exists(_path)) File.Replace(fresh, _path, Backup);
             else File.Move(fresh, _path);
             IsDirty = IsUrgent = false;
+            Written?.Invoke();
         }
 
         // Nothing is written until the next change. The systems keep their old objects, so restart the app after this.
@@ -88,14 +93,29 @@ namespace Gamebox.Core
             _replaced = true;
         }
 
+        // A file of another version is set aside whole, and the player starts anew.
+        void KeepOld(int version)
+        {
+            _content = null;
+            Debug.LogWarning($"Save {_path} is of version {version}, not {Version}: it is kept as {Old}");
+            try
+            {
+                if (File.Exists(_path)) File.Copy(_path, Old, true);
+                else File.Copy(Backup, Old, true);
+                File.Delete(_path);
+                File.Delete(Backup);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Debug.LogError($"Save {_path} cannot be set aside: {e.Message}"); }
+        }
+
         static Content Read(string path)
         {
             if (!File.Exists(path)) return null;
             try
             {
                 var content = JsonUtility.FromJson<Content>(File.ReadAllText(path));
-                if (content is { Version: > 0 and <= Version }) return content;
-                Debug.LogError($"Save {path} has an unknown version");
+                if (content is { Version: > 0 }) return content;
+                Debug.LogError($"Save {path} has no version");
             }
             catch (Exception e) when (e is ArgumentException or IOException) { Debug.LogError($"Save {path} cannot be read: {e.Message}"); }
             return null;

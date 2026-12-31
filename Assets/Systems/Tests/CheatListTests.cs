@@ -2,7 +2,6 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using Gamebox.Cheats;
 using NUnit.Framework;
-using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.TestTools;
@@ -11,52 +10,89 @@ namespace Gamebox.Tests
 {
     public class CheatListTests
     {
-        const string Me = "Me";
-        readonly Regex _taken = new("both on V"), _common = new("cannot have W");
+        const string Me = "me", Another = "another", Wallet = "wallet", Mine = "mine", Coins = "coins";
         CheatList _cheats;
         int _runs;
 
+        static CheatSheetAsset Sheet(string id, int order, params CheatSheetAsset.Entry[] cheats)
+        {
+            var sheet = ScriptableObject.CreateInstance<CheatSheetAsset>();
+            (sheet.Id, sheet.Title, sheet.Order, sheet.Cheats) = (id, id, order, cheats);
+            return sheet;
+        }
+
+        static CheatSheetAsset.Entry Entry(string id, Key key = Key.None, params int[] amounts) => new() { Id = id, Name = $"The {id}", Icon = "", Group = "", Ask = "", Key = key, Amounts = amounts };
+
         [SetUp]
-        public void MakeList() => (_cheats, _runs) = (new CheatList(), 0);
+        public void MakeList()
+        {
+            _runs = 0;
+            _cheats = new CheatList(
+                Sheet(CommonCheat.Sheet, 0, Entry(CommonCheat.Win, Key.W), Entry(CommonCheat.Print, Key.P)),
+                Sheet(Wallet, 1, Entry(Coins, Key.None, 5, 50)),
+                Sheet(Me, 0, Entry(Mine, Key.V), Entry(CommonCheat.Win)),
+                Sheet(Another, 0, Entry(Mine, Key.W)));
+            _cheats.Open(Wallet);
+            _cheats.BindAmount(Wallet, Coins, n => { _runs += n; _cheats.Note(CheatList.Wallet, $"Coins {n}"); });
+        }
+
+        void OpenMe()
+        {
+            _cheats.Open(Me, new Plain.Log());
+            _cheats.Bind(Me, CommonCheat.Win, () => _runs++);
+            _cheats.Bind(Me, Mine, () => { });
+        }
 
         [Test]
-        public void AKeyIsForOneCheat()
+        public void ACheatIsInItsSheetAndInTheCode()
         {
-            _cheats.Add(Me, "Group", "First", () => { }, key: Key.V);
-            LogAssert.Expect(LogType.Error, _taken);
-            _cheats.Add(Me, "Group", "Second", () => { }, key: Key.V);
-            CollectionAssert.AreEqual(new[] { Key.V, Key.None }, _cheats.All.Select(c => c.Key));
+            LogAssert.Expect(LogType.Error, new Regex("'nothing' of me is not in its sheet"));
+            _cheats.Open(Me);
+            _cheats.Bind(Me, "nothing", () => { });
+            _cheats.Bind(Me, CommonCheat.Win, () => { });
+            LogAssert.Expect(LogType.Error, new Regex("'mine' is in the sheet of me, but nothing does it"));
+            _cheats.Check();
+            _cheats.Check(); // once is enough
+        }
+
+        [Test]
+        public void ACommonCheatHasTheNameOfTheGameAndTheCommonKey()
+        {
+            OpenMe();
+            Assert.AreEqual(("The win", Key.W), (_cheats.All.Single(c => c.Id == CommonCheat.Win).Name, _cheats.All.Single(c => c.Id == CommonCheat.Win).Key));
         }
 
         [Test]
         public void AnOwnCheatCannotHaveACommonKey()
         {
-            LogAssert.Expect(LogType.Error, _common);
-            _cheats.Add(Me, "Group", "Mine", () => { }, key: Key.W);
-            Assert.AreEqual(Key.None, _cheats.All.Single().Key);
+            _cheats.Open(Another);
+            LogAssert.Expect(LogType.Error, new Regex("both on W"));
+            _cheats.Bind(Another, Mine, () => { });
+            Assert.AreEqual(Key.None, _cheats.All.Last().Key);
         }
 
         [Test]
-        public void CommonCheatsHaveTheirOwnKeysAndIcons()
+        public void TheGameComesFirstAndTheChosenTabStays()
         {
-            CollectionAssert.AllItemsAreUnique(CommonCheat.All.Select(c => c.Key));
-            foreach (var panel in new[] { CommonCheat.Again, CommonCheat.Stop, CommonCheat.Step, CommonCheat.Keys, CommonCheat.Open, Key.Digit1, Key.Digit8 })
-                Assert.False(CommonCheat.All.Any(c => c.Key == panel), $"{panel}");
-            var icons = new SerializedObject(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Hub/Root.prefab").GetComponentInChildren<CheatSides>(true)).FindProperty("_icons");
-            var names = Enumerable.Range(0, icons.arraySize).Select(i => icons.GetArrayElementAtIndex(i).objectReferenceValue.name).ToArray();
-            foreach (var common in CommonCheat.All) CollectionAssert.Contains(names, common.Icon);
+            OpenMe();
+            Assert.AreEqual((Me, 2), (_cheats.Tab.Id, _cheats.Tabs.Count));
+            CollectionAssert.AreEqual(new[] { Mine, CommonCheat.Win }, _cheats.In(_cheats.Tab).Select(c => c.Id), "in the order of the sheet");
+            _cheats.Choose(Wallet);
+            _cheats.Remove(Me);
+            _cheats.Open(Another, new Plain.Log());
+            Assert.AreEqual(Wallet, _cheats.Tab.Id);
+            _cheats.Choose(Another);
+            _cheats.Remove(Another);
+            Assert.AreEqual(Wallet, _cheats.Tab.Id, "what is left");
         }
 
         [Test]
         public void RemoveTakesOnlyTheOwnersCheats()
         {
-            _cheats.Add(Me, CommonCheat.Win, "Win", () => { });
-            _cheats.AddChip(Me, "Level", "7", () => { });
-            _cheats.Add(CheatList.Shared, CommonCheat.Mute, "Mute", () => { });
-            _cheats.Use(new Plain.Log());
+            OpenMe();
             _cheats.Seed = "5";
             _cheats.Remove(Me);
-            Assert.AreEqual("Mute", _cheats.All.Single().Name);
+            Assert.AreEqual(Coins, _cheats.All.Single().Id);
             Assert.Null(_cheats.Log);
             Assert.AreEqual("", _cheats.Seed);
         }
@@ -65,25 +101,46 @@ namespace Gamebox.Tests
         public void TheLastCheatRunsAgainAlsoInAnotherGame()
         {
             _cheats.RunLast(); // none yet
-            _cheats.Add(Me, CommonCheat.Win, "Win", () => _runs++);
-            _cheats.Run(_cheats.All[0]);
+            OpenMe();
+            _cheats.Run(_cheats.All.Single(c => c.Id == CommonCheat.Win));
             _cheats.RunLast();
             Assert.AreEqual(2, _runs);
             _cheats.Remove(Me);
             _cheats.RunLast();
             Assert.AreEqual(2, _runs, "gone");
-            _cheats.Add("Another", CommonCheat.Win, "Finish", () => _runs += 10);
+            _cheats.Bind(Another, CommonCheat.Win, () => _runs += 10);
             _cheats.RunLast();
-            Assert.AreEqual((12, "Finish"), (_runs, _cheats.LastName));
+            Assert.AreEqual((12, "The win"), (_runs, _cheats.LastName));
+            _cheats.Run(_cheats.All[0], -7);
+            _cheats.RunLast();
+            Assert.AreEqual((-2, "The coins -7"), (_runs, _cheats.LastName));
         }
 
         [Test]
         public void NotesSayWhenACheatDidIt()
         {
-            _cheats.Add(Me, "Group", "Coins", () => _cheats.Note(CheatList.Wallet, "Coins +5"));
-            _cheats.Run(_cheats.All[0]);
-            _cheats.Note(CheatList.Wallet, "Coins +1");
-            CollectionAssert.AreEqual(new[] { "Coins +5 (cheat)", "Coins +1" }, _cheats.AppLog.Visible.Select(e => e.Text));
+            _cheats.Run(_cheats.All[0], 5);
+            _cheats.Note(CheatList.Wallet, "Coins 1");
+            CollectionAssert.AreEqual(new[] { "Coins 5 (cheat)", "Coins 1" }, _cheats.AppLog.Visible.Select(e => e.Text));
+        }
+
+        [Test]
+        public void FiltersAndTheSearchWorkInEveryLogAndEachLineIsWrittenOnce()
+        {
+            int written = 0;
+            _cheats.Written += _ => written++;
+            _cheats.Show(CheatList.Wallet, false);
+            OpenMe();
+            _cheats.Note(CheatList.Wallet, "Coins");
+            _cheats.Note(CheatList.App, "Saved");
+            _cheats.Log.Info("A move");
+            Assert.AreEqual(3, written);
+            CollectionAssert.AreEqual(new[] { "Saved", "A move" }, _cheats.Log.Visible.Select(e => e.Text));
+            _cheats.Search = "move";
+            Assert.AreEqual("A move", _cheats.Log.Visible.Single().Text);
+            _cheats.Remove(Me);
+            _cheats.Search = "";
+            CollectionAssert.AreEqual(new[] { "Saved" }, _cheats.AppLog.Visible.Select(e => e.Text));
         }
     }
 }

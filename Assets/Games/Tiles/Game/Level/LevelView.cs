@@ -26,7 +26,6 @@ namespace Gamebox.Tiles
         Inventory _inventory;
         Windows _windows;
         Story _story;
-        TutorialOverlay _tutorial;
         Camera _camera;
         LevelFx _fx;
         EndingView _ending;
@@ -50,16 +49,16 @@ namespace Gamebox.Tiles
 
         // For the lessons. The scene's scope must know this object.
         [Inject]
-        public void Construct(Story story, TutorialOverlay tutorial) => (_story, _tutorial) = (story, tutorial);
+        public void Construct(Story story) => _story = story;
 
-        public void Use(TilesLookAsset look, SoundPlayer sounds, Haptics haptics, Settings settings, Inventory inventory, Windows windows)
+        public void Use(TilesLookAsset look, SoundPlayer sounds, Haptics haptics, Settings settings, Inventory inventory, Boosters boosters, Windows windows)
         {
             (_inventory, _windows) = (inventory, windows);
             _fx = new LevelFx(look, _pile.Painter, sounds, new LevelScreen(look.Screen, haptics, settings));
             _pile.Use(_fx);
             _ending = new EndingView(_fx, _pile);
             _hints = new LevelHints(look.Hints, _pile);
-            _hud.Use(look.Express, inventory);
+            _hud.Use(look.Express, boosters);
             _roomSound.Use(settings);
             _heartbeat.Use(settings);
             _pile.Clears.Stamped += bundle => _hud.Count(bundle.Express);
@@ -81,7 +80,7 @@ namespace Gamebox.Tiles
             (_shows, _ended, _idleFor) = (false, _game.Result != Result.Playing, 0); // one that was over before is not told again
             _pile.Show(_game, intro);
             _hud.Show(career, _config.Config);
-            _lessons ??= new LevelLessons(_fx.Look.Hints, _pile, _hud, _story, _tutorial);
+            _lessons ??= new LevelLessons(_fx.Look.Hints, _pile, _hud, _story);
             _lessons.Start(_game, career.IsLetter ? 0 : career.Level);
             _roomSound.Wanted = true;
             Fit();
@@ -130,7 +129,6 @@ namespace Gamebox.Tiles
         {
             if (_game == null || IsHeld || _game.Result != Result.Playing) return;
             _idleFor = 0;
-            _windows.Click();
             bool free = slot.Booster == Booster.TakeOut && _game.FreeTakeOuts > 0;
             if (!free && _inventory.Count(slot.Item) == 0) { Background.Run(_windows.Show<InventoryWindow>(w => w.PutFirst(_hud.ItemsFrom(slot)))); return; }
             bool worked = slot.Booster switch
@@ -146,7 +144,7 @@ namespace Gamebox.Tiles
                 Refuse(_fx.Look.Hints.Refused[(int)slot.Booster]);
                 return;
             }
-            if (!free) _inventory.TrySpend(slot.Item);
+            if (!free) _inventory.TrySpend(slot.Item, 1, "a level");
             ReadEvents();
         }
 

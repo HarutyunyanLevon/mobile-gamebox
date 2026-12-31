@@ -56,7 +56,7 @@ namespace Gamebox.PlayTests
                 yield return rest;
             }
 
-            Get<Inventory>(_office, "_inventory").Add(coins, 2000);
+            Get<Inventory>(_office, "_inventory").Add(coins, 2000, "a test");
             yield return rest;
             foreach (string repair in new[] { "wardrobe", "lamps", "clock" })
             {

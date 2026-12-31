@@ -7,15 +7,14 @@ using Gamebox.Core;
 using Gamebox.Hidden.Rules;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.InputSystem;
 
 namespace Gamebox.Hidden
 {
     // The office's cheats: its log on the left of a wide window, what the next visit is on the right.
     public partial class HiddenScreen
     {
-        const string Owner = "Lost property office";
-        const int MoreSniffs = 5;
+        const string Owner = SaveId; // of the sheet
+        const string Rank = "rank", AllScenes = "allscenes", Evening = "evening", Forget = "forgetoddities", Kind = "kind", Arrangement = "arrangement", SceneChoice = "scene";
 
         HiddenLog _log;
         LogConsole _console;
@@ -34,33 +33,32 @@ namespace Gamebox.Hidden
             _outlines.transform.SetParent(_view.Scene.transform.parent, false);
 
             _saved = new StateFile<Visit>("hidden-visit.json", "visit", _log);
-            _cheats.Add(Owner, CommonCheat.NewSeed, "New visit from a new seed", () => StartAs(seed: (uint)UnityEngine.Random.Range(1, int.MaxValue)));
-            _cheats.Add(Owner, CommonCheat.Restart, "New visit with the seed in the field", StartWithSeed);
-            _cheats.Add(Owner, CommonCheat.Win, "Finish the visit", () => _game.FinishNow());
-            _cheats.Add(Owner, CommonCheat.Lose, "Break the visit off", BreakOff);
-            _cheats.Add(Owner, CommonCheat.Next, "Find the next wish, or repair for free", Next);
-            _cheats.Add(Owner, CommonCheat.Hint, "Show where a wish is", HintNow);
-            _cheats.Add(Owner, CommonCheat.Autoplay, "Autoplay", () => _autoplay = !_autoplay, () => _autoplay);
-            _cheats.Add(Owner, CommonCheat.Level, "+1 rank", () => _game.AddRank(_scene), "plus");
-            _cheats.Add(Owner, CommonCheat.Level, "All scenes are open", () => { _game.AllScenes = !_game.AllScenes; _stale = true; }, "board", isOn: () => _game.AllScenes);
-            _cheats.Add(Owner, CommonCheat.More, $"+{MoreSniffs} sniffs", () => { if (!_game.AddSniffs(MoreSniffs)) _log.Warning("Sniffs are for a visit"); });
-            _cheats.Add(Owner, CommonCheat.Endless, "Endless sniffs", () => _game.EndlessSniffs = !_game.EndlessSniffs, () => _game.EndlessSniffs);
-            _cheats.Add(Owner, CommonCheat.NoWaiting, "A new day", () => { _game.ResetDay(); _stale = true; });
-            _cheats.Add(Owner, CommonCheat.Clear, "Open all parts", () => _game.OpenParts());
-            _cheats.Add(Owner, CommonCheat.Reveal, "Outline what a finger can hit", () => _outlined = !_outlined, () => _outlined);
-            _cheats.Add(Owner, CommonCheat.Board, "Evening or day", SwitchEvening, "limit", Key.V, () => _game.Visit is { Evening: true });
-            _cheats.Add(Owner, CommonCheat.Board, "Forget the oddities", () => { _game.ForgetOddities(); _stale = true; }, "forget");
-            _cheats.Add(Owner, CommonCheat.Save, "Save the visit", SaveVisit);
-            _cheats.Add(Owner, CommonCheat.Load, "Load the saved visit", LoadVisit);
-            foreach (WishKind kind in Enum.GetValues(typeof(WishKind))) _cheats.AddChip(Owner, "A visit with", $"{kind}", () => StartAs(kind: kind), () => _game.Visit is { } v && v.Kind == kind);
-            foreach (string a in _game.Scenes.SelectMany(s => s.arrangements).Distinct()) _cheats.AddChip(Owner, "Arrangement", a, () => StartAs(arrangement: a), () => _game.Visit is { } v && v.Arrangement == a);
-            foreach (var scene in _game.Scenes) _cheats.AddChip(Owner, "Scene", scene.name, () => { if (CanChoose) Choose(scene.name); }, () => _scene == scene.name);
+            _cheats.Open(Owner, _log);
+            _cheats.Bind(Owner, CommonCheat.NewSeed, () => StartAs(seed: (uint)UnityEngine.Random.Range(1, int.MaxValue)));
+            _cheats.Bind(Owner, CommonCheat.Restart, StartWithSeed);
+            _cheats.Bind(Owner, CommonCheat.Win, () => _game.FinishNow());
+            _cheats.Bind(Owner, CommonCheat.Lose, BreakOff);
+            _cheats.Bind(Owner, CommonCheat.Next, Next);
+            _cheats.Bind(Owner, CommonCheat.Hint, HintNow);
+            _cheats.Bind(Owner, CommonCheat.Autoplay, () => _autoplay = !_autoplay, () => _autoplay);
+            _cheats.Bind(Owner, Rank, () => _game.AddRank(_scene));
+            _cheats.Bind(Owner, AllScenes, () => { _game.AllScenes = !_game.AllScenes; _stale = true; }, () => _game.AllScenes);
+            _cheats.BindAmount(Owner, CommonCheat.More, n => { if (n > 0 && !_game.AddSniffs(n)) _log.Warning("Sniffs are for a visit"); });
+            _cheats.Bind(Owner, CommonCheat.Endless, () => _game.EndlessSniffs = !_game.EndlessSniffs, () => _game.EndlessSniffs);
+            _cheats.Bind(Owner, CommonCheat.NoWaiting, () => { _game.ResetDay(); _stale = true; });
+            _cheats.Bind(Owner, CommonCheat.Clear, () => _game.OpenParts());
+            _cheats.Bind(Owner, CommonCheat.Reveal, () => _outlined = !_outlined, () => _outlined);
+            _cheats.Bind(Owner, Evening, SwitchEvening, () => _game.Visit is { Evening: true });
+            _cheats.Bind(Owner, Forget, () => { _game.ForgetOddities(); _stale = true; });
+            _cheats.Bind(Owner, CommonCheat.Save, SaveVisit);
+            _cheats.Bind(Owner, CommonCheat.Load, LoadVisit);
+            _cheats.BindChoices(Owner, Kind, () => Enum.GetValues(typeof(WishKind)).Cast<WishKind>().Select(k => new CheatList.Choice($"{k}", () => StartAs(kind: k), () => _game.Visit is { } v && v.Kind == k)));
+            _cheats.BindChoices(Owner, Arrangement, () => _game.Scenes.SelectMany(s => s.arrangements).Distinct().Select(a => new CheatList.Choice(a, () => StartAs(arrangement: a), () => _game.Visit is { } v && v.Arrangement == a)));
+            _cheats.BindChoices(Owner, SceneChoice, () => _game.Scenes.Select(s => new CheatList.Choice(s.name, () => { if (CanChoose) Choose(s.name); }, () => _scene == s.name)));
 
             _sides = _cheats.Sides;
             if (_sides == null) return;
-            _console = new LogConsole(_cheats, Owner, _log, LogFlag.All, () => _log.List(_game), () => LogConsole.Save(_log, "hidden", _log.Export(_game)));
-            _sides.MoreKeys.Add(("Click a card", "Find that wish"));
-            _sides.MoreKeys.Add(("Right click", "Another wish instead"));
+            _console = new LogConsole(_cheats, Owner, () => _log.List(_game), () => _log.Export(_game));
         }
 
         partial void RemoveCheats()
@@ -68,7 +66,6 @@ namespace Gamebox.Hidden
             _cheats?.Remove(Owner);
             if (_sides == null) return;
             _console.Dispose();
-            _sides.MoreKeys.Clear();
         }
 
         partial void CheatsStarted()

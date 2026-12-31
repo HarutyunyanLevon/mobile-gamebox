@@ -12,8 +12,8 @@ namespace Gamebox.Merge
     // The flower shop's cheats: its log on the left of a wide window, orders and items to place on the right.
     public partial class MergeScreen
     {
-        const string Owner = "Flower shop";
-        const int MoreEnergy = 100;
+        const string Owner = SaveId; // of the sheet
+        const string NoPause = "nopause", ClearItems = "clearitems", Orders = "orders", FinishOrder = "finishorder", OtherOrder = "otherorder", Generators = "generators";
         const float RobotPause = 0.25f; // seconds of game time between two steps
 
         MergeLog _log;
@@ -30,36 +30,35 @@ namespace Gamebox.Merge
         {
             _log = new MergeLog(_asset.Config.Config);
             _saved = new StateFile<MergeState>("merge-board.json", "board", _log);
-            _cheats.Add(Owner, CommonCheat.NewSeed, "New shop from a new seed", () => Restart((uint)UnityEngine.Random.Range(1, int.MaxValue)));
-            _cheats.Add(Owner, CommonCheat.Restart, "New shop with the seed in the field", RestartWithSeed);
-            _cheats.Add(Owner, CommonCheat.Win, "Finish all orders", () => { for (int i = 0; i < _game.Orders.Count; i++) _game.FinishOrder(i); });
-            _cheats.Add(Owner, CommonCheat.Next, "Repair the next part for free", RepairNext);
-            _cheats.Add(Owner, CommonCheat.Hint, "Show a possible merge", HintNow);
-            _cheats.Add(Owner, CommonCheat.Autoplay, "Autoplay", () => _autoplay = !_autoplay, () => _autoplay);
-            _cheats.Add(Owner, CommonCheat.More, $"+{MoreEnergy} energy", () => _game.Energy.Add(MoreEnergy));
-            _cheats.Add(Owner, CommonCheat.Endless, "Endless energy", () => _game.EndlessEnergy = !_game.EndlessEnergy, () => _game.EndlessEnergy);
-            _cheats.Add(Owner, CommonCheat.NoWaiting, "End all rests and pauses", () => { _game.EndRests(); _stale = true; });
-            _cheats.AddChip(Owner, CommonCheat.Runs, "Orders come at once", () => _game.NoPause = !_game.NoPause, () => _game.NoPause);
-            _cheats.Add(Owner, CommonCheat.Clear, "Clear the weeds", () => _game.ClearWeeds());
-            _cheats.Add(Owner, CommonCheat.Shuffle, "Other orders", () => _game.ReplaceOrders());
-            _cheats.Add(Owner, CommonCheat.Board, "Clear the items", () => { _game.ClearItems(); _stale = true; }, "clear");
-            _cheats.Add(Owner, CommonCheat.Save, "Save the board", () => _saved.Save(_state));
-            _cheats.Add(Owner, CommonCheat.Load, "Load the saved board", LoadBoard);
+            _cheats.Open(Owner, _log);
+            _cheats.Bind(Owner, CommonCheat.NewSeed, () => Restart((uint)UnityEngine.Random.Range(1, int.MaxValue)));
+            _cheats.Bind(Owner, CommonCheat.Restart, RestartWithSeed);
+            _cheats.Bind(Owner, CommonCheat.Win, () => { for (int i = 0; i < _game.Orders.Count; i++) _game.FinishOrder(i); });
+            _cheats.Bind(Owner, CommonCheat.Next, RepairNext);
+            _cheats.Bind(Owner, CommonCheat.Hint, HintNow);
+            _cheats.Bind(Owner, CommonCheat.Autoplay, () => _autoplay = !_autoplay, () => _autoplay);
+            _cheats.BindAmount(Owner, CommonCheat.More, n => _game.Energy.Set(Math.Max(0, _game.Energy.Count + n), ""));
+            _cheats.Bind(Owner, CommonCheat.Endless, () => _game.EndlessEnergy = !_game.EndlessEnergy, () => _game.EndlessEnergy);
+            _cheats.Bind(Owner, CommonCheat.NoWaiting, () => { _game.EndRests(); _stale = true; });
+            _cheats.Bind(Owner, NoPause, () => _game.NoPause = !_game.NoPause, () => _game.NoPause);
+            _cheats.Bind(Owner, CommonCheat.Clear, () => _game.ClearWeeds());
+            _cheats.Bind(Owner, CommonCheat.Shuffle, () => _game.ReplaceOrders());
+            _cheats.Bind(Owner, ClearItems, () => { _game.ClearItems(); _stale = true; });
+            _cheats.Bind(Owner, CommonCheat.Save, () => _saved.Save(_state));
+            _cheats.Bind(Owner, CommonCheat.Load, LoadBoard);
 
             _sides = _cheats.Sides;
             if (_sides == null) return;
-            _console = new LogConsole(_cheats, Owner, _log, LogFlag.All, () => _log.Board(_game), () => LogConsole.Save(_log, "merge", _log.Export(_game)));
-            _orderRows = CheatSides.Section(_sides.Game, "Orders: click one to finish it, the arrows bring another");
+            _console = new LogConsole(_cheats, Owner, () => _log.Board(_game), () => _log.Export(_game));
+            _orderRows = CheatSides.Section(_sides.Game, _cheats.NameOf(Owner, Orders));
             for (int i = 0; i < _asset.Config.Config.Orders.Length; i++) AddOrder(i);
             foreach (var chain in _asset.Config.Config.Chains)
             {
                 var row = CheatSides.Section(_sides.Game, chain.Title);
                 for (int level = 1; level <= chain.Items.Length; level++) PieceButton(row, chain.Id, level, chain.Items[level - 1]);
             }
-            var generators = CheatSides.Section(_sides.Game, "Generators");
+            var generators = CheatSides.Section(_sides.Game, _cheats.NameOf(Owner, Generators));
             foreach (var generator in _asset.Config.Config.Generators) PieceButton(generators, generator.Id, 1, generator.Title);
-            _sides.MoreKeys.Add(("Right click", "Copy a piece from the board"));
-            _sides.MoreKeys.Add(("Esc", "Put the piece away"));
         }
 
         partial void RemoveCheats()
@@ -68,21 +67,20 @@ namespace Gamebox.Merge
             if (_sides == null) return;
             _console.Dispose();
             _sides.Game.Clear();
-            _sides.MoreKeys.Clear();
         }
 
         void AddOrder(int slot)
         {
             var row = CheatSides.Box(_orderRows, "goal");
-            var button = _sides.Add(row, $"Finish order {slot + 1}", () => _game.FinishOrder(slot));
+            var button = _sides.Add(row, $"{_cheats.NameOf(Owner, FinishOrder)} {slot + 1}", () => _game.FinishOrder(slot));
             (button.name, button.text) = ($"order {slot + 1}", $"{slot + 1}");
             button.AddToClassList("chip");
-            _sides.Icon(row, "reshuffle", "Another order", () => _game.ReplaceOrder(slot)).AddToClassList("small");
+            _sides.Icon(row, "reshuffle", _cheats.NameOf(Owner, OtherOrder), () => _game.ReplaceOrder(slot)).AddToClassList("small");
         }
 
         void PieceButton(VisualElement row, string kind, int level, string title)
         {
-            var button = _sides.Add(row, title, () => Pick(kind, level), Key.None, () => _picked == (kind, level));
+            var button = _sides.Add(row, title, () => Pick(kind, level), () => _picked == (kind, level));
             button.name = $"{kind} {level}";
             button.AddToClassList("piece");
             CheatSides.Box(button, "icon").style.backgroundImage = new StyleBackground(_asset.Look.SpriteOf(kind, level));

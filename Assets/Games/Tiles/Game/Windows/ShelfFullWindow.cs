@@ -1,3 +1,4 @@
+using Gamebox.Core;
 using Gamebox.Economy;
 using Gamebox.Tiles.Rules;
 using TMPro;
@@ -33,14 +34,14 @@ namespace Gamebox.Tiles
             if (free) _price.text = words.ShelfFree;
             else if (owned > 0) _price.SetText(words.ShelfOwned, owned);
             else _price.SetText("{0}", takeOut.Price);
-            _goOn.onClick.AddListener(() =>
+            _goOn.Bind(() =>
             {
                 if (!game.CanContinue) return;
-                WentOn = (game.FreeTakeOuts > 0 || ((inventory.Count(takeOut) > 0 || inventory.TryBuy(takeOut)) && inventory.TrySpend(takeOut))) && game.Continue();
+                WentOn = (game.FreeTakeOuts > 0 || ((inventory.Count(takeOut) > 0 || inventory.TryBuy(takeOut, "a full shelf")) && inventory.TrySpend(takeOut, 1, "a full shelf"))) && game.Continue();
                 if (WentOn) Close();
             });
-            _again.onClick.AddListener(() => { Again = true; Close(); });
-            _leave.onClick.AddListener(Close);
+            _again.Bind(() => { Again = true; Close(); });
+            _leave.Bind(Close);
         }
 
         // It needs an answer: a wrong touch of the back button would give the level up.

@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Gamebox.Meta::Gamebox.Meta.TaskAsset
   Id: tie-bundles
   Title: Tie 40 bundles
+  Game: tiles
   Signal: 13
   SignalId: 
   Target: 40

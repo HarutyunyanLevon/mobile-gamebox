@@ -47,7 +47,6 @@ namespace Gamebox.Merge
         Signals _signals;
         Inventory _inventory;
         Story _story;
-        TutorialOverlay _tutorial;
         CheatList _cheats;
         SaveFile _save;
         Clock _clock;
@@ -77,10 +76,10 @@ namespace Gamebox.Merge
 
         [Inject]
         public void Construct(Windows windows, Scenes scenes, SoundPlayer sounds, Haptics haptics, Signals signals, Inventory inventory,
-            Story story, TutorialOverlay tutorial, CheatList cheats, SaveFile save, Clock clock)
+            Story story, CheatList cheats, SaveFile save, Clock clock)
         {
             (_windows, _scenes, _sounds, _haptics, _signals, _inventory) = (windows, scenes, sounds, haptics, signals, inventory);
-            (_story, _tutorial, _cheats, _save, _clock) = (story, tutorial, cheats, save, clock);
+            (_story, _cheats, _save, _clock) = (story, cheats, save, clock);
             _asset.Config.Config.Validate();
             _state = save.Part<MergeState>(SaveId);
 
@@ -111,7 +110,7 @@ namespace Gamebox.Merge
         // seed is only for a new shop.
         void Begin(uint? seed = null)
         {
-            _game = new MergeGame(_asset.Config.Config, _state, new ShopPurse(_inventory, _asset.Coins), () => _clock.UtcNow, () => _clock.Today, seed ?? (uint)UnityEngine.Random.Range(1, int.MaxValue), _save.Changed);
+            _game = new MergeGame(_asset.Config.Config, _state, new Purse(_inventory, _asset.Coins), () => _clock.UtcNow, () => _clock.Today, seed ?? (uint)UnityEngine.Random.Range(1, int.MaxValue), _save.Changed);
             _found = new Cell?[_game.Orders.Count][];
             (_selected, _pressed, _refused, _hint, _idleFor, _stale) = (null, null, null, null, 0, true);
             _board.Show(_game);
@@ -388,10 +387,10 @@ namespace Gamebox.Merge
             if ((next.Lesson, next.From, next.To) == _lesson) return;
             _lesson = (next.Lesson, next.From, next.To);
             (_lessonText, _stale) = (_shop.IsOpen ? null : next.Text, true);
-            if (next.Lesson == null) { _tutorial.Hide(); return; }
+            if (next.Lesson == null) { _story.StopTeaching(); return; }
             var nudge = next.From == next.To ? new Vector2(0, -0.03f * Screen.height) : Vector2.zero; // a tap: the hand comes from below
-            if (_shop.IsOpen) _tutorial.Show(next.Text, next.From + nudge, next.To, _shop.HintPlace);
-            else _tutorial.Show(null, next.From + nudge, next.To); // the info bar has the text
+            if (_shop.IsOpen) _story.Teach(next.Lesson, next.Text, next.From + nudge, next.To, _shop.HintPlace);
+            else _story.Teach(next.Lesson, null, next.From + nudge, next.To); // the info bar has the text
         }
 
         Cell? FirstGenerator()
@@ -456,7 +455,8 @@ namespace Gamebox.Merge
             RemoveCheats();
             if (_inventory != null) _inventory.Changed -= CoinsChanged;
             if (_windows != null) _windows.BackPressed -= Back;
-            if (_tutorial != null) _tutorial.Hide();
+            if (_story == null) return;
+            _story.StopTeaching();
         }
     }
 }

@@ -99,7 +99,7 @@ namespace Gamebox.PlayTests
             yield return Film("lesson", 1.5f, () => { }, every: 6);
             var story = Get<Story>(_tiles, "_story");
             foreach (string id in new[] { "first", "covered", "seal", "string", "envelope", "ink", "gold", "express", "shelf" }) story.MarkSeen($"tiles.{id}");
-            Owned.Add(Get<TilesAsset>(_tiles, "_asset").Coins, 1000);
+            Owned.Add(Get<TilesAsset>(_tiles, "_asset").Coins, 1000, "a test");
 
             yield return Film("locked", 1, () => GameObject.Find("TakeOut").GetComponentInParent<BoosterButton>().OnPointerClick(null), every: 6);
             yield return Film("fall", 1.4f, () => EnterLevel(12));
