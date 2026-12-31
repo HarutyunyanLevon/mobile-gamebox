@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using Gamebox.Cheats;
@@ -114,6 +115,34 @@ namespace Gamebox.Tests
             _cheats.Run(_cheats.All[0], -7);
             _cheats.RunLast();
             Assert.AreEqual((-2, "The coins -7"), (_runs, _cheats.LastName));
+        }
+
+        [Test]
+        public void ATickInTheCommonSheetClosesTheListInEveryGame()
+        {
+            var win = Entry(CommonCheat.Win);
+            win.Closes = true;
+            var cheats = new CheatList(Sheet(CommonCheat.Sheet, 0, win), Sheet(Me, 0, Entry(CommonCheat.Win), Entry(Mine)));
+            var done = new List<string>();
+            cheats.Closing += () => done.Add("closed");
+            cheats.Bind(Me, CommonCheat.Win, () => done.Add("won"));
+            cheats.Bind(Me, Mine, () => done.Add("mine"));
+            foreach (var cheat in cheats.All) cheats.Run(cheat);
+            CollectionAssert.AreEqual(new[] { "closed", "won", "mine" }, done);
+
+            done.Clear();
+            cheats.Run(cheats.All[0]);
+            cheats.RunLast();
+            CollectionAssert.AreEqual(new[] { "closed", "won", "closed", "won" }, done, "again closes it too");
+
+            done.Clear();
+            System.Action yes = null;
+            cheats.Asks = (_, _, then) => yes = then;
+            cheats.All[0].Ask = "Sure?";
+            cheats.Run(cheats.All[0]);
+            Assert.IsEmpty(done, "not before the yes");
+            yes();
+            CollectionAssert.AreEqual(new[] { "closed", "won" }, done);
         }
 
         [Test]

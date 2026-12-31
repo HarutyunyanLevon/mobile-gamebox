@@ -5,7 +5,7 @@ using VContainer;
 
 namespace Gamebox.Economy
 {
-    // Counts up or down to the coins the player has.
+    // Counts up or down to the coins the player has. Those that fly are counted as they land.
     public class CoinsLabel : MonoBehaviour
     {
         [SerializeField] TMP_Text _count;
@@ -30,16 +30,29 @@ namespace Gamebox.Economy
             if (_inventory == null) return;
             _inventory.Changed -= Refresh;
             _inventory.Changed += Refresh;
+            _counters.Changed -= Count;
+            _counters.Changed += Count;
             _counters.Add(_config.Coins, this);
             Show(_inventory.Coins);
         }
 
         void Refresh(ItemAsset _)
         {
-            if (_inventory.Coins == _shown) return;
             _tween.Stop();
-            _tween = Tween.Custom(this, _shown, _inventory.Coins, _time, (label, value) => label.Show(Mathf.RoundToInt(value)), useUnscaledTime: true);
+            int coins = Coins;
+            if (coins == _shown) return;
+            _tween = Tween.Custom(this, _shown, coins, _time, (label, value) => label.Show(Mathf.RoundToInt(value)), useUnscaledTime: true);
         }
+
+        // At once: the pictures that land one after another are the counting. A take off stops the count that the giving has just begun.
+        void Count(ItemAsset item)
+        {
+            if (!item.Is(_config.Coins)) return;
+            _tween.Stop();
+            Show(Coins);
+        }
+
+        int Coins => _counters.Shown(_config.Coins, _inventory.Coins, _shown);
 
         void Show(int coins)
         {
@@ -52,6 +65,7 @@ namespace Gamebox.Economy
             _tween.Stop();
             if (_inventory == null) return;
             _inventory.Changed -= Refresh;
+            _counters.Changed -= Count;
             _counters.Remove(this);
         }
     }

@@ -19,7 +19,8 @@ What stays in code: ids, 0 and 1, sentences of the log, file names and addresses
 | Wallet | coins and items | `Add`, `TrySpend`, `TryTakeBack` need a reason. The line: `Coins +20, now 220, from level 5` |
 | Refills | lives, flower shop energy, office sniffs | One service, one `RefillAsset` each: id, item, most, start, seconds for one, price, pack, real time or play time. Real time runs while the app is closed, play time only when a game steps it. Rules see an interface in `Core/Plain` |
 | Boosters | how many, locked or open, gift | One service for match-3 and Special Delivery. A booster is spent when it works, not when it is tapped |
-| Rewards | nothing | Gives first, shows after. Small ones fly to the counter on the screen, which can be a row of an open window; big ones open the window. The asset says what is big |
+| Rewards | nothing | Gives first, shows after. Small ones fly to the counter on the screen, which can be a row of an open window; big ones open the window. The asset says what is big. Every coin that flies goes through `Rewards.Fly`, also those of a game |
+| Counters | what flies | A label shows what the player has without what still flies. Each picture that lands brings its share, the last one the rest. A label never goes back because something takes off, and a label that is switched on shows all at once. When a scene closes everything lands |
 | Progress | best, stars, wins and losses of each level by game id; one line for the hub's tile | The flower shop tells its repaired parts, the office its rank |
 | Quests | daily quests and achievements | A task may name its game; inside a game that game's tasks come first. The same button with its dot in every game |
 | Story | what was told | Every dialog and every tutorial goes through it |
@@ -31,6 +32,7 @@ What stays in code: ids, 0 and 1, sentences of the log, file names and addresses
 ## Cheats
 
 - Tabs: the open game, Wallet, Lives and energy, Boosters, Rewards, Quests, Story, Windows, Time, Save, Settings. The same on the phone and beside a wide window. The last tab stays selected.
+- The phone's list closes for a cheat with the tick `Closes`: its result is behind the list. A tick in the common sheet counts in every game, like its icon and group. A cheat that asks first closes it after the yes.
 - Hotkeys work whatever tab is open. One key has one meaning in all games; the common ones are in one sheet that all games use.
 - Amounts are buttons from the sheet and a field for any number. The reason in the log is `CheatList.Reason`.
 - A window opened by a cheat shows sample data; it pays and costs nothing.

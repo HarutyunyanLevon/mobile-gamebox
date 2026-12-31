@@ -2902,6 +2902,8 @@ MonoBehaviour:
   _pop: 0.15
   _bend: 0.25
   _endSize: 0.5
+  _gap: 0.06
+  _spread: 40
 --- !u!1 &387208464486976649
 GameObject:
   m_ObjectHideFlags: 0

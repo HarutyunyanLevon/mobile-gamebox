@@ -23,7 +23,7 @@ MonoBehaviour:
     Icon: 
     Key: 0
     Amounts: []
-    Closes: 0
+    Closes: 1
     OnlyPhone: 0
     Ask: 
   - Id: "allachievements"
@@ -32,7 +32,7 @@ MonoBehaviour:
     Icon: 
     Key: 0
     Amounts: []
-    Closes: 0
+    Closes: 1
     OnlyPhone: 0
     Ask: 
   - Id: "pick"
@@ -50,7 +50,7 @@ MonoBehaviour:
     Icon: 
     Key: 0
     Amounts: []
-    Closes: 0
+    Closes: 1
     OnlyPhone: 0
     Ask: 
   - Id: "progress"

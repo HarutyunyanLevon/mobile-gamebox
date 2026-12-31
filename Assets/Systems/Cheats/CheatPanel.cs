@@ -52,6 +52,7 @@ namespace Gamebox.Cheats
             if (!Debug.isDebugBuild) { Destroy(gameObject); return; }
             _open = cheats.KeyOf(CommonCheat.Open);
             _sides.Use(cheats);
+            cheats.Closing += Close;
             _seed.onValueChanged.AddListener(text => cheats.Seed = text);
             cheats.SeedChanged += () => { if (_seed != null && _seed.isActiveAndEnabled && _seed.text != cheats.Seed) _seed.SetTextWithoutNotify(cheats.Seed); };
         }
@@ -183,18 +184,18 @@ namespace Gamebox.Cheats
                 if (cheat.Run != null) Add(_scroll.content, cheat);
                 else if (cheat.Give != null)
                 {
-                    foreach (int amount in cheat.Amounts) Add(_scroll.content, cheat.TextOf(amount), () => Do(cheat, () => _cheats.Run(cheat, amount)), name: $"{cheat.Id} {amount}");
+                    foreach (int amount in cheat.Amounts) Add(_scroll.content, cheat.TextOf(amount), () => _cheats.Run(cheat, amount), name: $"{cheat.Id} {amount}");
                     var other = AddField(_scroll.content, $"{cheat.Id} amount", CommonCheat.Other, "");
                     other.onSubmit.AddListener(text =>
                     {
                         other.text = "";
-                        if (int.TryParse(text, out int amount)) Do(cheat, () => _cheats.Run(cheat, amount));
+                        if (int.TryParse(text, out int amount)) _cheats.Run(cheat, amount);
                     });
                 }
                 else
                     foreach (var choice in cheat.Choices())
                     {
-                        Add(_scroll.content, choice.Text, () => Do(cheat, () => _cheats.Run(cheat, choice)), choice.IsOn);
+                        Add(_scroll.content, choice.Text, () => _cheats.Run(cheat, choice), choice.IsOn);
                         if (Time.realtimeSinceStartup - from < _budget) continue;
                         yield return Rest();
                         from = Time.realtimeSinceStartup;
@@ -236,16 +237,10 @@ namespace Gamebox.Cheats
             return field;
         }
 
-        void Do(CheatList.Cheat cheat, Action run)
-        {
-            if (cheat.Closes) Close();
-            run();
-        }
-
         void Add(RectTransform to, CheatList.Cheat cheat)
         {
             bool says = cheat.IsOn != null; // else it looks like one that does something once
-            var button = Add(to, says ? Say(cheat.Name, false) : cheat.Name, () => Do(cheat, () => _cheats.Run(cheat)), cheat.IsOn, cheat.Name);
+            var button = Add(to, says ? Say(cheat.Name, false) : cheat.Name, () => _cheats.Run(cheat), cheat.IsOn, cheat.Name);
             if (says) (_switches[^1].Text, _switches[^1].Name) = (button.GetComponentInChildren<TMP_Text>(), cheat.Name);
         }
 

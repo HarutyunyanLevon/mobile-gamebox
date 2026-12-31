@@ -68,6 +68,8 @@ namespace Gamebox.Cheats
         public Log AppLog { get; } = new(); // the hub's: keeps the notes of the whole run
         public Action<string, string, Action> Asks { get; set; } // title, text, what yes does
 
+        public event Action Closing; // before a cheat whose result is behind the phone's list, however it was started
+
         // The text of the seed field, beside the game and on the phone.
         public string Seed { get => _seed; set { if (_seed == value) return; _seed = value; SeedChanged?.Invoke(); } }
         public event Action SeedChanged;
@@ -153,7 +155,7 @@ namespace Gamebox.Cheats
             var common = _common == null ? null : _common.Find(id);
             var cheat = new Cheat
             {
-                Owner = owner, Id = id, Name = entry.Name, Ask = entry.Ask, Amounts = entry.Amounts, Closes = entry.Closes, OnlyPhone = entry.OnlyPhone, Sets = entry.Sets, Key = common?.Key ?? entry.Key,
+                Owner = owner, Id = id, Name = entry.Name, Ask = entry.Ask, Amounts = entry.Amounts, Closes = entry.Closes || common?.Closes == true, OnlyPhone = entry.OnlyPhone, Sets = entry.Sets, Key = common?.Key ?? entry.Key,
                 Group = Or(entry.Group, common?.Group), Icon = Or(entry.Icon, common?.Icon),
             };
             fill(cheat);
@@ -201,6 +203,7 @@ namespace Gamebox.Cheats
 
             void Now()
             {
+                if (cheat.Closes) Closing?.Invoke();
                 _running = true;
                 try { run(); }
                 finally { _running = false; }

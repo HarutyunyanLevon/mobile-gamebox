@@ -41,8 +41,16 @@ namespace Gamebox.Economy
             _cheats.Note(CheatList.Wallet, $"Reward \"{title}\" {(flies ? "flies" : "in a window")}: {string.Join(", ", items.Select(a => $"{a.Count} {a.Item.Title}"))}");
             if (!flies) return _windows.Queue<RewardWindow>(w => w.Setup(title, items));
             foreach (var amount in items)
-                _flights.Shower(amount.Item.Icon, Mathf.Min(amount.Count, _config.MostFlying), from ?? new Vector2(Screen.width, Screen.height) / 2, _counters.PlaceOf(amount.Item).Value, _config.FlyingSize);
+                Fly(amount.Item, amount.Count, from ?? new Vector2(Screen.width, Screen.height) / 2);
             return Task.CompletedTask;
+        }
+
+        // What was given before, however much it is: the counter counts it as it lands. to = where nothing on the screen counts it.
+        public void Fly(ItemAsset item, int count, Vector2 from, Vector2? to = null)
+        {
+            if (count <= 0 || (_counters.PlaceOf(item) ?? to) is not { } place) return;
+            int pictures = Mathf.Min(count, _config.MostFlying);
+            _flights.Shower(item.Icon, pictures, from, place, _config.FlyingSize, _counters.TakeOff(item, count, pictures));
         }
     }
 }

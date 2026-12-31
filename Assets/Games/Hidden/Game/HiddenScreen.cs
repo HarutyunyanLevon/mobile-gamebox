@@ -63,7 +63,7 @@ namespace Gamebox.Hidden
             config.Validate();
             _game = new HiddenGame(config, _asset.Scenes, save.Part<HiddenState>(SaveId), new Purse(inventory, _asset.Coins), _sniffs, () => clock.UtcNow.ToLocalTime(), (uint)UnityEngine.Random.Range(1, int.MaxValue), save.Changed);
             _loop.Use(settings);
-            _view.Setup(_asset, _game, sounds, haptics, settings);
+            _view.Setup(_asset, _game, sounds, haptics, settings, rewards);
             _lessons = new Lessons(_game, _asset.Words, _view, story);
             _view.PauseTapped += () => Background.Run(Pause());
             _view.WishTapped += TapWish;

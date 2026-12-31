@@ -185,7 +185,7 @@ MonoBehaviour:
     Icon: 
     Key: 0
     Amounts: []
-    Closes: 1
+    Closes: 0
     OnlyPhone: 0
     Ask: 
   - Id: "kind"
@@ -194,7 +194,7 @@ MonoBehaviour:
     Icon: 
     Key: 0
     Amounts: []
-    Closes: 0
+    Closes: 1
     OnlyPhone: 0
     Ask: 
   - Id: "arrangement"
@@ -203,7 +203,7 @@ MonoBehaviour:
     Icon: 
     Key: 0
     Amounts: []
-    Closes: 0
+    Closes: 1
     OnlyPhone: 0
     Ask: 
   - Id: "scene"
@@ -212,7 +212,7 @@ MonoBehaviour:
     Icon: 
     Key: 0
     Amounts: []
-    Closes: 0
+    Closes: 1
     OnlyPhone: 0
     Ask: 
   Filters:

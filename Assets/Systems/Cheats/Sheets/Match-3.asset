@@ -158,7 +158,7 @@ MonoBehaviour:
     Icon: 
     Key: 0
     Amounts: []
-    Closes: 1
+    Closes: 0
     OnlyPhone: 0
     Ask: 
   - Id: "window"
@@ -167,7 +167,7 @@ MonoBehaviour:
     Icon: 
     Key: 0
     Amounts: []
-    Closes: 1
+    Closes: 0
     OnlyPhone: 0
     Ask: 
   - Id: "piece"

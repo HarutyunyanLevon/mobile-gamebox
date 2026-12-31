@@ -148,6 +148,7 @@ namespace Gamebox.PlayTests
             yield return Until(() => Find("coins 100"), "the coins");
             int coins = Root.Container.Resolve<Inventory>().Coins;
             Find("coins 100").onClick.Invoke();
+            Assert.True(panel.IsOpen, "an amount");
             var other = GameObject.Find("coins amount").GetComponent("TMP_InputField"); // the tests don't reference TextMeshPro
             Type(other, "-7");
             Assert.AreEqual("-7", TextOf(other), "also below zero");
@@ -164,6 +165,7 @@ namespace Gamebox.PlayTests
             yield return null;
             yield return null;
             Assert.AreNotEqual(off, Behind("Autoplay"), "a switch that is on");
+            Assert.True(panel.IsOpen, "a switch");
             Find("again").onClick.Invoke();
             yield return null;
             yield return null;
@@ -174,7 +176,8 @@ namespace Gamebox.PlayTests
             Assert.AreEqual(Cheats.Seed, text.GetValue(field));
             text.SetValue(field, "1234");
             Find("New board with the seed in the field").onClick.Invoke();
-            Assert.AreEqual(1234, Get<int>(game, "_seed"));
+            Assert.AreEqual((1234, false), (Get<int>(game, "_seed"), panel.IsOpen), "the new board is behind the list");
+            panel.Toggle();
             yield return new WaitForSecondsRealtime(Settle);
             Screenshots.Take("phone-cheats");
 
@@ -198,6 +201,58 @@ namespace Gamebox.PlayTests
             yield return Until(() => Find("3"), "the list again");
             Find("3").onClick.Invoke();
             Assert.AreEqual((false, 2, lives), (panel.IsOpen, Get<int>(game, "_level"), AllLives.Count), "the list closes before a jump");
+        }
+
+        // Only when the result is behind it. A question is answered first.
+        [UnityTest, Timeout(240000)]
+        public IEnumerator ThePhonesListClosesToShowTheResult()
+        {
+            yield return StartInHub();
+            var panel = Object.FindAnyObjectByType<CheatPanel>();
+            Cheats.Choose("savefile");
+            panel.Toggle();
+            yield return Until(() => Find("New player"), "the ready states");
+            Find("New player").onClick.Invoke();
+            Assert.False(panel.IsOpen, "it would cover the question");
+            yield return Until(() => Find("No"), "the question");
+            yield return new WaitForSecondsRealtime(Settle);
+            Screenshots.Take("phone-cheats-question");
+            yield return Press("No");
+            Assert.True(panel.IsOpen, "nothing was done");
+            Find("again").onClick.Invoke();
+            yield return Until(() => Find("Yes"), "the question again");
+            var old = Root;
+            yield return Press("Yes");
+            yield return Until(() => old == null, "the restart");
+            yield return Arrive(Hub);
+            panel = Object.FindAnyObjectByType<CheatPanel>();
+            Assert.False(panel.IsOpen);
+
+            yield return OpenMatch3();
+            RunCheat(Match3, CommonCheat.Level, "14");
+            var game = Object.FindAnyObjectByType<Match3Game>();
+            var board = Session(game);
+            yield return Tap("New board from a new seed", closes: true);
+            Assert.AreNotSame(board, board = Session(game));
+            yield return Tap("again", closes: true);
+            Assert.AreNotSame(board, Session(game));
+            yield return Tap("Save the board", closes: false);
+            yield return Tap("again", closes: false);
+            yield return Tap("Load the saved board, also of another level", closes: true);
+            yield return Tap("Show a possible move", closes: true);
+            yield return Tap("Time and moves do not run out", closes: false);
+            yield return Tap("again", closes: false);
+            yield return Tap("Win", closes: true);
+            yield return Until(() => Object.FindAnyObjectByType<RewardWindow>(), "the first win");
+
+            IEnumerator Tap(string name, bool closes)
+            {
+                if (!panel.IsOpen) panel.Toggle();
+                yield return Until(() => Find(name), name);
+                Find(name).onClick.Invoke();
+                Assert.AreEqual(!closes, panel.IsOpen, name);
+                yield return null;
+            }
         }
 
         // Also out of a running level with a window open: the closed game decides nothing.
@@ -367,8 +422,7 @@ namespace Gamebox.PlayTests
             RunCheat("rewards", "give", 20);
             Assert.AreEqual(220, inventory.Coins);
             Assert.True(Logged("flies"));
-            yield return new WaitForSecondsRealtime(Settle);
-            Screenshots.Take("reward-flies");
+            yield return CountsAsTheyLand(200, 220, "reward-flies");
             Assert.Null(Object.FindAnyObjectByType<RewardWindow>());
             RunCheat("rewards", "give", 500);
             Assert.AreEqual(720, inventory.Coins);
@@ -377,6 +431,69 @@ namespace Gamebox.PlayTests
             RunCheat("rewards", "give", 1);
             yield return Press("Collect");
             Assert.AreEqual(720, inventory.Coins, "shown, not given twice");
+        }
+
+        static int Flying => Get<Flights>(Root, "_flights").GetComponentsInChildren<UnityEngine.UI.Image>().Length;
+        static int CoinsShown => int.Parse(TextOf(Get<Component>(Object.FindAnyObjectByType<CoinsLabel>(), "_count")));
+
+        // From the frame in which they take off: the old sum until the first one is there, the new sum with the last one.
+        static IEnumerator CountsAsTheyLand(int from, int to, string shot = null)
+        {
+            int all = Flying, last = from;
+            Assert.Greater(all, 1);
+            for (int left = all; ; left = Flying)
+            {
+                int shown = CoinsShown;
+                if (left == all) Assert.AreEqual(from, shown, "none has landed");
+                else if (left > 0) Assert.That(shown, Is.InRange(last, to - 1).And.GreaterThan(from), $"{left} still fly");
+                if (left == 0) { Assert.AreEqual(to, shown, "all have landed"); yield break; }
+                if (left < all && shot != null) { Screenshots.Take(shot); shot = null; }
+                last = shown;
+                yield return null;
+            }
+        }
+
+        [UnityTest, Timeout(240000)]
+        public IEnumerator WhatFliesIsCountedOnceWhateverHappens()
+        {
+            yield return StartInHub();
+            var inventory = Root.Container.Resolve<Inventory>();
+            RunCheat("rewards", "pick", "Coins");
+            RunCheat("rewards", "give", 20);
+            int all = Flying;
+            yield return Until(() => Flying < all, "the first one");
+            int shown = CoinsShown;
+            RunCheat("rewards", "give", 30);
+            Assert.AreEqual((250, shown), (inventory.Coins, CoinsShown), "a second reward");
+            yield return Until(() => Flying == 0, "both");
+            Assert.AreEqual(250, CoinsShown);
+
+            // Less motion, time that stands still, and a window over them
+            Root.Container.Resolve<Settings>().ReduceMotion = true;
+            Time.timeScale = 0;
+            RunCheat("rewards", "give", 20);
+            Find("Settings").onClick.Invoke();
+            yield return CountsAsTheyLand(250, 270);
+            Time.timeScale = 1;
+            yield return Press("Close");
+
+            RunCheat("rewards", "give", 20);
+            Assert.True(inventory.TrySpend(Get<EconomyAsset>(Root, "_economy").Coins, 100, "a test"));
+            yield return Until(() => Flying == 0, "those of the third");
+            yield return new WaitForSecondsRealtime(Settle);
+            Assert.AreEqual((190, 190), (inventory.Coins, CoinsShown), "spent while they flew");
+
+            RunCheat("rewards", "give", 20);
+            Get<Flights>(Root, "_flights").LandAll();
+            Assert.AreEqual((0, 210), (Flying, CoinsShown), "all at once");
+
+            // The scene closes in the middle
+            int left = -1;
+            Root.Container.Resolve<Scenes>().Opened += _ => left = Flying;
+            RunCheat("rewards", "give", 20);
+            yield return Jump(Games[1]);
+            Assert.AreEqual((0, 0), (left, Flying), "none flies over the next scene");
+            Assert.AreEqual((230, 230), (inventory.Coins, CoinsShown));
         }
 
         // The same button in the hub and in a game, there with the game's own first.

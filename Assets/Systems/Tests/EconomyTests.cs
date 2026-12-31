@@ -229,5 +229,60 @@ namespace Gamebox.Tests
             new Rewards(inventory, refills, _config, null, null, new Counters(), Cheats).Give(new[] { new ItemAmount { Item = _life, Count = 2 }, new ItemAmount { Item = _hammer, Count = 1 } }, "a test");
             Assert.AreEqual((5, 0, 1), (refills.Lives.Count, inventory.Count(_life), inventory.Count(_hammer)));
         }
+
+        // ---- What a label shows while pictures fly to it
+
+        [Test]
+        public void EachPictureThatLandsBringsItsShare()
+        {
+            var counters = new Counters();
+            var land = counters.TakeOff(_coins, 20, 8);
+            Assert.AreEqual(200, counters.Shown(_coins, 220, 200));
+            Assert.AreEqual(3, counters.Shown(_hammer, 3, 1), "nothing of it flies");
+            Assert.AreEqual(220, counters.Shown(_coins, 220, int.MaxValue), "a label that is switched on in the middle");
+            var seen = Enumerable.Range(0, 8).Select(_ => { land(); return counters.Shown(_coins, 220, 200); });
+            CollectionAssert.AreEqual(new[] { 202, 204, 206, 208, 211, 214, 217, 220 }, seen);
+        }
+
+        [Test]
+        public void ASecondRewardFliesBesideTheFirst()
+        {
+            var counters = new Counters();
+            int shown = 200;
+            var first = counters.TakeOff(_coins, 4, 2);
+            first();
+            Assert.AreEqual(202, shown = counters.Shown(_coins, 204, shown));
+            var second = counters.TakeOff(_coins, 5, 1);
+            Assert.AreEqual(202, shown = counters.Shown(_coins, 209, shown));
+            second();
+            Assert.AreEqual(207, shown = counters.Shown(_coins, 209, shown), "whichever lands first");
+            first();
+            Assert.AreEqual(209, counters.Shown(_coins, 209, shown));
+        }
+
+        [Test]
+        public void SpendingWhileTheyFlyShowsNoMoreThanThereIsAndNotLessThanNothing()
+        {
+            var counters = new Counters();
+            var land = counters.TakeOff(_coins, 20, 1);
+            Assert.AreEqual(120, counters.Shown(_coins, 120, 200));
+            Assert.AreEqual(0, counters.Shown(_coins, 0, 200));
+            land();
+            Assert.AreEqual(0, counters.Shown(_coins, 0, 0));
+        }
+
+        [Test]
+        public void ALateTakeOffTakesNothingBack()
+        {
+            var counters = new Counters();
+            int changes = 0;
+            counters.Changed += item => changes += item.Is(_coins) ? 1 : 0;
+            var land = counters.TakeOff(_coins, 20, 2);
+            Assert.AreEqual(220, counters.Shown(_coins, 220, 220));
+            Assert.AreEqual(210, counters.Shown(_coins, 220, 210), "it was still counting");
+            land();
+            land();
+            Assert.AreEqual((220, 3), (counters.Shown(_coins, 220, 220), changes));
+        }
     }
 }

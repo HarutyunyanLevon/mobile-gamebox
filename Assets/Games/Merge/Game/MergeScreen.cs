@@ -34,10 +34,8 @@ namespace Gamebox.Merge
         [SerializeField] GameObject _doubleOn, _shopReady;
         [SerializeField] RectTransform _shopFill;
         [SerializeField] TMP_Text _bagCount, _giftCount;
-        [SerializeField] Transform _coinsIcon;
         [SerializeField] float _dragStart = 0.3f; // cells
-        [SerializeField] float _itemSize = 130, _coinSize = 64;
-        [SerializeField] int _mostCoins = 8; // in one flight
+        [SerializeField] float _itemSize = 130;
 
         Windows _windows;
         Scenes _scenes;
@@ -311,7 +309,7 @@ namespace Gamebox.Merge
         } ? TextOf(why) : null;
 
         Vector2 ScreenOf(Cell cell) => _camera.WorldToScreenPoint(_board.WorldOf(cell));
-        void FlyCoins(int coins, Vector2 from) { if (coins > 0) _flights.Shower(_asset.Coins.Icon, Mathf.Min(coins, _mostCoins), from, _coinsIcon.position, _coinSize); }
+        void FlyCoins(int coins, Vector2 from) => _rewards.Fly(_asset.Coins, coins, from);
 
         // What only changes with an event, a coin or a selection.
         void Refresh()

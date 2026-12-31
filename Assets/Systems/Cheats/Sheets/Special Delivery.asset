@@ -41,7 +41,7 @@ MonoBehaviour:
     Icon: 
     Key: 0
     Amounts: []
-    Closes: 0
+    Closes: 1
     OnlyPhone: 0
     Ask: 
   - Id: "win"
@@ -95,7 +95,7 @@ MonoBehaviour:
     Icon: 
     Key: 0
     Amounts: []
-    Closes: 0
+    Closes: 1
     OnlyPhone: 0
     Ask: 
   - Id: "more"
@@ -176,7 +176,7 @@ MonoBehaviour:
     Icon: "minus"
     Key: 35
     Amounts: []
-    Closes: 0
+    Closes: 1
     OnlyPhone: 0
     Ask: 
   - Id: "takeout"
@@ -185,7 +185,7 @@ MonoBehaviour:
     Icon: 
     Key: 0
     Amounts: []
-    Closes: 0
+    Closes: 1
     OnlyPhone: 0
     Ask: 
   - Id: "express"
@@ -249,7 +249,7 @@ MonoBehaviour:
     Icon: 
     Key: 0
     Amounts: []
-    Closes: 1
+    Closes: 0
     OnlyPhone: 0
     Ask: 
   - Id: "window"
@@ -258,7 +258,7 @@ MonoBehaviour:
     Icon: 
     Key: 0
     Amounts: []
-    Closes: 1
+    Closes: 0
     OnlyPhone: 0
     Ask: 
   - Id: "autoplayas"

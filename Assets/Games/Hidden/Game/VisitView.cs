@@ -1,5 +1,6 @@
 using System;
 using Gamebox.Core;
+using Gamebox.Economy;
 using Gamebox.Hidden.Rules;
 using Gamebox.UI;
 using PrimeTween;
@@ -29,14 +30,13 @@ namespace Gamebox.Hidden
         [SerializeField] Button _zoom, _pause;
         [SerializeField] Flights _flights;
         [SerializeField] FindPoints _points;
-        [SerializeField] int _mostCoins = 5; // in one flight
-        [SerializeField] float _coinSize = 64;
 
         HiddenAsset _asset;
         HiddenGame _game;
         SoundPlayer _sounds;
         Haptics _haptics;
         Settings _settings;
+        Rewards _rewards;
         Func<LayerData, bool> _isShown;
         bool _stale; // the picture shows less or more than the rules say
 
@@ -52,9 +52,9 @@ namespace Gamebox.Hidden
         public event Action PauseTapped;
         public event Action<int, PointerEventData.InputButton> WishTapped;
 
-        public void Setup(HiddenAsset asset, HiddenGame game, SoundPlayer sounds, Haptics haptics, Settings settings)
+        public void Setup(HiddenAsset asset, HiddenGame game, SoundPlayer sounds, Haptics haptics, Settings settings, Rewards rewards)
         {
-            (_asset, _game, _sounds, _haptics, _settings, _isShown) = (asset, game, sounds, haptics, settings, game.IsShown);
+            (_asset, _game, _sounds, _haptics, _settings, _rewards, _isShown) = (asset, game, sounds, haptics, settings, rewards, game.IsShown);
             _scene.Use(settings);
             _effects.Use(settings);
             _light.Use(settings);
@@ -253,7 +253,7 @@ namespace Gamebox.Hidden
                     var cat = _scene.Data.layers[_scene.CatIn(visit.Arrangement)];
                     _scene.Pop(l => l == cat);
                     if (c.Coins == 0) break;
-                    Coins(c.Coins, ScreenOf(cat.Middle));
+                    _rewards.Fly(_asset.Coins, c.Coins, ScreenOf(cat.Middle), _top.transform.position); // nothing counts coins in a visit
                     Say(visit.Passengers[0], _asset.Words.CatFound);
                     break;
                 case OddityFound o:
@@ -309,8 +309,6 @@ namespace Gamebox.Hidden
                 _flights.Fly(sprite, ScreenOf(layer.Middle), to, size, 0, landed, begin);
             });
         }
-
-        void Coins(int coins, Vector2 from) => _flights.Shower(_asset.Coins.Icon, Mathf.Min(coins, _mostCoins), from, _top.transform.position, _coinSize);
 
         void ShowHint(Hint hint, Visit visit)
         {

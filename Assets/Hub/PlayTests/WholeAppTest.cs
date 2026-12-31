@@ -52,6 +52,7 @@ namespace Gamebox.PlayTests
             SceneManager.SetActiveScene(SceneManager.CreateScene($"Empty {Time.frameCount}"));
             foreach (var scene in played) yield return SceneManager.UnloadSceneAsync(scene);
             SaveFile.Folder = null;
+            Time.timeScale = 1; // a test that failed may have stopped it
         }
 
         [UnityTest, Timeout(240000)]

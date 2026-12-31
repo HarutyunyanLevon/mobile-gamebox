@@ -24,6 +24,7 @@ namespace Gamebox.Economy
         Boosters _boosters;
         Counters _counters;
         Tween _shaking;
+        int _shown;
 
         public event Action<int> LockPressed; // the level that opens it
 
@@ -51,7 +52,13 @@ namespace Gamebox.Economy
             if (_boosters == null) return;
             _boosters.Changed -= Refresh;
             _boosters.Changed += Refresh;
-            _counters?.Add(_item, this);
+            if (_counters != null)
+            {
+                _counters.Changed -= Refresh;
+                _counters.Changed += Refresh;
+                _counters.Add(_item, this);
+            }
+            _shown = int.MaxValue; // nothing yet
             Refresh(null);
         }
 
@@ -78,6 +85,8 @@ namespace Gamebox.Economy
                 _lockLevel.SetText("{0}", opensAfter);
             }
             _count.enabled = _button.interactable = open;
+            if (_counters != null) count = _counters.Shown(_item, count, _shown);
+            _shown = count;
             if (count > 0) _count.SetText("{0}", count);
             else _count.SetText("+");
         }
@@ -86,7 +95,9 @@ namespace Gamebox.Economy
         {
             if (_boosters == null) return;
             _boosters.Changed -= Refresh;
-            _counters?.Remove(this);
+            if (_counters == null) return;
+            _counters.Changed -= Refresh;
+            _counters.Remove(this);
         }
     }
 }
