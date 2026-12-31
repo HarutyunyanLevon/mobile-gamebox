@@ -12,6 +12,7 @@ namespace Gamebox.Match3
         [SerializeField] TMP_Text _title, _score, _extra, _price;
         [SerializeField] Button _continue, _again;
         [SerializeField] GameObject _coins; // beside the price
+        [SerializeField] GameObject _purse; // what the player has, while going on costs coins
 
         public bool Continue { get; private set; }
         public bool Again { get; private set; }
@@ -25,6 +26,7 @@ namespace Gamebox.Match3
             int owned = inventory.Count(item);
             _price.text = owned > 0 ? string.Format(words.Owned, owned) : $"{item.Price}";
             _coins.SetActive(owned == 0);
+            _purse.SetActive(canContinue && owned == 0);
             _continue.gameObject.SetActive(canContinue);
             _continue.interactable = owned > 0 || inventory.Coins >= item.Price;
             _continue.Bind(() =>

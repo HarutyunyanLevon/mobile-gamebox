@@ -117,11 +117,22 @@ namespace Gamebox.Tests
         }
 
         [Test]
+        public void AnAmountThatIsSetHasNoPlus()
+        {
+            Assert.AreEqual(("+5", "-5"), (_cheats.All[0].TextOf(5), _cheats.All[0].TextOf(-5)));
+            _cheats.All[0].Sets = true;
+            Assert.AreEqual(("0", "5"), (_cheats.All[0].TextOf(0), _cheats.All[0].TextOf(5)));
+            _cheats.Run(_cheats.All[0], 5);
+            Assert.AreEqual("The coins 5", _cheats.LastName);
+        }
+
+        [Test]
         public void NotesSayWhenACheatDidIt()
         {
             _cheats.Run(_cheats.All[0], 5);
             _cheats.Note(CheatList.Wallet, "Coins 1");
-            CollectionAssert.AreEqual(new[] { "Coins 5 (cheat)", "Coins 1" }, _cheats.AppLog.Visible.Select(e => e.Text));
+            _cheats.Run(new CheatList.Cheat { Run = () => _cheats.Note(CheatList.Wallet, $"Coins 2, from {CheatList.Reason}") });
+            CollectionAssert.AreEqual(new[] { "Coins 5 (cheat)", "Coins 1", "Coins 2, from a cheat" }, _cheats.AppLog.Visible.Select(e => e.Text));
         }
 
         [Test]

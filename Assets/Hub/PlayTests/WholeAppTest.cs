@@ -89,12 +89,17 @@ namespace Gamebox.PlayTests
             Screenshots.Take("leave");
             yield return Press("Go on");
 
+            var extra = Get<Match3Asset>(game, "_game").Extra;
+            Owned.TryTakeBack(extra, Owned.Count(extra), "a test"); // going on costs coins
+            int coins = Owned.Coins;
             Session(game).ForceEnd(Result.Lost);
             yield return Until(() => Find("Continue"), "the fail window");
+            Assert.NotNull(Object.FindAnyObjectByType<LevelFailWindow>().GetComponentInChildren<CoinsLabel>(), "it shows the coins");
             yield return new WaitForSecondsRealtime(Settle);
             Screenshots.Take("lost");
             yield return Press("Continue");
             Assert.False(Session(game).IsOver);
+            Assert.AreEqual(coins - extra.Price, Owned.Coins);
 
             Session(game).ForceEnd(Result.Won);
             yield return Until(() => Find("Collect"), "the reward");

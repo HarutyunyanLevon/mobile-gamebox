@@ -17,6 +17,7 @@ namespace Gamebox.Cheats
             [Tooltip("A picture in Systems/Cheats/Icons. Empty = that of the common sheet, or the name on the button")] public string Icon;
             [Tooltip("Only for what no other sheet has. One that is in the common sheet has its key there")] public Key Key;
             [Tooltip("One button for each. Any other number goes into the field")] public int[] Amounts = Array.Empty<int>();
+            [Tooltip("The amount is what it becomes, not what it gets: no plus before it")] public bool Sets;
             [Tooltip("Closes the phone's list, because what it does is behind it")] public bool Closes;
             [Tooltip("Beside a wide window the game draws something better")] public bool OnlyPhone;
             [TextArea, Tooltip("What it destroys: it asks first. Empty = it does not ask")] public string Ask;

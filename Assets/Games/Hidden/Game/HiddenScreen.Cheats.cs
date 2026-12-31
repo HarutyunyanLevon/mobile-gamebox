@@ -66,7 +66,7 @@ namespace Gamebox.Hidden
         void AddSniffs(int count)
         {
             if (!_game.IsPlaying) _log.Warning("Sniffs are for a visit");
-            else if (count > 0) _sniffs.Add(count, "a cheat");
+            else if (count > 0) _sniffs.Add(count, CheatList.Reason);
         }
 
         // As good as one can be. The window pays nothing.

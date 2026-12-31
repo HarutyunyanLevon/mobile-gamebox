@@ -69,7 +69,7 @@ namespace Gamebox.Hub
             void Move(TimeSpan by)
             {
                 clock.Shift += by;
-                cheats.Note(CheatList.App, $"The clock is moved by {by}, now {clock.UtcNow.ToLocalTime():g}");
+                cheats.Note(CheatList.App, FormattableString.Invariant($"The clock is moved by {by}, now {clock.UtcNow.ToLocalTime():yyyy-MM-dd HH:mm}"));
             }
         }
 

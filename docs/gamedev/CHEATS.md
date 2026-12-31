@@ -5,7 +5,7 @@ Only in the editor and in development builds.
 - **Wide window** (width at least 1.2 × height, such as a 16:9 Game view): the cheats are on the right of the game and the log on the left, in every game and in the hub. They start open, F1 hides them. Every icon shows its name and hotkey when the mouse is over it, F2 lists all hotkeys. Hotkeys work while the cheats are open and no text is typed.
 - **Phone**: three fingers open a list with the same cheats, the seed and the log. Switches that are on are lit. F1 opens it in a narrow window. Choosing the cell for a piece, and clicking goals, orders or cards, needs the wide window: the list puts a match-3 piece somewhere on the board.
 - **Tabs**, the same in both: the open game, Wallet, Lives and energy, Boosters, Rewards, Quests, Story, Windows, Time, Save, Settings. The last one stays selected. Hotkeys work whatever tab is open.
-- **Amounts** are buttons, and a field takes any other number.
+- **Amounts** are buttons, and the field "Other amount" takes any other number, also below zero, with Enter. One with a plus is added, one without is what it becomes.
 
 ## One key, one meaning
 
@@ -41,7 +41,7 @@ Stopping freezes everything, effects and windows too. Cheats still work. A saved
 
 ## The log
 
-Each game has its own, the hub has one for the whole run. What the shared systems do is in all of them, with its reason, and "(cheat)" behind what a cheat did. The first row of filters is the same everywhere: Windows, Buttons, Wallet, Lives, Boosters, Quests, Story, App; the open game's own are in the second. All, none, and a search. Sounds, vibrations and taps on the board are recorded but hidden at first. A click on a line frames its cells, and it follows the newest line unless scrolled up. The file button writes it to `Application.persistentDataPath`; the log shows the path. A game's log starts anew with a new level, visit or shop. Besides, every run writes a file of its own in `SaveFile.Folder/logs`, and the last few are kept.
+Each game has its own, the hub has one for the whole run. What the shared systems do is in all of them, with its reason, and "(cheat)" behind what a cheat did. The first row of filters is the same everywhere: Windows, Buttons, Wallet, Lives, Boosters, Quests, Story, App; the open game's own are in the second. All, none, and a search. On the phone the filters are behind the switch "Filters". Sounds, vibrations and taps on the board are recorded but hidden at first. A click on a line frames its cells, and it follows the newest line unless scrolled up. The file button writes it to `Application.persistentDataPath`; the log shows the path. A game's log starts anew with a new level, visit or shop. Besides, every run writes a file of its own in `SaveFile.Folder/logs`, and the last few are kept.
 
 ## Only in one game
 
@@ -75,7 +75,7 @@ Levels played with cheats still give coins, best scores and quest progress.
 
 What a cheat is called and looks like is in a sheet, what it does is in code. The contract is `SYSTEMS.md`.
 
-- Each system and each game has a `CheatSheetAsset` in `Assets/Systems/Cheats/Sheets`, listed in `Root.prefab`: tab title, icon and order, then name, icon, group, key and amounts of each cheat, then its log filters.
+- Each system and each game has a `CheatSheetAsset` in `Assets/Systems/Cheats/Sheets`, listed in `Root.prefab`: tab title, icon and order, then name, icon, group, key and amounts of each cheat (`Sets` = the amount is what it becomes), then its log filters.
 - In code: `CheatList.Bind(owner, id, run, isOn)`, `BindAmount(owner, id, run)` for a number, `BindChoices(owner, id, choices)` for one of several, such as a level. `Remove(owner)` when the scene closes.
 - One that several games have is in the sheet Common with its key and icon. The game's own sheet only says what it is called there. A key of its own is only for what no other game has: two cheats on one key are an error in the log, and `KeysMeanTheSameEverywhere` fails.
 - `ContractTests` fails if a system has no cheats or no log filter.

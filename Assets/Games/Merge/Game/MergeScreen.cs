@@ -458,7 +458,11 @@ namespace Gamebox.Merge
             if (_windows.AnyOpen) return;
             var energy = _asset.Energy;
             string wait = _game.Energy.IsFull ? "" : string.Format(Words.EnergyWait, TimeSpan.FromSeconds(energy.Seconds).TotalMinutes);
-            var ask = await _windows.Show<MessageWindow>(w => w.Setup(Words.MoreEnergy, wait, energy.Pack, energy.Price));
+            var ask = await _windows.Show<MessageWindow>(w =>
+            {
+                w.Setup(Words.MoreEnergy, wait, energy.Pack, energy.Price);
+                w.CanConfirm = _refills.CanBuy(energy);
+            });
             if (this == null || !ask.Confirmed) return;
             if (!_refills.TryBuy(energy, "buying")) { _game.Events.Add(new Refused(Refusal.NoCoins, null)); return; } // shown like every other
             _sounds.Play(_asset.Sounds.Sell);

@@ -18,7 +18,7 @@ namespace Gamebox.Meta
             cheats.Bind(Quests, AllQuests, tasks.Quests.CompleteAll);
             cheats.Bind(Quests, AllAchievements, tasks.Achievements.CompleteAll);
             TaskAsset picked = null;
-            cheats.BindChoices(Quests, Pick, () => tasks.Quests.Tasks.Concat(tasks.Achievements.Tasks).Select(t => new CheatList.Choice(t.Title, () => picked = t, () => picked == t)));
+            cheats.BindChoices(Quests, Pick, () => tasks.Quests.Tasks.Concat(tasks.Achievements.Tasks).Select(t => new CheatList.Choice(t.Title, () => picked = t, () => Picked() == t)));
             cheats.Bind(Quests, Finish, () => Set(int.MaxValue));
             cheats.BindAmount(Quests, Progress, Set);
 
@@ -30,8 +30,15 @@ namespace Gamebox.Meta
 
             void Set(int progress)
             {
-                if (picked == null) return;
-                (tasks.Quests.Tasks.Contains(picked) ? tasks.Quests : tasks.Achievements).Set(picked, progress);
+                var task = Picked();
+                (tasks.Quests.Tasks.Contains(task) ? tasks.Quests : tasks.Achievements).Set(task, progress);
+            }
+
+            // The first one until another is picked, and when the day of the picked quest is over.
+            TaskAsset Picked()
+            {
+                if (picked == null || !(tasks.Quests.Tasks.Contains(picked) || tasks.Achievements.Tasks.Contains(picked))) picked = tasks.Quests.Tasks[0];
+                return picked;
             }
 
             // A tutorial shows in the middle of the screen until the cheat that stops it, or until the game teaches something.

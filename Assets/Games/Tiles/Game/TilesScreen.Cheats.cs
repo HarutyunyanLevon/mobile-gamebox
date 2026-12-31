@@ -57,7 +57,7 @@ namespace Gamebox.Tiles
             InLevel(CommonCheat.Hint, ShowHint);
             _cheats.Bind(Owner, CommonCheat.Autoplay, () => _autoplay = !_autoplay, () => _autoplay);
             _cheats.Bind(Owner, LetterLevel, () => { if (CanAct) Enter(_career.JumpToLetter()); }, () => _playing && _career.IsLetter);
-            _cheats.BindAmount(Owner, CommonCheat.More, n => { if (n > 0) foreach (var item in _asset.Boosters) _boosters.Give(item, n, "a cheat"); });
+            _cheats.BindAmount(Owner, CommonCheat.More, n => { if (n > 0) foreach (var item in _asset.Boosters) _boosters.Give(item, n, CheatList.Reason); });
             _cheats.Bind(Owner, CommonCheat.Endless, () => _level.HasFreeBoosters = !_level.HasFreeBoosters, () => _level.HasFreeBoosters);
             _cheats.Bind(Owner, CommonCheat.NoWaiting, () => MoveDays(1));
             _cheats.Bind(Owner, DayBack, () => MoveDays(-1));

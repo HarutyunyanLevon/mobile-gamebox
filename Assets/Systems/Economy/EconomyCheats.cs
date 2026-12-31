@@ -13,7 +13,7 @@ namespace Gamebox.Economy
         const string Lives = "lives", NoLives = "nolives", FillAll = "fill"; // each refill has a cheat with its own id
         const string Boosters = "boosters", Pick = "pick", Amount = "amount", NoItems = "noitems", Items = "items";
         const string Rewards = "rewards", Give = "give";
-        const string Reason = "a cheat";
+        const string Reason = CheatList.Reason;
 
         public static void Add(CheatList cheats, Inventory inventory, Refills refills, Rewards rewards, EconomyAsset config)
         {

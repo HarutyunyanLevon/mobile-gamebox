@@ -244,15 +244,17 @@ namespace Gamebox.Cheats
 
         void AddAmounts(VisualElement row, CheatList.Cheat cheat)
         {
-            foreach (int amount in cheat.Amounts) Chip(row, $"{amount:+0;-0}", () => _cheats.Run(cheat, amount), null, amount == cheat.Amounts[0] ? Tip(cheat.Name, cheat.Key) : cheat.Name);
-            var other = new TextField { isDelayed = true, tooltip = _cheats.NameOf(CommonCheat.Other), name = $"{cheat.Id} amount" };
+            foreach (int amount in cheat.Amounts) Chip(row, cheat.TextOf(amount), () => _cheats.Run(cheat, amount), null, amount == cheat.Amounts[0] ? Tip(cheat.Name, cheat.Key) : cheat.Name);
+            var other = new TextField { name = $"{cheat.Id} amount" };
+            other.textEdition.placeholder = _cheats.NameOf(CommonCheat.Other);
             other.AddToClassList("seed");
             other.AddToClassList("amount");
-            other.RegisterValueChangedCallback(e =>
+            other.RegisterCallback<KeyDownEvent>(e =>
             {
-                if (int.TryParse(e.newValue, out int amount)) _cheats.Run(cheat, amount);
-                other.SetValueWithoutNotify("");
-            });
+                if (e.keyCode is not (KeyCode.Return or KeyCode.KeypadEnter)) return;
+                if (int.TryParse(other.value, out int amount)) _cheats.Run(cheat, amount);
+                other.value = "";
+            }, TrickleDown.TrickleDown); // before the field takes the key
             row.Add(other);
         }
 

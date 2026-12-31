@@ -46,6 +46,7 @@ namespace Gamebox.PlayTests
         // Drags the scene until the place can be tapped, then taps it.
         IEnumerator TapScene(Hands hands, System.Numerics.Vector2 px)
         {
+            yield return null; // after a picture the scene still has the size of that picture
             Vector2 middle = _visit.Pointer.transform.TransformPoint(_visit.Pointer.rectTransform.rect.center);
             for (int i = 0; i < 12 && !Within(px); i++)
             {

@@ -36,6 +36,7 @@
 | Sniffs of the station dog, the same numbers | `Systems/Economy/Content/Refills/Sniffs.asset` | 2, 2, 45 s of play, not sold |
 | From how many on a reward opens the window instead of flying | `BigFrom` of each item in `Systems/Economy/Content/` | 100 coins, 100 energy, 2 lives, 1 of everything else |
 | How many pictures fly, and how big | `Systems/Economy/Content/Economy.asset` | 8, 90 units |
+| What a locked booster says in the boosters window | `Systems/Economy/Content/Economy.asset`, `Locked` | {0} is the level |
 | Names, icons, keys and amounts of cheats, log filters | `Systems/Cheats/Sheets/` | one sheet for each tab |
 | Prices | `Systems/Economy/Content/` | hammer 40, shuffle 30, extra 60, undo 20, take out 60 (also to go on in Special Delivery), magnet 80 |
 | How long after a change the game is saved | `Hub/Root.prefab`, `SaveWriter` | 10 s; 1 s when coins or other items change or a lost thing is found (`ChangedUrgently`) |

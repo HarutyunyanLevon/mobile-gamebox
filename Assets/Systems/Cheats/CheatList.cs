@@ -27,13 +27,17 @@ namespace Gamebox.Cheats
             public string Owner, Id, Name, Group, Icon, Ask;
             public Key Key;
             public int[] Amounts;
-            public bool Closes, OnlyPhone;
+            public bool Closes, OnlyPhone, Sets;
             // One of these three
             public Action Run;
             public Action<int> Give;
             public Func<IEnumerable<Choice>> Choices;
             public Func<bool> IsOn; // for a switch
+
+            public string TextOf(int amount) => Sets ? $"{amount}" : $"{amount:+0;-0}";
         }
+
+        public const string Reason = "a cheat"; // why, for the systems that log "from ..."
 
         // The log filters that are the same everywhere.
         public const string Windows = "Windows", Buttons = "Buttons", Wallet = "Wallet", Lives = "Lives", Boosters = "Boosters", Quests = "Quests", Story = "Story", App = "App", Sounds = "Sounds";
@@ -149,7 +153,7 @@ namespace Gamebox.Cheats
             var common = _common == null ? null : _common.Find(id);
             var cheat = new Cheat
             {
-                Owner = owner, Id = id, Name = entry.Name, Ask = entry.Ask, Amounts = entry.Amounts, Closes = entry.Closes, OnlyPhone = entry.OnlyPhone, Key = common?.Key ?? entry.Key,
+                Owner = owner, Id = id, Name = entry.Name, Ask = entry.Ask, Amounts = entry.Amounts, Closes = entry.Closes, OnlyPhone = entry.OnlyPhone, Sets = entry.Sets, Key = common?.Key ?? entry.Key,
                 Group = Or(entry.Group, common?.Group), Icon = Or(entry.Icon, common?.Icon),
             };
             fill(cheat);
@@ -212,7 +216,7 @@ namespace Gamebox.Cheats
             }
         }
 
-        string FindLastName() => _last is not { } last ? null : (LastCheat?.Name ?? last.Id) + (last.Choice != null ? $" {last.Choice}" : last.Amount is { } n ? $" {n:+0;-0}" : "");
+        string FindLastName() => _last is not { } last ? null : (LastCheat?.Name ?? last.Id) + (last.Choice != null ? $" {last.Choice}" : last.Amount is { } n ? $" {LastCheat?.TextOf(n) ?? $"{n}"}" : "");
 
         // Also in another game, where the same key may have another name. Null = the open scene has none like it.
         Cheat LastCheat => _last is { } last ? _all.Find(c => c.Id == last.Id && (c.Owner == last.Owner || (_common != null && _common.Find(c.Id) != null))) : null;
@@ -248,7 +252,7 @@ namespace Gamebox.Cheats
         [Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD")]
         public void Note(string flag, string text, LogLevel level = LogLevel.Info)
         {
-            if (_running) text += " (cheat)";
+            if (_running && !text.EndsWith(Reason, StringComparison.Ordinal)) text += " (cheat)";
             AppLog.Time = UnityEngine.Time.realtimeSinceStartup;
             AppLog.Add(level, flag, text);
             if (Log == null || Log == AppLog) return;

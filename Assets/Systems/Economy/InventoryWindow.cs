@@ -12,11 +12,13 @@ namespace Gamebox.Economy
 
         readonly List<InventoryRow> _rows = new();
         Inventory _inventory;
+        Boosters _boosters;
+        string _locked;
 
         [Inject]
-        public void Construct(Inventory inventory, EconomyAsset config)
+        public void Construct(Inventory inventory, Boosters boosters, EconomyAsset config)
         {
-            _inventory = inventory;
+            (_inventory, _boosters, _locked) = (inventory, boosters, config.Locked);
             foreach (var item in config.Items)
             {
                 var row = Instantiate(_row, _row.transform.parent);
@@ -25,7 +27,7 @@ namespace Gamebox.Economy
                 _rows.Add(row);
             }
             Refresh(null);
-            inventory.Changed += Refresh;
+            boosters.Changed += Refresh; // also for the coins
         }
 
         public void PutFirst(IEnumerable<ItemAsset> items)
@@ -37,12 +39,12 @@ namespace Gamebox.Economy
 
         void Refresh(ItemAsset _)
         {
-            foreach (var row in _rows) row.Refresh(_inventory);
+            foreach (var row in _rows) row.Refresh(_inventory, _boosters, _locked);
         }
 
         protected override void OnDestroy()
         {
-            if (_inventory != null) _inventory.Changed -= Refresh;
+            if (_boosters != null) _boosters.Changed -= Refresh;
             base.OnDestroy();
         }
     }

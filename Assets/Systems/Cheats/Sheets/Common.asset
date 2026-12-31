@@ -377,8 +377,17 @@ MonoBehaviour:
     Closes: 0
     OnlyPhone: 0
     Ask: 
+  - Id: "filters"
+    Name: "Filters"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
   - Id: "other"
-    Name: "Any other number, also below zero"
+    Name: "Other amount"
     Group: 
     Icon: 
     Key: 0

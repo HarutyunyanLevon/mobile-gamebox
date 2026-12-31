@@ -19,7 +19,7 @@ What stays in code: ids, 0 and 1, sentences of the log, file names and addresses
 | Wallet | coins and items | `Add`, `TrySpend`, `TryTakeBack` need a reason. The line: `Coins +20, now 220, from level 5` |
 | Refills | lives, flower shop energy, office sniffs | One service, one `RefillAsset` each: id, item, most, start, seconds for one, price, pack, real time or play time. Real time runs while the app is closed, play time only when a game steps it. Rules see an interface in `Core/Plain` |
 | Boosters | how many, locked or open, gift | One service for match-3 and Special Delivery. A booster is spent when it works, not when it is tapped |
-| Rewards | nothing | Gives first, shows after. Small ones fly to the counter, big ones open the window. The asset says what is big |
+| Rewards | nothing | Gives first, shows after. Small ones fly to the counter on the screen, which can be a row of an open window; big ones open the window. The asset says what is big |
 | Progress | best, stars, wins and losses of each level by game id; one line for the hub's tile | The flower shop tells its repaired parts, the office its rank |
 | Quests | daily quests and achievements | A task may name its game; inside a game that game's tasks come first. The same button with its dot in every game |
 | Story | what was told | Every dialog and every tutorial goes through it |
@@ -32,7 +32,7 @@ What stays in code: ids, 0 and 1, sentences of the log, file names and addresses
 
 - Tabs: the open game, Wallet, Lives and energy, Boosters, Rewards, Quests, Story, Windows, Time, Save, Settings. The same on the phone and beside a wide window. The last tab stays selected.
 - Hotkeys work whatever tab is open. One key has one meaning in all games; the common ones are in one sheet that all games use.
-- Amounts are buttons from the sheet and a field for any number.
+- Amounts are buttons from the sheet and a field for any number. The reason in the log is `CheatList.Reason`.
 - A window opened by a cheat shows sample data; it pays and costs nothing.
 - A release build has no cheat list, no key and no code that starts one. The sheets, the ready saves and the unused parts of the rules (`*.Cheats.cs` in `Rules`) are still in it.
 

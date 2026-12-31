@@ -36,12 +36,13 @@ namespace Gamebox.Cheats
             cheats.Bind(owner, CommonCheat.ClearLog, () => log.Clear(log.Time));
             cheats.Bind(owner, CommonCheat.SaveLog, () => { if (export() is { } text) Save(log, owner, text); });
             Filters(cheats.Filters);
-            Filters(cheats.OwnFilters);
+            var last = Filters(cheats.OwnFilters);
+            sides.Chip(last, cheats.NameOf(CommonCheat.All), () => cheats.ShowAll(true)).name = CommonCheat.All;
+            sides.Chip(last, cheats.NameOf(CommonCheat.None), () => cheats.ShowAll(false)).name = CommonCheat.None;
             var row = CheatSides.Box(sides.Left, "row");
             foreach (var level in new[] { LogLevel.Info, LogLevel.Warning, LogLevel.Error }) sides.Chip(row, $"{level}", () => cheats.Show(level, !cheats.Shows(level)), () => cheats.Shows(level));
-            sides.Chip(row, cheats.NameOf(CommonCheat.All), () => cheats.ShowAll(true)).name = CommonCheat.All;
-            sides.Chip(row, cheats.NameOf(CommonCheat.None), () => cheats.ShowAll(false)).name = CommonCheat.None;
-            var search = new TextField { tooltip = cheats.NameOf(CommonCheat.Search), value = cheats.Search };
+            var search = new TextField { value = cheats.Search };
+            search.textEdition.placeholder = cheats.NameOf(CommonCheat.Search);
             search.AddToClassList("seed");
             search.RegisterValueChangedCallback(e => cheats.Search = e.newValue);
             row.Add(search);
@@ -52,10 +53,11 @@ namespace Gamebox.Cheats
             var buttons = CheatSides.Box(sides.Left, "row");
             foreach (var c in cheats.ForLog) sides.Icon(buttons, c.Icon, c.Name, () => cheats.Run(c), c.Key);
 
-            void Filters(IEnumerable<CheatSheetAsset.Filter> filters)
+            VisualElement Filters(IEnumerable<CheatSheetAsset.Filter> filters)
             {
                 var chips = CheatSides.Box(sides.Left, "row");
                 foreach (var f in filters) sides.Chip(chips, f.Title, () => cheats.Show(f.Id, !cheats.Shows(f.Id)), () => cheats.Shows(f.Id));
+                return chips;
             }
         }
 

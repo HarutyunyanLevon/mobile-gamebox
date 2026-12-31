@@ -34,7 +34,7 @@ MonoBehaviour:
   MoreEnergy:
     Title: "More energy?"
     Text: "{0}{1} energy costs {2} coins."
-    Yes: "Buy"
+    Yes: "Buy for {2}"
     No: "Not now"
     MainIsNo: 0
   EnergyWait: "One comes back every {0:0.#} minutes. "

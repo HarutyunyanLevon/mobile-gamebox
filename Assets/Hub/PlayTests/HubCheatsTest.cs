@@ -19,6 +19,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.TestTools;
+using UnityEngine.UIElements;
 using VContainer;
 using Object = UnityEngine.Object;
 using Result = Gamebox.Match3.Rules.Result;
@@ -39,6 +40,15 @@ namespace Gamebox.PlayTests
         static void RunCheat(string tab, string id, int amount) => Cheats.Run(Cheat(tab, id), amount);
         static void RunCheat(string tab, string id, string choice) => Cheats.Run(Cheat(tab, id), Choice(tab, id, choice));
         static bool Logged(string text) => Cheats.Log.Visible.Any(e => e.Text.Contains(text));
+
+        // The tests don't reference TextMeshPro.
+        static string TextOf(Component text) => (string)text.GetType().GetProperty("text").GetValue(text);
+
+        // Key by key: setting the text would go past the limits of the field.
+        static void Type(Component field, string text)
+        {
+            foreach (char c in text) field.GetType().GetMethod("ProcessEvent").Invoke(field, new object[] { new Event { type = EventType.KeyDown, character = c } });
+        }
 
         static IEnumerator Arrive(string what)
         {
@@ -67,20 +77,43 @@ namespace Gamebox.PlayTests
             Assert.AreSame(Cheats.AppLog, Cheats.Log);
             sides.Press(Key.C);
             RunCheat("wallet", "coins", 1000);
-            Assert.True(Logged("Coins +1000, now 1200, from a cheat (cheat)"), "coins");
+            Assert.AreEqual("Coins +1000, now 1200, from a cheat", Cheats.Log.Visible.Last().Text);
             Cheats.RunLast();
-            Assert.True(Logged("Coins +1000, now 2200, from a cheat (cheat)"), "again");
+            Assert.AreEqual("Coins +1000, now 2200, from a cheat", Cheats.Log.Visible.Last().Text, "again");
             RunCheat("lives", "nolives");
             Assert.True(Logged("-5, now 0"), "lives");
             yield return Press("Settings");
             yield return Press("Close");
             Assert.True(Logged("SettingsWindow opened") && Logged("SettingsWindow closed after"), "windows");
             Assert.True(Logged("Settings on Hub") && Logged("with Close"), "buttons");
+            RunCheat("quests", "finish");
+            Assert.True(Logged("is done"), "the first one, before any is picked");
             RunCheat("quests", "allachievements");
             Assert.True(Cheats.Log.Visible.Any(e => e.Flag == CheatList.Quests), "achievements");
             sides.Press(Key.P);
             Assert.True(Logged("2200 coins, 0 of 5 lives"));
             yield return Wide("hub-cheats");
+
+            Cheats.Choose("wallet");
+            yield return Frames();
+            var amount = Object.FindAnyObjectByType<UIDocument>().rootVisualElement.Q<TextField>("coins amount");
+            amount.Focus();
+            yield return null;
+            amount.value = "-200";
+            amount.Blur();
+            yield return null;
+            Assert.AreEqual(2200, Owned.Coins, "leaving the field runs nothing");
+            amount.Focus();
+            yield return null;
+            amount.value = "-200";
+            using (var enter = KeyDownEvent.GetPooled('\0', KeyCode.KeypadEnter, EventModifiers.None))
+            {
+                enter.target = amount;
+                amount.SendEvent(enter);
+            }
+            yield return null;
+            Assert.AreEqual((2000, ""), (Owned.Coins, amount.value), "Enter does");
+            amount.Blur();
 
             yield return OpenMatch3();
             Assert.True(Logged("Scene "), "a game's log tells it too");
@@ -116,6 +149,8 @@ namespace Gamebox.PlayTests
             int coins = Root.Container.Resolve<Inventory>().Coins;
             Find("coins 100").onClick.Invoke();
             var other = GameObject.Find("coins amount").GetComponent("TMP_InputField"); // the tests don't reference TextMeshPro
+            Type(other, "-7");
+            Assert.AreEqual("-7", TextOf(other), "also below zero");
             ((UnityEngine.Events.UnityEvent<string>)other.GetType().GetProperty("onSubmit").GetValue(other)).Invoke("-7");
             Assert.AreEqual(coins + 93, Root.Container.Resolve<Inventory>().Coins, "any number");
             yield return new WaitForSecondsRealtime(Settle);
@@ -146,10 +181,19 @@ namespace Gamebox.PlayTests
             yield return Press("log");
             Find("Print the board").onClick.Invoke();
             Cheats.Log.Warning("A warning <b>");
+            yield return new WaitForSecondsRealtime(Settle);
+            Screenshots.Take("phone-cheats-log");
+            Type(GameObject.Find("search").GetComponent("TMP_InputField"), "a warning <b>");
+            Assert.AreEqual("a warning <b>", Cheats.Search, "letters, and more than ten");
+            Assert.AreEqual("A warning <b>", Cheats.Log.Visible.Single().Text);
+            Cheats.Search = "";
+            Assert.Null(Find("filter Swaps"), "closed at first");
+            Find("filters").onClick.Invoke();
+            yield return Until(() => Find("filter Swaps"), "the filters");
             Find("filter Swaps").onClick.Invoke();
             Assert.False(Cheats.Log.Shows("Swaps"), "the same filters");
             yield return new WaitForSecondsRealtime(Settle);
-            Screenshots.Take("phone-cheats-log");
+            Screenshots.Take("phone-cheats-filters");
             yield return Press("log");
             yield return Until(() => Find("3"), "the list again");
             Find("3").onClick.Invoke();

@@ -78,7 +78,7 @@ namespace Gamebox.UI
                 _cheats.Note(CheatList.Windows, $"{typeof(T).Name} opened");
                 await window.Closed;
                 _open.Remove(window);
-                _cheats.Note(CheatList.Windows, $"{typeof(T).Name} closed after {Time.realtimeSinceStartup - since:0.0} s with {window.Chosen ?? "no button"}");
+                _cheats.Note(CheatList.Windows, FormattableString.Invariant($"{typeof(T).Name} closed after {Time.realtimeSinceStartup - since:0.0} s with {window.Chosen ?? "no button"}"));
                 if (age != _age) throw new OperationCanceledException();
                 return window;
             }

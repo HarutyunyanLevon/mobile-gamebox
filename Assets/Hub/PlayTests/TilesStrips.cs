@@ -182,6 +182,7 @@ namespace Gamebox.PlayTests
             yield return Until(() => Object.FindAnyObjectByType<TilesResultWindow>(), "the result");
             yield return Film("result", 3.4f, () => { }, every: 4);
             yield return Press("Route");
+            yield return Press("Collect"); // the undos
             yield return AtLevel(1); // the second one is won: from here he walks to the third
             Tiles.Win();
             yield return Until(() => Find("Route"), "the way to the route");

@@ -128,7 +128,7 @@ MonoBehaviour:
   - Id: "dayback"
     Name: "A day back"
     Group: "What runs out"
-    Icon: "day"
+    Icon: 
     Key: 0
     Amounts: []
     Closes: 0
@@ -179,15 +179,6 @@ MonoBehaviour:
     Closes: 0
     OnlyPhone: 0
     Ask: 
-  - Id: "fillshelf"
-    Name: "Fill the shelf to"
-    Group: "Board"
-    Icon: 
-    Key: 20
-    Amounts: 06000000i
-    Closes: 0
-    OnlyPhone: 0
-    Ask: 
   - Id: "takeout"
     Name: "Take stamps out of the shelf"
     Group: "Board"
@@ -203,6 +194,16 @@ MonoBehaviour:
     Icon: 
     Key: 0
     Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "fillshelf"
+    Name: "Fill the shelf to"
+    Group: "Board"
+    Icon: 
+    Key: 20
+    Amounts: 06000000i
+    Sets: 1
     Closes: 0
     OnlyPhone: 0
     Ask: 

@@ -13,9 +13,11 @@ namespace Gamebox.UI
 
         public bool Confirmed { get; private set; }
 
-        // with = what stands in the text at {0} and so on.
+        public bool CanConfirm { set => _yes.interactable = value; }
+
+        // with = what stands in the text and on the yes button at {0} and so on.
         public void Setup(Message message, params object[] with) =>
-            Setup(message.Title, string.Format(message.Text, with), message.Yes, message.No == "" ? null : message.No, message.MainIsNo);
+            Setup(message.Title, string.Format(message.Text, with), string.Format(message.Yes, with), message.No == "" ? null : message.No, message.MainIsNo);
 
         // The main button is the pink one. mainIsNo: when yes loses something, as in "Leave the level?". yes = null: as in the prefab.
         public void Setup(string title, string text, string yes = null, string no = null, bool mainIsNo = false)

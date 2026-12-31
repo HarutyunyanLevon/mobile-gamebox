@@ -38,6 +38,7 @@ MonoBehaviour:
   Won: 'Delivered!'
   LetterWon: 'Letter delivered!'
   Score: '{0} points'
+  CoinsWon: '+{0}'
   Next: 'Next'
   ToRoute: 'To the route'
   NewBooster: 'New: {0}!'
