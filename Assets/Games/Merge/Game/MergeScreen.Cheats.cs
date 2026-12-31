@@ -37,7 +37,7 @@ namespace Gamebox.Merge
             _cheats.Bind(Owner, CommonCheat.Next, RepairNext);
             _cheats.Bind(Owner, CommonCheat.Hint, HintNow);
             _cheats.Bind(Owner, CommonCheat.Autoplay, () => _autoplay = !_autoplay, () => _autoplay);
-            _cheats.BindAmount(Owner, CommonCheat.More, n => _game.Energy.Add(n, "a cheat"));
+            _cheats.BindAmount(Owner, CommonCheat.More, n => _game.Energy.Add(n, CheatList.Reason));
             _cheats.Bind(Owner, CommonCheat.Endless, () => _game.EndlessEnergy = !_game.EndlessEnergy, () => _game.EndlessEnergy);
             _cheats.Bind(Owner, CommonCheat.NoWaiting, () => { _game.EndRests(); _stale = true; });
             _cheats.Bind(Owner, NoPause, () => _game.NoPause = !_game.NoPause, () => _game.NoPause);

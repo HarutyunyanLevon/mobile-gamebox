@@ -179,6 +179,10 @@ namespace Gamebox.PlayTests
             Assert.AreEqual((bundles, 1), (sent.Count(s => s.Kind == SignalKind.BundleTied), sent.Count(s => s.Kind == SignalKind.LevelWon)));
             signals.Sent -= sent.Add;
             Assert.Null(Object.FindAnyObjectByType<RewardWindow>(), "a few coins fly to the counter");
+            var row = GameObject.Find("Coin row").transform;
+            Assert.AreEqual($"+{Owned.Coins - coins}", TextOf(row.Find("Coins").GetComponent("TextMeshProUGUI")), "what was won, not what there is");
+            Assert.AreEqual(Counters.PlaceOf((RectTransform)row), Root.Container.Resolve<Counters>().PlaceOf(Get<TilesAsset>(_tiles, "_asset").Coins), "they fly to it");
+            Assert.True(Logged("flies"));
             var progress = Root.Container.Resolve<Progress>();
             Assert.AreEqual((1, Career[1].Stars), (progress.Wins("tiles", "Level 1"), progress.Stars("tiles", "Level 1")));
 
@@ -226,7 +230,18 @@ namespace Gamebox.PlayTests
             yield return new WaitForSecondsRealtime(2 * Settle);
             Shoot("tiles-boosters");
             yield return null;
+            var boosters = Root.Container.Resolve<Boosters>();
+            var locked = Object.FindObjectsByType<InventoryRow>().Single(r => r.Item.Is(TakeOuts));
+            var buy = locked.GetComponentInChildren<Button>();
+            int opensAfter = boosters.OpensAfter(TakeOuts);
+            Assert.Greater(opensAfter, 0);
+            Assert.GreaterOrEqual(Owned.Coins, TakeOuts.Price);
+            Assert.False(buy.interactable, "locked");
+            StringAssert.Contains($"{opensAfter}", TextOf(locked.transform.Find("Text").GetComponent("TextMeshProUGUI")));
+            boosters.Lock(TakeOuts, 0);
+            Assert.True(buy.interactable, "open");
             yield return Press("Close");
+            boosters.Lock(TakeOuts, opensAfter); // the closed window does not listen any more
         }
 
         [UnityTest, Timeout(240000)]

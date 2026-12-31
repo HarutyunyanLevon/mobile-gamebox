@@ -42,7 +42,7 @@ namespace Gamebox.Cheats
         int _version = -1, _logVersion;
         float _logWaits, _x, _y; // _x and _y = where the next button goes
         Key _open;
-        bool _held, _showsLog;
+        bool _held, _showsLog, _showsFilters;
 
         public bool IsOpen => _panel.activeSelf;
 
@@ -127,15 +127,12 @@ namespace Gamebox.Cheats
             NewRow();
             if (_showsLog)
             {
-                foreach (var f in _cheats.Filters) AddFilter(f);
+                Add(_header, _cheats.NameOf(CommonCheat.Filters), () => { _showsFilters = !_showsFilters; Clear(); }, () => _showsFilters, CommonCheat.Filters);
+                var search = AddField(_header, CommonCheat.Search, CommonCheat.Search, _cheats.Search);
+                search.contentType = TMP_InputField.ContentType.Standard;
+                search.onValueChanged.AddListener(text => _cheats.Search = text);
                 NewRow();
-                foreach (var f in _cheats.OwnFilters) AddFilter(f);
-                NewRow();
-                foreach (var level in new[] { LogLevel.Info, LogLevel.Warning, LogLevel.Error }) Add(_header, $"{level}", () => _cheats.Show(level, !_cheats.Shows(level)), () => _cheats.Shows(level));
-                Add(_header, _cheats.NameOf(CommonCheat.All), () => _cheats.ShowAll(true), name: CommonCheat.All);
-                Add(_header, _cheats.NameOf(CommonCheat.None), () => _cheats.ShowAll(false), name: CommonCheat.None);
-                AddField(_header, CommonCheat.Search, CommonCheat.Search, _cheats.Search).onValueChanged.AddListener(text => _cheats.Search = text);
-                NewRow();
+                if (_showsFilters) AddFilters();
                 foreach (var cheat in _cheats.ForLog) Add(_header, cheat);
             }
             else
@@ -149,6 +146,18 @@ namespace Gamebox.Cheats
             _logWaits = 0;
             _cheats.Check();
             if (!_showsLog) StartCoroutine(BuildCheats());
+        }
+
+        void AddFilters()
+        {
+            foreach (var f in _cheats.Filters) AddFilter(f);
+            NewRow();
+            foreach (var f in _cheats.OwnFilters) AddFilter(f);
+            Add(_header, _cheats.NameOf(CommonCheat.All), () => _cheats.ShowAll(true), name: CommonCheat.All);
+            Add(_header, _cheats.NameOf(CommonCheat.None), () => _cheats.ShowAll(false), name: CommonCheat.None);
+            NewRow();
+            foreach (var level in new[] { LogLevel.Info, LogLevel.Warning, LogLevel.Error }) Add(_header, $"{level}", () => _cheats.Show(level, !_cheats.Shows(level)), () => _cheats.Shows(level));
+            NewRow();
         }
 
         void AddFilter(CheatSheetAsset.Filter filter) => Add(_header, filter.Title, () => _cheats.Show(filter.Id, !_cheats.Shows(filter.Id)), () => _cheats.Shows(filter.Id), $"filter {filter.Id}");
@@ -174,7 +183,7 @@ namespace Gamebox.Cheats
                 if (cheat.Run != null) Add(_scroll.content, cheat);
                 else if (cheat.Give != null)
                 {
-                    foreach (int amount in cheat.Amounts) Add(_scroll.content, $"{amount:+0;-0}", () => Do(cheat, () => _cheats.Run(cheat, amount)), name: $"{cheat.Id} {amount}");
+                    foreach (int amount in cheat.Amounts) Add(_scroll.content, cheat.TextOf(amount), () => Do(cheat, () => _cheats.Run(cheat, amount)), name: $"{cheat.Id} {amount}");
                     var other = AddField(_scroll.content, $"{cheat.Id} amount", CommonCheat.Other, "");
                     other.onSubmit.AddListener(text =>
                     {
@@ -220,6 +229,7 @@ namespace Gamebox.Cheats
             var field = Instantiate(_seed, to);
             field.name = name;
             field.gameObject.SetActive(true);
+            field.characterLimit = 0; // that of a seed
             field.SetTextWithoutNotify(text);
             if (field.placeholder is TMP_Text empty) empty.text = _cheats.NameOf(hint);
             Place((RectTransform)field.transform, ((RectTransform)field.transform).sizeDelta.x);

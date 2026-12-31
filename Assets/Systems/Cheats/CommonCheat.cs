@@ -12,7 +12,7 @@ namespace Gamebox.Cheats
             Save = "save", Load = "load", Print = "print", ClearLog = "clearlog", SaveLog = "savelog", Mute = "mute", Level = "level", Window = "window";
 
         // Of the panel itself. The speeds are "speed1" and so on.
-        public const string Again = "again", Stop = "stop", Step = "step", Keys = "keys", Open = "open", Speed = "speed", All = "all", None = "none", Search = "search", Close = "close", Log = "log", Other = "other", No = "no";
+        public const string Again = "again", Stop = "stop", Step = "step", Keys = "keys", Open = "open", Speed = "speed", All = "all", None = "none", Search = "search", Close = "close", Log = "log", Filters = "filters", Other = "other", No = "no";
 
         public static string NameOf(Key key) => key == Key.LeftArrow ? "Left arrow" : key == Key.Escape ? "Esc" : key.ToString().Replace("Digit", "");
     }

@@ -112,6 +112,7 @@ MonoBehaviour:
   _close: {fileID: 0}
   _title: {fileID: 1052649708443751464}
   _score: {fileID: 325330345932933311}
+  _coins: {fileID: 867771227413925677}
   _opened: {fileID: 1151200251758663413}
   _about: {fileID: 830913904090922109}
   _pageFull: {fileID: 971645409143754682}
@@ -1482,7 +1483,6 @@ GameObject:
   m_Component:
   - component: {fileID: 562862060019459654}
   - component: {fileID: 472599118802621454}
-  - component: {fileID: 1117397881532225709}
   m_Layer: 5
   m_Name: Coin row
   m_TagString: Untagged
@@ -1537,20 +1537,6 @@ MonoBehaviour:
   m_ChildScaleWidth: 1
   m_ChildScaleHeight: 1
   m_ReverseArrangement: 0
---- !u!114 &1117397881532225709
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 371195870559005554}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9553414faaa08324485dc55fa738be6d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Gamebox.Economy::Gamebox.Economy.CoinsLabel
-  _time: 0.5
-  _count: {fileID: 867771227413925677}
 --- !u!1 &850000196553778176
 GameObject:
   m_ObjectHideFlags: 0
@@ -1692,7 +1678,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 30
+  m_text: '+30'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 74195887fc740884e847f95c9ed62c20, type: 2}
   m_sharedMaterial: {fileID: 2100000, guid: b54f9227368ec7a48a85e6a973a0b57e, type: 2}

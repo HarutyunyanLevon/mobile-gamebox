@@ -85,8 +85,10 @@ namespace Gamebox.PlayTests
             yield return Press("Book");
             Screenshots.Take("shop-book");
             yield return Press("Close");
+            Owned.TryTakeBack(Get<MergeAsset>(screen, "_asset").Coins, Owned.Coins, "a test");
             yield return Press("Energy");
             Screenshots.Take("shop-energy");
+            Assert.Null(Find("Yes"), "too few coins");
             yield return Press("No");
             yield return Press("Home");
             yield return Until(() => Object.FindAnyObjectByType<HubScreen>(), "the hub");

@@ -106,7 +106,7 @@ Status: design of 2026-12-29. (L) = decided by Levon on 2026-12-29; everything e
 | Album page | 100 coins and a magnet; the whole album 200 more and a gold frame |
 
 - 30 levels: 1080 coins. Stars: 450 at most. Album: 700. The robot of section 5 taps for about 40 minutes; with windows about an hour, so roughly 25 to 30 coins a minute. The lost property office pays 19 to 35.
-- The coins of a win fly to the counter in the result window. With a booster, or from 100 coins, the reward window opens after it. Both were given before.
+- The result window says how many coins were won, and they fly to that row. With a booster, or from 100 coins, the reward window opens after it. Both were given before.
 - Boosters that a cheat uses directly on the pile do not count for quests.
 - Sinks: 60 for a continue, 20 to 80 for boosters, 50 for a life, and the repairs of the other two games.
 - Signals: `LevelWon` and `LevelLost` with id `tiles`, `BoosterUsed`; new at the end of `SignalKind`: `BundleTied`, `PageFilled`. **No** `ScoreGained`: the score quests are about candies. Set `match3` as `SignalId` of `win-14`. New quest: "Tie 40 bundles", 40 coins. New achievements: first page 50, whole album 200, 30 levels of the route 200.

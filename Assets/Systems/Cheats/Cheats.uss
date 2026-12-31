@@ -15,6 +15,7 @@
 
 .seed { width: 190px; height: 42px; margin: 2px; }
 .seed > .unity-base-text-field__input { background-color: rgb(20, 8, 40); border-color: rgb(104, 64, 168); border-radius: 9px; color: rgb(240, 232, 255); padding: 0 10px; }
+.seed .unity-base-text-field__input--placeholder { color: rgb(190, 164, 236); }
 .goal { flex-direction: row; align-items: center; margin-right: 14px; }
 .goal > Label { min-width: 40px; -unity-text-align: middle-center; -unity-font-style: bold; }
 .sides Button.small { width: 30px; height: 30px; padding: 5px; }
@@ -42,4 +43,4 @@
 
 .tabs { margin-top: 8px; padding-top: 4px; border-top-width: 2px; border-color: rgb(72, 42, 122); }
 .sides .tabs Button.chip { padding-left: 34px; background-size: 22px 22px; background-position-x: left 7px; background-position-y: center; background-repeat: no-repeat; }
-.amount { width: 90px; height: 32px; }
+.amount { width: 140px; height: 32px; }

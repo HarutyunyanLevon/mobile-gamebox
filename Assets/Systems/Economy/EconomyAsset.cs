@@ -15,5 +15,8 @@ namespace Gamebox.Economy
         [Header("A small reward")]
         [Min(1), Tooltip("Pictures at once")] public int MostFlying = 8;
         [Min(1), Tooltip("Units of the canvas")] public float FlyingSize = 90;
+
+        [Header("The boosters window")]
+        [Tooltip("{0} = the level that opens it")] public string Locked;
     }
 }

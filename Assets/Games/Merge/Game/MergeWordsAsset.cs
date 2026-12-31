@@ -24,7 +24,7 @@ namespace Gamebox.Merge
         public string Weeds, BagFull, NoCoins;
 
         [Header("Energy")]
-        public Message MoreEnergy; // {0} = the next one, {1} = how many, {2} = coins
+        public Message MoreEnergy; // {0} = the next one, {1} = how many, {2} = coins, also on the button
         public string EnergyWait; // {0} = minutes
         public string EnergyBought; // the title, if a window shows it
     }

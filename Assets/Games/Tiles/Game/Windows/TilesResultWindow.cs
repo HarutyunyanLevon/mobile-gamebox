@@ -15,7 +15,7 @@ namespace Gamebox.Tiles
     // How a won level went: stars, score, stamps of the album that went up, new boosters. What it brought was given and saved before: a small reward flies to the coins here, a big one gets its own window after this one.
     public class TilesResultWindow : UI.Window
     {
-        [SerializeField] TMP_Text _title, _score, _opened, _about; // About = what the new booster does
+        [SerializeField] TMP_Text _title, _score, _coins, _opened, _about; // About = what the new booster does
         [SerializeField] Image[] _stars; // empty ones
         [SerializeField] Sprite _full;
         [SerializeField] GameObject _coinRow, _stampRow, _pageFull;
@@ -29,12 +29,13 @@ namespace Gamebox.Tiles
         SoundPlayer _sounds;
         Haptics _haptics;
         Rewards _rewards;
+        Counters _counters;
 
         public bool WantsNext { get; private set; }
 
         public Task Rewarded { get; private set; } = Task.CompletedTask; // shown, also after this window
 
-        [Inject] public void Construct(SoundPlayer sounds, Haptics haptics, Rewards rewards) => (_sounds, _haptics, _rewards) = (sounds, haptics, rewards);
+        [Inject] public void Construct(SoundPlayer sounds, Haptics haptics, Rewards rewards, Counters counters) => (_sounds, _haptics, _rewards, _counters) = (sounds, haptics, rewards, counters);
 
         public void Setup(LevelEnd end, IReadOnlyList<ItemAmount> items, TilesCareer career, TilesAsset asset)
         {
@@ -44,6 +45,8 @@ namespace Gamebox.Tiles
             _score.SetText(words.Score, 0);
             Tween.Custom(_score, 0f, end.Score, _count, (label, value) => label.SetText(words.Score, Mathf.RoundToInt(value)), startDelay: _delay, useUnscaledTime: true);
             _coinRow.SetActive(end.Coins > 0);
+            _coins.SetText(words.CoinsWon, end.Coins);
+            if (end.Coins > 0) _counters.Add(asset.Coins, _coinRow.transform);
             _pageFull.SetActive(end.Pages.Count > 0);
 
             // Those of a page that is full now come first, then those that are nearest to full; what was full before has nothing to show.
@@ -79,6 +82,8 @@ namespace Gamebox.Tiles
             if (this == null && items.All(a => a.Count < a.Item.BigFrom)) return; // closed at once, with its counter: a few coins are no reason for another window
             await _rewards.Show(title, items, this == null ? null : Counters.PlaceOf(_stars[_stars.Length / 2].rectTransform));
         }
+
+        void OnDisable() => _counters?.Remove(_coinRow.transform);
 
         async Task Play(int stars)
         {

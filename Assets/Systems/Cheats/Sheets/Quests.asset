@@ -59,6 +59,7 @@ MonoBehaviour:
     Icon: 
     Key: 0
     Amounts: 00000000010000000a000000i
+    Sets: 1
     Closes: 0
     OnlyPhone: 0
     Ask: 

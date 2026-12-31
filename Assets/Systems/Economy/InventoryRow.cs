@@ -21,16 +21,18 @@ namespace Gamebox.Economy
             _item = item;
             _icon.sprite = item.Icon;
             _title.text = item.Title;
-            _text.text = item.Text;
             _price.SetText("{0}", item.Price);
             _buy.gameObject.SetActive(item.Price > 0);
             _buy.Bind(buy);
         }
 
-        public void Refresh(Inventory inventory)
+        // locked = the text while the open game locks it
+        public void Refresh(Inventory inventory, Boosters boosters, string locked)
         {
+            int opensAfter = boosters.OpensAfter(_item);
+            _text.text = opensAfter > 0 ? string.Format(locked, opensAfter) : _item.Text;
             _count.SetText("{0}", inventory.Count(_item));
-            _buy.interactable = inventory.Coins >= _item.Price;
+            _buy.interactable = opensAfter == 0 && inventory.Coins >= _item.Price;
         }
     }
 }
