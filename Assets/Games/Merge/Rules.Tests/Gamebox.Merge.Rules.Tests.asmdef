@@ -1,7 +1,7 @@
 {
     "name": "Gamebox.Merge.Rules.Tests",
     "rootNamespace": "Gamebox.Merge.Rules.Tests",
-    "references": ["Gamebox.Plain", "Gamebox.Merge.Rules", "Gamebox.Merge.Data", "Gamebox.Merge", "Gamebox.Meta", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "references": ["Gamebox.Plain", "Gamebox.Merge.Rules", "Gamebox.Merge.Data", "Gamebox.Merge", "Gamebox.Meta", "Gamebox.Economy", "Gamebox.UI", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
     "includePlatforms": ["Editor"],
     "overrideReferences": true,
     "precompiledReferences": ["nunit.framework.dll"],

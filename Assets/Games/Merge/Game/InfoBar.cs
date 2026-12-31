@@ -1,4 +1,5 @@
 using System;
+using Gamebox.Core;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -19,7 +20,7 @@ namespace Gamebox.Merge
 
         void Awake()
         {
-            _button.onClick.AddListener(() => _action?.Invoke());
+            _button.Bind(() => _action?.Invoke());
             var t = _title.rectTransform;
             _titlePlace = (t.anchorMin, t.anchorMax, t.offsetMin, t.offsetMax, _title.alignment);
         }

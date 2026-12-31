@@ -56,7 +56,7 @@ public class Robot
             (_seen, _move) = (_game.TargetOf(wish), MoveSeconds);
             return null;
         }
-        if (_quiet >= SniffAfter && visit.Sniffs > 0 && wishes.All(w => w.Help == 0)) _game.Sniff();
+        if (_quiet >= SniffAfter && _game.Sniffs > 0 && wishes.All(w => w.Help == 0)) _game.Sniff();
         return null;
     }
 

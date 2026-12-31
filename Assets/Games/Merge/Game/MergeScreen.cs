@@ -28,14 +28,13 @@ namespace Gamebox.Merge
         [SerializeField] OrderCard[] _orders; // one for each order size
         [SerializeField] InfoBar _info;
         [SerializeField] BagBar _bagBar;
-        [SerializeField] EnergyLabel _energy;
         [SerializeField] ShopView _shop;
         [SerializeField] Flights _flights;
         [SerializeField] Button _home, _shopButton, _double, _bag, _giftButton, _book, _buyEnergy, _settings;
         [SerializeField] GameObject _doubleOn, _shopReady;
         [SerializeField] RectTransform _shopFill;
         [SerializeField] TMP_Text _bagCount, _giftCount;
-        [SerializeField] Transform _coinsIcon, _energyIcon;
+        [SerializeField] Transform _coinsIcon;
         [SerializeField] float _dragStart = 0.3f; // cells
         [SerializeField] float _itemSize = 130, _coinSize = 64;
         [SerializeField] int _mostCoins = 8; // in one flight
@@ -46,11 +45,15 @@ namespace Gamebox.Merge
         Haptics _haptics;
         Signals _signals;
         Inventory _inventory;
+        Refills _refills;
+        Rewards _rewards;
+        Progress _progress;
         Story _story;
         CheatList _cheats;
         SaveFile _save;
         Clock _clock;
 
+        MergeWordsAsset Words => _asset.Words;
         MergeState _state;
         MergeGame _game;
         Cell?[][] _found; // for each order the items it can take
@@ -75,11 +78,11 @@ namespace Gamebox.Merge
         partial void CheatsBack(ref bool taken); // Escape or back was for them
 
         [Inject]
-        public void Construct(Windows windows, Scenes scenes, SoundPlayer sounds, Haptics haptics, Signals signals, Inventory inventory,
-            Story story, CheatList cheats, SaveFile save, Clock clock)
+        public void Construct(Windows windows, Scenes scenes, SoundPlayer sounds, Haptics haptics, Signals signals, Inventory inventory, Refills refills,
+            Rewards rewards, Progress progress, Story story, CheatList cheats, SaveFile save, Clock clock)
         {
             (_windows, _scenes, _sounds, _haptics, _signals, _inventory) = (windows, scenes, sounds, haptics, signals, inventory);
-            (_story, _cheats, _save, _clock) = (story, cheats, save, clock);
+            (_refills, _rewards, _progress, _story, _cheats, _save, _clock) = (refills, rewards, progress, story, cheats, save, clock);
             _asset.Config.Config.Validate();
             _state = save.Part<MergeState>(SaveId);
 
@@ -88,29 +91,38 @@ namespace Gamebox.Merge
                 int slot = i;
                 _orders[i].Setup(() => TapOrder(slot));
             }
-            _bagBar.Setup(_asset.Config.Config.MaxBagSlots, TakeFromBag, () => { _windows.Click(); _game.GrowBag(); });
-            _shop.Setup(_asset, () => Background.Run(Restore()), () => { _windows.Click(); _shop.SetOpen(false); });
-            Bind(_home, () => { if (!windows.AnyOpen) Background.Run(scenes.OpenHub()); });
-            Bind(_shopButton, () => _shop.SetOpen(true));
-            Bind(_double, () => { _game.Double = !_game.Double; _stale = true; });
-            Bind(_bag, () => ShowBag(!_bagBar.gameObject.activeSelf));
-            Bind(_giftButton, () => _game.PlaceGift());
-            Bind(_book, () => Background.Run(windows.Show<BookWindow>(w => w.Setup(_game, _asset.Look))));
-            Bind(_settings, () => { if (CanPlay) Background.Run(windows.Show<SettingsWindow>()); });
-            Bind(_buyEnergy, () => Background.Run(AskForEnergy()));
+            _bagBar.Setup(_asset.Config.Config.MaxBagSlots, TakeFromBag, () => _game.GrowBag());
+            _shop.Setup(_asset, () => Background.Run(Restore()), () => _shop.SetOpen(false));
+            _home.Bind(() => { if (!windows.AnyOpen) Background.Run(scenes.OpenHub()); });
+            _shopButton.Bind(() => _shop.SetOpen(true));
+            _double.Bind(() => { _game.Double = !_game.Double; _stale = true; });
+            _bag.Bind(() => ShowBag(!_bagBar.gameObject.activeSelf));
+            _giftButton.Bind(() => _game.PlaceGift());
+            _book.Bind(() => Background.Run(windows.Show<BookWindow>(w => w.Setup(_game, _asset.Look))));
+            _settings.Bind(() => { if (CanPlay) Background.Run(windows.Show<SettingsWindow>()); });
+            _buyEnergy.Bind(() => Background.Run(AskForEnergy()));
             inventory.Changed += CoinsChanged;
             windows.BackPressed += Back;
+            SetTales();
             AddCheats();
             Begin();
             Background.Run(TellTheLatest());
+        }
 
-            void Bind(Button button, Action run) => button.onClick.AddListener(() => { _windows.Click(); run(); });
+        // For the cheats: all that the shop can tell.
+        void SetTales()
+        {
+            var tales = new List<Story.Tale> { new(_asset.Intro), new(TapLesson, Words.TapHint), new(MergeLesson, Words.MergeHint), new(ServeLesson, Words.ServeHint), new(ShopLesson, Words.ShopHint) };
+            foreach (var talk in _asset.PartTalks) tales.Add(new(talk));
+            foreach (var customer in _asset.Customers)
+                foreach (var talk in customer.Talks) tales.Add(new(talk.Dialog));
+            _story.SetTales(tales.ToArray());
         }
 
         // seed is only for a new shop.
         void Begin(uint? seed = null)
         {
-            _game = new MergeGame(_asset.Config.Config, _state, new Purse(_inventory, _asset.Coins), () => _clock.UtcNow, () => _clock.Today, seed ?? (uint)UnityEngine.Random.Range(1, int.MaxValue), _save.Changed);
+            _game = new MergeGame(_asset.Config.Config, _state, new Purse(_inventory, _asset.Coins), _refills.Of(_asset.Energy), () => _clock.UtcNow, () => _clock.Today, seed ?? (uint)UnityEngine.Random.Range(1, int.MaxValue), _save.Changed);
             _found = new Cell?[_game.Orders.Count][];
             (_selected, _pressed, _refused, _hint, _idleFor, _stale) = (null, null, null, null, 0, true);
             _board.Show(_game);
@@ -118,7 +130,10 @@ namespace Gamebox.Merge
             ShowBag(false);
             CheatsStarted();
             _game.Events.Clear(); // the first orders are simply there
+            TellProgress();
         }
+
+        void TellProgress() => _progress.Tell(SaveId, _game.Restored, _game.Config.Parts.Length); // for the hub
 
         // Closes what is open over the board, or else goes to the hub.
         void Back()
@@ -145,7 +160,6 @@ namespace Gamebox.Merge
             ReadEvents();
             if (_stale) Refresh();
             for (int i = 0; i < _orders.Length; i++) _orders[i].Tick(_game.ComesIn(_game.Orders[i]));
-            _energy.Refresh(_game.Energy);
             ShowWaits();
             ShowHint(dt);
             Teach();
@@ -266,7 +280,7 @@ namespace Gamebox.Merge
                 case Sold s: FlyCoins(s.Coins, ScreenOf(s.Cell)); _selected = null; break;
                 case BubbleGone b: FlyCoins(b.Coins, ScreenOf(b.Cell)); break;
                 case PutInBag b: _flights.Fly(_asset.Look.SpriteOf(b.Piece.Kind, b.Piece.Level), ScreenOf(b.Cell), _bag.transform.position, _itemSize); break;
-                case PartRestored p: _signals.Send(SignalKind.PartRestored, p.Part.Id); break;
+                case PartRestored p: _signals.Send(SignalKind.PartRestored, p.Part.Id); TellProgress(); break;
                 case Refused { Why: Refusal.NoEnergy }: Background.Run(AskForEnergy()); break;
                 case Refused { Why: Refusal.Resting }: break; // the info bar counts down
                 case Refused r:
@@ -277,12 +291,12 @@ namespace Gamebox.Merge
             }
         }
 
-        static string TextOf(Refusal why) => why switch
+        string TextOf(Refusal why) => why switch
         {
-            Refusal.NoRoom => "The board is full: merge, serve or sell something",
-            Refusal.Weeds => "Merge next to the weeds to clear them",
-            Refusal.BagFull => "The bag is full",
-            Refusal.NoCoins => "Not enough coins",
+            Refusal.NoRoom => Words.NoRoom,
+            Refusal.Weeds => Words.Weeds,
+            Refusal.BagFull => Words.BagFull,
+            Refusal.NoCoins => Words.NoCoins,
             _ => null,
         };
 
@@ -332,22 +346,22 @@ namespace Gamebox.Merge
             if (refusal == null && _lessonText != null) { _info.Say(_lessonText); return; }
             if (_selected is not { } p)
             {
-                string today = _game.DailyLevel > 0 ? $"Orders pay double for: {cfg.TitleOf(cfg.DailyChain, _game.DailyLevel)}" : "";
-                _info.Show(_game.DailyLevel > 0 ? _asset.Look.SpriteOf(cfg.DailyChain, _game.DailyLevel) : null, "Flower of the day", refusal ?? today);
-                if (_game.LastSold is { } sold) _info.Offer("Undo sale", -_game.SalePrice(sold), () => { _windows.Click(); _game.Unsell(); });
+                string today = _game.DailyLevel > 0 ? string.Format(Words.DailyPays, cfg.TitleOf(cfg.DailyChain, _game.DailyLevel)) : "";
+                _info.Show(_game.DailyLevel > 0 ? _asset.Look.SpriteOf(cfg.DailyChain, _game.DailyLevel) : null, Words.Daily, refusal ?? today);
+                if (_game.LastSold is { } sold) _info.Offer(Words.UndoSale, -_game.SalePrice(sold), () => _game.Unsell());
                 return;
             }
             string title = cfg.TitleOf(p.Kind, p.Level), kind = p.Kind;
             if (_game.IsGenerator(p))
             {
-                if (cfg.LevelsOf(kind) > 1) title += $", level {p.Level}";
+                if (cfg.LevelsOf(kind) > 1) title = string.Format(Words.GeneratorLevel, title, p.Level);
                 _info.Show(_asset.Look.SpriteOf(kind, p.Level), title, refusal);
                 return;
             }
-            string next = p.Level < cfg.LevelsOf(kind) ? $"Merge two to get: {cfg.TitleOf(kind, p.Level + 1)}" : "The best of its kind";
+            string next = p.Level < cfg.LevelsOf(kind) ? string.Format(Words.MergeToGet, cfg.TitleOf(kind, p.Level + 1)) : Words.BestOfKind;
             _info.Show(_asset.Look.SpriteOf(kind, p.Level), title, refusal ?? next, p.IsBubble);
-            if (p.IsBubble) _info.Offer("Pop it", -_game.BubblePrice(p), () => { _windows.Click(); if (_game.Find(p) is { } at) _game.PopBubble(at); });
-            else if (_game.SalePrice(p) > 0) _info.Offer("Sell", _game.SalePrice(p), () => { if (_game.Find(p) is { } at) _game.Sell(at); });
+            if (p.IsBubble) _info.Offer(Words.PopBubble, -_game.BubblePrice(p), () => { if (_game.Find(p) is { } at) _game.PopBubble(at); });
+            else if (_game.SalePrice(p) > 0) _info.Offer(Words.Sell, _game.SalePrice(p), () => { if (_game.Find(p) is { } at) _game.Sell(at); });
         }
 
         // Waiting times in the info bar, once a second.
@@ -359,7 +373,7 @@ namespace Gamebox.Merge
             if (state == _shownWait) return;
             _shownWait = state;
             string time = $"{state / 60}:{state % 60:00}";
-            _info.SetText(p.IsBubble ? $"Flies away in {time}" : p.RestsUntil > 0 ? $"Rests for {time}" : $"{_game.TapsLeft(p)} left before a rest");
+            _info.SetText(p.IsBubble ? string.Format(Words.BubbleLeft, time) : p.RestsUntil > 0 ? string.Format(Words.RestLeft, time) : string.Format(Words.TapsLeft, _game.TapsLeft(p)));
         }
 
         // After a while of doing nothing two equal pieces show themselves.
@@ -378,11 +392,11 @@ namespace Gamebox.Merge
             (string Lesson, Vector2 From, Vector2 To, string Text) next = default;
             if (_board.Held == null && !_windows.AnyOpen && !_busy && !_scenes.IsBusy)
             {
-                if (_shop.IsOpen) { if (_story.IsNew(ShopLesson) && _shopReady.activeSelf) next = (ShopLesson, _shop.RestoreButton, _shop.RestoreButton, _asset.ShopHint); }
-                else if (_story.IsNew(ServeLesson) && Array.Find(_orders, o => o.IsReady) is { } card) next = (ServeLesson, card.Middle, card.Middle, _asset.ServeHint);
-                else if (_story.IsNew(TapLesson) && FirstGenerator() is { } bag) next = (TapLesson, ScreenOf(bag), ScreenOf(bag), _asset.TapHint);
-                else if (_story.IsNew(MergeLesson) && _game.FindPair() is var (a, b)) next = (MergeLesson, ScreenOf(a), ScreenOf(b), _asset.MergeHint);
-                else if (_story.IsNew(ShopLesson) && _shopReady.activeSelf) next = (ShopLesson, _shopButton.transform.position, _shopButton.transform.position, _asset.ShopHint);
+                if (_shop.IsOpen) { if (_story.IsNew(ShopLesson) && _shopReady.activeSelf) next = (ShopLesson, _shop.RestoreButton, _shop.RestoreButton, Words.ShopHint); }
+                else if (_story.IsNew(ServeLesson) && Array.Find(_orders, o => o.IsReady) is { } card) next = (ServeLesson, card.Middle, card.Middle, Words.ServeHint);
+                else if (_story.IsNew(TapLesson) && FirstGenerator() is { } bag) next = (TapLesson, ScreenOf(bag), ScreenOf(bag), Words.TapHint);
+                else if (_story.IsNew(MergeLesson) && _game.FindPair() is var (a, b)) next = (MergeLesson, ScreenOf(a), ScreenOf(b), Words.MergeHint);
+                else if (_story.IsNew(ShopLesson) && _shopReady.activeSelf) next = (ShopLesson, _shopButton.transform.position, _shopButton.transform.position, Words.ShopHint);
             }
             if ((next.Lesson, next.From, next.To) == _lesson) return;
             _lesson = (next.Lesson, next.From, next.To);
@@ -403,7 +417,6 @@ namespace Gamebox.Merge
         async Task Restore()
         {
             if (_busy || _game.NextPart is not { } part) return;
-            _windows.Click();
             int index = _game.Restored;
             if (!_game.Restore()) return;
             _story.MarkSeen(ShopLesson);
@@ -443,20 +456,23 @@ namespace Gamebox.Merge
         async Task AskForEnergy()
         {
             if (_windows.AnyOpen) return;
-            var cfg = _game.Config;
-            string wait = _game.Energy.IsFull ? "" : $"One comes back every {cfg.SecondsPerEnergy / 60:0.#} minutes. ";
-            var ask = await _windows.Show<MessageWindow>(w => w.Setup("More energy?", $"{wait}{cfg.EnergyPack} energy costs {cfg.EnergyPrice} coins.", "Buy", "Not now"));
+            var energy = _asset.Energy;
+            string wait = _game.Energy.IsFull ? "" : string.Format(Words.EnergyWait, TimeSpan.FromSeconds(energy.Seconds).TotalMinutes);
+            var ask = await _windows.Show<MessageWindow>(w => w.Setup(Words.MoreEnergy, wait, energy.Pack, energy.Price));
             if (this == null || !ask.Confirmed) return;
-            if (_game.BuyEnergy()) _flights.Shower(_asset.EnergyIcon, _mostCoins, new Vector2(Screen.width, Screen.height) / 2, _energyIcon.position, _coinSize);
+            if (!_refills.TryBuy(energy, "buying")) { _game.Events.Add(new Refused(Refusal.NoCoins, null)); return; } // shown like every other
+            _sounds.Play(_asset.Sounds.Sell);
+            await _rewards.Show(Words.EnergyBought, new[] { new ItemAmount { Item = energy.Item, Count = energy.Pack } });
         }
 
         void OnDestroy()
         {
-            RemoveCheats();
-            if (_inventory != null) _inventory.Changed -= CoinsChanged;
-            if (_windows != null) _windows.BackPressed -= Back;
             if (_story == null) return;
+            _inventory.Changed -= CoinsChanged;
+            _windows.BackPressed -= Back;
             _story.StopTeaching();
+            _story.SetTales();
+            RemoveCheats();
         }
     }
 }

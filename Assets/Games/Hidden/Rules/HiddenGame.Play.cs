@@ -125,18 +125,10 @@ public partial class HiddenGame
             SetCombo(v.Combo - 1);
         }
 
-        if (v.Sniffs < _cfg.Sniffs)
-        {
-            int second = (int)v.SniffWait;
-            v.SniffWait += dt;
-            if ((int)v.SniffWait != second) _changed();
-        }
-        while (v.SniffWait >= _cfg.SniffSeconds)
-        {
-            v.SniffWait = v.Sniffs + 1 < _cfg.Sniffs ? v.SniffWait - _cfg.SniffSeconds : 0;
-            Events.Add(new SniffCame(++v.Sniffs));
-            _changed();
-        }
+        int sniffs = _sniffs.Count, second = (int)_sniffs.Next.TotalSeconds;
+        _sniffs.Step(dt);
+        if (_sniffs.Count > sniffs) Events.Add(new SniffCame(_sniffs.Count));
+        else if ((int)_sniffs.Next.TotalSeconds != second) _changed(); // the wait is saved, but not in every frame
 
         for (int i = 0; i < _wait.Length; i++) _wait[i] = Math.Max(0, _wait[i] - dt);
         FillSlots();
@@ -312,12 +304,8 @@ public partial class HiddenGame
         var v = _visit!;
         int slot = _chosen >= 0 ? _chosen : OldestSlot();
         if (WishAt(slot) is not { } wish) return false;
-        if (!v.Tutorial && !EndlessSniffs)
-        {
-            if (v.Sniffs == 0) return false;
-            v.Sniffs--;
-        }
-        Events.Add(new Hinted(HintFor(wish, hop: wish.Help > 0), v.Sniffs));
+        if (!v.Tutorial && !EndlessSniffs && !_sniffs.TrySpend(1, "a sniff")) return false;
+        Events.Add(new Hinted(HintFor(wish, hop: wish.Help > 0), _sniffs.Count));
         _changed();
         return true;
     }
@@ -380,7 +368,8 @@ public partial class HiddenGame
         _over = true;
 
         int ranks = RankOf(v.Scene) - rank;
-        _purse.Add(coins + ranks * _cfg.RankCoins, "a visit");
+        _purse.Add(coins, "a visit");
+        if (ranks > 0) _purse.Add(ranks * _cfg.RankCoins, "a new rank");
         Events.Add(new VisitFinished(v, stars, coins, twice));
         for (int i = 1; i <= ranks; i++) Events.Add(new RankUp(v.Scene, rank + i, _cfg.RankCoins));
     }

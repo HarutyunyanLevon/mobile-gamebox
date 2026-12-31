@@ -23,13 +23,14 @@ namespace Gamebox.PlayTests
         [UnityTest, Timeout(240000)]
         public IEnumerator CheatsWorkInAWideWindow()
         {
+            UnityEditor.PlayModeWindow.SetCustomRenderingResolution(1920, 1080, "Test"); // room for the cheats beside the board
             yield return StartInHub();
             yield return OpenMatch3();
             yield return OpenMix();
             yield return Press("Play");
             var game = Object.FindAnyObjectByType<Match3Game>();
             var sides = Object.FindAnyObjectByType<CheatSides>();
-            Assert.True(sides.Fits, "the test window is too narrow for the sides");
+            yield return Until(() => sides.Fits, "a wide window");
             Call(game, "Swap", Matcher.FindMove(Session(game).Sim.Board).Value.Item1, Matcher.FindMove(Session(game).Sim.Board).Value.Item2); // ends the tutorial
 
             sides.Press(Key.G);
@@ -144,6 +145,7 @@ namespace Gamebox.PlayTests
         [UnityTest, Timeout(240000)]
         public IEnumerator CheatsTakeTheMouseAndTheKeyboard()
         {
+            UnityEditor.PlayModeWindow.SetCustomRenderingResolution(1920, 1080, "Test"); // room for the cheats beside the board
             using var hands = new Hands();
             yield return StartInHub();
             yield return OpenMatch3();
@@ -151,6 +153,7 @@ namespace Gamebox.PlayTests
             yield return Press("Play");
             var game = Object.FindAnyObjectByType<Match3Game>();
             var sides = Object.FindAnyObjectByType<CheatSides>();
+            yield return Until(() => sides.Fits, "a wide window");
             var view = Object.FindAnyObjectByType<BoardView>();
             var root = Object.FindAnyObjectByType<UIDocument>().rootVisualElement;
             var board = Session(game).Sim.Board;

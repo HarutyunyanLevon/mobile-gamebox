@@ -1,5 +1,6 @@
 using System;
 using System.Threading.Tasks;
+using Gamebox.Core;
 using Gamebox.Merge.Rules;
 using PrimeTween;
 using TMPro;
@@ -35,8 +36,8 @@ namespace Gamebox.Merge
         public void Setup(MergeAsset asset, Action restore, Action close)
         {
             _asset = asset;
-            _restore.onClick.AddListener(() => restore());
-            _close.onClick.AddListener(() => close());
+            _restore.Bind(restore);
+            _close.Bind(close);
         }
 
         public void Show(MergeGame game)

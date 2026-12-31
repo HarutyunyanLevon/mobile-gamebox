@@ -76,7 +76,7 @@ namespace Gamebox.PlayTests
             sides.Press(Key.O);
             Assert.False(marks.Faces);
 
-            // Endless: what is used comes back, and nothing stays that was not there.
+            // Endless: a booster costs nothing, also one that the player has not.
             var undo = asset.Boosters[(int)Booster.Undo];
             int[] Counts() => asset.Boosters.Select(Owned.Count).ToArray();
             var before = Counts();
@@ -96,10 +96,8 @@ namespace Gamebox.PlayTests
             Find("TakeOut").onClick.Invoke();
             Assert.AreEqual(1, Tiles.Out.Count);
             yield return Frames();
-            Assert.AreEqual(before[(int)Booster.TakeOut], Owned.Count(TakeOuts), "nothing is spent");
             sides.Press(Key.T);
-            yield return Frames();
-            Assert.AreEqual(before, Counts(), "nothing was given");
+            Assert.AreEqual(before, Counts(), "nothing is spent, nothing is given");
 
             var clock = Get<Clock>(_tiles, "_clock");
             int today = clock.Today;
@@ -137,6 +135,32 @@ namespace Gamebox.PlayTests
             sides.Press(Key.W);
             Assert.AreEqual(Result.Won, Tiles.Result);
             yield return Until(() => Object.FindAnyObjectByType<TilesResultWindow>(), "the result");
+        }
+
+        // With a career of their own: nothing is paid, won or opened.
+        [UnityTest, Timeout(240000)]
+        public IEnumerator EveryTilesWindowOpensWithSampleData()
+        {
+            using var hands = new Hands();
+            yield return OpenTiles();
+            yield return AtRest();
+            int coins = Owned.Coins, magnets = Owned.Count(Get<TilesAsset>(_tiles, "_asset").Boosters[(int)Booster.Magnet]);
+            foreach (string window in Cheat("tiles", CommonCheat.Window).Choices().Select(c => c.Text).ToArray())
+            {
+                RunCheat("tiles", CommonCheat.Window, window);
+                yield return Until(() => GameObject.Find($"{window}(Clone)"), window);
+                yield return new WaitForSecondsRealtime(4 * Settle);
+                Screenshots.Take($"sample-{window}");
+                yield return null;
+                if (Find("Go on") is { } goOn) goOn.onClick.Invoke();
+                yield return new WaitForSecondsRealtime(Settle);
+                while (Object.FindAnyObjectByType<UI.Window>() is { } open)
+                {
+                    open.Close();
+                    yield return new WaitForSecondsRealtime(Settle);
+                }
+            }
+            Assert.AreEqual((coins, magnets, 1, Result.Playing), (Owned.Coins, Owned.Count(Get<TilesAsset>(_tiles, "_asset").Boosters[(int)Booster.Magnet]), Career.Next, Tiles.Result));
         }
 
         [UnityTest, Timeout(240000)]

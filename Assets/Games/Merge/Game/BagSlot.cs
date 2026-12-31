@@ -1,4 +1,5 @@
 using System;
+using Gamebox.Core;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -16,7 +17,7 @@ namespace Gamebox.Merge
 
         public void Setup(Action take, Action grow)
         {
-            _button.onClick.AddListener(() => (_locked ? grow : take)());
+            _button.Bind(() => (_locked ? grow : take)());
             gameObject.SetActive(true);
         }
 

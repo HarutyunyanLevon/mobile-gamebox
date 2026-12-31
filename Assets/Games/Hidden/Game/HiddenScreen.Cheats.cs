@@ -43,7 +43,7 @@ namespace Gamebox.Hidden
             _cheats.Bind(Owner, CommonCheat.Autoplay, () => _autoplay = !_autoplay, () => _autoplay);
             _cheats.Bind(Owner, Rank, () => _game.AddRank(_scene));
             _cheats.Bind(Owner, AllScenes, () => { _game.AllScenes = !_game.AllScenes; _stale = true; }, () => _game.AllScenes);
-            _cheats.BindAmount(Owner, CommonCheat.More, n => { if (n > 0 && !_game.AddSniffs(n)) _log.Warning("Sniffs are for a visit"); });
+            _cheats.BindAmount(Owner, CommonCheat.More, AddSniffs);
             _cheats.Bind(Owner, CommonCheat.Endless, () => _game.EndlessSniffs = !_game.EndlessSniffs, () => _game.EndlessSniffs);
             _cheats.Bind(Owner, CommonCheat.NoWaiting, () => { _game.ResetDay(); _stale = true; });
             _cheats.Bind(Owner, CommonCheat.Clear, () => _game.OpenParts());
@@ -52,6 +52,7 @@ namespace Gamebox.Hidden
             _cheats.Bind(Owner, Forget, () => { _game.ForgetOddities(); _stale = true; });
             _cheats.Bind(Owner, CommonCheat.Save, SaveVisit);
             _cheats.Bind(Owner, CommonCheat.Load, LoadVisit);
+            _cheats.BindChoices(Owner, CommonCheat.Window, () => new[] { new CheatList.Choice(nameof(VisitWindow), () => Background.Run(_windows.ShowSample<VisitWindow>((w, _) => w.Setup(SampleVisit(), _game, _asset)))) });
             _cheats.BindChoices(Owner, Kind, () => Enum.GetValues(typeof(WishKind)).Cast<WishKind>().Select(k => new CheatList.Choice($"{k}", () => StartAs(kind: k), () => _game.Visit is { } v && v.Kind == k)));
             _cheats.BindChoices(Owner, Arrangement, () => _game.Scenes.SelectMany(s => s.arrangements).Distinct().Select(a => new CheatList.Choice(a, () => StartAs(arrangement: a), () => _game.Visit is { } v && v.Arrangement == a)));
             _cheats.BindChoices(Owner, SceneChoice, () => _game.Scenes.Select(s => new CheatList.Choice(s.name, () => { if (CanChoose) Choose(s.name); }, () => _scene == s.name)));
@@ -59,6 +60,23 @@ namespace Gamebox.Hidden
             _sides = _cheats.Sides;
             if (_sides == null) return;
             _console = new LogConsole(_cheats, Owner, () => _log.List(_game), () => _log.Export(_game));
+        }
+
+        // A new visit begins with a full dog, so on the station screen they would be lost.
+        void AddSniffs(int count)
+        {
+            if (!_game.IsPlaying) _log.Warning("Sniffs are for a visit");
+            else if (count > 0) _sniffs.Add(count, "a cheat");
+        }
+
+        // As good as one can be. The window pays nothing.
+        VisitFinished SampleVisit()
+        {
+            var config = _game.Config;
+            int stars = config.StarPoints.Length;
+            var visit = new Visit { Scene = _scene, Points = config.StarPoints[^1] };
+            visit.Passengers.AddRange(config.Passengers.Take(config.PassengersPerVisit));
+            return new VisitFinished(visit, stars, 2 * (config.VisitCoins + stars * config.StarCoins), true);
         }
 
         partial void RemoveCheats()

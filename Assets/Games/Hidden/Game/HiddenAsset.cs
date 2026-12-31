@@ -26,6 +26,7 @@ namespace Gamebox.Hidden
         public HiddenSoundsAsset Sounds;
         public HiddenWordsAsset Words;
         public ItemAsset Coins;
+        public RefillAsset Sniffs;
         public Place[] Places = Array.Empty<Place>();
         public Sprite[] Families = Array.Empty<Sprite>(); // the shape of each family, named "family_" and its name
 

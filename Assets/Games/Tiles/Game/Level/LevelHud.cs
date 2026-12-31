@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Gamebox.Core;
 using Gamebox.Economy;
 using Gamebox.Tiles.Rules;
 using Gamebox.UI;
@@ -29,13 +30,13 @@ namespace Gamebox.Tiles
 
         [Header("Plate")]
         [SerializeField] TMP_Text _title;
-        [SerializeField, Tooltip("{0} in both = stamps that are not in the mail bag yet; the first {0} of a level = its number")] string _levelTitle = "Level {0}\n<size=65%>{{0}} left</size>";
-        [SerializeField] string _letterTitle = "Letter of the day\n<size=65%>{0} left</size>";
+        [SerializeField, Tooltip("{0} in both = stamps that are not in the mail bag yet; the first {0} of a level = its number")] string _levelTitle;
+        [SerializeField] string _letterTitle;
         [SerializeField] TMP_Text _score;
         [SerializeField] TMP_Text _express;
-        [SerializeField] string _expressText = "x{0}";
+        [SerializeField] string _expressText;
         [SerializeField] TMP_Text _label; // flies up at the shelf
-        [SerializeField] string _labelText = "Express x{0}";
+        [SerializeField] string _labelText;
         [SerializeField] Image[] _stars; // the lit ones
 
         [Header("Places, in canvas pixels")]
@@ -75,8 +76,8 @@ namespace Gamebox.Tiles
         {
             (_look, _opened) = (look, boosters);
             _labelHome = _label.rectTransform.anchoredPosition;
-            _home.onClick.AddListener(() => HomePressed?.Invoke());
-            _giveUp.onClick.AddListener(() => GiveUpPressed?.Invoke());
+            _home.Bind(() => HomePressed?.Invoke());
+            _giveUp.Bind(() => GiveUpPressed?.Invoke());
             foreach (var slot in _boosters)
             {
                 slot.Button.Setup(slot.Item, boosters, () => BoosterPressed?.Invoke(slot));

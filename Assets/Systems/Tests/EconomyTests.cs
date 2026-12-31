@@ -189,6 +189,19 @@ namespace Gamebox.Tests
         }
 
         [Test]
+        public void ALockedBoosterIsNeitherBoughtNorUsed()
+        {
+            var inventory = Inventory();
+            var boosters = new Boosters(inventory, Signals, Cheats);
+            int coins = inventory.Coins;
+            boosters.Lock(_hammer, 3);
+            Assert.IsFalse(boosters.TryUseOrBuy(_hammer, "level 1"));
+            Assert.AreEqual((0, coins), (boosters.Count(_hammer), inventory.Coins));
+            Assert.IsTrue(boosters.TryUseOrBuy(_hammer, "level 1", evenLocked: true));
+            Assert.AreEqual((0, coins - _hammer.Price), (boosters.Count(_hammer), inventory.Coins));
+        }
+
+        [Test]
         public void ARewardOfLivesGoesToTheLives()
         {
             var inventory = Inventory();

@@ -1,4 +1,5 @@
 using System;
+using Gamebox.Core;
 using Gamebox.Economy;
 using Gamebox.Merge.Rules;
 using PrimeTween;
@@ -26,7 +27,7 @@ namespace Gamebox.Merge
         public Vector2 Middle => transform.position;
         public Vector2 Coins => _coins.transform.position;
 
-        public void Setup(Action tap) => _button.onClick.AddListener(() => tap());
+        public void Setup(Action tap) => _button.Bind(tap);
         public Vector2 PlaceOf(int want) => _wants[Mathf.Min(want, _wants.Length - 1)].Middle;
 
         public void Show(Order order, Cell?[] found, MergeAsset asset)

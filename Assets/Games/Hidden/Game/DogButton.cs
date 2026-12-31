@@ -28,7 +28,7 @@ namespace Gamebox.Hidden
         public void Setup(Action tapped, Settings settings)
         {
             (_settings, _rest) = (settings, _dog.transform.localPosition);
-            _button.onClick.AddListener(() => tapped());
+            _button.Bind(tapped);
         }
 
         public void Sniff()

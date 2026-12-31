@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 258aa506761041ff9e8bea824dd05f8c, type: 3}
+  m_Name: "Words"
+  m_EditorClassIdentifier: 
+  TapHint: "Tap the seed bag"
+  MergeHint: "Drag equal ones together"
+  ServeHint: "The order is ready: tap it"
+  ShopHint: "Repair the shop with your coins"
+  Daily: "Flower of the day"
+  DailyPays: "Orders pay double for: {0}"
+  UndoSale: "Undo sale"
+  GeneratorLevel: "{0}, level {1}"
+  MergeToGet: "Merge two to get: {0}"
+  BestOfKind: "The best of its kind"
+  Sell: "Sell"
+  PopBubble: "Pop it"
+  BubbleLeft: "Flies away in {0}"
+  RestLeft: "Rests for {0}"
+  TapsLeft: "{0} left before a rest"
+  NoRoom: "The board is full: merge, serve or sell something"
+  Weeds: "Merge next to the weeds to clear them"
+  BagFull: "The bag is full"
+  NoCoins: "Not enough coins"
+  MoreEnergy:
+    Title: "More energy?"
+    Text: "{0}{1} energy costs {2} coins."
+    Yes: "Buy"
+    No: "Not now"
+    MainIsNo: 0
+  EnergyWait: "One comes back every {0:0.#} minutes. "
+  EnergyBought: "Energy"

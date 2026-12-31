@@ -174,7 +174,7 @@ public class VisitTests
         Assert.That(Game.Start(Station.Office));
         var v = _s.Visit;
         Assert.That(v, Is.Not.SameAs(before));
-        Assert.That((v.Kind, v.Arrangement, v.Points, v.Combo, v.Sniffs, v.Seed, v.Random), Is.EqualTo((WishKind.Words, "B", 600, 3, 1, before.Seed, before.Random)));
+        Assert.That((v.Kind, v.Arrangement, v.Points, v.Combo, Game.Sniffs, v.Seed, v.Random), Is.EqualTo((WishKind.Words, "B", 600, 3, 1, before.Seed, before.Random)));
         Assert.That(v.Open, Is.EqualTo(before.Open));
         Assert.That(v.Found, Is.EqualTo(before.Found));
         Assert.That(v.Passengers, Is.EqualTo(before.Passengers));

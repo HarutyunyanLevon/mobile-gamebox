@@ -6,14 +6,29 @@ public class CareerTests
 
     readonly TilesConfig _cfg = new();
     TilesProgress _progress = new();
+    Records _records = new();
     int _day = 100;
     TilesCareer _career = null!;
 
     [SetUp]
     public void Begin()
     {
-        (_progress, _day) = (new(), 100);
+        (_progress, _records, _day) = (new(), new(), 100);
         Reopen();
+    }
+
+    // In place of the app's.
+    class Records : ILevelRecords
+    {
+        public readonly Dictionary<int, (int Stars, int Wins, int Best)> Levels = [];
+        public int Stars(int level) => Levels.GetValueOrDefault(level).Stars;
+        public int Wins(int level) => Levels.GetValueOrDefault(level).Wins;
+
+        public void Add(int level, bool won, int score, int stars)
+        {
+            var old = Levels.GetValueOrDefault(level);
+            Levels[level] = (Math.Max(old.Stars, stars), old.Wins + (won ? 1 : 0), Math.Max(old.Best, score));
+        }
     }
 
     static TileLevel Level() => new() { Spots = Table.Pyramid().Spots, Kinds = 5, Seeds = [1, 2, 3], TwoStars = 100, ThreeStars = 5000 };
@@ -25,7 +40,7 @@ public class CareerTests
         xml.Serialize(file, _progress);
         _progress = (TilesProgress)xml.Deserialize(new StringReader(file.ToString()))!;
         var letters = Enumerable.Range(0, 56).Select(i => new TileLetter { Pile = 6, Seals = [0], Kinds = 5, Seed = (uint)i + 50, ThreeStars = 5000 }).ToArray();
-        _career = new(_cfg, [.. Enumerable.Range(0, Levels).Select(_ => Level())], letters, _progress, () => _day);
+        _career = new(_cfg, [.. Enumerable.Range(0, Levels).Select(_ => Level())], letters, _progress, _records, () => _day);
     }
 
     LevelEnd Win(int level) => End(_career.Play(level), true);
@@ -51,6 +66,7 @@ public class CareerTests
         Assert.That((_career.Next, _career[1].Wins, _career[1].Stars), Is.EqualTo((2, 1, 2)));
         end = Win(1);
         Assert.That((end.Coins, end.Items.Count, _career[1].Wins), Is.EqualTo((0, 0, 2)), "again: only new stars");
+        Assert.That(_records.Levels[1], Is.EqualTo((2, 2, end.Score)), "the app knows it");
         end = Win(2);
         Assert.That(end.Items, Is.EqualTo(new[] { new BoosterCount(Booster.Undo, 3) }));
         Assert.That((end.Opened.Single(), _career.IsOpen(Booster.Undo), _career.IsOpen(Booster.TakeOut)), Is.EqualTo((Booster.Undo, true, false)));
@@ -94,7 +110,7 @@ public class CareerTests
         _career.Play(2);
         Assert.That((_career.Waiting, _career.WaitingCostsLife), Is.EqualTo((2, false)));
         Assert.That(_career.End().TakesLife, Is.False);
-        Assert.That(_career[2].Losses, Is.Zero);
+        Assert.That((_career[2].Losses, _records.Levels.ContainsKey(2)), Is.EqualTo((0, false)), "nothing was played");
 
         var game = _career.Play(2);
         game.Tap(game.Hint());

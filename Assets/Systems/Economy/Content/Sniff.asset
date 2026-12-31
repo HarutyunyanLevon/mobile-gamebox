@@ -15,6 +15,6 @@ MonoBehaviour:
   Id: "sniff"
   Title: "Sniff"
   Text: "The dog finds something."
-  Icon: {fileID: 0}
+  Icon: {fileID: 21300000, guid: bf50ade60382450a95a2c7ae3f189d43, type: 3}
   Price: 0
   BigFrom: 1

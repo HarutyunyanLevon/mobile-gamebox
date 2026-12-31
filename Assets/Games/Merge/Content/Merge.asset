@@ -15,8 +15,9 @@ MonoBehaviour:
   Config: {fileID: 11400000, guid: fe1d89113f1c3454ea273956fff33616, type: 2}
   Look: {fileID: 11400000, guid: 14da88d20937cab489a5d7d594ba200c, type: 2}
   Sounds: {fileID: 11400000, guid: b710f9ce822051c4ba3678084a47ada6, type: 2}
+  Words: {fileID: 11400000, guid: 1603361df1a7435981978ab8711a40bb, type: 2}
   Coins: {fileID: 11400000, guid: 326d5f70baa1ccd4a8cd6b88fbbda37a, type: 2}
-  EnergyIcon: {fileID: 21300000, guid: 783b2340b42031049a8d8b6e7bec06ad, type: 3}
+  Energy: {fileID: 11400000, guid: 579f2d69310a0f9545fca0cfae813f0e, type: 2}
   Intro: {fileID: 11400000, guid: 866821597ef35ec48bf0f0d4c961647a, type: 2}
   PartTalks:
   - {fileID: 11400000, guid: f4aa75831a93a34458575f6f30c2fdef, type: 2}
@@ -57,7 +58,3 @@ MonoBehaviour:
     - After: 8
       Dialog: {fileID: 11400000, guid: d509af6e4e6615d45b7f81548137f035, type: 2}
   HintAfter: 5
-  TapHint: Tap the seed bag
-  MergeHint: Drag equal ones together
-  ServeHint: 'The order is ready: tap it'
-  ShopHint: Repair the shop with your coins

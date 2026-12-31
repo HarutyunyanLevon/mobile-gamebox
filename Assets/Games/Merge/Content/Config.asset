@@ -163,11 +163,6 @@ MonoBehaviour:
       - Taps: 105
         RestSeconds: 48
         LuckyChance: 0.25
-    MaxEnergy: 100
-    StartEnergy: 300
-    SecondsPerEnergy: 120
-    EnergyPack: 50
-    EnergyPrice: 150
     Orders:
     - MinTaps: 2
       MaxTaps: 8

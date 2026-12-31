@@ -31,7 +31,7 @@ public class MergeGameTests
     [Test]
     public void WithoutEnergyNothingHappensUntilItComesBack()
     {
-        Assert.That(Game.Energy.TrySpend(20));
+        Assert.That(Game.Energy.TrySpend(20, "a test"));
         Assert.That(Game.Tap(Bag), Is.False);
         Assert.That(_shop.Events<Refused>().Single().Why, Is.EqualTo(Refusal.NoEnergy));
         _shop.Wait(59);
@@ -209,12 +209,13 @@ public class MergeGameTests
     }
 
     [Test]
-    public void EnergyCanBeBoughtAlsoOverTheMost()
+    public void ANewShopLeavesTheCoinsAndTheEnergy()
     {
-        Assert.That(Game.BuyEnergy());
-        Assert.That((Game.Energy.Count, _shop.Coins), Is.EqualTo((70, 850)));
-        _shop.Coins = 149;
-        Assert.That(Game.BuyEnergy(), Is.False);
+        Game.Restore();
+        Game.Tap(Bag);
+        _shop.State.Started = false;
+        _shop.Reopen();
+        Assert.That((Game.Restored, _shop.Coins, Game.Energy.Count), Is.EqualTo((0, 900, 24)));
     }
 
     [Test]

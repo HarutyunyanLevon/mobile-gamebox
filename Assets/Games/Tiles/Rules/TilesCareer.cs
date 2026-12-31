@@ -31,13 +31,14 @@ public partial class TilesCareer
     readonly TileLevel[] _route;
     readonly TileLetter[] _letters;
     readonly TilesProgress _progress;
+    readonly ILevelRecords _records;
     readonly Func<int> _today;
     readonly Action _changed;
 
-    public TilesCareer(TilesConfig cfg, TileLevel[] route, TileLetter[] letters, TilesProgress progress, Func<int> today, Action? changed = null)
+    public TilesCareer(TilesConfig cfg, TileLevel[] route, TileLetter[] letters, TilesProgress progress, ILevelRecords records, Func<int> today, Action? changed = null)
     {
-        (_cfg, _route, _letters, _progress, _today, _changed) = (cfg, route, letters, progress, today, changed ?? (() => { }));
-        while (progress.Levels.Count < route.Length) progress.Levels.Add(default);
+        (_cfg, _route, _letters, _progress, _records, _today, _changed) = (cfg, route, letters, progress, records, today, changed ?? (() => { }));
+        while (progress.Losses.Count < route.Length) progress.Losses.Add(0);
         while (progress.Clears.Count < cfg.Pictures.Length) progress.Clears.Add(0);
     }
 
@@ -48,10 +49,17 @@ public partial class TilesCareer
     TilesSlot Slot => IsLetter ? _progress.Letter : _progress.Route;
 
     public int Count => _route.Length;
-    public LevelRecord this[int level] => _progress.Levels[level - 1];
-    public bool HasWon(int level) => level >= 1 && level <= Count && this[level].Wins > 0;
+    public LevelRecord this[int level] => new(_records.Stars(level), _records.Wins(level), _progress.Losses[level - 1]);
+    public bool HasWon(int level) => level >= 1 && level <= Count && _records.Wins(level) > 0;
     public bool IsHard(int level) => level % _cfg.HardEvery == 0;
-    public int Next => _progress.Levels.FindIndex(0, Count, l => l.Wins == 0) + 1; // the first level that is not won, 0 = the route is done
+    public int Next // the first level that is not won, 0 = the route is done
+    {
+        get
+        {
+            for (int level = 1; level <= Count; level++) if (_records.Wins(level) == 0) return level;
+            return 0;
+        }
+    }
     public bool IsOpen(int level) => level >= 1 && level <= Count && (HasWon(level) || level == Next);
     public int Waiting => _progress.Route.Game.IsDealt && _progress.Route.Number is var n && n >= 1 && n <= Count ? n : 0; // the level that waits as it was left
     public bool WaitingCostsLife => Waiting > 0 && _progress.Route.Game is { HasBegun: true, IsWon: false }; // to start another one, or to give it up
@@ -69,7 +77,7 @@ public partial class TilesCareer
     {
         IsLetter = letter;
         var level = letter ? _letters[number % _letters.Length].On(_route) : _route[number - 1];
-        int losses = letter ? (Slot.Number == number ? _progress.LetterLosses : 0) : this[number].Losses;
+        int losses = letter ? (Slot.Number == number ? _progress.LetterLosses : 0) : _progress.Losses[number - 1];
         if (letter) _progress.LetterLosses = losses;
         if (seed == 0) seed = level.Seeds[Math.Min(losses, level.Seeds.Length - 1)];
         // a waiting game whose layout has changed starts again for free
@@ -101,16 +109,15 @@ public partial class TilesCareer
     void EndLevel(LevelEnd end, bool begun)
     {
         int level = end.Level;
-        var record = this[level];
         if (end.Won)
         {
-            end.NewStars = Math.Max(0, end.Stars - record.Stars);
+            end.NewStars = Math.Max(0, end.Stars - _records.Stars(level));
             end.Coins += end.NewStars * _cfg.StarCoins;
-            if (record.Wins++ == 0) PayFirstWin(end);
-            (record.Stars, record.Losses) = (record.Stars + end.NewStars, 0);
+            if (!HasWon(level)) PayFirstWin(end);
+            _progress.Losses[level - 1] = 0;
         }
-        else if (begun) record.Losses++;
-        _progress.Levels[level - 1] = record;
+        else if (begun) _progress.Losses[level - 1]++;
+        if (end.Won || begun) _records.Add(level, end.Won, end.Score, end.Stars);
     }
 
     void PayFirstWin(LevelEnd end)

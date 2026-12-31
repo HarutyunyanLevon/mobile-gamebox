@@ -50,12 +50,23 @@ namespace Gamebox.Economy
         public bool TryUse(ItemAsset item, string reason, bool free = false)
         {
             if (!free && !(CanUse(item) && _inventory.TrySpend(item, 1, reason))) return false;
-            _cheats.Note(CheatList.Boosters, $"{item.Title} used{(free ? " for free" : "")}, {Count(item)} left, {reason}");
-            _signals.Send(SignalKind.BoosterUsed, item.Id);
+            Used(item, reason, free);
             return true;
         }
 
-        // Buys one first if there is none.
-        public bool TryUseOrBuy(ItemAsset item, string reason) => (Count(item) > 0 || _inventory.TryBuy(item, reason)) && TryUse(item, reason);
+        // Buys one first if there is none. evenLocked = this way to use it is open before the level that opens it.
+        public bool TryUseOrBuy(ItemAsset item, string reason, bool evenLocked = false)
+        {
+            if (OpensAfter(item) > 0 && !evenLocked) return false;
+            if ((Count(item) == 0 && !_inventory.TryBuy(item, reason)) || !_inventory.TrySpend(item, 1, reason)) return false;
+            Used(item, reason, false);
+            return true;
+        }
+
+        void Used(ItemAsset item, string reason, bool free)
+        {
+            _cheats.Note(CheatList.Boosters, $"{item.Title} used{(free ? " for free" : "")}, {Count(item)} left, {reason}");
+            _signals.Send(SignalKind.BoosterUsed, item.Id);
+        }
     }
 }

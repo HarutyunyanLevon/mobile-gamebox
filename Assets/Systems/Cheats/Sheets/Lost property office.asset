@@ -179,6 +179,15 @@ MonoBehaviour:
     Closes: 0
     OnlyPhone: 0
     Ask: 
+  - Id: "window"
+    Name: "Show a window with sample data"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 1
+    OnlyPhone: 0
+    Ask: 
   - Id: "kind"
     Name: "A visit with"
     Group: 

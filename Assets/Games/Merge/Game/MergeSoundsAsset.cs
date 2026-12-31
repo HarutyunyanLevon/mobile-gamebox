@@ -19,7 +19,7 @@ namespace Gamebox.Merge
             BubblePopped or BubbleGone => Burst,
             OrderCame => Order,
             Served => Serve,
-            Sold or Unsold or EnergyBought or BagGrew => Sell,
+            Sold or Unsold or BagGrew => Sell,
             RestStarted => Rest,
             RestEnded => Ready,
             Refused => Refuse,

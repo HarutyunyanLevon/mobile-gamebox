@@ -32,6 +32,7 @@ namespace Gamebox.Tiles
         [Header("A won level")]
         public string Won;
         public string LetterWon, Score, Next, ToRoute, NewBooster; // NewBooster: {0} = its name
+        public string Reward; // the title over what it brought
 
         [Header("Letter of the day")]
         [TextArea] public string LetterNew;

@@ -13,13 +13,14 @@ public partial class HiddenGame
     readonly SceneData[] _scenes;
     readonly HiddenState _state;
     readonly IPurse _purse;
+    readonly IRefill _sniffs;
     readonly Func<DateTime> _now;
     readonly Action _changed;
 
     // now = the phone's own time, not UTC: a day begins at midnight.
-    public HiddenGame(HiddenConfig cfg, SceneData[] scenes, HiddenState state, IPurse purse, Func<DateTime> now, uint seed, Action? changed = null)
+    public HiddenGame(HiddenConfig cfg, SceneData[] scenes, HiddenState state, IPurse purse, IRefill sniffs, Func<DateTime> now, uint seed, Action? changed = null)
     {
-        (_cfg, _scenes, _state, _purse, _now, _changed) = (cfg, scenes, state, purse, now, changed ?? (() => { }));
+        (_cfg, _scenes, _state, _purse, _sniffs, _now, _changed) = (cfg, scenes, state, purse, sniffs, now, changed ?? (() => { }));
         _wait = new float[cfg.Slots];
         state.Version = HiddenState.Current;
         if (state.Random == 0) state.Random = Math.Max(1, seed);
@@ -33,6 +34,7 @@ public partial class HiddenGame
     public IReadOnlyList<SceneData> Scenes => _scenes;
     public List<HiddenEvent> Events { get; } = []; // the reader clears it
     public int Coins => _purse.Coins;
+    public int Sniffs => _sniffs.Count;
     public string LastScene => _state.LastScene != "" ? _state.LastScene : _scenes[0].name;
 
     // ---- Progress. A scene is named by its file.
@@ -117,6 +119,7 @@ public partial class HiddenGame
     {
         if (!IsOpen(scene)) return false;
         if (_state.Visit.Scene != scene) _state.Visit = NewVisit(Plan(scene), Roll(ref _state.Random));
+        else GiveSniffsBack();
         _state.LastScene = scene;
         Enter(_state.Visit);
         return true;
@@ -127,11 +130,30 @@ public partial class HiddenGame
         if (!CanRush(scene)) return false;
         uint seed = Roll(ref _state.Random);
         var open = Arrangements(scene);
-        var visit = new Visit { Scene = scene, Rush = true, Seed = seed, Random = seed, Sniffs = _cfg.Sniffs };
+        var visit = new Visit { Scene = scene, Rush = true, Seed = seed, Random = seed };
         visit.Arrangement = open[Roll(visit, open.Length)];
         visit.Passengers.AddRange(_cfg.Passengers.Take(_cfg.PassengersPerVisit));
+        if (Saved != null && _state.KeptSniffs < 0) (_state.KeptSniffs, _state.KeptWait) = (_sniffs.Count, (float)_sniffs.Next.TotalSeconds);
+        _sniffs.Set(_sniffs.Max, "a rush");
         Enter(visit);
         return true;
+    }
+
+    // The dog is full, and nothing is kept for an older visit.
+    void FillSniffs(string reason)
+    {
+        _state.KeptSniffs = -1;
+        _sniffs.Set(_sniffs.Max, reason);
+    }
+
+    // What the saved visit had before a rush hour, with the part of the wait that had passed.
+    void GiveSniffsBack()
+    {
+        if (_state.KeptSniffs < 0) return;
+        int kept = _state.KeptSniffs;
+        FillSniffs("the end of a rush"); // so that the wait begins anew
+        _sniffs.Set(kept, "a visit that goes on");
+        _sniffs.Step((float)_sniffs.Next.TotalSeconds - _state.KeptWait);
     }
 
     // A normal visit stays saved, a rush hour is lost.
@@ -173,11 +195,12 @@ public partial class HiddenGame
 
     Visit NewVisit(VisitPlan plan, uint seed)
     {
+        FillSniffs("a new visit");
         seed = Math.Max(1, seed);
         var v = new Visit
         {
             Scene = plan.Scene, Arrangement = plan.Arrangement, Version = SceneOf(plan.Scene).VersionOf(plan.Arrangement),
-            Kind = plan.Kind, Evening = plan.Evening, Tutorial = plan.Tutorial, Seed = seed, Random = seed, Sniffs = _cfg.Sniffs,
+            Kind = plan.Kind, Evening = plan.Evening, Tutorial = plan.Tutorial, Seed = seed, Random = seed,
         };
         var passengers = _cfg.Passengers.ToList();
         if (!plan.Tutorial) Shuffle(v, passengers);

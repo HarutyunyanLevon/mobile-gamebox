@@ -17,7 +17,7 @@ namespace Gamebox.Tiles
     // The tile game's scene: the route, a level, the windows between them, and what all that costs and pays.
     public partial class TilesScreen : MonoBehaviour
     {
-        const string SaveId = "tiles";
+        public const string Id = "tiles"; // of the module, the save, the cheats and the signals
 
         [SerializeField] TilesAsset _asset;
         [SerializeField] RouteView _route;
@@ -26,7 +26,7 @@ namespace Gamebox.Tiles
         Windows _windows;
         Scenes _scenes;
         Signals _signals;
-        Inventory _inventory;
+        Boosters _boosters;
         IRefill _lives;
         Rewards _rewards;
         Story _story;
@@ -38,7 +38,6 @@ namespace Gamebox.Tiles
         bool _playing; // the level is in front, not the route
         bool _ended; // it is over and has been shown
         bool _busy; // windows come one after another
-        int _boosters; // used in this level, as far as the quests know
 
         // For TilesScreen.Cheats.cs, which a release build has not.
         partial void AddCheats();
@@ -50,18 +49,19 @@ namespace Gamebox.Tiles
         partial void CheatsBack(ref bool taken); // the back button was for them
 
         [Inject]
-        public void Construct(Windows windows, Scenes scenes, SoundPlayer sounds, Haptics haptics, Signals signals, Inventory inventory, Refills refills, Boosters boosters, Rewards rewards,
-            Story story, Toasts toasts, Settings settings, CheatList cheats, SaveFile save, Clock clock)
+        public void Construct(Windows windows, Scenes scenes, SoundPlayer sounds, Haptics haptics, Signals signals, Refills refills, Boosters boosters, Rewards rewards,
+            Story story, Progress progress, Toasts toasts, Settings settings, CheatList cheats, SaveFile save, Clock clock)
         {
-            (_windows, _scenes, _signals, _inventory, _lives, _rewards, _story, _toasts, _save, _cheats, _clock) = (windows, scenes, signals, inventory, refills.Lives, rewards, story, toasts, save, cheats, clock);
+            (_windows, _scenes, _signals, _lives, _boosters) = (windows, scenes, signals, refills.Lives, boosters);
+            (_rewards, _story, _toasts, _save, _cheats, _clock) = (rewards, story, toasts, save, cheats, clock);
             _asset.Config.Config.Validate();
-            _career = new TilesCareer(_asset.Config.Config, Array.ConvertAll(_asset.Levels, l => l.Level), _asset.Letters.Letters, save.Part<TilesProgress>(SaveId), () => clock.Today, save.Changed);
-            _level.Use(_asset.Look, sounds, haptics, settings, inventory, boosters, windows);
+            _career = new TilesCareer(_asset.Config.Config, Array.ConvertAll(_asset.Levels, l => l.Level), _asset.Letters.Letters, save.Part<TilesProgress>(Id), new TilesRecords(progress, _asset.Levels), () => clock.Today, save.Changed);
+            _level.Use(_asset.Look, sounds, haptics, settings, boosters, windows);
             _level.Ended += _ => _ended = true;
             _level.HomePressed += GoHome;
             _level.GiveUpPressed += () => Do(GiveUp);
             _level.Happened += Read;
-            _route.Setup(_asset, _career, sounds, windows.Click);
+            _route.Setup(_asset, _career, sounds);
             _route.HomePressed += GoHome;
             _route.SettingsPressed += () => Do(() => _windows.Show<SettingsWindow>());
             _route.MainPressed += () => Do(() => Main.Level > 0 ? Begin(Main.Level) : OpenLetter());
@@ -69,6 +69,7 @@ namespace Gamebox.Tiles
             _route.LetterPressed += () => Do(() => OpenLetter());
             _route.HouseTapped += level => Do(() => TapHouse(level));
             windows.BackPressed += GoBack;
+            story.SetTales(LevelLessons.Tales(_asset.Look.Hints));
             foreach (var clip in _asset.StarSounds.Concat(_asset.StepSounds).Append(_asset.AlbumStamp).Append(_asset.PageFull).Append(_asset.HouseOpen)) clip.LoadAudioData(); // or the first one comes late
             AddCheats();
             // A new player sees the first level at once.
@@ -218,10 +219,10 @@ namespace Gamebox.Tiles
 
         void Enter(TilesGame game)
         {
-            (_playing, _boosters) = (true, game.Boosters);
+            _playing = true;
             _toasts.IsHeld = true; // they would lie on the top bar
             _route.SetShown(false);
-            _level.Open(_career, intro: !HasBegun(game));
+            _level.Open(_career, Reason, intro: !HasBegun(game));
             _ended = game.Result != Result.Playing; // the app was closed in the window after it: the same one comes again
             CheatsStarted();
         }
@@ -229,19 +230,7 @@ namespace Gamebox.Tiles
         void Read(TilesEvent e)
         {
             CheatsRead(e);
-            if (e.Kind == TilesEventKind.Cleared) _signals.Send(SignalKind.BundleTied, SaveId);
-            // Each use brings one or more of these; going on after a loss is a take out.
-            Booster? used = e.Kind switch
-            {
-                TilesEventKind.Undone => Booster.Undo,
-                TilesEventKind.PutOut => Booster.TakeOut,
-                TilesEventKind.Shuffled => Booster.Shuffle,
-                TilesEventKind.Cleared when e.Value == 0 => Booster.Magnet,
-                _ => null,
-            };
-            if (used is not { } booster || _career.Game == null || _career.Game.Boosters <= _boosters) return;
-            _boosters = _career.Game.Boosters;
-            _signals.Send(SignalKind.BoosterUsed, _asset.Boosters[(int)booster].Id);
+            if (e.Kind == TilesEventKind.Cleared) _signals.Send(SignalKind.BundleTied, Id);
         }
 
         async Task GiveUp()
@@ -264,7 +253,7 @@ namespace Gamebox.Tiles
             var game = _career.Game;
             if (game.Result == Result.Lost)
             {
-                var full = await _windows.Show<ShelfFullWindow>(w => w.Setup(game, Words, _asset.Boosters[(int)Booster.TakeOut], _inventory, _career.IsLetter));
+                var full = await _windows.Show<ShelfFullWindow>(w => w.Setup(game, Words, _asset.Boosters[(int)Booster.TakeOut], _level.HasFreeBoosters, _career.IsLetter, Reason));
                 if (this == null) return;
                 if (full.WentOn)
                 {
@@ -284,6 +273,8 @@ namespace Gamebox.Tiles
             _toasts.IsHeld = false; // the result has room for them
             var result = await _windows.Queue<TilesResultWindow>(w => w.Setup(end, ItemsOf(end), _career, _asset));
             if (this == null) return;
+            await result.Rewarded;
+            if (this == null) return;
             if (end.Pages.Count > 0) await _windows.Queue<AlbumWindow>(w => w.Setup(_career, _asset, end.Pages[0]));
             if (this != null) await Leave(result.WantsNext && _career.Next > 0 ? () => Begin(_career.Next) : null);
         }
@@ -300,11 +291,15 @@ namespace Gamebox.Tiles
         async Task ShowLost(LevelEnd end)
         {
             var items = ItemsOf(end);
-            if (end.Coins > 0) items.Insert(0, new ItemAmount { Item = _asset.Coins, Count = end.Coins });
-            if (items.Count > 0) await _windows.Queue<RewardWindow>(w => w.Setup(Words.PageFull, items));
+            if (items.Count > 0) await _rewards.Show(Words.PageFull, items);
         }
 
-        List<ItemAmount> ItemsOf(LevelEnd end) => end.Items.ConvertAll(i => new ItemAmount { Item = _asset.Boosters[(int)i.Booster], Count = i.Count });
+        List<ItemAmount> ItemsOf(LevelEnd end)
+        {
+            var items = end.Items.ConvertAll(i => new ItemAmount { Item = _asset.Boosters[(int)i.Booster], Count = i.Count });
+            if (end.Coins > 0) items.Insert(0, new ItemAmount { Item = _asset.Coins, Count = end.Coins });
+            return items;
+        }
 
         string Reason => _career.IsLetter ? "a letter" : $"level {_career.Level}"; // for the log
 
@@ -316,11 +311,10 @@ namespace Gamebox.Tiles
             bool begun = HasBegun(_career.Game);
             var end = _career.End();
             if (end.TakesLife) _lives.TrySpend(1, reason);
-            if (end.Coins > 0) _inventory.Add(_asset.Coins, end.Coins, reason);
             _rewards.Give(ItemsOf(end), reason);
             _save.ChangedUrgently();
-            if (end.Won || begun) _signals.Send(end.Won ? SignalKind.LevelWon : SignalKind.LevelLost, SaveId);
-            foreach (int _ in end.Pages) _signals.Send(SignalKind.PageFilled, SaveId);
+            if (end.Won || begun) _signals.Send(end.Won ? SignalKind.LevelWon : SignalKind.LevelLost, Id);
+            foreach (int _ in end.Pages) _signals.Send(SignalKind.PageFilled, Id);
             return end;
         }
 
@@ -329,6 +323,9 @@ namespace Gamebox.Tiles
             RemoveCheats();
             if (_toasts != null) _toasts.IsHeld = false;
             if (_windows != null) _windows.BackPressed -= GoBack;
+            if (_story == null) return;
+            _story.StopTeaching();
+            _story.SetTales();
         }
     }
 }

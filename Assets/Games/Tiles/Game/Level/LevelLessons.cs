@@ -1,3 +1,4 @@
+using System.Linq;
 using Gamebox.Meta;
 using Gamebox.Tiles.Rules;
 using UnityEngine;
@@ -27,6 +28,9 @@ namespace Gamebox.Tiles
 
         public LevelLessons(HintsAsset look, PileView pile, LevelHud hud, Story story) =>
             (_look, _pile, _hud, _story) = (look, pile, hud, story);
+
+        // All of them, for the cheats.
+        public static Story.Tale[] Tales(HintsAsset look) => Enumerable.Range((int)Lesson.First, _ids.Length - 1).Select(i => new Story.Tale(_ids[i], TextOf(look, (Lesson)i))).ToArray();
 
         public bool IsOn => _shown;
         bool IsNew(Lesson lesson) => _story.IsNew(_ids[(int)lesson]);
@@ -175,23 +179,23 @@ namespace Gamebox.Tiles
             else if (_now == Lesson.Shelf) to = from = Camera.main.WorldToScreenPoint(_pile.UnderSlot(_game.Slots - 1));
             else (from, to) = (Camera.main.WorldToScreenPoint(_pile.Under(_from)), Camera.main.WorldToScreenPoint(_pile.Under(_to)));
             if (_from == _to) from += below;
-            _story.Teach(_ids[(int)_now], TextOf(_now), from, to, Point(_look.TextAt));
+            _story.Teach(_ids[(int)_now], TextOf(_look, _now), from, to, Point(_look.TextAt));
         }
 
         // On the screen. at = units from its middle, y down
         Vector2 Point(Vector2 at) => Camera.main.WorldToScreenPoint(_pile.transform.TransformPoint(new Vector3(at.x, -at.y)));
 
-        string TextOf(Lesson lesson) => lesson switch
+        static string TextOf(HintsAsset look, Lesson lesson) => lesson switch
         {
-            Lesson.First => _look.First,
-            Lesson.Covered => _look.Covered,
-            Lesson.Seal => _look.Seal,
-            Lesson.String => _look.String,
-            Lesson.Envelope => _look.Envelope,
-            Lesson.Ink => _look.Ink,
-            Lesson.Gold => _look.Gold,
-            Lesson.Shelf => _look.Shelf,
-            _ => _look.Express,
+            Lesson.First => look.First,
+            Lesson.Covered => look.Covered,
+            Lesson.Seal => look.Seal,
+            Lesson.String => look.String,
+            Lesson.Envelope => look.Envelope,
+            Lesson.Ink => look.Ink,
+            Lesson.Gold => look.Gold,
+            Lesson.Shelf => look.Shelf,
+            _ => look.Express,
         };
     }
 }

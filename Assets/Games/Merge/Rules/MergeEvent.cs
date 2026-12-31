@@ -23,7 +23,6 @@ public record Unsold(Cell Cell, Piece Piece, int Coins) : MergeEvent;
 public record PutInBag(Cell Cell, Piece Piece) : MergeEvent;
 public record TakenFromBag(Cell Cell, Piece Piece) : MergeEvent;
 public record BagGrew(int Slots, int Coins) : MergeEvent;
-public record EnergyBought(int Energy, int Coins) : MergeEvent;
 public record GiftCame(string Kind) : MergeEvent;
 public record GiftPlaced(Cell Cell, Piece Piece) : MergeEvent;
 public record PartRestored(int Index, ShopPart Part) : MergeEvent;

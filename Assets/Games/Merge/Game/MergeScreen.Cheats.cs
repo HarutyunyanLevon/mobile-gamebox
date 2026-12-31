@@ -37,7 +37,7 @@ namespace Gamebox.Merge
             _cheats.Bind(Owner, CommonCheat.Next, RepairNext);
             _cheats.Bind(Owner, CommonCheat.Hint, HintNow);
             _cheats.Bind(Owner, CommonCheat.Autoplay, () => _autoplay = !_autoplay, () => _autoplay);
-            _cheats.BindAmount(Owner, CommonCheat.More, n => _game.Energy.Set(Math.Max(0, _game.Energy.Count + n), ""));
+            _cheats.BindAmount(Owner, CommonCheat.More, n => _game.Energy.Set(Math.Max(0, _game.Energy.Count + n), "a cheat"));
             _cheats.Bind(Owner, CommonCheat.Endless, () => _game.EndlessEnergy = !_game.EndlessEnergy, () => _game.EndlessEnergy);
             _cheats.Bind(Owner, CommonCheat.NoWaiting, () => { _game.EndRests(); _stale = true; });
             _cheats.Bind(Owner, NoPause, () => _game.NoPause = !_game.NoPause, () => _game.NoPause);
@@ -46,6 +46,7 @@ namespace Gamebox.Merge
             _cheats.Bind(Owner, ClearItems, () => { _game.ClearItems(); _stale = true; });
             _cheats.Bind(Owner, CommonCheat.Save, () => _saved.Save(_state));
             _cheats.Bind(Owner, CommonCheat.Load, LoadBoard);
+            _cheats.BindChoices(Owner, CommonCheat.Window, () => new[] { new CheatList.Choice(nameof(BookWindow), () => Gamebox.Core.Background.Run(_windows.ShowSample<BookWindow>((w, _) => w.Setup(_game, _asset.Look)))) });
 
             _sides = _cheats.Sides;
             if (_sides == null) return;
@@ -63,7 +64,7 @@ namespace Gamebox.Merge
 
         partial void RemoveCheats()
         {
-            _cheats?.Remove(Owner);
+            _cheats.Remove(Owner);
             if (_sides == null) return;
             _console.Dispose();
             _sides.Game.Clear();
@@ -162,7 +163,7 @@ namespace Gamebox.Merge
             _shop.Show(_game);
         }
 
-        // Coins stay: they belong to all games.
+        // Coins and energy stay, also when a board is loaded: they belong to the shared systems.
         void Restart(uint seed)
         {
             if (!CanChange()) return;

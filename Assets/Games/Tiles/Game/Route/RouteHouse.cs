@@ -1,4 +1,5 @@
 using System;
+using Gamebox.Core;
 using PrimeTween;
 using TMPro;
 using UnityEngine;
@@ -28,7 +29,7 @@ namespace Gamebox.Tiles
             _house.transform.localScale = Vector3.one * scale;
             _stop.sprite = stop;
             _number.SetText("{0}", level);
-            _button.onClick.AddListener(() => tapped(level));
+            _button.Bind(() => tapped(level));
         }
 
         public void Show(bool open, bool won, int stars)

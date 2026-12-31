@@ -34,8 +34,8 @@ namespace Gamebox.Hidden
         public void Setup(VisitFinished e, HiddenGame game, HiddenAsset asset)
         {
             var visit = e.Visit;
-            _title.text = "Everyone is happy!";
-            Common(asset, e.Coins, visit.Points, "{0} points", canGoOn: !visit.Tutorial); // a new player shall see the station first
+            _title.text = asset.Words.VisitDone;
+            Common(asset, e.Coins, visit.Points, asset.Words.Points, canGoOn: !visit.Tutorial); // a new player shall see the station first
             _double.SetActive(e.Double);
             _best.SetActive(false);
             _dog.SetActive(false);
@@ -44,7 +44,7 @@ namespace Gamebox.Hidden
                 _portraits[i].gameObject.SetActive(i < visit.Passengers.Count);
                 if (i < visit.Passengers.Count) _portraits[i].sprite = asset.Words.Of(visit.Passengers[i]).Portrait;
             }
-            _rank.SetText("Rank {0}", game.RankOf(visit.Scene));
+            _rank.SetText(asset.Words.Rank, game.RankOf(visit.Scene));
             if (game.NextRankStars(visit.Scene) is { } next) _rankStars.SetText("{0}/{1}", (float)game.StarsOf(visit.Scene), next);
             else _rankStars.SetText("{0}", game.StarsOf(visit.Scene));
             float now = PlaceCard.RankPart(game, visit.Scene), before = StarsBefore() is var had && game.Config.RankFor(had) < game.RankOf(visit.Scene) ? 0 : now * had / Mathf.Max(1, game.StarsOf(visit.Scene));
@@ -56,8 +56,8 @@ namespace Gamebox.Hidden
 
         public void Setup(RushFinished e, HiddenAsset asset)
         {
-            _title.text = "Rush hour is over";
-            Common(asset, e.Coins, e.Finds, e.Finds == 1 ? "{0} thing found" : "{0} things found", canGoOn: false);
+            _title.text = asset.Words.RushDone;
+            Common(asset, e.Coins, e.Finds, e.Finds == 1 ? asset.Words.OneFound : asset.Words.ManyFound, canGoOn: false);
             foreach (var part in new[] { _stars, _people, _double, _rankRow }) part.SetActive(false);
             _best.SetActive(e.Best && e.Finds > 0);
             _dog.SetActive(true);
@@ -66,7 +66,7 @@ namespace Gamebox.Hidden
         void Common(HiddenAsset asset, int coins, int count, string text, bool canGoOn)
         {
             _station.SetActive(canGoOn);
-            _mainText.text = canGoOn ? "Next" : "Collect";
+            _mainText.text = canGoOn ? asset.Words.Next : asset.Words.Collect;
             _main.Bind(() => { WantsNext = canGoOn; Close(); });
             _sounds.Play(asset.Sounds.Finish);
             Tween.Custom(_points, 0f, count, _count, (label, value) => label.SetText(text, Mathf.RoundToInt(value)), startDelay: _delay, useUnscaledTime: true);

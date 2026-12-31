@@ -18,10 +18,11 @@ class Balance : IPurse
     public int SalesForRoom { get; private set; }
     public List<double> VisitMinutes { get; } = [];
 
-    public Balance(MergeConfig cfg, uint seed, int coins)
+    // energy = makes it with the clock of this run.
+    public Balance(MergeConfig cfg, Func<Func<DateTime>, IRefill> energy, uint seed, int coins)
     {
         (_time, Coins) = (_start, coins);
-        Game = new MergeGame(cfg, new MergeState(), this, () => _time, () => (int)(_time - _start).TotalDays, seed);
+        Game = new MergeGame(cfg, new MergeState(), this, energy(() => _time), () => _time, () => (int)(_time - _start).TotalDays, seed);
     }
 
     public void Add(int coins, string reason) => Coins += coins;

@@ -78,10 +78,6 @@ public class MergeConfig
     public Chain[] Chains = [];
     public Generator[] Generators = [];
 
-    public int MaxEnergy = 100, StartEnergy = 300;
-    public float SecondsPerEnergy = 120;
-    public int EnergyPack = 50, EnergyPrice = 150; // coins for a pack: more than its taps earn
-
     public OrderSize[] Orders = []; // one order for each at a time
     public float OrderPause = 30;
     public string[] Customers = [];
@@ -137,6 +133,5 @@ public class MergeConfig
             if (part.Generator != "" && GeneratorOf(part.Generator) == null) throw new InvalidDataException($"{part.Id} brings '{part.Generator}', which is no generator");
         if (DailyLevels.Any(l => l < 1 || l > LevelsOf(DailyChain))) throw new InvalidDataException("The flower of the day is not in its chain");
         if (Customers.Length == 0 || Orders.Length == 0) throw new InvalidDataException("There must be orders and customers");
-        if (SecondsPerEnergy <= 0) throw new InvalidDataException("Energy must come back");
     }
 }

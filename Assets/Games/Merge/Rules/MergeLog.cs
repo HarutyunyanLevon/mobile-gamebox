@@ -47,7 +47,6 @@ public class MergeLog : Log
                 case PutInBag b: Info($"{Name(b.Piece)} from {At(b.Cell)} into the bag", LogFlag.Merges, b.Cell); break;
                 case TakenFromBag b: Info($"{Name(b.Piece)} from the bag to {At(b.Cell)}", LogFlag.Merges, b.Cell); break;
                 case BagGrew b: Info($"The bag has {b.Slots} slots, -{b.Coins} coins", LogFlag.Coins); break;
-                case EnergyBought b: Info($"Bought {b.Energy} energy for {b.Coins} coins", LogFlag.Coins); break;
                 case PartRestored p: Info($"Restored {p.Part.Title}, energy +{p.Part.Energy}", LogFlag.Coins); break;
                 case Discovered d: Info($"New: {Name(d.Kind, d.Level)}", LogFlag.Merges); break;
                 case Refused r: Warning($"Refused: {r.Why}{(r.Cell is { } c ? $" at {At(c)}" : "")}", LogFlag.Generators); break;

@@ -23,7 +23,7 @@ class Balance : IPurse
 
     public Balance(HiddenConfig cfg, SceneData scene, uint seed, float slowness = 1, float misses = 0.1f)
     {
-        Game = new HiddenGame(cfg, [scene], new HiddenState(), this, () => _time, seed);
+        Game = new HiddenGame(cfg, [scene], new HiddenState(), this, new Refill(new RefillData(), 2, TimeSpan.FromSeconds(45), utcNow: null, () => { }), () => _time, seed);
         _robot = new Robot(Game, seed) { Slowness = slowness, Misses = misses };
     }
 
