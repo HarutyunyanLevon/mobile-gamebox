@@ -44,12 +44,8 @@ public partial class TilesCareer
 
     public void OpenAll(int stars = 1)
     {
-        for (int i = 0; i < Count; i++)
-        {
-            var record = _progress.Levels[i];
-            (record.Wins, record.Stars) = (Math.Max(1, record.Wins), Math.Max(stars, record.Stars));
-            _progress.Levels[i] = record;
-        }
+        for (int level = 1; level <= Count; level++)
+            if (!HasWon(level) || _records.Stars(level) < stars) _records.Add(level, true, 0, stars);
         _changed();
     }
 

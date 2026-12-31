@@ -15,8 +15,7 @@ namespace Gamebox.Tests
     // What every system and every game owes the others: docs/gamedev/SYSTEMS.md. That code does what each sheet says is KeysMeanTheSameEverywhere in the play tests.
     public class ContractTests
     {
-        // Buttons are bound with Buttons.Bind. These have not moved yet: take a folder out when its game has.
-        static readonly string[] _notMoved = { "Assets/Games/Merge/", "Assets/Games/Hidden/", "Assets/Games/Tiles/" };
+        // Buttons are bound with Buttons.Bind.
         const string Binder = "Assets/Core/Buttons.cs";
 
         static readonly string[] _systems = { "wallet", "lives", "boosters", "rewards", "quests", "story", "windows", "time", "savefile", "settings" };
@@ -98,30 +97,11 @@ namespace Gamebox.Tests
             CollectionAssert.IsSubsetOf(ids, Common.Cheats.Select(c => c.Id));
         }
 
-        // Until the games use these assets themselves and lose their own numbers.
-        [Test]
-        public void EnergyAndSniffsAreAsInTheirGames()
-        {
-            var refills = All<EconomyAsset>().Single().Refills;
-            var (energy, sniffs) = (refills.Single(r => r.Id == "energy"), refills.Single(r => r.Id == "sniffs"));
-            Assert.AreEqual((Number("Merge", "MaxEnergy"), Number("Merge", "StartEnergy"), Number("Merge", "SecondsPerEnergy"), Number("Merge", "EnergyPack"), Number("Merge", "EnergyPrice"), false),
-                ((float)energy.Most, (float)energy.Start, energy.Seconds, (float)energy.Pack, (float)energy.Price, energy.PlayTime));
-            Assert.AreEqual((Number("Hidden", "Sniffs"), Number("Hidden", "Sniffs"), Number("Hidden", "SniffSeconds"), true), ((float)sniffs.Most, (float)sniffs.Start, sniffs.Seconds, sniffs.PlayTime));
-
-            static float Number(string game, string field)
-            {
-                var at = new SerializedObject(AssetDatabase.LoadMainAssetAtPath($"Assets/Games/{game}/Content/Config.asset")).GetIterator();
-                while (at.Next(true))
-                    if (at.name == field) return at.propertyType == SerializedPropertyType.Integer ? at.intValue : at.floatValue;
-                throw new KeyNotFoundException($"{game} has no {field}");
-            }
-        }
-
         [Test]
         public void ButtonsAreBoundInOneWay()
         {
             var found = Directory.GetFiles("Assets", "*.cs", SearchOption.AllDirectories).Select(f => f.Replace('\\', '/'))
-                .Where(f => f != Binder && !f.Contains("Tests/") && !_notMoved.Any(f.StartsWith) && Regex.IsMatch(File.ReadAllText(f), @"onClick\s*\.\s*AddListener"));
+                .Where(f => f != Binder && !f.Contains("Tests/") && Regex.IsMatch(File.ReadAllText(f), @"onClick\s*\.\s*AddListener"));
             CollectionAssert.IsEmpty(found);
         }
     }

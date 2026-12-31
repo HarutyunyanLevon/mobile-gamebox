@@ -16,9 +16,12 @@ class Station : IPurse
     public uint Seed = 7;
     public int Coins { get; set; } = 200;
     public int Changes;
+    RefillData _sniffData = new();
+    Refill? _sniffs;
     HiddenGame? _game;
 
-    public HiddenGame Game => _game ??= new HiddenGame(Cfg, Scenes, State, this, () => Time, Seed, () => Changes++);
+    public Refill Sniffs => _sniffs ??= new(_sniffData, 2, TimeSpan.FromSeconds(45), utcNow: null, () => Changes++);
+    public HiddenGame Game => _game ??= new HiddenGame(Cfg, Scenes, State, this, Sniffs, () => Time, Seed, () => Changes++);
 
     public void Add(int coins, string reason) => Coins += coins;
 
@@ -73,7 +76,8 @@ class Station : IPurse
     public void Reopen()
     {
         State = FromJson<HiddenState>(ToJson(State));
-        _game = null;
+        _sniffData = FromJson<RefillData>(ToJson(_sniffData));
+        (_game, _sniffs) = (null, null);
     }
 
     public static string ToJson<T>(T data)

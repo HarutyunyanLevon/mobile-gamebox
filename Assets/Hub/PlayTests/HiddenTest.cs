@@ -12,6 +12,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.TestTools;
 using UnityEngine.TestTools.Constraints;
+using VContainer;
 using AllocatesNothing = UnityEngine.TestTools.Constraints.Is;
 using Object = UnityEngine.Object;
 
@@ -208,6 +209,55 @@ namespace Gamebox.PlayTests
             Shoot("hub-with-office");
         }
 
+        // One dog for the game, the service and the cheats. His time runs only in play.
+        [UnityTest, Timeout(240000)]
+        public IEnumerator SniffsAreTheSameEverywhere()
+        {
+            yield return OpenOffice();
+            yield return Press("Quests");
+            Screenshots.Take("office-quests");
+            yield return Press("Close");
+            var sniffs = Root.Container.Resolve<Refills>().Of(Get<HiddenAsset>(_office, "_asset").Sniffs);
+            Object.FindAnyObjectByType<CheatSides>().Press(Key.G); // no tutorial, where they are free
+            yield return Same(2);
+            yield return new WaitForSecondsRealtime(Settle);
+            Find("Dog").onClick.Invoke();
+            yield return Same(1);
+            Assert.True(Logged("Sniff -1, now 1, from a sniff"));
+
+            var visit = _lost.Visit;
+            yield return Press("Pause");
+            yield return Press("Pause leave");
+            var left = sniffs.Next;
+            Assert.Less(left.TotalSeconds, 45);
+            yield return new WaitForSecondsRealtime(1);
+            Assert.AreEqual(left, sniffs.Next, "nobody plays");
+            yield return Press("Start");
+            Assert.AreSame(visit, _lost.Visit, "it goes on");
+            yield return Same(1);
+            Assert.LessOrEqual(sniffs.Next, left, "and so does the wait");
+
+            RunCheat("lives", "sniffs", 1);
+            yield return Same(2);
+            RunCheat("lives", "sniffs", -2);
+            yield return Same(0);
+            Assert.False(_lost.Sniff(), "he needs a rest");
+
+            yield return Press("Pause");
+            yield return Press("Pause leave");
+            yield return Press("Home");
+            yield return Until(() => Object.FindAnyObjectByType<HubScreen>(), "the hub");
+            Assert.AreEqual("Rank 1", Root.Container.Resolve<Meta.Progress>().LineOf(Root.Container.Resolve<Core.ModuleAsset[]>().Single(m => m.Id == "hidden")), "the line on the tile");
+            Assert.IsEmpty(Root.Container.Resolve<Meta.Story>().Tales, "the closed game tells nothing");
+
+            IEnumerator Same(int count)
+            {
+                yield return null; // the button follows
+                yield return null;
+                Assert.AreEqual((count, count, count), (_lost.Sniffs, sniffs.Count, Get<int>(Object.FindAnyObjectByType<DogButton>(), "_shown")), "game, service, button");
+            }
+        }
+
         // A visit with every kind of touch, and the cheats of a wide window.
         [UnityTest, Timeout(400000)]
         public IEnumerator OfficeTakesFingersAndCheats()
@@ -265,9 +315,9 @@ namespace Gamebox.PlayTests
             yield return new WaitForSecondsRealtime(0.2f);
             Shoot("office-close");
 
-            int sniffs = _lost.Visit.Sniffs;
+            int sniffs = _lost.Sniffs;
             Find("Dog").onClick.Invoke();
-            Assert.AreEqual(sniffs - 1, _lost.Visit.Sniffs);
+            Assert.AreEqual(sniffs - 1, _lost.Sniffs);
             yield return new WaitForSecondsRealtime(1);
             Shoot("office-sniff");
             yield return FindByHand(hands, Wishes[0]);
@@ -330,9 +380,9 @@ namespace Gamebox.PlayTests
             string untouched = State();
             foreach (var key in new[] { Key.H, Key.D, Key.B }) sides.Press(key);
             Assert.AreEqual(untouched, State(), "a shown wish, and the keys that mean nothing here");
-            int held = _lost.Visit.Sniffs, found = _lost.Visit.Finds;
+            int held = _lost.Sniffs, found = _lost.Visit.Finds;
             sides.Press(Key.Q);
-            Assert.Greater(_lost.Visit.Sniffs, held);
+            Assert.Greater(_lost.Sniffs, held);
             sides.Press(Key.T);
             Assert.True(_lost.EndlessSniffs);
             sides.Press(Key.T);

@@ -15,6 +15,6 @@ MonoBehaviour:
   Id: "energy"
   Title: "Energy"
   Text: "A tap on a bag costs one."
-  Icon: {fileID: 0}
+  Icon: {fileID: 21300000, guid: 783b2340b42031049a8d8b6e7bec06ad, type: 3}
   Price: 0
-  BigFrom: 1
+  BigFrom: 100

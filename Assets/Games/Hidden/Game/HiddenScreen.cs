@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Gamebox.Cheats;
 using Gamebox.Core;
@@ -29,7 +30,10 @@ namespace Gamebox.Hidden
         Signals _signals;
         Inventory _inventory;
         SaveFile _save;
+        IRefill _sniffs;
+        Rewards _rewards;
         Story _story;
+        Progress _progress;
         Toasts _toasts;
         CheatList _cheats;
         HiddenGame _game;
@@ -49,26 +53,43 @@ namespace Gamebox.Hidden
         partial void CheatsWish(int slot, PointerEventData.InputButton button, ref bool taken);
 
         [Inject]
-        public void Construct(Windows windows, Scenes scenes, SoundPlayer sounds, Haptics haptics, Signals signals, Inventory inventory,
-            Story story, Toasts toasts, CheatList cheats, SaveFile save, Clock clock, Settings settings)
+        public void Construct(Windows windows, Scenes scenes, SoundPlayer sounds, Haptics haptics, Signals signals, Inventory inventory, Refills refills,
+            Rewards rewards, Story story, Progress progress, Toasts toasts, CheatList cheats, SaveFile save, Clock clock, Settings settings)
         {
-            (_windows, _scenes, _signals, _inventory, _save, _story, _toasts, _cheats) = (windows, scenes, signals, inventory, save, story, toasts, cheats);
+            (_windows, _scenes, _signals, _inventory, _rewards, _save) = (windows, scenes, signals, inventory, rewards, save);
+            (_story, _progress, _toasts, _cheats) = (story, progress, toasts, cheats);
+            _sniffs = refills.Of(_asset.Sniffs);
             var config = _asset.Config.Config;
             config.Validate();
-            _game = new HiddenGame(config, _asset.Scenes, save.Part<HiddenState>(SaveId), new Purse(inventory, _asset.Coins), () => clock.UtcNow.ToLocalTime(), (uint)UnityEngine.Random.Range(1, int.MaxValue), save.Changed);
+            _game = new HiddenGame(config, _asset.Scenes, save.Part<HiddenState>(SaveId), new Purse(inventory, _asset.Coins), _sniffs, () => clock.UtcNow.ToLocalTime(), (uint)UnityEngine.Random.Range(1, int.MaxValue), save.Changed);
             _loop.Use(settings);
-            _view.Setup(_asset, _game, sounds, haptics, settings, windows.Click);
+            _view.Setup(_asset, _game, sounds, haptics, settings);
             _lessons = new Lessons(_game, _asset.Words, _view, story);
             _view.PauseTapped += () => Background.Run(Pause());
             _view.WishTapped += TapWish;
-            _station.Setup(_asset, _game, () => Background.Run(Play()), Rush, () => Background.Run(Repair()), () => { if (CanChoose) Background.Run(scenes.OpenHub()); }, OpenSettings, Pick, windows.Click);
+            _station.Setup(_asset, _game, () => Background.Run(Play()), Rush, () => Background.Run(Repair()), () => { if (CanChoose) Background.Run(scenes.OpenHub()); }, OpenSettings, Pick);
             _station.Covers += () => _view.SetShown(false);
             _view.SetShown(false);
             inventory.Changed += CoinsChanged;
             windows.BackPressed += Back;
+            SetTales();
             AddCheats();
             Choose(_game.LastScene);
         }
+
+        // What the story cheats can tell here.
+        void SetTales()
+        {
+            var words = _asset.Words;
+            var tales = new List<Story.Tale>();
+            foreach (var lesson in words.Lessons) tales.Add(new(Lessons.IdOf(lesson.Of), lesson.Text));
+            foreach (var kind in words.Kinds)
+                if (kind.FirstTime != "") tales.Add(new(KindLesson + kind.Of, kind.FirstTime));
+            tales.Add(new(EveningLesson, words.FirstEvening));
+            _story.SetTales(tales.ToArray());
+        }
+
+        void TellRank() => _progress.Tell(SaveId, _game.RankOf(_scene)); // for the hub
 
         bool CanPlay => !_windows.AnyOpen && !_station.IsOpen && !_busy && !_scenes.IsBusy;
         bool CanChoose => !_windows.AnyOpen && _station.IsOpen && !_busy && !_scenes.IsBusy;
@@ -102,12 +123,13 @@ namespace Gamebox.Hidden
         {
             if (!CanChoose) return;
             if (place.Data != null && _game.IsOpen(place.Data.Data.name)) Choose(place.Data.Data.name);
-            else Background.Run(_windows.Show<MessageWindow>(w => w.Setup(place.Title, "Closed for repairs. The painters promise to hurry.")));
+            else Background.Run(_windows.Show<MessageWindow>(w => w.Setup(place.Title, _asset.Words.ClosedPlace)));
         }
 
         void Choose(string scene)
         {
             _scene = scene;
+            TellRank();
             Background.Run(Load());
         }
 
@@ -138,7 +160,7 @@ namespace Gamebox.Hidden
             if (!CanChoose || _pictures == null) return;
             if (_game.Saved is { } saved && saved.Scene != _scene)
             {
-                var ask = await _windows.Show<MessageWindow>(w => w.Setup("Start here?", $"Your visit to {_asset.PlaceOf(saved.Scene).Title} ends then.", "Start", "Not now"));
+                var ask = await _windows.Show<MessageWindow>(w => w.Setup(_asset.Words.StartHere, _asset.PlaceOf(saved.Scene).Title));
                 if (this == null || !ask.Confirmed) return;
             }
             if (_game.Start(_scene)) EnterVisit();
@@ -147,7 +169,7 @@ namespace Gamebox.Hidden
         void Rush()
         {
             if (!CanChoose || _pictures == null) return;
-            if (!_game.StartRush(_scene)) { _toasts.Show($"Rush hour opens at rank {_game.Config.RushFromRank}"); return; }
+            if (!_game.StartRush(_scene)) { _toasts.Show(string.Format(_asset.Words.RushClosed, _game.Config.RushFromRank)); return; }
             EnterVisit();
             _view.Say(_game.Visit.Passengers[0], _asset.Words.RushStart, 0);
         }
@@ -156,7 +178,7 @@ namespace Gamebox.Hidden
         async Task Repair()
         {
             if (!CanChoose || _pictures == null || _game.NextRepair(_scene) is not { } next) return;
-            if (_game.Coins < next.Price) { _toasts.Show($"{next.Price - _game.Coins} coins are missing"); return; }
+            if (_game.Coins < next.Price) { _toasts.Show(string.Format(_asset.Words.CoinsMissing, next.Price - _game.Coins)); return; }
             var look = _asset.Look;
             _busy = _toasts.IsHeld = true;
             try
@@ -260,7 +282,10 @@ namespace Gamebox.Hidden
                     Background.Run(End(w => w.Setup(f, _game, _asset)));
                     break;
                 case RushFinished r: Background.Run(End(w => w.Setup(r, _asset))); break;
-                case RankUp r when _busy: (_ranks, _rankCoins) = (_ranks + 1, _rankCoins + r.Coins); break; // not by a cheat
+                case RankUp r:
+                    TellRank();
+                    if (_busy) (_ranks, _rankCoins) = (_ranks + 1, _rankCoins + r.Coins); // not by a cheat
+                    break;
                 case Repaired r when !_station.IsOpen:
                     _view.Repair(r.Repair, _asset.PlaceOf(r.Scene).Repairs[Array.IndexOf(_game.SceneOf(r.Scene).repairs, r.Repair)]);
                     if (r.Repair == _asset.Sounds.CuckooRepair) Background.Run(CallCuckoo(r.Repair));
@@ -283,7 +308,7 @@ namespace Gamebox.Hidden
                 int opens = _game.RankOf(_scene) - 2; // the first text is for rank 2
                 _view.Play(_asset.Sounds.Rank);
                 var coins = new[] { new ItemAmount { Item = _asset.Coins, Count = _rankCoins } };
-                await _windows.Queue<RewardWindow>(w => w.Setup($"Rank {_game.RankOf(_scene)}!", coins));
+                await _rewards.Show(string.Format(_asset.Words.NewRank, _game.RankOf(_scene)), coins); // the rules have paid them
                 if (this != null && opens < _asset.Words.RankOpens.Length) _toasts.Show(_asset.Words.RankOpens[opens]);
             }
             finally
@@ -311,6 +336,9 @@ namespace Gamebox.Hidden
             if (_inventory != null) _inventory.Changed -= CoinsChanged;
             if (_windows != null) _windows.BackPressed -= Back;
             _loader.Release();
+            if (_story == null) return;
+            _story.StopTeaching();
+            _story.SetTales();
         }
     }
 }

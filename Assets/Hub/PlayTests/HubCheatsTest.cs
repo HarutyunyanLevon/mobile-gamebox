@@ -225,6 +225,17 @@ namespace Gamebox.PlayTests
                         Assert.AreEqual((5, 3), (Get<HiddenGame>(office, "_game").RankOf("office"), Get<HiddenGame>(office, "_game").RepairsOf("office")));
                     if (Object.FindAnyObjectByType<TilesScreen>() is { } town)
                         Assert.True(Get<TilesCareer>(town, "_career") is { Next: 0, LettersWon: 9 } career && Enumerable.Range(0, 5).All(career.IsPageFull));
+                    foreach (var (tab, window) in new[] { ("merge", "BookWindow"), ("hidden", "VisitWindow") })
+                    {
+                        if (Cheats.Tabs.All(t => t.Id != tab)) continue;
+                        RunCheat(tab, CommonCheat.Window, window);
+                        yield return Until(() => GameObject.Find($"{window}(Clone)"), window);
+                        yield return new WaitForSecondsRealtime(2 * Settle);
+                        Screenshots.Take($"sample-{window}");
+                        yield return null;
+                        Object.FindAnyObjectByType<UI.Window>().Close();
+                        yield return new WaitForSecondsRealtime(Settle);
+                    }
                 }
                 yield return Jump("Hub");
             }

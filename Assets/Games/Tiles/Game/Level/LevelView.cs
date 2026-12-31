@@ -23,7 +23,7 @@ namespace Gamebox.Tiles
         [SerializeField] RoomView _room;
         [SerializeField] LoopSound _roomSound, _heartbeat;
 
-        Inventory _inventory;
+        Boosters _boosters;
         Windows _windows;
         Story _story;
         Camera _camera;
@@ -32,6 +32,7 @@ namespace Gamebox.Tiles
         LevelHints _hints;
         LevelLessons _lessons;
         TilesGame _game;
+        string _reason; // for the log
         float _idleFor; // seconds at rest without a tap
         bool _shows, _ended; // the ending; and it was told
 
@@ -44,6 +45,7 @@ namespace Gamebox.Tiles
         public bool IsAtRest => _pile.IsAtRest && (_game == null || _game.Result == Result.Playing || _ended);
         public Vector3 BagPosition => _pile.transform.TransformPoint(_pile.Painter.Place(_fx.BagMouth)); // in the world
         public bool Blocked { get; set; }
+        public bool HasFreeBoosters { get; set; } // a cheat
 
         bool IsHeld => Blocked || _windows.AnyOpen;
 
@@ -51,9 +53,9 @@ namespace Gamebox.Tiles
         [Inject]
         public void Construct(Story story) => _story = story;
 
-        public void Use(TilesLookAsset look, SoundPlayer sounds, Haptics haptics, Settings settings, Inventory inventory, Boosters boosters, Windows windows)
+        public void Use(TilesLookAsset look, SoundPlayer sounds, Haptics haptics, Settings settings, Boosters boosters, Windows windows)
         {
-            (_inventory, _windows) = (inventory, windows);
+            (_boosters, _windows) = (boosters, windows);
             _fx = new LevelFx(look, _pile.Painter, sounds, new LevelScreen(look.Screen, haptics, settings));
             _pile.Use(_fx);
             _ending = new EndingView(_fx, _pile);
@@ -69,10 +71,10 @@ namespace Gamebox.Tiles
             _hud.GiveUpPressed += () => Press(GiveUpPressed);
         }
 
-        // intro = the pile falls into place.
-        public void Open(TilesCareer career, bool intro)
+        // intro = the pile falls into place. reason = what the log calls this level.
+        public void Open(TilesCareer career, string reason, bool intro)
         {
-            _game = career.Game;
+            (_game, _reason) = (career.Game, reason);
             gameObject.SetActive(true);
             _fx.Look.Sounds.Load();
             _fx.Clear();
@@ -108,9 +110,7 @@ namespace Gamebox.Tiles
 
         void Press(Action button)
         {
-            if (IsHeld) return;
-            _windows.Click();
-            button?.Invoke();
+            if (!IsHeld) button?.Invoke();
         }
 
         void Tap(Vector2 screen)
@@ -129,8 +129,8 @@ namespace Gamebox.Tiles
         {
             if (_game == null || IsHeld || _game.Result != Result.Playing) return;
             _idleFor = 0;
-            bool free = slot.Booster == Booster.TakeOut && _game.FreeTakeOuts > 0;
-            if (!free && _inventory.Count(slot.Item) == 0) { Background.Run(_windows.Show<InventoryWindow>(w => w.PutFirst(_hud.ItemsFrom(slot)))); return; }
+            bool free = HasFreeBoosters || (slot.Booster == Booster.TakeOut && _game.FreeTakeOuts > 0);
+            if (!free && !_boosters.CanUse(slot.Item)) { Background.Run(_windows.Show<InventoryWindow>(w => w.PutFirst(_hud.ItemsFrom(slot)))); return; }
             bool worked = slot.Booster switch
             {
                 Booster.Undo => _game.Undo(),
@@ -144,7 +144,7 @@ namespace Gamebox.Tiles
                 Refuse(_fx.Look.Hints.Refused[(int)slot.Booster]);
                 return;
             }
-            if (!free) _inventory.TrySpend(slot.Item, 1, "a level");
+            _boosters.TryUse(slot.Item, _reason, free);
             ReadEvents();
         }
 

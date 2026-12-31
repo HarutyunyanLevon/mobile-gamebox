@@ -15,7 +15,6 @@ class Shop : IPurse
             new() { Id = "hive", Symbol = "B", Makes = "honey", Energy = 0, Levels = [new() { Taps = 2, RestSeconds = 60 }] },
         ],
         Start = [new() { Kind = "bag" }],
-        MaxEnergy = 10, StartEnergy = 20, SecondsPerEnergy = 60,
         Orders = [new() { MinTaps = 2, MaxTaps = 8, PairChance = 0 }],
         Customers = ["Rosa", "Theo"],
         DailyChain = "flower", DailyLevels = [3], BubbleChance = 0,
@@ -30,8 +29,10 @@ class Shop : IPurse
     public int Coins { get; set; } = 1000;
     public int Spent { get; private set; } // what an achievement would count
     MergeGame? _game;
+    IRefill? _energy; // stays when the shop is opened again, as in the app
 
-    public MergeGame Game => _game ??= new MergeGame(Cfg, State, this, () => Time, () => Day, Seed, () => Changes++);
+    public IRefill Energy => _energy ??= new Refill(new RefillData(), 10, TimeSpan.FromSeconds(60), () => Time, () => { }, start: 20);
+    public MergeGame Game => _game ??= new MergeGame(Cfg, State, this, Energy, () => Time, () => Day, Seed, () => Changes++);
 
     public void Add(int coins, string reason) => Coins += coins;
 

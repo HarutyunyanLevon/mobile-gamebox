@@ -94,14 +94,41 @@ namespace Gamebox.PlayTests
         }
 
         [UnityTest, Timeout(240000)]
+        public IEnumerator EnergyIsOneNumberInTheShopAndInTheCheats()
+        {
+            using var hands = new Hands();
+            yield return StartInHub();
+            yield return Open<MergeScreen>(1, talk: true);
+            MergeGame Game() => Get<MergeGame>(Object.FindAnyObjectByType<MergeScreen>(), "_game");
+            int Label() => Get<int>(Find("Energy").GetComponent<LivesLabel>(), "_shownCount");
+            int start = Game().Energy.Count;
+            var bag = Game().Cells.First(c => Game()[c] is { } p && Game().IsGenerator(p));
+            yield return hands.ClickAt(Camera.main.WorldToScreenPoint(Object.FindAnyObjectByType<MergeBoardView>().WorldOf(bag)));
+            yield return null; // the label follows in its own Update
+            Assert.AreEqual((start - 1, start - 1), (Game().Energy.Count, Label()), "a tap costs one");
+
+            yield return Press("Home");
+            yield return Until(() => Object.FindAnyObjectByType<HubScreen>(), "the hub");
+            yield return new WaitForSecondsRealtime(Settle);
+            RunCheat("lives", "energy", 10);
+            yield return Open<MergeScreen>(1);
+            Assert.AreEqual((start + 9, start + 9), (Game().Energy.Count, Label()), "what the tab Lives and energy gave in the hub is in the shop");
+            RunCheat("lives", "energy", -10);
+            yield return null;
+            Assert.AreEqual((start - 1, start - 1), (Game().Energy.Count, Label()), "also while the shop is open");
+        }
+
+        [UnityTest, Timeout(240000)]
         public IEnumerator FlowerShopCheatsWorkInAWideWindow()
         {
+            UnityEditor.PlayModeWindow.SetCustomRenderingResolution(1920, 1080, "Test"); // room for the cheats beside the shop: in a phone's window the picked piece is put away
             using var hands = new Hands();
             yield return StartInHub();
             yield return Open<MergeScreen>(1, talk: true);
             var screen = Object.FindAnyObjectByType<MergeScreen>();
             var view = Object.FindAnyObjectByType<MergeBoardView>();
             var sides = Object.FindAnyObjectByType<CheatSides>();
+            yield return Until(() => sides.Fits, "a wide window");
             MergeGame Game() => Get<MergeGame>(screen, "_game");
             string State() => JsonUtility.ToJson(Get<MergeState>(screen, "_state"));
             var cheats = Get<CheatList>(screen, "_cheats");

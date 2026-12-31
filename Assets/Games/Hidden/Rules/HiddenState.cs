@@ -24,8 +24,8 @@ public class Visit
     public List<Wish> Wishes = []; // in the order they are shown
     public List<string> Found = []; // things that have left the scene
     public List<string> Open = []; // parts
-    public int Finds, Points, Combo, Sniffs, Calms;
-    public float SniffWait, Seconds; // play time
+    public int Finds, Points, Combo, Calms;
+    public float Seconds; // play time
     public float Pause; // seconds left without taps, after too many wrong ones
 }
 
@@ -61,6 +61,8 @@ public class HiddenState
     public string LastScene = "";
     public List<SceneState> Scenes = [];
     public Visit Visit = new();
+    public int KeptSniffs = -1; // of the saved visit, while a rush hour has the dog. -1 = none
+    public float KeptWait; // seconds until its next one
     public int Day, VisitsToday; // Day = the latest one seen
     public bool RushPaid; // today
 }

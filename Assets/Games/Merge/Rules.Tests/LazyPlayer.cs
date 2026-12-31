@@ -13,10 +13,10 @@ class LazyPlayer : IPurse
     public MergeGame Game { get; }
     public double Waited { get; private set; } // minutes with nothing to do
 
-    public LazyPlayer(MergeConfig cfg, int seed, int coins)
+    public LazyPlayer(MergeConfig cfg, Func<Func<DateTime>, IRefill> energy, int seed, int coins)
     {
         (_random, Coins) = (new Random(seed), coins);
-        Game = new MergeGame(cfg, new MergeState(), this, () => _time, () => 0, (uint)seed * 7919);
+        Game = new MergeGame(cfg, new MergeState(), this, energy(() => _time), () => _time, () => 0, (uint)seed * 7919);
     }
 
     public void Add(int coins, string reason) => Coins += coins;

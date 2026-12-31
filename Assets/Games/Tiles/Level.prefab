@@ -809,9 +809,13 @@ MonoBehaviour:
     Button: {fileID: 425919980330485197}
   _free: {fileID: 959672883372085683}
   _title: {fileID: 366783893733864674}
+  _levelTitle: "Level {0}\n<size=65%>{{0}} left</size>"
+  _letterTitle: "Letter of the day\n<size=65%>{0} left</size>"
   _score: {fileID: 843318350619286642}
   _express: {fileID: 556531600188065977}
+  _expressText: x{0}
   _label: {fileID: 482380855359869862}
+  _labelText: Express x{0}
   _stars:
   - {fileID: 278159285298714180}
   - {fileID: 581644839237111876}

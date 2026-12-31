@@ -42,7 +42,7 @@ public class Order
     public long ComesAt; // UTC ticks, 0 = it is here
 }
 
-// Everything that is saved. Unity turns it into JSON, so it has public fields.
+// Everything that is saved, but for the coins and the energy: the shared systems keep those. Unity turns it into JSON, so it has public fields.
 [Serializable]
 public class MergeState
 {
@@ -51,7 +51,6 @@ public class MergeState
     public Spot[] Spots = []; // row by row
     public List<Piece> Bag = [], Gifts = []; // gifts wait until there is room
     public int BagSlots;
-    public RefillData Energy = new();
     public bool Double; // two energy for an item one level higher
     public List<Order> Orders = []; // one for each size
     public List<int> Served = []; // by customer

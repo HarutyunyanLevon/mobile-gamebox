@@ -65,8 +65,6 @@ MonoBehaviour:
     EveningRepair: lamps
     EveningEvery: 3
     LightDp: 130
-    Sniffs: 2
-    SniffSeconds: 45
     CircleDp: 90
     CircleOff: 0.5
     WagSeconds: 25

@@ -119,3 +119,33 @@ MonoBehaviour:
   - 'New: lists by description'
   - 'New: lists by shape, and rush hour'
   - You know this office like nobody else!
+  StartHere:
+    Title: Start here?
+    Text: Your visit to {0} ends then.
+    Yes: Start
+    No: Not now
+    MainIsNo: 0
+  ClosedPlace: Closed for repairs. The painters promise to hurry.
+  Rank: Rank {0}
+  NewRank: Rank {0}!
+  FirstDay: Your first day
+  InTheEvening: '{0}, in the evening'
+  Found: '{0} of {1} found'
+  FirstNews: Somebody has lost an umbrella
+  News: Three people have lost something
+  DoubleCoins: Double coins, {0} visits left today
+  LastDouble: Double coins, 1 visit left today
+  Start: Start
+  GoOn: Go on
+  CoinsMissing: '{0} coins are missing'
+  RushClosed: Rush hour opens at rank {0}
+  RushFrom: From rank {0}
+  RushPays: '{0} coins a find'
+  RushBest: 'Best: {0}'
+  VisitDone: Everyone is happy!
+  Points: '{0} points'
+  RushDone: Rush hour is over
+  OneFound: '{0} thing found'
+  ManyFound: '{0} things found'
+  Next: Next
+  Collect: Collect

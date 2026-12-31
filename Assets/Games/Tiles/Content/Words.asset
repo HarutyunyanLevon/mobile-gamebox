@@ -41,6 +41,7 @@ MonoBehaviour:
   Next: 'Next'
   ToRoute: 'To the route'
   NewBooster: 'New: {0}!'
+  Reward: 'Reward'
   LetterNew: 'One letter a day, the same for the whole town. It costs no life.'
   LetterWaiting: 'Your letter is still on the table, just as you left it.'
   LetterDelivered: 'Delivered. The next one comes tomorrow.'

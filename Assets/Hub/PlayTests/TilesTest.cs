@@ -8,6 +8,7 @@ using Gamebox.Cheats;
 using Gamebox.Core;
 using Gamebox.Economy;
 using Gamebox.Hub;
+using Gamebox.Meta;
 using Gamebox.Tiles;
 using Gamebox.Tiles.Rules;
 using Gamebox.Plain;
@@ -19,6 +20,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 using UnityEngine.TestTools.Constraints;
+using VContainer;
 using AllocatesNothing = UnityEngine.TestTools.Constraints.Is;
 using Object = UnityEngine.Object;
 using TouchPhase = UnityEngine.InputSystem.TouchPhase;
@@ -37,7 +39,7 @@ namespace Gamebox.PlayTests
 
         TilesCareer Career => Get<TilesCareer>(_tiles, "_career");
         TilesGame Tiles => Career.Game;
-        Inventory Owned => Get<Inventory>(_tiles, "_inventory");
+        static Inventory Owned => Root.Container.Resolve<Inventory>();
         int LivesLeft => Get<IRefill>(_tiles, "_lives").Count;
         ItemAsset TakeOuts => Get<TilesAsset>(_tiles, "_asset").Boosters[(int)Booster.TakeOut];
         RouteView Route => Object.FindAnyObjectByType<RouteView>(); // null while a level is in front
@@ -176,6 +178,9 @@ namespace Gamebox.PlayTests
             Assert.AreEqual((coins + 30 + 5 * Career[1].Stars, lives), (Owned.Coins, LivesLeft));
             Assert.AreEqual((bundles, 1), (sent.Count(s => s.Kind == SignalKind.BundleTied), sent.Count(s => s.Kind == SignalKind.LevelWon)));
             signals.Sent -= sent.Add;
+            Assert.Null(Object.FindAnyObjectByType<RewardWindow>(), "a few coins fly to the counter");
+            var progress = Root.Container.Resolve<Progress>();
+            Assert.AreEqual((1, Career[1].Stars), (progress.Wins("tiles", "Level 1"), progress.Stars("tiles", "Level 1")));
 
             yield return Press("Route");
             Assert.NotNull(Route);
@@ -210,7 +215,10 @@ namespace Gamebox.PlayTests
             int undos = Owned.Count(undo);
             yield return PlayToTheEnd();
             yield return TheResult("tiles-won-undo");
+            Assert.AreEqual(undos + 3, Owned.Count(undo), "given before it is shown");
             yield return Press("Next");
+            Assert.NotNull(Object.FindAnyObjectByType<RewardWindow>(), "a booster is big");
+            yield return Press("Collect");
             Assert.AreEqual((3, undos + 3), (Career.Level, Owned.Count(undo)), "straight on, with a gift");
 
             yield return AtRest();
@@ -322,6 +330,51 @@ namespace Gamebox.PlayTests
             yield return null;
         }
 
+        // The quest here counts every signal.
+        [UnityTest, Timeout(240000)]
+        public IEnumerator ABoosterThatWorksIsSpentAndCountedOnce()
+        {
+            using var hands = new Hands();
+            yield return OpenTiles();
+            Career.OpenAll();
+            Enter(12);
+            yield return AtRest();
+            var items = Get<TilesAsset>(_tiles, "_asset").Boosters;
+            foreach (var item in items) Owned.Add(item, 5, "a test");
+            var quest = ScriptableObject.CreateInstance<TaskAsset>();
+            (quest.Id, quest.Title, quest.Signal, quest.SignalId, quest.Target) = ("test", "Test", SignalKind.BoosterUsed, "", 99);
+            var list = ScriptableObject.CreateInstance<TaskListAsset>();
+            (list.Id, list.Title, list.Tasks, list.PerDay) = ("test", "Test", new[] { quest }, 0);
+            using var book = new TaskBook(list, new SaveFile(""), Root.Container.Resolve<Signals>(), Root.Container.Resolve<Clock>(), new CheatList());
+
+            yield return Use("Undo", Booster.Undo, 0, 0, "refused: nothing to put back");
+            yield return Use("TakeOut", Booster.TakeOut, 0, 0, "refused: the shelf is empty");
+            Tiles.Tap(FreeOf(1));
+            yield return Use("Undo", Booster.Undo, 1, 1, "undo");
+            Tiles.Tap(FreeOf(1));
+            yield return Use("TakeOut", Booster.TakeOut, 1, 1, "take out");
+            Get<TilesProgress>(Career, "_progress").Route.Game.FreeTakeOuts = 1;
+            Tiles.Tap(FreeOf(1));
+            yield return Use("TakeOut", Booster.TakeOut, 0, 1, "a free one");
+            yield return Use("Shuffle", Booster.Shuffle, 1, 1, "shuffle");
+            yield return Use("Magnet", Booster.Magnet, 1, 1, "magnet, which moves many stamps");
+            Tiles.Lose();
+            yield return Until(() => Find("Go on"), "the full shelf");
+            yield return new WaitForSecondsRealtime(Settle);
+            yield return Use("Go on", Booster.TakeOut, 1, 1, "going on");
+            Assert.AreEqual(Result.Playing, Tiles.Result);
+
+            IEnumerator Use(string button, Booster booster, int spent, int counted, string what)
+            {
+                yield return Frames();
+                yield return AtRest();
+                int had = Owned.Count(items[(int)booster]), told = book.Progress(quest), coins = Owned.Coins;
+                Find(button).onClick.Invoke();
+                yield return Frames();
+                Assert.AreEqual((had - spent, told + counted, coins), (Owned.Count(items[(int)booster]), book.Progress(quest), Owned.Coins), what);
+            }
+        }
+
         // The rules put it beside the pile at once, the player still sees it in the pile.
         [UnityTest, Timeout(240000)]
         public IEnumerator AStampThatWaitsForItsPigeonCanBeTapped()
@@ -390,6 +443,9 @@ namespace Gamebox.PlayTests
             using var hands = new Hands();
             yield return OpenTiles();
             var inventory = Owned;
+            var boosters = Root.Container.Resolve<Boosters>();
+            var takeOut = TakeOuts;
+            Assert.Greater(boosters.OpensAfter(takeOut), 0);
             yield return Press("Home");
             yield return Press("Games"); // the route was never seen
             yield return HubWithoutTheDead();
@@ -407,8 +463,10 @@ namespace Gamebox.PlayTests
             {
                 yield return Until(() => Object.FindAnyObjectByType<HubScreen>(), "the hub");
                 yield return new WaitForSecondsRealtime(Settle);
-                var dead = Get<System.Delegate>(inventory, "Changed").GetInvocationList().Select(d => d.Target as Object).Where(o => o is not null && o == null);
+                var dead = Get<System.Delegate>(inventory, "Changed").GetInvocationList().Concat(Get<System.Delegate>(boosters, "Changed")?.GetInvocationList() ?? Array.Empty<System.Delegate>()).Select(d => d.Target as Object).Where(o => o is not null && o == null);
                 CollectionAssert.IsEmpty(dead.Select(o => o.GetType().Name));
+                Assert.AreEqual(0, boosters.OpensAfter(takeOut), "no lock is left");
+                Assert.IsEmpty(Root.Container.Resolve<Story>().Tales);
             }
         }
 
@@ -471,6 +529,7 @@ namespace Gamebox.PlayTests
             Assert.AreEqual((coins + 50 + 100, LetterState.Delivered), (Owned.Coins, Career.Letter), "the letter and the page");
 
             yield return Press("Route");
+            yield return Press("Collect");
             yield return Until(() => Object.FindAnyObjectByType<AlbumWindow>(), "the full page");
             yield return new WaitForSecondsRealtime(4 * Settle);
             Shoot("tiles-album");

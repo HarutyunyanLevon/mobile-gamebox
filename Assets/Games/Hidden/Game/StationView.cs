@@ -1,4 +1,5 @@
 using System;
+using Gamebox.Core;
 using Gamebox.Hidden.Rules;
 using Gamebox.UI;
 using PrimeTween;
@@ -30,21 +31,19 @@ namespace Gamebox.Hidden
         public bool IsOpen { get; private set; } = true;
         public event Action Covers; // nothing behind it is seen any more
 
-        public void Setup(HiddenAsset asset, HiddenGame game, Action play, Action rush, Action repair, Action home, Action settings, Action<HiddenAsset.Place> picked, Action click)
+        public void Setup(HiddenAsset asset, HiddenGame game, Action play, Action rush, Action repair, Action home, Action settings, Action<HiddenAsset.Place> picked)
         {
             (_asset, _game) = (asset, game);
-            Bind(_play, play);
-            Bind(_rush, rush);
-            Bind(_repair, repair);
-            Bind(_home, home);
-            Bind(_settings, settings);
+            _play.Bind(play);
+            _rush.Bind(rush);
+            _repair.Bind(repair);
+            _home.Bind(home);
+            _settings.Bind(settings);
             for (int i = 0; i < _places.Length; i++)
             {
                 var place = asset.Places[i];
-                _places[i].Setup(place, () => { click(); picked(place); });
+                _places[i].Setup(place, asset.Words, () => picked(place));
             }
-
-            void Bind(Button button, Action run) => button.onClick.AddListener(() => { click(); run(); });
         }
 
         public void SetOpen(bool open)
@@ -69,13 +68,13 @@ namespace Gamebox.Hidden
             var plan = _game.Plan(scene);
             var (kind, evening) = goesOn ? (_game.Saved.Kind, _game.Saved.Evening) : (plan.Kind, plan.Evening);
             string title = words.Of(kind).Title;
-            _plan.text = plan.Tutorial && !goesOn ? "Your first day" : evening ? $"{title}, in the evening" : title;
+            _plan.text = plan.Tutorial && !goesOn ? words.FirstDay : evening ? string.Format(words.InTheEvening, title) : title;
             int doubles = _game.DoublesLeft;
-            _news.text = goesOn ? $"{_game.Saved.Finds} of {_game.Saved.Wishes.Count} found" : plan.Tutorial ? "Somebody has lost an umbrella"
-                : plan.Double ? $"Double coins, {doubles} visit{(doubles == 1 ? "" : "s")} left today" : "Three people have lost something";
+            _news.text = goesOn ? string.Format(words.Found, _game.Saved.Finds, _game.Saved.Wishes.Count) : plan.Tutorial ? words.FirstNews
+                : plan.Double ? string.Format(doubles == 1 ? words.LastDouble : words.DoubleCoins, doubles) : words.News;
             _news.color = !goesOn && plan.Double ? _gold : _plain;
             _new.SetActive(!goesOn && (plan.NewKind || plan.NewEvening));
-            _playText.text = goesOn ? "Go on" : "Start";
+            _playText.text = goesOn ? words.GoOn : words.Start;
 
             var next = _game.NextRepair(scene);
             _offer.SetActive(next != null);
@@ -88,7 +87,8 @@ namespace Gamebox.Hidden
 
             bool rush = _game.CanRush(scene);
             _rushLock.SetActive(!rush);
-            _rushText.text = !rush ? $"From rank {_game.Config.RushFromRank}" : _game.RushPays ? $"{_game.Config.RushCoins} coins a find" : $"Best: {_game.RushBest(scene)}";
+            _rushText.text = !rush ? string.Format(words.RushFrom, _game.Config.RushFromRank) : _game.RushPays ? string.Format(words.RushPays, _game.Config.RushCoins)
+                : string.Format(words.RushBest, _game.RushBest(scene));
             ShowShelf(scene, pictures);
         }
 

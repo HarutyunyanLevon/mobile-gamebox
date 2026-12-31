@@ -12,15 +12,14 @@ using VContainer;
 
 namespace Gamebox.Tiles
 {
-    // How a won level went: stars, score, coins, stamps of the album that went up, new boosters. All of it is paid and saved before.
+    // How a won level went: stars, score, stamps of the album that went up, new boosters. What it brought was given and saved before: a small reward flies to the coins here, a big one gets its own window after this one.
     public class TilesResultWindow : UI.Window
     {
-        [SerializeField] TMP_Text _title, _score, _coins, _opened, _about; // About = what the new booster does
+        [SerializeField] TMP_Text _title, _score, _opened, _about; // About = what the new booster does
         [SerializeField] Image[] _stars; // empty ones
         [SerializeField] Sprite _full;
-        [SerializeField] GameObject _coinRow, _stampRow, _itemRow, _pageFull;
+        [SerializeField] GameObject _coinRow, _stampRow, _pageFull;
         [SerializeField] StampView _stamp; // copied for each
-        [SerializeField] ItemView _item; // copied for each
         [SerializeField] Button _next, _route;
         [SerializeField, Min(1)] int _mostStamps = 4;
         [SerializeField] float _delay = 0.35f, _step = 0.3f, _pop = 0.4f, _big = 1.8f, _count = 0.8f;
@@ -29,10 +28,13 @@ namespace Gamebox.Tiles
         TilesAsset _asset;
         SoundPlayer _sounds;
         Haptics _haptics;
+        Rewards _rewards;
 
         public bool WantsNext { get; private set; }
 
-        [Inject] public void Construct(SoundPlayer sounds, Haptics haptics) => (_sounds, _haptics) = (sounds, haptics);
+        public Task Rewarded { get; private set; } = Task.CompletedTask; // shown, also after this window
+
+        [Inject] public void Construct(SoundPlayer sounds, Haptics haptics, Rewards rewards) => (_sounds, _haptics, _rewards) = (sounds, haptics, rewards);
 
         public void Setup(LevelEnd end, IReadOnlyList<ItemAmount> items, TilesCareer career, TilesAsset asset)
         {
@@ -42,7 +44,6 @@ namespace Gamebox.Tiles
             _score.SetText(words.Score, 0);
             Tween.Custom(_score, 0f, end.Score, _count, (label, value) => label.SetText(words.Score, Mathf.RoundToInt(value)), startDelay: _delay, useUnscaledTime: true);
             _coinRow.SetActive(end.Coins > 0);
-            _coins.SetText("+{0}", end.Coins);
             _pageFull.SetActive(end.Pages.Count > 0);
 
             // Those of a page that is full now come first, then those that are nearest to full; what was full before has nothing to show.
@@ -56,8 +57,6 @@ namespace Gamebox.Tiles
             }
             _stampRow.SetActive(_album.Count > 0);
 
-            foreach (var amount in items) Instantiate(_item, _item.transform.parent).Show(amount);
-            _itemRow.SetActive(items.Count > 0);
             _opened.gameObject.SetActive(end.Opened.Count > 0);
             _about.gameObject.SetActive(end.Opened.Count > 0);
             var opened = end.Opened.Select(b => asset.Boosters[(int)b]);
@@ -70,6 +69,14 @@ namespace Gamebox.Tiles
             _next.Bind(() => { WantsNext = true; Close(); });
             _route.Bind(Close);
             Background.Run(Play(end.Stars));
+            if (items.Count > 0) Rewarded = Reward(end.Pages.Count > 0 ? words.PageFull : words.Reward, items);
+        }
+
+        // Once the window has come to rest, from its stars.
+        async Task Reward(string title, IReadOnlyList<ItemAmount> items)
+        {
+            await Tween.Delay(_delay, useUnscaledTime: true);
+            await _rewards.Show(title, items, this == null ? null : Counters.PlaceOf(_stars[_stars.Length / 2].rectTransform));
         }
 
         async Task Play(int stars)

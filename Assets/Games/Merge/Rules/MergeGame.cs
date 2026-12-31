@@ -1,7 +1,7 @@
 namespace Gamebox.Merge.Rules;
 
 // The flower shop. Each action changes the state at once and adds what happened to Events.
-// Time comes from outside: utcNow for everything that waits, today for the flower of the day.
+// Time comes from outside: utcNow for everything that waits, today for the flower of the day. So do the coins and the energy: a new shop leaves both as they are.
 public partial class MergeGame
 {
     readonly MergeConfig _cfg;
@@ -13,9 +13,9 @@ public partial class MergeGame
     int _day;
     (Cell Cell, Piece Piece, int Coins)? _sale;
 
-    public MergeGame(MergeConfig cfg, MergeState state, IPurse purse, Func<DateTime> utcNow, Func<int> today, uint seed, Action? changed = null)
+    public MergeGame(MergeConfig cfg, MergeState state, IPurse purse, IRefill energy, Func<DateTime> utcNow, Func<int> today, uint seed, Action? changed = null)
     {
-        (_cfg, _state, _purse, _utcNow, _today, _changed) = (cfg, state, purse, utcNow, today, changed ?? (() => { }));
+        (_cfg, _state, _purse, Energy, _utcNow, _today, _changed) = (cfg, state, purse, energy, utcNow, today, changed ?? (() => { }));
         Cells = [.. Enumerable.Range(0, cfg.Columns * cfg.Rows).Select(i => new Cell(i / cfg.Columns, i % cfg.Columns))];
         if (!state.Started) Start(seed);
         foreach (var spot in state.Spots)
@@ -25,7 +25,6 @@ public partial class MergeGame
         state.Bag.RemoveAll(p => p.Level > cfg.LevelsOf(p.Kind));
         state.Gifts.RemoveAll(p => p.Level > cfg.LevelsOf(p.Kind));
         while (state.Served.Count < cfg.Customers.Length) state.Served.Add(0);
-        Energy = new Refill(state.Energy, cfg.MaxEnergy, TimeSpan.FromSeconds(cfg.SecondsPerEnergy), utcNow, _changed, cfg.StartEnergy);
         _day = today();
         if (state.Orders.RemoveAll(o => o.Wants.Any(w => w.Level > cfg.LevelsOf(w.Kind))) > 0 || state.Orders.Count != cfg.Orders.Length) NewOrders();
         for (int i = 0; i < state.Orders.Count; i++)
@@ -38,7 +37,7 @@ public partial class MergeGame
 
     public MergeConfig Config => _cfg;
     public List<MergeEvent> Events { get; } = []; // the reader clears it
-    public Refill Energy { get; }
+    public IRefill Energy { get; }
     public int Coins => _purse.Coins;
     public uint Seed => _state.Seed;
 
@@ -78,7 +77,6 @@ public partial class MergeGame
         _state.Started = true;
         _state.Seed = _state.Random = seed == 0 ? 1 : seed;
         (_state.BagSlots, _state.Parts, _state.BigServed, _state.DailyDone, _state.Double) = (_cfg.BagSlots, 0, 0, 0, false);
-        _state.Energy = new RefillData();
         _state.Bag.Clear(); _state.Gifts.Clear(); _state.Orders.Clear(); _state.Served.Clear(); _state.Seen.Clear();
         _state.Spots = new Spot[_cfg.Columns * _cfg.Rows];
         int left = (_cfg.Columns - _cfg.OpenColumns) / 2, top = (_cfg.Rows - _cfg.OpenRows) / 2;
@@ -226,7 +224,7 @@ public partial class MergeGame
         if (this[cell] is not { IsBubble: false } p || !IsGenerator(p)) return false;
         if (p.RestsUntil > 0) return Refuse(Refusal.Resting, cell);
         if (FreeNear(cell) is not { } to) return Refuse(Refusal.NoRoom, cell);
-        if (!EndlessEnergy && !Energy.TrySpend(EnergyFor(p))) return Refuse(Refusal.NoEnergy, cell);
+        if (!EndlessEnergy && !Energy.TrySpend(EnergyFor(p), "a tap")) return Refuse(Refusal.NoEnergy, cell);
         var (makes, stats) = (_cfg.GeneratorOf(p.Kind)!, LevelOf(p));
         int level = 1 + (Double && makes.Energy > 0 ? 1 : 0) + (Chance(stats.LuckyChance) ? 1 : 0);
         var made = At(to).Piece = new Piece(makes.Makes, Math.Min(level, _cfg.LevelsOf(makes.Makes)));
@@ -344,14 +342,6 @@ public partial class MergeGame
         return true;
     }
 
-    public bool BuyEnergy()
-    {
-        if (!_purse.TrySpend(_cfg.EnergyPrice, "energy")) return Refuse(Refusal.NoCoins);
-        Energy.Add(_cfg.EnergyPack);
-        Add(new EnergyBought(_cfg.EnergyPack, _cfg.EnergyPrice));
-        return true;
-    }
-
     void Give(string generator)
     {
         _state.Gifts.Add(new Piece(generator, 1));
@@ -380,7 +370,7 @@ public partial class MergeGame
     void FinishPart(ShopPart part)
     {
         Add(new PartRestored(_state.Parts++, part));
-        if (part.Energy > 0) Energy.Add(part.Energy);
+        if (part.Energy > 0) Energy.Add(part.Energy, "a repair");
         if (part.Generator != "") Give(part.Generator);
     }
 

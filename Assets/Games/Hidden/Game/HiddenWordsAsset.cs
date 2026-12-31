@@ -1,5 +1,6 @@
 using System;
 using Gamebox.Hidden.Rules;
+using Gamebox.UI;
 using UnityEngine;
 
 namespace Gamebox.Hidden
@@ -39,6 +40,22 @@ namespace Gamebox.Hidden
         [TextArea] public string FirstEvening, NoSniffs, LookAlike, CatFound, OddityFound, RushStart, Mended; // OddityFound, Mended: {0} = its name
         public string Pause, PauseRush, ToStation; // what leaving a visit costs, and the button
         public string[] RankOpens = Array.Empty<string>(); // for rank 2, 3, ...
+
+        [Header("Station")]
+        public Message StartHere; // {0} = where the other visit waits
+        public string ClosedPlace;
+        public string Rank, NewRank; // {0} = the rank
+        public string FirstDay, InTheEvening; // InTheEvening: {0} = the title of a kind
+        public string Found; // {0} of {1}, also in a visit
+        public string FirstNews, News, DoubleCoins, LastDouble; // DoubleCoins: {0} = visits left
+        public string Start, GoOn;
+        public string CoinsMissing; // {0} = how many
+        public string RushClosed, RushFrom, RushPays, RushBest; // {0} = the rank, the rank, coins for a find, finds
+
+        [Header("After a visit")]
+        public string VisitDone;
+        public string Points, RushDone, OneFound, ManyFound; // {0} = how many
+        public string Next, Collect;
 
         public Passenger Of(string name) => Array.Find(Passengers, p => p.Name == name) ?? throw new InvalidOperationException($"{this.name} has no passenger '{name}'");
         public Kind Of(WishKind kind) => Array.Find(Kinds, k => k.Of == kind) ?? throw new InvalidOperationException($"{name} has no words for {kind}");

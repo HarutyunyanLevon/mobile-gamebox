@@ -40,10 +40,15 @@ public class TilesState
     }
 }
 
-[Serializable]
-public struct LevelRecord
+// What the player has reached in a level. Losses = since the last win.
+public readonly record struct LevelRecord(int Stars, int Wins, int Losses);
+
+// Stars and wins of the levels, from 1. The app keeps them, in the same place for all games.
+public interface ILevelRecords
 {
-    public int Stars, Wins, Losses; // Losses = since the last win
+    int Stars(int level);
+    int Wins(int level);
+    void Add(int level, bool won, int score, int stars); // the most stars count
 }
 
 // A game that waits. An empty one has a state that is not dealt.
@@ -57,7 +62,7 @@ public class TilesSlot
 [Serializable]
 public class TilesProgress
 {
-    public List<LevelRecord> Levels = [];
+    public List<int> Losses = []; // by level, since its last win: they choose the deal and bring help
     public List<int> Clears = []; // by picture
     public List<int> PaidPages = [];
     public TilesSlot Route = new(), Letter = new();

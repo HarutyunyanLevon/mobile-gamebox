@@ -205,7 +205,7 @@ public class ProgressTests
             _s.Wait(0.7);
         }
         Assert.That(_s.Events<LessonStarted>().Length, Is.EqualTo(6));
-        Assert.That((_s.Events<Calmed>().Length, _s.Events<ComboChanged>().Length, v.Sniffs), Is.EqualTo((0, 0, 2)));
+        Assert.That((_s.Events<Calmed>().Length, _s.Events<ComboChanged>().Length, Game.Sniffs), Is.EqualTo((0, 0, 2)));
         var end = _s.Events<VisitFinished>().Single();
         Assert.That((end.Stars, end.Coins, Game.DoublesLeft), Is.EqualTo((3, 50, 3)));
         _s.Reopen();
@@ -250,11 +250,12 @@ public class ProgressTests
     [Test]
     public void MoreSniffsGoOverTheMost()
     {
-        Assert.That(Game.AddSniffs(5), Is.False, "nobody plays");
         Game.Start(Station.Office);
-        Assert.That(Game.AddSniffs(5));
+        _s.Sniffs.Add(5);
         _s.Wait(50);
-        Assert.That(_s.Visit.Sniffs, Is.EqualTo(_s.Cfg.Sniffs + 5));
+        Assert.That(Game.Sniffs, Is.EqualTo(_s.Sniffs.Max + 5));
+        Game.Sniff();
+        Assert.That(Game.Sniffs, Is.EqualTo(_s.Sniffs.Max + 4));
     }
 
     [Test]
@@ -264,8 +265,9 @@ public class ProgressTests
         Game.Start(Station.Carriage);
         string saved = Station.ToJson(_s.Visit);
         Game.Start(Station.Office);
+        Game.Sniff();
         Assert.That(Game.Load(Station.FromJson<Visit>(saved)));
-        Assert.That((Game.Visit!.Scene, Game.LastScene), Is.EqualTo((Station.Carriage, Station.Carriage)));
+        Assert.That((Game.Visit!.Scene, Game.LastScene, Game.Sniffs), Is.EqualTo((Station.Carriage, Station.Carriage, 2)), "with a full dog");
     }
 
     [Test]

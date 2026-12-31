@@ -22,6 +22,8 @@ namespace Gamebox.Hidden
 
         public Lessons(HiddenGame game, HiddenWordsAsset words, VisitView view, Story story) => (_game, _words, _view, _story) = (game, words, view, story);
 
+        public static string IdOf(Lesson lesson) => $"hidden.{lesson}"; // in the story
+
         public void Read(HiddenEvent e)
         {
             switch (e)
@@ -41,7 +43,7 @@ namespace Gamebox.Hidden
             if (next is null && _shown is null) return;
             if (next is { } n && _shown is { } s && (n.From - s.From).sqrMagnitude < 4 && (n.To - s.To).sqrMagnitude < 4) return;
             _shown = next;
-            if (next is { } hand) _story.Teach($"hidden.{_lesson}", null, hand.From, hand.To);
+            if (next is { } hand) _story.Teach(IdOf(_lesson), null, hand.From, hand.To);
             else _story.StopTeaching();
         }
 

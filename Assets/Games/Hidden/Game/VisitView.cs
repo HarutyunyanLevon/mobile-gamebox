@@ -52,7 +52,7 @@ namespace Gamebox.Hidden
         public event Action PauseTapped;
         public event Action<int, PointerEventData.InputButton> WishTapped;
 
-        public void Setup(HiddenAsset asset, HiddenGame game, SoundPlayer sounds, Haptics haptics, Settings settings, Action click)
+        public void Setup(HiddenAsset asset, HiddenGame game, SoundPlayer sounds, Haptics haptics, Settings settings)
         {
             (_asset, _game, _sounds, _haptics, _settings, _isShown) = (asset, game, sounds, haptics, settings, game.IsShown);
             _scene.Use(settings);
@@ -63,8 +63,8 @@ namespace Gamebox.Hidden
             _top.Setup(asset, settings);
             _dog.Setup(Sniff, settings);
             _list.Tapped += (slot, button) => WishTapped?.Invoke(slot, button);
-            _pause.onClick.AddListener(() => { click(); PauseTapped?.Invoke(); });
-            _zoom.onClick.AddListener(() => { click(); View.SwitchZoom(); });
+            _pause.Bind(() => PauseTapped?.Invoke());
+            _zoom.Bind(() => View.SwitchZoom());
             _pointer.Resized += Resize;
             _pointer.Touched += () => _game.Touch();
             _pointer.Tapped += at => _game.Tap(View.ToScene(at), View.PxPerDp);
@@ -186,7 +186,7 @@ namespace Gamebox.Hidden
             if (_game.Visit is not { } visit) return;
             _list.Tick(_game.Chosen, _hints.Slot);
             _top.Tick(_game);
-            _dog.Tick(visit.Sniffs);
+            _dog.Tick(_game.Sniffs);
             if (visit.Rush && _game.IsPlaying) Hurry(Mathf.CeilToInt(_game.RushLeft));
         }
 

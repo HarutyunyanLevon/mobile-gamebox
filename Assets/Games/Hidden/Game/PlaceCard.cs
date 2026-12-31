@@ -1,4 +1,5 @@
 using System;
+using Gamebox.Core;
 using Gamebox.Hidden.Rules;
 using TMPro;
 using UnityEngine;
@@ -16,12 +17,13 @@ namespace Gamebox.Hidden
         [SerializeField] GameObject _open, _closed, _mastered; // _mastered = a gold frame
 
         Sprite[] _looks;
+        HiddenWordsAsset _words;
 
-        public void Setup(HiddenAsset.Place place, Action tapped)
+        public void Setup(HiddenAsset.Place place, HiddenWordsAsset words, Action tapped)
         {
-            (_looks, _title.text) = (place.Looks, place.Title);
+            (_looks, _words, _title.text) = (place.Looks, words, place.Title);
             _picture.sprite = _looks[0];
-            _button.onClick.AddListener(() => tapped());
+            _button.Bind(tapped);
         }
 
         public void Show(HiddenGame game, string scene)
@@ -33,7 +35,7 @@ namespace Gamebox.Hidden
             if (!open) return;
             _picture.sprite = _looks[Mathf.Min(game.RepairsOf(scene), _looks.Length - 1)];
             int stars = game.StarsOf(scene);
-            _rank.SetText("Rank {0}", game.RankOf(scene));
+            _rank.SetText(_words.Rank, game.RankOf(scene));
             if (game.NextRankStars(scene) is { } next) _stars.SetText("{0}/{1}", (float)stars, next);
             else _stars.SetText("{0}", stars);
             _fill.SetPart(RankPart(game, scene));

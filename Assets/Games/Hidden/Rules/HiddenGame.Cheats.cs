@@ -17,9 +17,11 @@ public partial class HiddenGame
         Enter(_state.Visit);
     }
 
+    // It does not know its sniffs, so it begins with a full dog like a new one.
     public bool Load(Visit visit)
     {
         if (!CanGoOn(visit)) return false;
+        FillSniffs("a loaded visit");
         _state.Visit = visit;
         _state.LastScene = visit.Scene;
         Enter(visit);
@@ -39,15 +41,6 @@ public partial class HiddenGame
         if (_state.TutorialDone || IsPlaying) return false;
         _state.TutorialDone = true;
         if (_state.Visit.Tutorial) _state.Visit = new Visit();
-        _changed();
-        return true;
-    }
-
-    // Also more than he can hold.
-    public bool AddSniffs(int count)
-    {
-        if (!IsPlaying) return false;
-        _visit!.Sniffs += count;
         _changed();
         return true;
     }

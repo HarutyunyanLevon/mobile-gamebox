@@ -1,4 +1,5 @@
 using System.Linq;
+using Gamebox.UI;
 using NUnit.Framework;
 using UnityEditor;
 
@@ -10,6 +11,13 @@ public class ContentTests
     static readonly MergeAsset Asset = AssetDatabase.LoadAssetAtPath<MergeAsset>("Assets/Games/Merge/Content/Merge.asset");
     static MergeConfig Cfg => Asset.Config.Config;
 
+    // Not read from the asset in the parallel runs below.
+    static Func<Func<DateTime>, IRefill> Energy()
+    {
+        var (most, start, each) = (Asset.Energy.Most, Asset.Energy.Start, TimeSpan.FromSeconds(Asset.Energy.Seconds));
+        return utcNow => new Refill(new RefillData(), most, each, utcNow, () => { }, start);
+    }
+
     [Test]
     public void EveryPieceHasPicturesAndEveryCustomerAFace()
     {
@@ -20,14 +28,23 @@ public class ContentTests
         Assert.That(Asset.PartTalks, Has.Length.EqualTo(Cfg.Parts.Length).And.All.Not.Null);
     }
 
+    [Test]
+    public void NoTextIsMissing()
+    {
+        foreach (var field in typeof(MergeWordsAsset).GetFields().Where(f => f.FieldType == typeof(string))) Assert.That(field.GetValue(Asset.Words), Is.Not.Empty, field.Name);
+        var ask = Asset.Words.MoreEnergy;
+        Assert.That(new[] { ask.Title, ask.Text, ask.Yes, ask.No }, Has.All.Not.Empty);
+    }
+
     // The robot visits three times a day. A person takes up to four times as long.
     [Test]
     public void TheShopIsRepairedInAFewDays()
     {
         const int days = 10, startCoins = 200;
+        var energy = Energy();
         var runs = Enumerable.Range(1, 20).AsParallel().Select(seed =>
         {
-            var run = new Balance(Cfg, (uint)seed * 7919, startCoins);
+            var run = new Balance(Cfg, energy, (uint)seed * 7919, startCoins);
             run.Play(days);
             return run;
         }).ToArray();
@@ -41,9 +58,10 @@ public class ContentTests
     public void ALazyPlayerHardlyWaitsInTheFirstTenMinutes()
     {
         const int minutes = 10, startCoins = 200;
+        var energy = Energy();
         var waits = Enumerable.Range(1, 200).AsParallel().Select(seed =>
         {
-            var player = new LazyPlayer(Cfg, seed, startCoins);
+            var player = new LazyPlayer(Cfg, energy, seed, startCoins);
             player.Play(minutes);
             return player.Waited;
         }).ToArray();

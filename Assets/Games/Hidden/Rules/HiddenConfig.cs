@@ -71,8 +71,6 @@ public class HiddenConfig
     public float LightDp = 130;
 
     // Hints
-    public int Sniffs = 2;
-    public float SniffSeconds = 45;
     public float CircleDp = 90, CircleOff = 0.5f; // its radius at the widest zoom, and how far off the thing it may be, in radii
     public float WagSeconds = 25, HelpSeconds = 40, HopSeconds = 60; // without a find
 
@@ -126,7 +124,7 @@ public class HiddenConfig
         Check(ArrangementRanks.Length > 0 && ArrangementRanks[0] <= 1, "An arrangement must be open from the first rank");
         Check(RankStars.Length > 0 && RankStars[0] == 0 && RankStars.SequenceEqual(RankStars.OrderBy(s => s)), "Ranks start at 0 stars and go up");
         Check(StarPoints.Length > 0 && StarPoints[0] == 0 && StarPoints.SequenceEqual(StarPoints.OrderBy(p => p)), "The first star is for finishing, the others need more and more points");
-        Check(ComboSeconds > 0 && SniffSeconds > 0 && EveningEvery > 0 && SpamMisses > 0, "Combo, sniffs, evenings and wrong taps need more than 0");
+        Check(ComboSeconds > 0 && EveningEvery > 0 && SpamMisses > 0, "Combo, evenings and wrong taps need more than 0");
         Check(MaxZoom >= ButtonZoom && ButtonZoom > 1, "The zoom button must come closer, but not too close");
     }
 }

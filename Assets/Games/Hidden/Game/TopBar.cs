@@ -129,7 +129,7 @@ namespace Gamebox.Hidden
             }
             if (!_visit.Rush)
             {
-                if (_visit.Finds != _shownFinds) _progress.SetText("{0} of {1} found", _shownFinds = _visit.Finds, (float)_visit.Wishes.Count);
+                if (_visit.Finds != _shownFinds) _progress.SetText(_asset.Words.Found, _shownFinds = _visit.Finds, (float)_visit.Wishes.Count);
                 return;
             }
             int left = Mathf.CeilToInt(game.RushLeft);

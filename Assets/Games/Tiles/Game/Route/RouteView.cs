@@ -53,14 +53,14 @@ namespace Gamebox.Tiles
         public event Action HomePressed, SettingsPressed, MainPressed, AlbumPressed, LetterPressed;
         public event Action<int> HouseTapped;
 
-        public void Setup(TilesAsset asset, TilesCareer career, SoundPlayer sounds, Action click)
+        public void Setup(TilesAsset asset, TilesCareer career, SoundPlayer sounds)
         {
             (_asset, _career, _sounds) = (asset, career, sounds);
-            Listen(_home, () => HomePressed?.Invoke());
-            Listen(_settings, () => SettingsPressed?.Invoke());
-            Listen(_main, () => MainPressed?.Invoke());
-            Listen(_album, () => AlbumPressed?.Invoke());
-            Listen(_letter, () => LetterPressed?.Invoke());
+            _home.Bind(() => HomePressed?.Invoke());
+            _settings.Bind(() => SettingsPressed?.Invoke());
+            _main.Bind(() => MainPressed?.Invoke());
+            _album.Bind(() => AlbumPressed?.Invoke());
+            _letter.Bind(() => LetterPressed?.Invoke());
             _houses = new RouteHouse[career.Count];
             for (int i = 0; i < _houses.Length; i++)
             {
@@ -69,11 +69,9 @@ namespace Gamebox.Tiles
                 _houses[i] = Instantiate(_house, _streets[street]);
                 _houses[i].name = $"House {i + 1}";
                 ((RectTransform)_houses[i].transform).anchoredPosition = _stops[place] * side;
-                _houses[i].Setup(i + 1, _buildings[i].Picture, _buildings[i].Scale, (_feet[place] - _stops[place]) * side, career.IsHard(i + 1) ? _hardStop : _stop, level => { click(); HouseTapped?.Invoke(level); });
+                _houses[i].Setup(i + 1, _buildings[i].Picture, _buildings[i].Scale, (_feet[place] - _stops[place]) * side, career.IsHard(i + 1) ? _hardStop : _stop, level => HouseTapped?.Invoke(level));
                 _houses[i].gameObject.SetActive(true);
             }
-
-            void Listen(Button button, Action pressed) => button.onClick.AddListener(() => { click(); pressed(); });
         }
 
         public void SetShown(bool shown)

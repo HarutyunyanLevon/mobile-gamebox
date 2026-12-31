@@ -27,15 +27,15 @@ namespace Gamebox.Merge
         public MergeConfigAsset Config;
         public MergeLookAsset Look;
         public MergeSoundsAsset Sounds;
+        public MergeWordsAsset Words;
         public ItemAsset Coins;
-        public Sprite EnergyIcon;
+        public RefillAsset Energy;
 
         [Header("Story")]
         public DialogAsset Intro;
         public DialogAsset[] PartTalks = Array.Empty<DialogAsset>(); // after each shop part
         public Customer[] Customers = Array.Empty<Customer>();
         public float HintAfter = 5; // seconds without a touch until a possible merge shows, 0 = never
-        public string TapHint = "Tap the seed bag", MergeHint = "Drag equal ones together", ServeHint = "The order is ready: tap it", ShopHint = "Repair the shop with your coins";
 
         public Customer CustomerOf(string name)
         {

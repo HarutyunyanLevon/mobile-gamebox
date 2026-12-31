@@ -43,7 +43,7 @@ public class HintTests
         var off = _s.Events<Hinted>().Select(h => Vector2.Distance(h.Hint.Middle, _s.LayerOf("t0").Middle)).ToArray();
         Assert.That(_s.Events<Hinted>()[0].Hint.Radius, Is.EqualTo(512).Within(0.1), "90 dp");
         Assert.That(off.Max(), Is.InRange(200, 256.1));
-        Assert.That(_s.Visit.Sniffs, Is.EqualTo(2));
+        Assert.That(Game.Sniffs, Is.EqualTo(2));
     }
 
     [Test]
@@ -65,14 +65,14 @@ public class HintTests
         Game.Sniff();
         Game.Sniff();
         _s.Wait(44.9);
-        Assert.That(_s.Visit.Sniffs, Is.Zero);
+        Assert.That(Game.Sniffs, Is.Zero);
         _s.Wait(0.2);
-        Assert.That(_s.Visit.Sniffs, Is.EqualTo(1));
+        Assert.That(Game.Sniffs, Is.EqualTo(1));
         _s.Wait(200);
-        Assert.That(_s.Visit.Sniffs, Is.EqualTo(2));
+        Assert.That(Game.Sniffs, Is.EqualTo(2));
         Game.Sniff();
         _s.Wait(40);
-        Assert.That(_s.Visit.Sniffs, Is.EqualTo(1), "a full dog saves nothing up");
+        Assert.That(Game.Sniffs, Is.EqualTo(1), "a full dog saves nothing up");
     }
 
     [Test]
@@ -119,10 +119,72 @@ public class HintTests
         _s.Wait(10);
         Assert.That(_s.Changes - before, Is.InRange(9, 11), "its time once a second");
         _s.Wait(36);
-        Assert.That(_s.Visit.Sniffs, Is.EqualTo(_s.Cfg.Sniffs));
+        Assert.That(Game.Sniffs, Is.EqualTo(_s.Sniffs.Max));
         before = _s.Changes;
         _s.Wait(3);
         Assert.That(_s.Changes, Is.EqualTo(before), "nothing changes at rest");
+    }
+
+    [Test]
+    public void TheWaitForASniffGoesOnAfterClosingTheApp()
+    {
+        Game.Start(Station.Office);
+        Game.Sniff();
+        _s.Wait(30);
+        _s.Reopen();
+        _s.Time = _s.Time.AddHours(5);
+        Assert.That(Game.Sniffs, Is.EqualTo(1), "only play counts");
+        Game.Start(Station.Office);
+        _s.Wait(14.9);
+        Assert.That(Game.Sniffs, Is.EqualTo(1));
+        _s.Wait(0.2);
+        Assert.That((Game.Sniffs, _s.Events<SniffCame>().Single().Sniffs), Is.EqualTo((2, 2)));
+    }
+
+    [Test]
+    public void EveryVisitBeginsWithAFullDogButOneThatGoesOn()
+    {
+        _s.WithRank(4);
+        Game.Start(Station.Office);
+        Game.Sniff();
+        Game.Sniff();
+        _s.Wait(50);
+        Game.Leave();
+        Assert.That(Game.Sniffs, Is.EqualTo(1));
+        Game.Start(Station.Office);
+        Assert.That(Game.Sniffs, Is.EqualTo(1), "it goes on");
+        Game.Start(Station.Carriage);
+        Assert.That(Game.Sniffs, Is.EqualTo(2), "a new one");
+    }
+
+    // The rush hour has a full dog of its own, also when it is played twice or the app is closed in it.
+    [Test]
+    public void ARushHourChangesNothingForTheSavedVisit()
+    {
+        _s.WithRank(4);
+        Game.Start(Station.Office);
+        Game.Sniff();
+        _s.Wait(30);
+        for (int i = 0; i < 2; i++)
+        {
+            Assert.That(Game.StartRush(Station.Office));
+            Assert.That(Game.Sniffs, Is.EqualTo(2));
+            Game.Touch();
+            Game.Sniff();
+            Game.Sniff();
+            _s.Wait(5);
+            _s.Reopen();
+        }
+        Game.Start(Station.Office);
+        Assert.That(Game.Sniffs, Is.EqualTo(1));
+        _s.Wait(14.8);
+        Assert.That(Game.Sniffs, Is.EqualTo(1));
+        _s.Wait(0.4);
+        Assert.That(Game.Sniffs, Is.EqualTo(2));
+        Game.Sniff();
+        Game.Leave();
+        Game.Start(Station.Office);
+        Assert.That(Game.Sniffs, Is.EqualTo(1), "given back once");
     }
 
     [Test]
