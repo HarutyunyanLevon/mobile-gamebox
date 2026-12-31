@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using Gamebox.Core;
 using Gamebox.Plain;
 using TMPro;
 using UnityEngine;
@@ -21,7 +22,7 @@ namespace Gamebox.Cheats
         [SerializeField] RectTransform _header; // above the list, does not scroll
         [SerializeField] TMP_Text _group;
         [SerializeField] Button _button;
-        [SerializeField] TMP_InputField _seed;
+        [SerializeField] TMP_InputField _seed; // copied for the amounts and the search
         [SerializeField] TMP_Text _log;
         [SerializeField] Sprite _on; // behind a switch that is on
         [SerializeField] CheatSides _sides;
@@ -40,6 +41,7 @@ namespace Gamebox.Cheats
         Log _shownLog;
         int _version = -1, _logVersion;
         float _logWaits, _x, _y; // _x and _y = where the next button goes
+        Key _open;
         bool _held, _showsLog;
 
         public bool IsOpen => _panel.activeSelf;
@@ -48,6 +50,7 @@ namespace Gamebox.Cheats
         {
             _cheats = cheats;
             if (!Debug.isDebugBuild) { Destroy(gameObject); return; }
+            _open = cheats.KeyOf(CommonCheat.Open);
             _sides.Use(cheats);
             _seed.onValueChanged.AddListener(text => cheats.Seed = text);
             cheats.SeedChanged += () => { if (_seed != null && _seed.isActiveAndEnabled && _seed.text != cheats.Seed) _seed.SetTextWithoutNotify(cheats.Seed); };
@@ -55,7 +58,7 @@ namespace Gamebox.Cheats
 
         void Update()
         {
-            bool f1 = Keyboard.current is { f1Key: { wasPressedThisFrame: true } };
+            bool f1 = Keyboard.current is { } keyboard && keyboard[_open].wasPressedThisFrame;
             if (f1 && _sides.Fits) _sides.IsOpen = !_sides.IsOpen;
             else if (f1) Toggle();
             bool held = Fingers() >= _fingers;
@@ -73,7 +76,7 @@ namespace Gamebox.Cheats
                 s.Back.overrideSprite = on ? _on : null;
                 if (s.Text != null) s.Text.text = Say(s.Name, on);
             }
-            if (_lastName != _cheats.LastName) _again.text = $"Again: {_lastName = _cheats.LastName}";
+            if (_lastName != _cheats.LastName) _again.text = Again(_lastName = _cheats.LastName);
             if (_showsLog && (_logWaits -= Time.unscaledDeltaTime) <= 0) ShowLog();
         }
 
@@ -117,20 +120,26 @@ namespace Gamebox.Cheats
         {
             _version = _cheats.Version;
             (_x, _y) = (0, 0);
-            Add(_header, "Close", Close);
-            Add(_header, "Log", () => Show(!_showsLog), () => _showsLog);
+            Add(_header, _cheats.NameOf(CommonCheat.Close), Close, name: CommonCheat.Close);
+            Add(_header, _cheats.NameOf(CommonCheat.Log), () => Show(!_showsLog), () => _showsLog, CommonCheat.Log);
             _lastName = _cheats.LastName;
-            _again = Add(_header, _lastName == null ? "Again: nothing yet" : $"Again: {_lastName}", _cheats.RunLast, name: "Again").GetComponentInChildren<TMP_Text>();
+            _again = Add(_header, Again(_lastName), _cheats.RunLast, name: CommonCheat.Again, fills: true).GetComponentInChildren<TMP_Text>();
+            NewRow();
             if (_showsLog)
             {
+                foreach (var f in _cheats.Filters) AddFilter(f);
                 NewRow();
-                var log = _cheats.Log ?? _cheats.AppLog;
-                foreach (string flag in _cheats.LogFlags) Add(_header, flag, () => log.Show(flag, !log.Shows(flag)), () => log.Shows(flag));
-                foreach (var level in new[] { LogLevel.Info, LogLevel.Warning, LogLevel.Error }) Add(_header, $"{level}", () => log.Show(level, !log.Shows(level)), () => log.Shows(level));
+                foreach (var f in _cheats.OwnFilters) AddFilter(f);
                 NewRow();
-                foreach (var cheat in _cheats.All)
-                    if (cheat.Group == CommonCheat.Log) Add(_header, cheat);
+                foreach (var level in new[] { LogLevel.Info, LogLevel.Warning, LogLevel.Error }) Add(_header, $"{level}", () => _cheats.Show(level, !_cheats.Shows(level)), () => _cheats.Shows(level));
+                Add(_header, _cheats.NameOf(CommonCheat.All), () => _cheats.ShowAll(true), name: CommonCheat.All);
+                Add(_header, _cheats.NameOf(CommonCheat.None), () => _cheats.ShowAll(false), name: CommonCheat.None);
+                AddField(_header, CommonCheat.Search, CommonCheat.Search, _cheats.Search).onValueChanged.AddListener(text => _cheats.Search = text);
+                NewRow();
+                foreach (var cheat in _cheats.ForLog) Add(_header, cheat);
             }
+            else
+                foreach (var tab in _cheats.Tabs) Add(_header, tab.Title, () => _cheats.Choose(tab.Id), () => _cheats.Tab == tab, $"tab {tab.Id}");
             NewRow();
             var list = (RectTransform)_scroll.transform;
             list.offsetMax = new Vector2(list.offsetMax.x, _header.offsetMax.y - _y);
@@ -138,63 +147,110 @@ namespace Gamebox.Cheats
             _scroll.StopMovement();
             _scroll.content.anchoredPosition = Vector2.zero;
             _logWaits = 0;
+            _cheats.Check();
             if (!_showsLog) StartCoroutine(BuildCheats());
         }
+
+        void AddFilter(CheatSheetAsset.Filter filter) => Add(_header, filter.Title, () => _cheats.Show(filter.Id, !_cheats.Shows(filter.Id)), () => _cheats.Shows(filter.Id), $"filter {filter.Id}");
+
+        string Again(string last) => $"{_cheats.NameOf(CommonCheat.Again)}: {last ?? "-"}";
 
         // Over several frames, or 30 levels and 40 pieces would be a pause.
         IEnumerator BuildCheats()
         {
             float from = Time.realtimeSinceStartup;
-            foreach (var group in _cheats.Groups.ToArray())
+            string group = null;
+            if (_cheats.Tab is not { } tab) yield break;
+            foreach (var cheat in _cheats.In(tab).ToArray())
             {
-                if (group.Key == CommonCheat.Log) continue; // beside the log
-                var title = Instantiate(_group, _scroll.content);
-                title.text = group.Key;
-                title.gameObject.SetActive(true);
-                Place(title.rectTransform, _scroll.content.rect.width);
-                NewRow();
-                if (group.Key == CommonCheat.Seed)
+                if (cheat.Run == null) AddTitle(group = cheat.Name);
+                else if (cheat.Group != group) AddTitle(group = cheat.Group);
+                if (cheat.Id == CommonCheat.Restart)
                 {
                     _seed.gameObject.SetActive(true);
                     _seed.SetTextWithoutNotify(_cheats.Seed);
                     Place((RectTransform)_seed.transform, ((RectTransform)_seed.transform).sizeDelta.x);
                 }
-                foreach (var cheat in group)
+                if (cheat.Run != null) Add(_scroll.content, cheat);
+                else if (cheat.Give != null)
                 {
-                    Add(_scroll.content, cheat);
-                    if (Time.realtimeSinceStartup - from < _budget) continue;
-                    _scroll.content.sizeDelta = new Vector2(0, _y + _gap + RowHeight);
-                    do yield return null; while (!IsOpen); // a text has no size before it was seen
-                    from = Time.realtimeSinceStartup;
+                    foreach (int amount in cheat.Amounts) Add(_scroll.content, $"{amount:+0;-0}", () => Do(cheat, () => _cheats.Run(cheat, amount)), name: $"{cheat.Id} {amount}");
+                    var other = AddField(_scroll.content, $"{cheat.Id} amount", CommonCheat.Other, "");
+                    other.onSubmit.AddListener(text =>
+                    {
+                        other.text = "";
+                        if (int.TryParse(text, out int amount)) Do(cheat, () => _cheats.Run(cheat, amount));
+                    });
                 }
-                NewRow();
-                _scroll.content.sizeDelta = new Vector2(0, _y);
+                else
+                    foreach (var choice in cheat.Choices())
+                    {
+                        Add(_scroll.content, choice.Text, () => Do(cheat, () => _cheats.Run(cheat, choice)), choice.IsOn);
+                        if (Time.realtimeSinceStartup - from < _budget) continue;
+                        yield return Rest();
+                        from = Time.realtimeSinceStartup;
+                    }
+                if (Time.realtimeSinceStartup - from < _budget) continue;
+                yield return Rest();
+                from = Time.realtimeSinceStartup;
+            }
+            NewRow();
+            _scroll.content.sizeDelta = new Vector2(0, _y);
+
+            IEnumerator Rest()
+            {
+                _scroll.content.sizeDelta = new Vector2(0, _y + _gap + RowHeight);
+                do yield return null; while (!IsOpen); // a text has no size before it was seen
             }
         }
 
-        // One that opens a level or a scene closes the list: what it does is behind it.
+        void AddTitle(string text)
+        {
+            NewRow();
+            if (string.IsNullOrEmpty(text)) return;
+            var title = Instantiate(_group, _scroll.content);
+            title.text = text;
+            title.gameObject.SetActive(true);
+            Place(title.rectTransform, _scroll.content.rect.width);
+            NewRow();
+        }
+
+        TMP_InputField AddField(RectTransform to, string name, string hint, string text)
+        {
+            var field = Instantiate(_seed, to);
+            field.name = name;
+            field.gameObject.SetActive(true);
+            field.SetTextWithoutNotify(text);
+            if (field.placeholder is TMP_Text empty) empty.text = _cheats.NameOf(hint);
+            Place((RectTransform)field.transform, ((RectTransform)field.transform).sizeDelta.x);
+            return field;
+        }
+
+        void Do(CheatList.Cheat cheat, Action run)
+        {
+            if (cheat.Closes) Close();
+            run();
+        }
+
         void Add(RectTransform to, CheatList.Cheat cheat)
         {
-            bool goes = cheat.Group.IndexOf("go to", StringComparison.OrdinalIgnoreCase) >= 0;
-            bool says = cheat.IsOn != null && !cheat.IsChip; // else it looks like one that does something once
-            var button = Add(to, says ? Say(cheat.Name, false) : cheat.Name, () => { if (goes) Close(); _cheats.Run(cheat); }, cheat.IsOn);
-            if (!says) return;
-            button.name = cheat.Name;
-            (_switches[^1].Text, _switches[^1].Name) = (button.GetComponentInChildren<TMP_Text>(), cheat.Name);
+            bool says = cheat.IsOn != null; // else it looks like one that does something once
+            var button = Add(to, says ? Say(cheat.Name, false) : cheat.Name, () => Do(cheat, () => _cheats.Run(cheat)), cheat.IsOn, cheat.Name);
+            if (says) (_switches[^1].Text, _switches[^1].Name) = (button.GetComponentInChildren<TMP_Text>(), cheat.Name);
         }
 
         static string Say(string name, bool on) => $"{name}: {(on ? "on" : "off")}";
 
-        Button Add(RectTransform to, string text, Action run, Func<bool> isOn = null, string name = null)
+        Button Add(RectTransform to, string text, Action run, Func<bool> isOn = null, string name = null, bool fills = false)
         {
             var button = Instantiate(_button, to);
             button.name = name ?? text;
             button.gameObject.SetActive(true);
             var label = button.GetComponentInChildren<TMP_Text>();
             label.text = text;
-            button.onClick.AddListener(() => run());
+            button.BindSilently(run);
             // The last cheat's name changes, so its button takes the rest of the row.
-            float width = name != null ? to.rect.width - _x : Mathf.Clamp(label.GetPreferredValues().x + 2 * _padding, _leastWidth, to.rect.width);
+            float width = fills ? to.rect.width - _x : Mathf.Clamp(label.GetPreferredValues().x + 2 * _padding, _leastWidth, to.rect.width);
             Place((RectTransform)button.transform, width);
             if (isOn != null) _switches.Add(new Switch { IsOn = isOn, Back = button.image });
             return button;

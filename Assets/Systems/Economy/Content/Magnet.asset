@@ -17,3 +17,4 @@ MonoBehaviour:
   Text: Completes three of a kind.
   Icon: {fileID: 21300000, guid: 8b633c3196c745b6971a0b62ee80a279, type: 3}
   Price: 80
+  BigFrom: 1

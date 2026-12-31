@@ -1,52 +1,53 @@
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using Gamebox.Cheats;
 using Gamebox.Core;
 
 namespace Gamebox.Economy
 {
+    // The tabs Wallet, Lives and energy, Boosters and Rewards.
     public static class EconomyCheats
     {
-        const string Group = "Economy";
-        const int Coins = 1000, Items = 5;
+        const string Wallet = "wallet", Coins = "coins", NoCoins = "nocoins";
+        const string Lives = "lives", NoLives = "nolives", FillAll = "fill"; // each refill has a cheat with its own id
+        const string Boosters = "boosters", Pick = "pick", Amount = "amount", NoItems = "noitems", Items = "items";
+        const string Rewards = "rewards", Give = "give";
+        const string Reason = "a cheat";
 
-        public static void Add(CheatList cheats, Inventory inventory, Lives lives, EconomyAsset config, Clock clock)
+        public static void Add(CheatList cheats, Inventory inventory, Refills refills, Rewards rewards, EconomyAsset config)
         {
-            cheats.Add(CheatList.Shared, Group, $"+{Coins} coins", () => inventory.Add(config.Coins, Coins), "coins");
-            cheats.Add(CheatList.Shared, Group, "No coins", () => inventory.TrySpend(config.Coins, inventory.Coins), "nocoins");
-            cheats.Add(CheatList.Shared, Group, $"+{Items} of each item", () => { foreach (var item in config.Items) inventory.Add(item, Items); }, "items");
-            cheats.Add(CheatList.Shared, Group, "+1 life", () => lives.Add(1), "life");
-            cheats.Add(CheatList.Shared, Group, "No lives", () => { while (lives.TrySpend()) { } }, "nolife");
-            cheats.Add(CheatList.Shared, Group, "Clock +10 minutes", () => clock.Shift += TimeSpan.FromMinutes(10), "clock");
-            cheats.Add(CheatList.Shared, Group, "Clock +1 day", () => clock.Shift += TimeSpan.FromDays(1), "day");
-            Tell(cheats, inventory, lives, config);
-        }
+            cheats.Open(Wallet);
+            cheats.BindAmount(Wallet, Coins, n => Change(config.Coins, n));
+            cheats.Bind(Wallet, NoCoins, () => inventory.TryTakeBack(config.Coins, inventory.Coins, Reason));
 
-        // Every change to the log.
-        static void Tell(CheatList cheats, Inventory inventory, Lives lives, EconomyAsset config)
-        {
-            var counts = new Dictionary<string, int>();
-            foreach (var item in config.Items.Append(config.Coins)) counts[item.Id] = inventory.Count(item);
-            int had = lives.Count;
-            inventory.Changed += item =>
+            cheats.Open(Lives);
+            foreach (var asset in config.Refills)
             {
-                int now = inventory.Count(item);
-                counts.TryGetValue(item.Id, out int before);
-                counts[item.Id] = now;
-                Note(item.Title, now - before, now);
-            };
-            lives.Changed += () =>
-            {
-                int now = lives.Count, by = now - had;
-                had = now;
-                Note(config.Life.Title, by, now);
-            };
+                var refill = refills.Of(asset);
+                cheats.BindAmount(Lives, asset.Id, n => refill.Set(Math.Max(0, refill.Count + n), Reason));
+            }
+            cheats.Bind(Lives, NoLives, () => refills.Lives.Set(0, Reason));
+            cheats.Bind(Lives, FillAll, () => { foreach (var asset in config.Refills) refills.Of(asset).Set(Math.Max(asset.Most, refills.Of(asset).Count), Reason); });
 
-            void Note(string what, int by, int now)
+            cheats.Open(Boosters);
+            var booster = config.Items[0];
+            cheats.BindChoices(Boosters, Pick, () => config.Items.Select(i => new CheatList.Choice(i.Title, () => booster = i, () => booster == i)));
+            cheats.BindAmount(Boosters, Amount, n => Change(booster, n));
+            cheats.BindAmount(Boosters, Items, n => { foreach (var item in config.Items) Change(item, n); });
+            cheats.Bind(Boosters, NoItems, () => { foreach (var item in config.Items) Change(item, -inventory.Count(item)); });
+
+            cheats.Open(Rewards);
+            var reward = config.Coins;
+            var all = config.Items.Prepend(config.Lives.Item).Prepend(config.Coins).ToArray();
+            cheats.BindChoices(Rewards, Pick, () => all.Select(i => new CheatList.Choice(i.Title, () => reward = i, () => reward == i)));
+            cheats.BindAmount(Rewards, Give, n => { if (n > 0) Background.Run(rewards.GiveAndShow(reward.Title, new[] { new ItemAmount { Item = reward, Count = n } }, Reason)); });
+
+            // Also below zero, but never more than there is.
+            void Change(ItemAsset item, int by)
             {
-                if (by != 0) cheats.Note(CheatList.Wallet, $"{what} {by:+0;-0}, now {now}");
+                if (by >= 0) inventory.Add(item, by, Reason);
+                else inventory.TryTakeBack(item, (int)Math.Min(-(long)by, inventory.Count(item)), Reason);
             }
         }
     }

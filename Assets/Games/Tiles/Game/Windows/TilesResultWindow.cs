@@ -67,8 +67,8 @@ namespace Gamebox.Tiles
             bool goesOn = !end.IsLetter && career.Next > 0;
             _next.gameObject.SetActive(goesOn);
             if (!goesOn) _route.image.sprite = _next.image.sprite; // the only way on is the main button
-            _next.onClick.AddListener(() => { WantsNext = true; Close(); });
-            _route.onClick.AddListener(Close);
+            _next.Bind(() => { WantsNext = true; Close(); });
+            _route.Bind(Close);
             Background.Run(Play(end.Stars));
         }
 

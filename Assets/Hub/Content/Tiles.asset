@@ -16,3 +16,4 @@ MonoBehaviour:
   Title: Special Delivery
   Icon: {fileID: 21300000, guid: f5538a876e6fee3c5c40d716904462c5, type: 3}
   Scene: Tiles
+  Progress: '{0} of {1} levels'

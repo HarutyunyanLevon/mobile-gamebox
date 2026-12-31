@@ -67,7 +67,7 @@ namespace Gamebox.PlayTests
             Assert.Greater(game.Coins, coins, "an order pays");
             Screenshots.Take("shop-served");
 
-            Get<Inventory>(screen, "_inventory").Add(Get<MergeAsset>(screen, "_asset").Coins, game.NextPart.Price);
+            Get<Inventory>(screen, "_inventory").Add(Get<MergeAsset>(screen, "_asset").Coins, game.NextPart.Price, "a test");
             yield return Press("Shop");
             Shoot("shop-old");
             yield return Press("Restore");
@@ -105,7 +105,7 @@ namespace Gamebox.PlayTests
             MergeGame Game() => Get<MergeGame>(screen, "_game");
             string State() => JsonUtility.ToJson(Get<MergeState>(screen, "_state"));
             var cheats = Get<CheatList>(screen, "_cheats");
-            RunCheat("Quests and story", "Skip all tutorials"); // else a talk of a new customer comes between
+            RunCheat("story", "skip"); // else a talk of a new customer comes between
             string Look() => string.Join(' ', Game().Cells.Select(c => $"{Game()[c]?.Kind}{Game()[c]?.Level}")) + string.Join(' ', Game().Orders.SelectMany(o => o.Wants).Select(w => $"{w.Kind}{w.Level}"));
 
             sides.Press(Key.G);
@@ -134,7 +134,7 @@ namespace Gamebox.PlayTests
             Assert.IsEmpty(cheats.Log.Visible);
             sides.Press(Key.P);
             Assert.True(cheats.Log.Visible.Single().IsBoard);
-            Get<Inventory>(screen, "_inventory").Add(Get<MergeAsset>(screen, "_asset").Coins, 7);
+            Get<Inventory>(screen, "_inventory").Add(Get<MergeAsset>(screen, "_asset").Coins, 7, "a test");
             Assert.True(cheats.Log.Visible.Any(e => e.Flag == CheatList.Wallet), "the log tells about coins");
 
             sides.Press(Key.X);

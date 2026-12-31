@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Gamebox.Meta::Gamebox.Meta.TaskAsset
   Id: find-things
   Title: Find 24 lost things
+  Game: hidden
   Signal: 11
   SignalId: 
   Target: 24

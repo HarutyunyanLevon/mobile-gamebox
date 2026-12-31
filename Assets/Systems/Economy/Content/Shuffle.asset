@@ -17,3 +17,4 @@ MonoBehaviour:
   Text: Mixes the whole board.
   Icon: {fileID: 21300000, guid: ca7dd037c8648cc46a708931cc859d74, type: 3}
   Price: 30
+  BigFrom: 1

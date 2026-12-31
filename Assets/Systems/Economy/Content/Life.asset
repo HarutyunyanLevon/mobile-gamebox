@@ -16,4 +16,5 @@ MonoBehaviour:
   Title: Life
   Text: A lost level costs one.
   Icon: {fileID: 21300000, guid: a4e74787dca940d42bbeffaea36a3a90, type: 3}
-  Price: 50
+  Price: 0
+  BigFrom: 2

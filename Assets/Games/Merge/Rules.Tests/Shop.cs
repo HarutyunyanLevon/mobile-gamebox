@@ -3,7 +3,7 @@ using System.Xml.Serialization;
 namespace Gamebox.Merge.Rules.Tests;
 
 // A small flower shop on an open 4x4 board, with a clock and a purse the test moves.
-class Shop : IShopPurse
+class Shop : IPurse
 {
     public MergeConfig Cfg = new()
     {
@@ -33,9 +33,9 @@ class Shop : IShopPurse
 
     public MergeGame Game => _game ??= new MergeGame(Cfg, State, this, () => Time, () => Day, Seed, () => Changes++);
 
-    public void Add(int coins) => Coins += coins;
+    public void Add(int coins, string reason) => Coins += coins;
 
-    public bool TrySpend(int coins)
+    public bool TrySpend(int coins, string reason)
     {
         if (Coins < coins) return false;
         Coins -= coins;
@@ -43,7 +43,7 @@ class Shop : IShopPurse
         return true;
     }
 
-    public bool TryTakeBack(int coins)
+    public bool TryTakeBack(int coins, string reason)
     {
         if (Coins < coins) return false;
         Coins -= coins;

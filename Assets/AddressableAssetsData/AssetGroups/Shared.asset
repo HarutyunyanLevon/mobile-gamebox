@@ -153,6 +153,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: 43d3d29f554597fb657419ab21a6368b
+    m_Address: Assets/Systems/Meta/QuestsButton.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: 8d64ff78615c1374abf3dfa74c01a3aa, type: 2}
   m_SchemaSet:

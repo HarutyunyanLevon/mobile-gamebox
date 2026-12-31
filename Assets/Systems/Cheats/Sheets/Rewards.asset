@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07503916bf61465669c41c3c7e15c622, type: 3}
+  m_Name: "Rewards"
+  m_EditorClassIdentifier: 
+  Id: "rewards"
+  Title: "Rewards"
+  Icon: "medal"
+  Order: 4
+  Cheats:
+  - Id: "pick"
+    Name: "What"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "give"
+    Name: "Give it as a reward"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: 010000000500000032000000f4010000i
+    Closes: 1
+    OnlyPhone: 0
+    Ask: 
+  Filters:
+  - Id: "Wallet"
+    Title: "Wallet"
+    Shown: 1
+  Hands: []

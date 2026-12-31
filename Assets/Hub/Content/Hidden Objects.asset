@@ -16,3 +16,4 @@ MonoBehaviour:
   Title: Where's My Umbrella?
   Icon: {fileID: 21300000, guid: 76d09ecf7ba4b514da439a4f20ae93e3, type: 3}
   Scene: Hidden
+  Progress: 'Rank {0}'

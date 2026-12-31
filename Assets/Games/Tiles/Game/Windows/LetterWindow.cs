@@ -1,4 +1,5 @@
 using System.Linq;
+using Gamebox.Core;
 using Gamebox.Tiles.Rules;
 using TMPro;
 using UnityEngine;
@@ -27,7 +28,7 @@ namespace Gamebox.Tiles
             string gifts = string.Join(" + ", config.LetterGifts.Select(b => asset.Boosters[(int)b].Title));
             _gift.text = left == 1 ? string.Format(words.LetterGiftNow, gifts) : string.Format(words.LetterGift, left, gifts);
             _playText.text = !open ? words.LetterClose : state == LetterState.Waiting ? words.LetterGoOn : words.LetterOpen;
-            _play.onClick.AddListener(() => { Plays = open; Close(); });
+            _play.Bind(() => { Plays = open; Close(); });
         }
     }
 }

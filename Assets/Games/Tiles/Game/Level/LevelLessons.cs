@@ -18,7 +18,6 @@ namespace Gamebox.Tiles
         readonly PileView _pile;
         readonly LevelHud _hud;
         readonly Story _story;
-        readonly TutorialOverlay _hand;
         TilesGame _game;
         int _level; // 0 = a letter
         Lesson _now;
@@ -26,8 +25,8 @@ namespace Gamebox.Tiles
         float _age;
         bool _moved, _looked, _shown, _express;
 
-        public LevelLessons(HintsAsset look, PileView pile, LevelHud hud, Story story, TutorialOverlay hand) =>
-            (_look, _pile, _hud, _story, _hand) = (look, pile, hud, story, hand);
+        public LevelLessons(HintsAsset look, PileView pile, LevelHud hud, Story story) =>
+            (_look, _pile, _hud, _story) = (look, pile, hud, story);
 
         public bool IsOn => _shown;
         bool IsNew(Lesson lesson) => _story.IsNew(_ids[(int)lesson]);
@@ -41,7 +40,7 @@ namespace Gamebox.Tiles
         // Also when a window opens: the line comes back after it.
         public void Stop()
         {
-            if (_shown && _hand != null) _hand.Hide(); // null = the app closes
+            if (_shown) _story.StopTeaching();
             _shown = false;
         }
 
@@ -176,7 +175,7 @@ namespace Gamebox.Tiles
             else if (_now == Lesson.Shelf) to = from = Camera.main.WorldToScreenPoint(_pile.UnderSlot(_game.Slots - 1));
             else (from, to) = (Camera.main.WorldToScreenPoint(_pile.Under(_from)), Camera.main.WorldToScreenPoint(_pile.Under(_to)));
             if (_from == _to) from += below;
-            _hand.Show(TextOf(_now), from, to, Point(_look.TextAt));
+            _story.Teach(_ids[(int)_now], TextOf(_now), from, to, Point(_look.TextAt));
         }
 
         // On the screen. at = units from its middle, y down

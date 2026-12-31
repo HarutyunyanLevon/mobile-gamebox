@@ -39,3 +39,7 @@
 
 .meter { margin-top: 6px; padding: 0 2px; font-size: 14px; color: rgb(190, 164, 236); }
 .tip { position: absolute; display: none; padding: 4px 9px; border-radius: 6px; background-color: rgb(255, 240, 200); color: rgb(52, 26, 92); font-size: 15px; }
+
+.tabs { margin-top: 8px; padding-top: 4px; border-top-width: 2px; border-color: rgb(72, 42, 122); }
+.sides .tabs Button.chip { padding-left: 34px; background-size: 22px 22px; background-position-x: left 7px; background-position-y: center; background-repeat: no-repeat; }
+.amount { width: 90px; height: 32px; }

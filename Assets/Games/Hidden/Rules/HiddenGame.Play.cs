@@ -271,7 +271,7 @@ public partial class HiddenGame
         if (coins > 0)
         {
             state.CatPaid = true;
-            _purse.Add(coins);
+            _purse.Add(coins, "the cat");
             _changed();
         }
         Events.Add(new CatFound(coins));
@@ -281,7 +281,7 @@ public partial class HiddenGame
     TapResult TakeOddity(Visit v, ThingData thing)
     {
         StateOf(v.Scene).Oddities.Add(thing.name);
-        _purse.Add(_cfg.OddityCoins);
+        _purse.Add(_cfg.OddityCoins, "an oddity");
         Events.Add(new OddityFound(thing.name, _cfg.OddityCoins));
         _changed();
         return TapResult.Oddity;
@@ -380,7 +380,7 @@ public partial class HiddenGame
         _over = true;
 
         int ranks = RankOf(v.Scene) - rank;
-        _purse.Add(coins + ranks * _cfg.RankCoins);
+        _purse.Add(coins + ranks * _cfg.RankCoins, "a visit");
         Events.Add(new VisitFinished(v, stars, coins, twice));
         for (int i = 1; i <= ranks; i++) Events.Add(new RankUp(v.Scene, rank + i, _cfg.RankCoins));
     }
@@ -394,7 +394,7 @@ public partial class HiddenGame
         if (coins > 0)
         {
             _state.RushPaid = true;
-            _purse.Add(coins);
+            _purse.Add(coins, "a rush");
         }
         _over = true;
         Events.Add(new RushFinished(v.Scene, v.Finds, coins, best));

@@ -51,7 +51,7 @@ namespace Gamebox.Tests
         [TestCase("route-30", "tiles", 1)]
         public void AWonLevelCountsForItsOwnGame(string id, string game, int expected)
         {
-            using var book = new TaskBook(Meta.Achievements, Save, Signals, Clock);
+            using var book = new TaskBook(Meta.Achievements, Save, Signals, Clock, Cheats);
             Signals.Send(SignalKind.LevelWon, game);
             Assert.AreEqual(expected, book.Progress(Meta.Achievements.Tasks.Single(t => t.Id == id)));
         }

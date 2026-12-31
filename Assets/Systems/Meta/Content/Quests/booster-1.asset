@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Gamebox.Meta::Gamebox.Meta.TaskAsset
   Id: booster-1
   Title: Use a booster
+  Game: 
   Signal: 5
   SignalId: 
   Target: 1

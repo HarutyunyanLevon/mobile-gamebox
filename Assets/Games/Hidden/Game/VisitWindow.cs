@@ -67,7 +67,7 @@ namespace Gamebox.Hidden
         {
             _station.SetActive(canGoOn);
             _mainText.text = canGoOn ? "Next" : "Collect";
-            _main.onClick.AddListener(() => { WantsNext = canGoOn; Close(); });
+            _main.Bind(() => { WantsNext = canGoOn; Close(); });
             _sounds.Play(asset.Sounds.Finish);
             Tween.Custom(_points, 0f, count, _count, (label, value) => label.SetText(text, Mathf.RoundToInt(value)), startDelay: _delay, useUnscaledTime: true);
             _points.SetText(text, 0);

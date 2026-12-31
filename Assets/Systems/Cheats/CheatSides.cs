@@ -10,11 +10,11 @@ using UnityEngine.UIElements;
 
 namespace Gamebox.Cheats
 {
-    // The cheats of a wide window: small icons on the right of the game, and room for the game's log on the left.
+    // The cheats of a wide window: one tab of them on the right of the game, and room for the game's log on the left.
     // Hotkeys work while it is open and nothing is typed.
     public class CheatSides : MonoBehaviour
     {
-        class Entry { public Button Button; public string Name; public Action Run; public Key Key; public Func<bool> IsOn; }
+        class Entry { public Button Button; public Func<bool> IsOn; }
 
         const float PhoneWidth = 1080; // of the canvas
 
@@ -28,7 +28,7 @@ namespace Gamebox.Cheats
         [SerializeField] float _meterEvery = 0.5f;
 
         readonly List<Entry> _entries = new();
-        VisualElement _root, _cheatRows, _sharedRows, _keyList;
+        VisualElement _root, _tabs, _cheatRows, _keyList;
         TextField _seedField;
         Label _tip, _meter;
         CheatList _cheats;
@@ -37,8 +37,7 @@ namespace Gamebox.Cheats
         bool _stepping;
 
         public VisualElement Left { get; private set; } // hidden while it is empty
-        public VisualElement Game { get; private set; } // on the right, for more than icons
-        public List<(string Keys, string Does)> MoreKeys { get; } = new();
+        public VisualElement Game { get; private set; } // on the right, under the tab of the game: for more than icons
 
         public bool IsOpen { get; set; } = true;
         public bool Fits => Screen.width >= Screen.height * _wide;
@@ -57,27 +56,26 @@ namespace Gamebox.Cheats
             var scroll = new ScrollView();
             right.Add(scroll);
 
-            var time = Section(scroll, "Time");
-            Icon(time, "pause", "Stop or go on", () => { if (IsStopped) SetSpeed(_speed); else Stop(); }, CommonCheat.Stop, () => IsStopped);
-            Icon(time, "step", "One frame, while time is stopped", Step, CommonCheat.Step);
-            Icon(time, "keys", "Hotkeys", ToggleKeys, CommonCheat.Keys, () => _keyList.childCount > 0);
-            Icon(time, "again", CommonCheat.MeaningOf(CommonCheat.Again), cheats.RunLast, CommonCheat.Again);
-            var speeds = Box(scroll, "row");
+            // Above the tabs, always there.
+            var time = Box(scroll, "row");
+            Panel(CommonCheat.Stop, () => { if (IsStopped) SetSpeed(_speed); else Stop(); }, () => IsStopped);
+            Panel(CommonCheat.Step, Step);
+            Panel(CommonCheat.Keys, ToggleKeys, () => _keyList.childCount > 0);
+            Panel(CommonCheat.Again, cheats.RunLast);
             for (int i = 0; i < _speeds.Length; i++)
             {
                 float speed = _speeds[i];
-                var button = Add(speeds, $"Speed {_speedNames[i]}", () => SetSpeed(speed), Key.Digit1 + i, () => !IsStopped && _speed == speed);
-                button.text = _speedNames[i];
-                button.AddToClassList("chip");
+                Panel($"{CommonCheat.Speed}{i + 1}", () => SetSpeed(speed), () => !IsStopped && _speed == speed, _speedNames[i]);
             }
             _keyList = Box(scroll, "keys");
-            _seedField = new TextField { isDelayed = true };
+            _seedField = new TextField { isDelayed = true, name = CommonCheat.Restart };
             _seedField.AddToClassList("seed");
             _seedField.RegisterValueChangedCallback(e => cheats.Seed = e.newValue);
             cheats.SeedChanged += () => _seedField.SetValueWithoutNotify(cheats.Seed);
+            _tabs = Box(scroll, "row");
+            _tabs.AddToClassList("tabs");
             _cheatRows = Box(scroll);
             Game = Box(scroll);
-            _sharedRows = Box(scroll);
             _meter = new Label();
             _meter.AddToClassList("meter");
             right.Add(_meter);
@@ -86,6 +84,14 @@ namespace Gamebox.Cheats
             _tip.AddToClassList("tip");
             _root.Add(_tip);
             _root.RegisterCallback<PointerOverEvent>(e => ShowTip(e.target as VisualElement));
+
+            void Panel(string id, Action run, Func<bool> isOn = null, string text = null)
+            {
+                cheats.Bind(CommonCheat.Sheet, id, run, isOn);
+                var cheat = cheats.All[^1];
+                if (text == null) Icon(time, cheat.Icon, cheat.Name, () => cheats.Run(cheat), cheat.Key, isOn);
+                else Chip(time, text, () => cheats.Run(cheat), isOn, Tip(cheat.Name, cheat.Key));
+            }
         }
 
         // The document has its root only after every Awake.
@@ -110,7 +116,7 @@ namespace Gamebox.Cheats
 
         public Button Icon(VisualElement parent, string icon, string name, Action run, Key key = Key.None, Func<bool> isOn = null)
         {
-            var button = Add(parent, name, run, key, isOn);
+            var button = Add(parent, Tip(name, key), run, isOn);
             Box(button, "icon").style.backgroundImage = _icons.First(i => i.name == icon);
             button.name = icon;
             return button;
@@ -119,21 +125,22 @@ namespace Gamebox.Cheats
         // A button with a text, such as a level or a kind.
         public Button Chip(VisualElement parent, string text, Action run, Func<bool> isOn = null, string tip = null)
         {
-            var chip = Add(parent, tip ?? text, run, Key.None, isOn);
+            var chip = Add(parent, tip ?? text, run, isOn);
             (chip.name, chip.text) = (text, text);
             chip.AddToClassList("chip");
             return chip;
         }
 
         // Not focusable: Space would press it again.
-        public Button Add(VisualElement parent, string name, Action run, Key key = Key.None, Func<bool> isOn = null)
+        public Button Add(VisualElement parent, string tip, Action run, Func<bool> isOn = null)
         {
-            if (key != Key.None && _entries.Find(e => e.Key == key && e.Button.panel != null) is { } other) Debug.LogError($"Cheats '{other.Name}' and '{name}' are both on {key}");
-            var button = new Button(run) { tooltip = key == Key.None ? name : $"{name}  [{NameOf(key)}]", focusable = false };
+            var button = new Button(run) { tooltip = tip, focusable = false };
             parent.Add(button);
-            _entries.Add(new Entry { Button = button, Name = name, Run = run, Key = key, IsOn = isOn });
+            _entries.Add(new Entry { Button = button, IsOn = isOn });
             return button;
         }
+
+        static string Tip(string name, Key key) => key == Key.None ? name : $"{name}  [{CommonCheat.NameOf(key)}]";
 
         public void SetSpeed(float speed)
         {
@@ -162,10 +169,12 @@ namespace Gamebox.Cheats
             (Time.timeScale, Time.captureDeltaTime) = (IsStopped ? 0 : _speed, 0);
         }
 
+        // Whatever tab is open.
         public void Press(Key key)
         {
-            var entry = _entries.Find(e => e.Key == key && e.Button.panel != null);
-            entry?.Run();
+            var all = _cheats.All;
+            for (int i = 0; i < all.Count; i++)
+                if (all[i].Key == key) { _cheats.Run(all[i]); return; }
         }
 
         // A bar of a wide window would reach under the open sides, so it gets the width of a phone. Each frame.
@@ -192,8 +201,8 @@ namespace Gamebox.Cheats
             ShowMeter();
 
             if (IsTyping || Keyboard.current is not { } keyboard) return;
-            foreach (var e in _entries.ToArray())
-                if (e.Key != Key.None && keyboard[e.Key].wasPressedThisFrame) e.Run();
+            for (int i = 0; i < _cheats.All.Count; i++)
+                if (_cheats.All[i].Key is not Key.None and var key && keyboard[key].wasPressedThisFrame) Press(key);
         }
 
         // Here, or in the phone's list.
@@ -201,19 +210,50 @@ namespace Gamebox.Cheats
 
         void ShowCheats()
         {
+            _cheats.Check();
             _version = _cheats.Version;
+            _tabs.Clear();
             _cheatRows.Clear();
-            _sharedRows.Clear();
-            foreach (var group in _cheats.Groups)
+            if (_cheats.Tab is not { } open) return;
+            foreach (var tab in _cheats.Tabs)
             {
-                var cheats = group.Where(c => c.Icon != null || c.IsChip).ToArray();
-                if (cheats.Length == 0 || group.Key == CommonCheat.Log) continue; // the log has them
-                var row = Section(cheats.All(c => c.Owner == CheatList.Shared) ? _sharedRows : _cheatRows, group.Key);
-                if (group.Key == CommonCheat.Seed) row.Add(_seedField);
-                foreach (var c in cheats)
-                    if (c.IsChip) Chip(row, c.Name, () => _cheats.Run(c), c.IsOn);
-                    else Icon(row, c.Icon, c.Name, () => _cheats.Run(c), c.Key, c.IsOn);
+                var chip = Chip(_tabs, tab.Title, () => _cheats.Choose(tab.Id), () => _cheats.Tab == tab);
+                chip.name = $"tab {tab.Id}";
+                chip.style.backgroundImage = _icons.First(i => i.name == tab.Icon);
             }
+            Game.style.display = open.Order == 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            string group = null;
+            VisualElement row = null; // of the last group
+            foreach (var c in _cheats.In(open))
+            {
+                if (c.OnlyPhone) continue;
+                if (c.Run == null)
+                {
+                    var several = Section(_cheatRows, c.Name);
+                    if (c.Choices != null) foreach (var choice in c.Choices()) Chip(several, choice.Text, () => _cheats.Run(c, choice), choice.IsOn);
+                    else AddAmounts(several, c);
+                    row = null;
+                    continue;
+                }
+                if (row == null || c.Group != group) row = Section(_cheatRows, group = c.Group);
+                if (c.Id == CommonCheat.Restart) row.Add(_seedField);
+                if (string.IsNullOrEmpty(c.Icon)) Chip(row, c.Name, () => _cheats.Run(c), c.IsOn, Tip(c.Name, c.Key));
+                else Icon(row, c.Icon, c.Name, () => _cheats.Run(c), c.Key, c.IsOn);
+            }
+        }
+
+        void AddAmounts(VisualElement row, CheatList.Cheat cheat)
+        {
+            foreach (int amount in cheat.Amounts) Chip(row, $"{amount:+0;-0}", () => _cheats.Run(cheat, amount), null, amount == cheat.Amounts[0] ? Tip(cheat.Name, cheat.Key) : cheat.Name);
+            var other = new TextField { isDelayed = true, tooltip = _cheats.NameOf(CommonCheat.Other), name = $"{cheat.Id} amount" };
+            other.AddToClassList("seed");
+            other.AddToClassList("amount");
+            other.RegisterValueChangedCallback(e =>
+            {
+                if (int.TryParse(e.newValue, out int amount)) _cheats.Run(cheat, amount);
+                other.SetValueWithoutNotify("");
+            });
+            row.Add(other);
         }
 
         void ShowMeter()
@@ -228,7 +268,9 @@ namespace Gamebox.Cheats
         void ToggleKeys()
         {
             if (_keyList.childCount > 0) { _keyList.Clear(); return; }
-            var lines = _entries.Where(e => e.Key != Key.None && e.Button.panel != null).Select(e => (NameOf(e.Key), e.Name)).Concat(MoreKeys).Append(("F1", "Show or hide the cheats"));
+            var lines = _cheats.All.Where(c => c.Key != Key.None).Select(c => (CommonCheat.NameOf(c.Key), c.Name))
+                .Concat(_cheats.Tabs.SelectMany(t => t.Hands).Select(h => (h.Keys, h.Does)))
+                .Append((CommonCheat.NameOf(_cheats.KeyOf(CommonCheat.Open)), _cheats.NameOf(CommonCheat.Open)));
             foreach (var (keys, does) in lines)
             {
                 var row = Box(_keyList, "key");
@@ -238,8 +280,6 @@ namespace Gamebox.Cheats
                 row.Add(new Label(does));
             }
         }
-
-        static string NameOf(Key key) => key == Key.LeftArrow ? "Left arrow" : key == Key.Escape ? "Esc" : key.ToString().Replace("Digit", "");
 
         // Under the button, to its left, so that it stays inside the window.
         void ShowTip(VisualElement over)

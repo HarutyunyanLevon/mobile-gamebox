@@ -3793,6 +3793,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Gamebox.Economy::Gamebox.Economy.LivesLabel
   _count: {fileID: 987841391164644291}
   _next: {fileID: 387980551125353181}
+  _refill: {fileID: 0}
 --- !u!1 &350462569896605242
 GameObject:
   m_ObjectHideFlags: 0

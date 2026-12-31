@@ -1,4 +1,5 @@
 using System;
+using Gamebox.Core;
 using Gamebox.Match3.Rules;
 using TMPro;
 using UnityEngine;
@@ -24,7 +25,7 @@ namespace Gamebox.Match3
             _grid.cellSize = Vector2.one * (_area / Mathf.Ceil(Mathf.Sqrt(shows.Count)));
             for (int i = 0; i < shows.Count; i++)
                 Instantiate(_icon, _icon.transform.parent).Show(game.Look, shows[i], (PieceColor)((number + i) % game.Look.Colors.Length), types["gem"]);
-            _button.onClick.AddListener(() => open());
+            _button.Bind(open);
             gameObject.SetActive(true);
         }
 

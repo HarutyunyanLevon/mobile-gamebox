@@ -46,10 +46,7 @@ namespace Gamebox.Match3
         public ItemAsset Hammer, Shuffle, Extra;
         public int ExtraSeconds = 15, ExtraMoves = 5;
 
-        [Header("Story")]
-        public string SwapHint = "Swap two candies to line up 3 of the same colour";
-        public string BonusHint = "Tap it, or swap it with a neighbour";
-        public string ComboHint = "Swap two bonuses for a combo";
+        public Match3WordsAsset Words;
 
         // The parts are the assets' own, so a change in the Inspector works while playing.
         public GameConfig CreateConfig() => new()

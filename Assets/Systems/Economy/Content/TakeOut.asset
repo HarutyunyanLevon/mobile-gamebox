@@ -17,3 +17,4 @@ MonoBehaviour:
   Text: Puts 3 stamps from the shelf aside.
   Icon: {fileID: 21300000, guid: 5ebd76e9070dbb1805dd2365dba96925, type: 3}
   Price: 60
+  BigFrom: 1

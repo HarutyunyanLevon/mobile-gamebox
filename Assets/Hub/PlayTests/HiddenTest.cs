@@ -147,7 +147,7 @@ namespace Gamebox.PlayTests
             Assert.AreEqual(2, _lost.RankOf("office"), "three stars bring the second rank");
             Assert.False(_visit.gameObject.activeSelf, "nothing is drawn under the station");
 
-            Get<Inventory>(_office, "_inventory").Add(Get<HiddenAsset>(_office, "_asset").Coins, 2000);
+            Get<Inventory>(_office, "_inventory").Add(Get<HiddenAsset>(_office, "_asset").Coins, 2000, "a test");
             yield return new WaitForSecondsRealtime(2 * Settle);
             Shoot("office-station");
             foreach (string repair in new[] { "wardrobe", "lamps", "clock" })
@@ -342,7 +342,7 @@ namespace Gamebox.PlayTests
             Assert.IsEmpty(cheats.Log.Visible);
             sides.Press(Key.P);
             Assert.True(cheats.Log.Visible.Single().IsBoard);
-            Get<Inventory>(_office, "_inventory").Add(Get<HiddenAsset>(_office, "_asset").Coins, 7);
+            Get<Inventory>(_office, "_inventory").Add(Get<HiddenAsset>(_office, "_asset").Coins, 7, "a test");
             Assert.True(cheats.Log.Visible.Any(e => e.Flag == CheatList.Wallet), "the log tells about coins");
 
             sides.Press(Key.S);

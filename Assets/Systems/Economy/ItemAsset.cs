@@ -12,6 +12,7 @@ namespace Gamebox.Economy
         [TextArea] public string Text;
         public Sprite Icon;
         [Min(0)] public int Price; // coins for one, 0 = not for sale
+        [Min(1), Tooltip("A reward of so many opens the window. Fewer fly to their counter")] public int BigFrom = 1;
 
         public bool Is(ItemAsset other) => Id == other.Id; // two asset bundles can each hold a copy, so never compare with ==
     }

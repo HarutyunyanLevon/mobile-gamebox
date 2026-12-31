@@ -25,7 +25,7 @@ namespace Gamebox.PlayTests
         const float LeastTap = 44f / 375 * 1080; // 44 pt on a phone, in units of the canvas
 
         static PauseWindow Paused => Object.FindAnyObjectByType<PauseWindow>();
-        static Lives AllLives => Object.FindAnyObjectByType<RootScope>().Container.Resolve<Lives>();
+        static IRefill AllLives => Object.FindAnyObjectByType<RootScope>().Container.Resolve<Refills>().Lives;
 
         static string Cost // the tests don't reference TextMeshPro
         {

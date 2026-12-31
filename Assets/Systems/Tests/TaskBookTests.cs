@@ -14,7 +14,7 @@ namespace Gamebox.Tests
 
         static readonly Func<TaskAsset[]> Two = () => new[] { Task("win", SignalKind.LevelWon), Task("box", SignalKind.PieceCleared, "box") };
 
-        TaskBook Book(TaskAsset[] tasks, int perDay = 0) => new(Asset<TaskListAsset>(l => (l.Id, l.Tasks, l.PerDay) = ("book", tasks, perDay)), Save, Signals, Clock);
+        TaskBook Book(TaskAsset[] tasks, int perDay = 0) => new(Asset<TaskListAsset>(l => (l.Id, l.Tasks, l.PerDay) = ("book", tasks, perDay)), Save, Signals, Clock, Cheats);
 
         [Test]
         public void OnlyItsOwnSignalsCountUpToTheTarget()
@@ -45,6 +45,19 @@ namespace Gamebox.Tests
             using var again = Book(tasks);
             Assert.IsFalse(again.TryClaim(tasks[0]));
             Assert.IsTrue(again.AnyToClaim);
+        }
+
+        [Test]
+        public void ACheatSetsOneTask()
+        {
+            var tasks = Two();
+            using var book = Book(tasks);
+            book.Set(tasks[0], 2);
+            Assert.AreEqual((2, 0, false), (book.Progress(tasks[0]), book.Progress(tasks[1]), book.AnyToClaim));
+            book.Set(tasks[0], int.MaxValue);
+            Assert.IsTrue(book.TryClaim(tasks[0]));
+            book.Set(tasks[0], 1);
+            Assert.AreEqual((1, false), (book.Progress(tasks[0]), book.IsClaimed(tasks[0])));
         }
 
         [Test]

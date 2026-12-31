@@ -1,0 +1,211 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07503916bf61465669c41c3c7e15c622, type: 3}
+  m_Name: "Flower shop"
+  m_EditorClassIdentifier: 
+  Id: "merge"
+  Title: "Flower shop"
+  Icon: "flower"
+  Order: 0
+  Cheats:
+  - Id: "newseed"
+    Name: "New shop from a new seed"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "restart"
+    Name: "New shop with the seed in the field"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "win"
+    Name: "Finish all orders"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "next"
+    Name: "Repair the next part for free"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "hint"
+    Name: "Show a possible merge"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "autoplay"
+    Name: "Autoplay"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "more"
+    Name: "Energy"
+    Group: "What runs out"
+    Icon: 
+    Key: 0
+    Amounts: 64000000i
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "endless"
+    Name: "Endless energy"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "nowaiting"
+    Name: "End all rests and pauses"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "nopause"
+    Name: "Orders come at once"
+    Group: "What runs out"
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "clear"
+    Name: "Clear the weeds"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "shuffle"
+    Name: "Other orders"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "clearitems"
+    Name: "Clear the items"
+    Group: "Board"
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "save"
+    Name: "Save the board"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "load"
+    Name: "Load the saved board"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "orders"
+    Name: "Orders: click one to finish it, the arrows bring another"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "finishorder"
+    Name: "Finish order"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "otherorder"
+    Name: "Another order"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "generators"
+    Name: "Generators"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  Filters:
+  - Id: "Merges"
+    Title: "Merges"
+    Shown: 1
+  - Id: "Generators"
+    Title: "Generators"
+    Shown: 1
+  - Id: "Orders"
+    Title: "Orders"
+    Shown: 1
+  - Id: "Coins"
+    Title: "Coins"
+    Shown: 1
+  - Id: "Board"
+    Title: "Board"
+    Shown: 1
+  Hands:
+  - Keys: "Right click"
+    Does: "Copy a piece from the board"
+  - Keys: "Esc"
+    Does: "Put the piece away"

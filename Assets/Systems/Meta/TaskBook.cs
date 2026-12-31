@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Gamebox.Cheats;
 using Gamebox.Core;
 
 namespace Gamebox.Meta
@@ -15,15 +16,16 @@ namespace Gamebox.Meta
         readonly TaskListAsset _list;
         readonly Signals _signals;
         readonly Clock _clock;
+        readonly CheatList _cheats;
         readonly Data _data;
         List<TaskAsset> _tasks = new();
 
-        public event Action<TaskAsset> Completed, Claimed;
+        public event Action<TaskAsset> Completed;
         public event Action<TaskAsset> Missed; // done but not claimed when its day ended: the listener gives the reward
 
-        public TaskBook(TaskListAsset list, SaveFile save, Signals signals, Clock clock)
+        public TaskBook(TaskListAsset list, SaveFile save, Signals signals, Clock clock, CheatList cheats)
         {
-            (_list, _save, _signals, _clock) = (list, save, signals, clock);
+            (_list, _save, _signals, _clock, _cheats) = (list, save, signals, clock, cheats);
             _data = save.Part<Data>(list.Id);
             if (list.PerDay == 0) _tasks.AddRange(list.Tasks);
             else _tasks = PickFor(_data.Day);
@@ -53,7 +55,7 @@ namespace Gamebox.Meta
             if (!Tasks.Contains(task) || !CanClaim(task)) return false;
             Find(task).Claimed = true;
             _save.Changed();
-            Claimed?.Invoke(task);
+            Note(task, "claimed");
             _signals.Send(SignalKind.QuestClaimed, _list.Id);
             return true;
         }
@@ -62,6 +64,13 @@ namespace Gamebox.Meta
         public void CompleteAll()
         {
             foreach (var task in Tasks) Advance(task, task.Target);
+        }
+
+        // For cheats: so far, or done. One that was claimed can be claimed again.
+        public void Set(TaskAsset task, int progress)
+        {
+            if (Find(task) is { } entry) _data.Entries.Remove(entry);
+            Advance(task, Math.Max(0, progress));
         }
 
         void Count(Signal signal)
@@ -78,8 +87,12 @@ namespace Gamebox.Meta
             if (entry == null) _data.Entries.Add(entry = new Entry { Id = task.Id });
             entry.Progress = Math.Min(task.Target, entry.Progress + by);
             _save.Changed();
-            if (IsDone(task)) Completed?.Invoke(task);
+            if (!IsDone(task)) return;
+            Note(task, "done");
+            Completed?.Invoke(task);
         }
+
+        void Note(TaskAsset task, string what) => _cheats.Note(CheatList.Quests, $"{Title}: {task.Title} is {what}");
 
         Entry Find(TaskAsset task)
         {
@@ -99,6 +112,7 @@ namespace Gamebox.Meta
             _save.Changed();
             foreach (var task in missed)
             {
+                Note(task, "not claimed in its day: the reward comes by itself");
                 Missed?.Invoke(task);
                 _signals.Send(SignalKind.QuestClaimed, _list.Id);
             }

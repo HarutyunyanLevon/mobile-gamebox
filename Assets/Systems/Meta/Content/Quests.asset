@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Gamebox.Meta::Gamebox.Meta.TaskListAsset
   Id: quests
   Title: Daily quests
+  Done: 'Quest done: {0}'
   Tasks:
   - {fileID: 11400000, guid: 885eeca448d2b8a4b81754b9a30d0705, type: 2}
   - {fileID: 11400000, guid: fd8b4a18b39c8944fbfa6740a6923e2e, type: 2}

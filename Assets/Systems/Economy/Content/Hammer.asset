@@ -17,3 +17,4 @@ MonoBehaviour:
   Text: Breaks one piece on the board.
   Icon: {fileID: 21300000, guid: e8b5501aefd2ee3498437c1c1a184c40, type: 3}
   Price: 40
+  BigFrom: 1

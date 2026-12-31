@@ -1,7 +1,7 @@
 namespace Gamebox.Merge.Rules.Tests;
 
 // Plays a shop for days in no time: some visits a day, each until there is nothing to do.
-class Balance : IShopPurse
+class Balance : IPurse
 {
     const double SecondsPerStep = 1.1, LongestVisit = 15 * 60;
     static readonly double[] Visits = [8, 13, 20]; // hours of the day
@@ -24,9 +24,9 @@ class Balance : IShopPurse
         Game = new MergeGame(cfg, new MergeState(), this, () => _time, () => (int)(_time - _start).TotalDays, seed);
     }
 
-    public void Add(int coins) => Coins += coins;
-    public bool TrySpend(int coins) { if (Coins < coins) return false; Coins -= coins; return true; }
-    public bool TryTakeBack(int coins) => TrySpend(coins);
+    public void Add(int coins, string reason) => Coins += coins;
+    public bool TrySpend(int coins, string reason) { if (Coins < coins) return false; Coins -= coins; return true; }
+    public bool TryTakeBack(int coins, string reason) => TrySpend(coins, reason);
 
     public void Play(int days)
     {

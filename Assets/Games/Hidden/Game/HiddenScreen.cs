@@ -50,7 +50,7 @@ namespace Gamebox.Hidden
 
         [Inject]
         public void Construct(Windows windows, Scenes scenes, SoundPlayer sounds, Haptics haptics, Signals signals, Inventory inventory,
-            Story story, TutorialOverlay tutorial, Toasts toasts, CheatList cheats, SaveFile save, Clock clock, Settings settings)
+            Story story, Toasts toasts, CheatList cheats, SaveFile save, Clock clock, Settings settings)
         {
             (_windows, _scenes, _signals, _inventory, _save, _story, _toasts, _cheats) = (windows, scenes, signals, inventory, save, story, toasts, cheats);
             var config = _asset.Config.Config;
@@ -58,7 +58,7 @@ namespace Gamebox.Hidden
             _game = new HiddenGame(config, _asset.Scenes, save.Part<HiddenState>(SaveId), new Purse(inventory, _asset.Coins), () => clock.UtcNow.ToLocalTime(), (uint)UnityEngine.Random.Range(1, int.MaxValue), save.Changed);
             _loop.Use(settings);
             _view.Setup(_asset, _game, sounds, haptics, settings, windows.Click);
-            _lessons = new Lessons(_game, _asset.Words, _view, tutorial);
+            _lessons = new Lessons(_game, _asset.Words, _view, story);
             _view.PauseTapped += () => Background.Run(Pause());
             _view.WishTapped += TapWish;
             _station.Setup(_asset, _game, () => Background.Run(Play()), Rush, () => Background.Run(Repair()), () => { if (CanChoose) Background.Run(scenes.OpenHub()); }, OpenSettings, Pick, windows.Click);

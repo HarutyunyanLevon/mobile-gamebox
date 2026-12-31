@@ -6,6 +6,8 @@ namespace Gamebox.Economy
 {
     public class InventoryWindow : UI.Window
     {
+        const string Reason = "the shop";
+
         [SerializeField] InventoryRow _row; // copied for each item
 
         readonly List<InventoryRow> _rows = new();
@@ -19,7 +21,7 @@ namespace Gamebox.Economy
             {
                 var row = Instantiate(_row, _row.transform.parent);
                 row.gameObject.SetActive(true);
-                row.Setup(item, () => inventory.TryBuy(item));
+                row.Setup(item, () => inventory.TryBuy(item, Reason));
                 _rows.Add(row);
             }
             Refresh(null);

@@ -1,5 +1,4 @@
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-using System;
 using System.Linq;
 using Gamebox.Cheats;
 using Gamebox.Economy;
@@ -13,22 +12,23 @@ namespace Gamebox.Hub
     // The hub's cheats: the log of the whole run, and what the player has.
     public partial class HubScreen
     {
-        const string Owner = "Hub";
+        const string Owner = "hub";
 
         CheatList _cheats;
         LogConsole _console;
 
         [Inject]
-        public void ConstructCheats(CheatList cheats, Inventory inventory, Lives lives, EconomyAsset economy, Tasks tasks)
+        public void ConstructCheats(CheatList cheats, Inventory inventory, Refills refills, EconomyAsset economy, Tasks tasks)
         {
             if (cheats.Sides == null) return;
             _cheats = cheats;
             var log = cheats.AppLog;
-            _console = new LogConsole(cheats, Owner, log, Array.Empty<string>(), Print, () => LogConsole.Save(log, "hub", log.AsText));
+            cheats.Open(Owner, log);
+            _console = new LogConsole(cheats, Owner, Print, () => log.AsText);
 
             void Print()
             {
-                log.Info($"{inventory.Coins} coins, {lives.Count} of {lives.Max} lives", CheatList.Wallet);
+                log.Info($"{inventory.Coins} coins, {refills.Lives.Count} of {refills.Lives.Max} lives", CheatList.Wallet);
                 log.Info(string.Join(", ", economy.Items.Where(i => !i.Is(economy.Coins)).Select(i => $"{i.Title} {inventory.Count(i)}")), CheatList.Wallet);
                 PrintTasks(log, tasks.Quests);
                 PrintTasks(log, tasks.Achievements);

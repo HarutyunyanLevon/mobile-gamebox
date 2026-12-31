@@ -1,6 +1,6 @@
 {
     "name": "Gamebox.UI",
     "rootNamespace": "Gamebox.UI",
-    "references": ["Gamebox.Core", "VContainer", "PrimeTween.Runtime", "Unity.Addressables", "Unity.ResourceManager", "UnityEngine.UI", "Unity.TextMeshPro", "Unity.InputSystem", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime"],
+    "references": ["Gamebox.Plain", "Gamebox.Core", "Gamebox.Cheats", "VContainer", "PrimeTween.Runtime", "Unity.Addressables", "Unity.ResourceManager", "UnityEngine.UI", "Unity.TextMeshPro", "Unity.InputSystem", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime"],
     "autoReferenced": false
 }

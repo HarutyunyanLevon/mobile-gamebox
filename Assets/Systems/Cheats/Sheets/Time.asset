@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07503916bf61465669c41c3c7e15c622, type: 3}
+  m_Name: "Time"
+  m_EditorClassIdentifier: 
+  Id: "time"
+  Title: "Time"
+  Icon: "alarm"
+  Order: 8
+  Cheats:
+  - Id: "minutes"
+    Name: "Move the clock by minutes"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: 0a0000003c000000c4ffffffi
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "days"
+    Name: "Move the clock by days"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: 0100000007000000ffffffffi
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  - Id: "realtime"
+    Name: "Back to the real time"
+    Group: 
+    Icon: 
+    Key: 0
+    Amounts: []
+    Closes: 0
+    OnlyPhone: 0
+    Ask: 
+  Filters:
+  - Id: "App"
+    Title: "App"
+    Shown: 1
+  Hands: []

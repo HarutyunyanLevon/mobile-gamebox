@@ -9,6 +9,7 @@ namespace Gamebox.Core
         public string Id;
         public string Title;
         public Sprite Icon;
+        [Tooltip("The line on its tile. {0} = done, {1} = of how many")] public string Progress;
         public string Scene; // its Addressables address; empty = coming soon
     }
 }

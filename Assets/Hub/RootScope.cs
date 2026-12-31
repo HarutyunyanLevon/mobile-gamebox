@@ -21,9 +21,12 @@ namespace Gamebox.Hub
         [SerializeField] Windows _windows;
         [SerializeField] Toasts _toasts;
         [SerializeField] TutorialOverlay _tutorial;
+        [SerializeField] Flights _flights; // over the windows, for rewards
         [SerializeField] CheatPanel _cheatPanel;
         [SerializeField] int _frameRate = 60;
         [SerializeField] ModuleAsset[] _modules; // the games, in the hub's order
+        [SerializeField] CheatSheetAsset[] _sheets; // the common one, one for each system and one for each game
+        [SerializeField] LogWriter _logWriter;
         [SerializeField] TextAsset[] _states; // saves for the cheats: a line "key json" for each part
 
         partial void AddCheats(IObjectResolver resolver); // in RootScope.Cheats.cs, which a release build has not
@@ -34,27 +37,35 @@ namespace Gamebox.Hub
 
             builder.Register(_ => new SaveFile(Path.Combine(SaveFile.Folder, "save.json")), Lifetime.Singleton);
             builder.Register(_ => new Clock(), Lifetime.Singleton);
-            builder.Register<Signals>(Lifetime.Singleton);
-            builder.Register<Settings>(Lifetime.Singleton);
-            builder.Register<Haptics>(Lifetime.Singleton);
-            builder.Register<CheatList>(Lifetime.Singleton);
+            builder.Register(_ => new CheatList(_sheets), Lifetime.Singleton);
+            builder.Register<Counters>(Lifetime.Singleton);
             builder.RegisterComponent(_sounds);
             builder.RegisterComponent(_scenes);
             builder.RegisterComponent(_windows);
             builder.RegisterComponent(_toasts);
             builder.RegisterComponent(_tutorial);
+            builder.RegisterComponent(_flights);
 
             builder.RegisterInstance(_modules);
             builder.RegisterInstance(_economy);
-            builder.Register<Inventory>(Lifetime.Singleton);
-            builder.Register<Lives>(Lifetime.Singleton);
-            builder.Register<Rewards>(Lifetime.Singleton);
-
             builder.RegisterInstance(_meta);
+            AddSystems(builder);
+            builder.RegisterBuildCallback(Begin);
+        }
+
+        // What keeps something in the save. The windows that a cheat shows get another set of these.
+        static void AddSystems(IContainerBuilder builder)
+        {
+            builder.Register<Signals>(Lifetime.Singleton);
+            builder.Register<Settings>(Lifetime.Singleton);
+            builder.Register<Haptics>(Lifetime.Singleton);
+            builder.Register<Inventory>(Lifetime.Singleton);
+            builder.Register<Refills>(Lifetime.Singleton);
+            builder.Register<Boosters>(Lifetime.Singleton);
+            builder.Register<Rewards>(Lifetime.Singleton);
             builder.Register<Tasks>(Lifetime.Singleton);
             builder.Register<Story>(Lifetime.Singleton);
-
-            builder.RegisterBuildCallback(Begin);
+            builder.Register<Progress>(Lifetime.Singleton);
         }
 
         void Begin(IObjectResolver resolver)

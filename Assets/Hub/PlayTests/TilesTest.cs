@@ -10,6 +10,7 @@ using Gamebox.Economy;
 using Gamebox.Hub;
 using Gamebox.Tiles;
 using Gamebox.Tiles.Rules;
+using Gamebox.Plain;
 using Gamebox.UI;
 using NUnit.Framework;
 using UnityEngine;
@@ -37,7 +38,7 @@ namespace Gamebox.PlayTests
         TilesCareer Career => Get<TilesCareer>(_tiles, "_career");
         TilesGame Tiles => Career.Game;
         Inventory Owned => Get<Inventory>(_tiles, "_inventory");
-        int LivesLeft => Get<Lives>(_tiles, "_lives").Count;
+        int LivesLeft => Get<IRefill>(_tiles, "_lives").Count;
         ItemAsset TakeOuts => Get<TilesAsset>(_tiles, "_asset").Boosters[(int)Booster.TakeOut];
         RouteView Route => Object.FindAnyObjectByType<RouteView>(); // null while a level is in front
 
@@ -252,8 +253,8 @@ namespace Gamebox.PlayTests
             using var hands = new Hands();
             yield return OpenTiles();
             yield return AtRest();
-            Owned.Add(Get<TilesAsset>(_tiles, "_asset").Coins, 200);
-            while (Owned.TrySpend(TakeOuts)) { }
+            Owned.Add(Get<TilesAsset>(_tiles, "_asset").Coins, 200, "a test");
+            while (Owned.TrySpend(TakeOuts, 1, "a test")) { }
             int coins = Owned.Coins, lives = LivesLeft;
             uint seed = Tiles.Seed;
 
@@ -312,7 +313,7 @@ namespace Gamebox.PlayTests
             // Too few coins to go on, and the window says so.
             yield return Press("Main");
             yield return AtRest();
-            Assert.True(Owned.TrySpend(Get<TilesAsset>(_tiles, "_asset").Coins, Owned.Coins));
+            Assert.True(Owned.TrySpend(Get<TilesAsset>(_tiles, "_asset").Coins, Owned.Coins, "a test"));
             Tiles.Lose();
             yield return Until(() => Find("Again"), "the third loss");
             Assert.Null(Find("Go on"), "it cannot be paid");
@@ -372,7 +373,7 @@ namespace Gamebox.PlayTests
             int left = Tiles.Left;
             yield return Press("Home");
             yield return Press("Pause leave");
-            while (LivesLeft > 1) Get<Lives>(_tiles, "_lives").TrySpend();
+            while (LivesLeft > 1) Get<IRefill>(_tiles, "_lives").TrySpend(1, "a test");
             TapHouse(1);
             yield return Until(() => Object.FindAnyObjectByType<MessageWindow>(), "the question");
             yield return new WaitForSecondsRealtime(Settle);
@@ -438,7 +439,7 @@ namespace Gamebox.PlayTests
             Shoot("tiles-route-done");
             yield return null;
 
-            Owned.Add(Get<TilesAsset>(_tiles, "_asset").Coins, 12345);
+            Owned.Add(Get<TilesAsset>(_tiles, "_asset").Coins, 12345, "a test");
             yield return new WaitForSecondsRealtime(2 * Settle); // it counts up
             Shoot("tiles-route-rich");
             yield return null;
@@ -447,7 +448,7 @@ namespace Gamebox.PlayTests
             yield return Press("Close");
 
             // Without lives the letter is a way on.
-            while (Get<Lives>(_tiles, "_lives").TrySpend()) { }
+            while (Get<IRefill>(_tiles, "_lives").TrySpend(1, "a test")) { }
             TapHouse(29);
             yield return Until(() => Object.FindAnyObjectByType<NoLivesWindow>(), "no lives");
             yield return new WaitForSecondsRealtime(Settle);
