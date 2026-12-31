@@ -276,7 +276,8 @@ namespace Gamebox.Tests
         {
             var counters = new Counters();
             int changes = 0;
-            counters.Changed += item => changes += item.Is(_coins) ? 1 : 0;
+            counters.TookOff += item => changes += item.Is(_coins) ? 1 : 0;
+            counters.Landed += item => changes += item.Is(_coins) ? 1 : 0;
             var land = counters.TakeOff(_coins, 20, 2);
             Assert.AreEqual(220, counters.Shown(_coins, 220, 220));
             Assert.AreEqual(210, counters.Shown(_coins, 220, 210), "it was still counting");

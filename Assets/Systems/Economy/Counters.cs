@@ -10,7 +10,7 @@ namespace Gamebox.Economy
         readonly List<(string Item, RectTransform At)> _all = new();
         readonly Dictionary<string, int> _flying = new(); // the player owns them already, no label shows them yet
 
-        public event Action<ItemAsset> Changed; // some took off or landed
+        public event Action<ItemAsset> TookOff, Landed;
 
         public void Add(ItemAsset item, Component at)
         {
@@ -26,19 +26,19 @@ namespace Gamebox.Economy
         // count of them in some pictures. Each picture that lands calls what this returns: it takes its share out of the air, the last one the rest.
         public Action TakeOff(ItemAsset item, int count, int pictures)
         {
-            Fly(item, count);
+            Fly(item, count, TookOff);
             return () =>
             {
                 int share = count / pictures--;
                 count -= share;
-                Fly(item, -share);
+                Fly(item, -share, Landed);
             };
         }
 
-        void Fly(ItemAsset item, int by)
+        void Fly(ItemAsset item, int by, Action<ItemAsset> happened)
         {
             _flying[item.Id] = _flying.GetValueOrDefault(item.Id) + by;
-            Changed?.Invoke(item);
+            happened?.Invoke(item);
         }
 
         // The middle of the newest one, in pixels of the screen. Null = nothing on the screen counts it.

@@ -54,8 +54,8 @@ namespace Gamebox.Economy
             _boosters.Changed += Refresh;
             if (_counters != null)
             {
-                _counters.Changed -= Refresh;
-                _counters.Changed += Refresh;
+                _counters.Landed -= Refresh;
+                _counters.Landed += Refresh;
                 _counters.Add(_item, this);
             }
             _shown = int.MaxValue; // nothing yet
@@ -96,7 +96,7 @@ namespace Gamebox.Economy
             if (_boosters == null) return;
             _boosters.Changed -= Refresh;
             if (_counters == null) return;
-            _counters.Changed -= Refresh;
+            _counters.Landed -= Refresh;
             _counters.Remove(this);
         }
     }

@@ -68,7 +68,8 @@ public partial class TilesCareer
     // Goes on with the level if it waits. Another one that waits and has begun must End first.
     public TilesGame Play(int level)
     {
-        if (!IsOpen(level)) throw new ArgumentException($"Level {level} is not open");
+        bool again = level > 0 && level == _progress.Route.Number; // a cheat may have gone to a closed one
+        if (!IsOpen(level) && !again) throw new ArgumentException($"Level {level} is not open");
         if (Waiting > 0 && Waiting != level && _progress.Route.Game.HasBegun) throw new InvalidOperationException($"Level {Waiting} still waits");
         return Begin(false, level);
     }

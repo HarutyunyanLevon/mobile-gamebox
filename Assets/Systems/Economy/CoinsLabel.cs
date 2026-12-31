@@ -30,8 +30,10 @@ namespace Gamebox.Economy
             if (_inventory == null) return;
             _inventory.Changed -= Refresh;
             _inventory.Changed += Refresh;
-            _counters.Changed -= Count;
-            _counters.Changed += Count;
+            _counters.TookOff -= Aim;
+            _counters.TookOff += Aim;
+            _counters.Landed -= Count;
+            _counters.Landed += Count;
             _counters.Add(_config.Coins, this);
             Show(_inventory.Coins);
         }
@@ -44,7 +46,13 @@ namespace Gamebox.Economy
             _tween = Tween.Custom(this, _shown, coins, _time, (label, value) => label.Show(Mathf.RoundToInt(value)), useUnscaledTime: true);
         }
 
-        // At once: the pictures that land one after another are the counting. A take off stops the count that the giving has just begun.
+        // The giving has just begun a count: it goes only to what does not fly. Nothing is shown at once, because more may take off in the same frame.
+        void Aim(ItemAsset item)
+        {
+            if (item.Is(_config.Coins)) Refresh(item);
+        }
+
+        // At once: the pictures that land one after another are the counting.
         void Count(ItemAsset item)
         {
             if (!item.Is(_config.Coins)) return;
@@ -65,7 +73,8 @@ namespace Gamebox.Economy
             _tween.Stop();
             if (_inventory == null) return;
             _inventory.Changed -= Refresh;
-            _counters.Changed -= Count;
+            _counters.TookOff -= Aim;
+            _counters.Landed -= Count;
             _counters.Remove(this);
         }
     }
