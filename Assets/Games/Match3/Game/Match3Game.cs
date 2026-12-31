@@ -384,10 +384,11 @@ namespace Gamebox.Match3
             bool taken = false;
             CheatsFrame(ref taken);
             float time = Mathf.Min(Time.deltaTime, LongestFrame);
-            if (_session == null || (_paused && !_session.IsOver)) Fx.Step(time); // the backdrop goes on
+            bool held = _paused || _windows.AnyOpen; // also a window that a cheat shows
+            if (_session == null || (held && !_session.IsOver)) Fx.Step(time); // the backdrop goes on
             SaveBattery();
             if (_session == null) return;
-            bool plays = !_session.IsOver && !_paused && !_scenes.IsBusy;
+            bool plays = !_session.IsOver && !held && !_scenes.IsBusy;
             if (!plays || !_session.TakesInput) _pressed = null; // or a finger that is still down would move something later
             if (plays && _skipping)
             {

@@ -25,6 +25,8 @@ public class Refill : IRefill
     public Refill(RefillData data, int max, TimeSpan each, Func<DateTime>? utcNow, Action changed, int? start = null)
     {
         (_data, Max, Each, _utcNow, _changed) = (data, max, each, utcNow ?? (() => new DateTime(data.Played, DateTimeKind.Utc)), changed);
+        // a damaged save must stay playable
+        (data.Count, data.Since, data.Played) = (Math.Max(0, data.Count), Math.Max(0, data.Since), Math.Clamp(data.Played, 0, DateTime.MaxValue.Ticks / 2));
         if (_data.Started) return;
         (_data.Started, _data.Count) = (true, start ?? max);
         changed();
@@ -37,8 +39,8 @@ public class Refill : IRefill
 
     public TimeSpan Next => IsFull ? TimeSpan.Zero : new DateTime(_data.Since, DateTimeKind.Utc) + Each - _utcNow();
 
-    // Without a reason only in tests and where nobody logs.
-    public void Add(int count, string reason = "") => Set(Count + count, reason);
+    // Never below nothing. Without a reason only in tests and where nobody logs.
+    public void Add(int count, string reason = "") => Set((int)Math.Clamp((long)Count + count, 0, int.MaxValue), reason);
 
     public bool TrySpend(int count = 1, string reason = "")
     {

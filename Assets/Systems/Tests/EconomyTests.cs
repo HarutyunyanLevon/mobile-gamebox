@@ -168,6 +168,26 @@ namespace Gamebox.Tests
         }
 
         [Test]
+        public void ARefillStaysPlayableWhateverIsInTheSaveOrAdded()
+        {
+            var now = new DateTime(2027, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+            foreach (long bad in new[] { long.MinValue, -5, long.MaxValue })
+            {
+                var data = new RefillData { Started = true, Count = (int)Math.Clamp(bad, int.MinValue, 0), Since = bad, Played = bad };
+                Assert.That(new Refill(data, 5, TimeSpan.FromMinutes(20), () => now, () => { }).Count, Is.InRange(0, 5));
+                data.Since = bad;
+                data.Played = bad;
+                Assert.That(new Refill(data, 5, TimeSpan.FromMinutes(20), null, () => { }).Count, Is.InRange(0, 5));
+            }
+            var lives = new Refill(new RefillData(), 5, TimeSpan.FromMinutes(20), () => now, () => { });
+            lives.Add(int.MaxValue);
+            Assert.AreEqual(int.MaxValue, lives.Count);
+            lives.Add(int.MinValue);
+            lives.Add(-5);
+            Assert.AreEqual(0, lives.Count);
+        }
+
+        [Test]
         public void ABoosterIsSpentWhenItIsUsedAndNotWhileItIsLocked()
         {
             var inventory = Inventory();

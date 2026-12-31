@@ -1,4 +1,5 @@
 using System.Collections;
+using System.IO;
 using System.Linq;
 using Gamebox.Cheats;
 using Gamebox.Core;
@@ -9,6 +10,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.TestTools;
+using VContainer;
 using MouseButton = UnityEngine.InputSystem.LowLevel.MouseButton;
 using Object = UnityEngine.Object;
 
@@ -144,7 +146,8 @@ namespace Gamebox.PlayTests
             using var hands = new Hands();
             yield return OpenTiles();
             yield return AtRest();
-            int coins = Owned.Coins, magnets = Owned.Count(Get<TilesAsset>(_tiles, "_asset").Boosters[(int)Booster.Magnet]);
+            Root.Container.Resolve<SaveFile>().Write();
+            string save = File.ReadAllText(Path.Combine(SaveFile.Folder, "save.json"));
             foreach (string window in Cheat("tiles", CommonCheat.Window).Choices().Select(c => c.Text).ToArray())
             {
                 RunCheat("tiles", CommonCheat.Window, window);
@@ -160,7 +163,8 @@ namespace Gamebox.PlayTests
                     yield return new WaitForSecondsRealtime(Settle);
                 }
             }
-            Assert.AreEqual((coins, magnets, 1, Result.Playing), (Owned.Coins, Owned.Count(Get<TilesAsset>(_tiles, "_asset").Boosters[(int)Booster.Magnet]), Career.Next, Tiles.Result));
+            Root.Container.Resolve<SaveFile>().Write();
+            Assert.AreEqual(save, File.ReadAllText(Path.Combine(SaveFile.Folder, "save.json")));
         }
 
         [UnityTest, Timeout(240000)]
