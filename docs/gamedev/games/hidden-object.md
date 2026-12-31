@@ -172,7 +172,7 @@ Order at the last find: thing flies, passenger thanks, **save**, result window (
 Nothing. No energy, no lives: there is no way to fail, so a life could only punish leaving. Endless play is slowed by the double tips ending, not by a wall.
 
 ### Interrupted
-Saved after every find: arrangement, kind, wishes, what was found, points, combo, sniffs, open parts, seed, what is left of a pause for wrong taps. Coming back shows "Go on" and the same picture; the combo bar starts full. Leaving is free. Starting another scene ends the old visit after a question.
+Saved after every find: arrangement, kind, wishes, what was found, points, combo, open parts, seed, what is left of a pause for wrong taps. The sniffs are saved by the shared refill; a rush hour has a full dog of its own and gives the visit's sniffs back. Coming back shows "Go on" and the same picture; the combo bar starts full. Leaving is free. Starting another scene ends the old visit after a question.
 
 ## 5. Rush hour (the only clock)
 A choice, from rank 4: 90 s, pictures, endless wishes, daylight. Counts finds and saves the best. Once a day it pays 2 coins per find, else only the record. The clock starts with the first touch and stops in pauses. If the app is killed the run is lost, but not the day's payment.

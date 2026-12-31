@@ -143,3 +143,5 @@ The whole contract is in `SYSTEMS.md`.
 | Every run writes its own log file, the last few are kept | |
 | A line about coins names their source | |
 | A test fails when a system has no cheats or no log | |
+| Special Delivery's stars and wins are in the shared Progress, behind `ILevelRecords`. Its career keeps only the losses since the last win | They choose the deal and bring help; `Progress.Losses` counts all of them |
+| A locked booster is not bought either; going on from a full shelf may use a take out before level 6 | Buying one that cannot be used took the coins for nothing |
