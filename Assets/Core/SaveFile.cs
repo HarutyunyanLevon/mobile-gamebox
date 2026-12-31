@@ -26,8 +26,9 @@ namespace Gamebox.Core
         public SaveFile(string path)
         {
             _path = path;
-            _content = Read(path) ?? Read(Backup);
-            if (_content is { Version: not Version }) KeepOld(_content.Version);
+            string good = path;
+            _content = Read(path) ?? Read(good = Backup);
+            if (_content is { Version: not Version }) KeepOld(good, _content.Version);
             _content ??= new Content();
         }
 
@@ -93,15 +94,14 @@ namespace Gamebox.Core
             _replaced = true;
         }
 
-        // A file of another version is set aside whole, and the player starts anew.
-        void KeepOld(int version)
+        // A file of another version is set aside whole, and the player starts anew. good = the one that could be read.
+        void KeepOld(string good, int version)
         {
             _content = null;
             Debug.LogWarning($"Save {_path} is of version {version}, not {Version}: it is kept as {Old}");
             try
             {
-                if (File.Exists(_path)) File.Copy(_path, Old, true);
-                else File.Copy(Backup, Old, true);
+                File.Copy(good, Old, true);
                 File.Delete(_path);
                 File.Delete(Backup);
             }
