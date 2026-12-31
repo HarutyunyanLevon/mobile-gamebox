@@ -75,6 +75,7 @@ namespace Gamebox.Hub
             _saveWriter.Use(save);
             _sounds.Use(resolver.Resolve<Settings>());
             _cheatPanel.Use(resolver.Resolve<CheatList>());
+            _scenes.Opened += _ => _flights.LandAll(); // behind the curtain: the counter they fly to is gone
             AddCheats(resolver);
         }
     }

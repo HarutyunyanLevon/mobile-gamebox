@@ -41,7 +41,7 @@ MonoBehaviour:
     Icon: 
     Key: 0
     Amounts: []
-    Closes: 0
+    Closes: 1
     OnlyPhone: 0
     Ask: 
   - Id: "tell"

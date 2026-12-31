@@ -4017,11 +4017,8 @@ MonoBehaviour:
   _shopFill: {fileID: 1456876801}
   _bagCount: {fileID: 586580715}
   _giftCount: {fileID: 1581581520}
-  _coinsIcon: {fileID: 1450528343}
   _dragStart: 0.3
   _itemSize: 130
-  _coinSize: 64
-  _mostCoins: 8
 --- !u!1 &697184473
 GameObject:
   m_ObjectHideFlags: 0
@@ -8324,6 +8321,8 @@ MonoBehaviour:
   _pop: 0.15
   _bend: 0.25
   _endSize: 0.5
+  _gap: 0.06
+  _spread: 40
 --- !u!1 &1303332194
 GameObject:
   m_ObjectHideFlags: 0

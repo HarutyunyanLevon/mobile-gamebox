@@ -225,6 +225,9 @@ namespace Gamebox.PlayTests
             Find("Dog").onClick.Invoke();
             yield return Same(1);
             Assert.True(Logged("Sniff -1, now 1, from a sniff"));
+            _visit.Read(new CatFound(5));
+            Assert.AreEqual(5, Flying, "the cat's coins fly where nothing counts them");
+            yield return Until(() => Flying == 0, "the coins");
 
             var visit = _lost.Visit;
             yield return Press("Pause");

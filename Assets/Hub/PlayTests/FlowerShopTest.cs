@@ -63,9 +63,11 @@ namespace Gamebox.PlayTests
             yield return new WaitForSecondsRealtime(Settle);
             Screenshots.Take("shop-order-ready");
             int coins = game.Coins;
-            yield return Press("Order 1");
+            Object.FindAnyObjectByType<CheatSides>().IsOpen = false; // they lie on the orders in the test's window
+            yield return null;
+            yield return hands.ClickAt(Find("Order 1").transform.position); // a real tap: the coins and what flies come in one frame
             Assert.Greater(game.Coins, coins, "an order pays");
-            Screenshots.Take("shop-served");
+            yield return CountsAsTheyLand(coins, game.Coins, "shop-served");
 
             Get<Inventory>(screen, "_inventory").Add(Get<MergeAsset>(screen, "_asset").Coins, game.NextPart.Price, "a test");
             yield return Press("Shop");

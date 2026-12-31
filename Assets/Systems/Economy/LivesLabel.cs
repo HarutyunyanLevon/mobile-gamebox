@@ -16,7 +16,7 @@ namespace Gamebox.Economy
 
         Counters _counters;
         IRefill _lives;
-        int _shownCount = -1, _shownNext = -2; // nothing yet
+        int _shownCount = int.MaxValue, _shownNext = -2; // nothing yet
 
         [Inject]
         public void Construct(Refills refills, EconomyAsset config, Counters counters)
@@ -26,12 +26,17 @@ namespace Gamebox.Economy
             if (isActiveAndEnabled) OnEnable();
         }
 
-        void OnEnable() => _counters?.Add(_refill.Item, this);
+        void OnEnable()
+        {
+            _shownCount = int.MaxValue;
+            _counters?.Add(_refill.Item, this);
+        }
+
         void OnDisable() => _counters?.Remove(this);
 
         void Update()
         {
-            int count = _lives.Count;
+            int count = _counters.Shown(_refill.Item, _lives.Count, _shownCount);
             if (count != _shownCount) _count.SetText("{0}", _shownCount = count);
             if (!_lives.IsFull) SetTime(_next, _lives.Next, ref _shownNext);
             else if (_shownNext != Full)

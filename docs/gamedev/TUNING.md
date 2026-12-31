@@ -35,7 +35,8 @@
 | Energy of the flower shop, the same numbers | `Systems/Economy/Content/Refills/Energy.asset` | 100, 300, 2 min, 50 for 150 coins |
 | Sniffs of the station dog, the same numbers | `Systems/Economy/Content/Refills/Sniffs.asset` | 2, 2, 45 s of play, not sold |
 | From how many on a reward opens the window instead of flying | `BigFrom` of each item in `Systems/Economy/Content/` | 100 coins, 100 energy, 2 lives, 1 of everything else |
-| How many pictures fly, and how big | `Systems/Economy/Content/Economy.asset` | 8, 90 units |
+| How many pictures of a reward or of won coins fly, and how big, in every game | `Systems/Economy/Content/Economy.asset`, `MostFlying`, `FlyingSize` | 8, 90 units (before: 5 or 8 of 64 units in the office and the flower shop) |
+| How they fly: time, pop, bend, size at the end, time between two, how far apart they start | `Hub/Root.prefab`, `Flights` | 0.55 s, 0.15 s, 0.25, 0.5, 0.06 s, 40 pixels. The counter follows them, it has no time of its own |
 | What a locked booster says in the boosters window | `Systems/Economy/Content/Economy.asset`, `Locked` | {0} is the level |
 | Names, icons, keys and amounts of cheats, log filters | `Systems/Cheats/Sheets/` | one sheet for each tab |
 | Prices | `Systems/Economy/Content/` | hammer 40, shuffle 30, extra 60, undo 20, take out 60 (also to go on in Special Delivery), magnet 80 |

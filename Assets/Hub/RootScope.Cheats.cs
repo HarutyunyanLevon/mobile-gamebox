@@ -108,7 +108,6 @@ namespace Gamebox.Hub
         void GoTo(string scene)
         {
             if (_scenes.IsBusy) return;
-            _cheatPanel.Close();
             Background.Run(_windows.Jump(_scenes, scene));
         }
 
@@ -116,10 +115,12 @@ namespace Gamebox.Hub
         {
             if (_asks || _scenes.IsBusy) return;
             _asks = true;
-            _cheatPanel.Close();
+            bool listed = _cheatPanel.IsOpen;
+            _cheatPanel.Close(); // it covers the question
             try
             {
                 var ask = await _windows.Show<MessageWindow>(w => w.Setup(title, text, null, no, true));
+                if (listed && !_cheatPanel.IsOpen) _cheatPanel.Toggle(); // after a yes the cheat itself closes it
                 if (ask.Confirmed) then();
             }
             finally { _asks = false; }

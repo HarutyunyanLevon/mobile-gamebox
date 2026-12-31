@@ -23,7 +23,7 @@ MonoBehaviour:
     Icon: 
     Key: 0
     Amounts: []
-    Closes: 0
+    Closes: 1
     OnlyPhone: 0
     Ask: "It replaces your own save and starts the app again."
   - Id: "write"
@@ -41,7 +41,7 @@ MonoBehaviour:
     Icon: "quit"
     Key: 0
     Amounts: []
-    Closes: 0
+    Closes: 1
     OnlyPhone: 0
     Ask: "It cannot be undone."
   Filters:
