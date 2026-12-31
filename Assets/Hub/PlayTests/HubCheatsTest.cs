@@ -165,7 +165,16 @@ namespace Gamebox.PlayTests
             int lives = AllLives.Count;
             string first = Games[0];
             RunCheat(Match3, CommonCheat.Level, "14");
-            Session(Object.FindAnyObjectByType<Match3Game>()).ForceEnd(Result.Lost);
+            var level = Session(Object.FindAnyObjectByType<Match3Game>());
+            yield return Until(() => level.Elapsed > 0, "the clock");
+            RunCheat("windows", CommonCheat.Window, "RewardWindow");
+            yield return Until(() => Object.FindAnyObjectByType<RewardWindow>(), "a sample");
+            float elapsed = level.Elapsed;
+            yield return new WaitForSecondsRealtime(Settle);
+            Assert.AreEqual(elapsed, level.Elapsed, "a sample stops the level");
+            Object.FindAnyObjectByType<RewardWindow>().Close();
+            yield return Until(() => level.Elapsed > elapsed, "it goes on");
+            level.ForceEnd(Result.Lost);
             yield return Until(() => Object.FindAnyObjectByType<LevelFailWindow>(), "the fail window");
             foreach (string to in Games.Skip(1).Append("Hub"))
             {

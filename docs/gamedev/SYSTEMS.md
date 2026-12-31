@@ -34,7 +34,7 @@ What stays in code: ids, 0 and 1, sentences of the log, file names and addresses
 - Hotkeys work whatever tab is open. One key has one meaning in all games; the common ones are in one sheet that all games use.
 - Amounts are buttons from the sheet and a field for any number.
 - A window opened by a cheat shows sample data; it pays and costs nothing.
-- A release build has none of it.
+- A release build has no cheat list, no key and no code that starts one. The sheets, the ready saves and the unused parts of the rules (`*.Cheats.cs` in `Rules`) are still in it.
 
 ## Log
 

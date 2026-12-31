@@ -25,7 +25,7 @@ namespace Gamebox.Economy
             foreach (var asset in config.Refills)
             {
                 var refill = refills.Of(asset);
-                cheats.BindAmount(Lives, asset.Id, n => refill.Set(Math.Max(0, refill.Count + n), Reason));
+                cheats.BindAmount(Lives, asset.Id, n => refill.Add(n, Reason));
             }
             cheats.Bind(Lives, NoLives, () => refills.Lives.Set(0, Reason));
             cheats.Bind(Lives, FillAll, () => { foreach (var asset in config.Refills) refills.Of(asset).Set(Math.Max(asset.Most, refills.Of(asset).Count), Reason); });

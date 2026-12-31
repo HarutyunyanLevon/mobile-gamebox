@@ -76,6 +76,7 @@ namespace Gamebox.Tiles
         async Task Reward(string title, IReadOnlyList<ItemAmount> items)
         {
             await Tween.Delay(_delay, useUnscaledTime: true);
+            if (this == null && items.All(a => a.Count < a.Item.BigFrom)) return; // closed at once, with its counter: a few coins are no reason for another window
             await _rewards.Show(title, items, this == null ? null : Counters.PlaceOf(_stars[_stars.Length / 2].rectTransform));
         }
 
