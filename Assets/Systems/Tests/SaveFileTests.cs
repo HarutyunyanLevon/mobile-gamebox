@@ -86,6 +86,18 @@ namespace Gamebox.Tests
         }
 
         [Test]
+        public void ABackupOfAnotherVersionIsKeptInsteadOfTheBrokenFile()
+        {
+            string other = "{\"Version\":1,\"Parts\":[]}";
+            File.WriteAllText(Path, "");
+            File.WriteAllText(Path + ".bak", other);
+            LogAssert.Expect(LogType.Error, new Regex("^Save .*"));
+            LogAssert.Expect(LogType.Warning, new Regex("save.old.json"));
+            _ = new SaveFile(Path);
+            Assert.AreEqual(other, File.ReadAllText(System.IO.Path.Combine(Folder, "save.old.json")));
+        }
+
+        [Test]
         public void DeleteStartsOver()
         {
             Set(1);
