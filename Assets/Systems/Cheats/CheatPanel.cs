@@ -24,14 +24,12 @@ namespace Gamebox.Cheats
         [SerializeField] Button _button;
         [SerializeField] TMP_InputField _seed; // copied for the amounts and the search
         [SerializeField] TMP_Text _log;
-        [SerializeField] Sprite _on; // behind a switch that is on
         [SerializeField] CheatSides _sides;
         [SerializeField] int _fingers = 3;
         [SerializeField] float _gap = 14, _padding = 28, _leastWidth = 96; // units of the canvas
         [SerializeField] float _budget = 0.004f; // seconds of a frame for making buttons
         [SerializeField] float _logEvery = 0.25f; // seconds: a long text costs too much for each frame
         [SerializeField] int _logLetters = 8000; // the end of the log that is shown
-        [SerializeField] Color _warning = new(1, 0.78f, 0.38f), _error = new(1, 0.45f, 0.45f);
 
         readonly List<Switch> _switches = new();
         readonly StringBuilder _text = new();
@@ -43,6 +41,10 @@ namespace Gamebox.Cheats
         float _logWaits, _x, _y; // _x and _y = where the next button goes
         Key _open;
         bool _held, _showsLog, _showsFilters;
+
+        // The theme's, which this layer does not know.
+        public Action<Image, bool> Light { private get; set; } // the back of a switch, on or off
+        public Func<LogLevel, Color> ColorOf { private get; set; }
 
         public bool IsOpen => _panel.activeSelf;
 
@@ -74,7 +76,7 @@ namespace Gamebox.Cheats
                 bool on = s.IsOn();
                 if (on == s.Shown) continue;
                 s.Shown = on;
-                s.Back.overrideSprite = on ? _on : null;
+                Light(s.Back, on);
                 if (s.Text != null) s.Text.text = Say(s.Name, on);
             }
             if (_lastName != _cheats.LastName) _again.text = Again(_lastName = _cheats.LastName);
@@ -297,7 +299,7 @@ namespace Gamebox.Cheats
             _text.Clear();
             foreach (var entry in entries.Skip(first))
             {
-                if (entry.Level != LogLevel.Info) _text.Append("<color=#").Append(ColorUtility.ToHtmlStringRGB(entry.Level == LogLevel.Warning ? _warning : _error)).Append('>');
+                if (entry.Level != LogLevel.Info) _text.Append("<color=#").Append(ColorUtility.ToHtmlStringRGB(ColorOf(entry.Level))).Append('>');
                 if (entry.IsBoard) _text.Append("<mspace=0.8em>");
                 else _text.Append(FormattableString.Invariant($"{entry.Time:0.00}  "));
                 _text.Append("<noparse>").Append(entry.Text).Append("</noparse>");

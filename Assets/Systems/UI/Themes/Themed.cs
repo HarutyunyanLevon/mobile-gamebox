@@ -16,6 +16,7 @@ namespace Gamebox.UI
             set
             {
                 _theme = value;
+                // No Show may switch anything on or off, or make or destroy a Themed: the set would change under the loop. Do that from Themes.Changed.
                 foreach (var themed in _enabled) themed.Refresh();
             }
         }

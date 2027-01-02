@@ -46,6 +46,7 @@ namespace Gamebox.UI
         public AudioClip Click;
         public WindowMotion Motion;
         [Tooltip("The role Icon shows the white pictures, in its colour")] public bool WhiteIcons;
+        [Tooltip("Laid over the picture of a button that cannot be pressed")] public Color Disabled;
         public PictureStyle[] Pictures = Array.Empty<PictureStyle>();
         public TextStyle[] Texts = Array.Empty<TextStyle>();
 

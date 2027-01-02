@@ -26,7 +26,7 @@ What stays in code: ids, 0 and 1, sentences of the log, file names and addresses
 | Story | what was told | Every dialog and every tutorial goes through it |
 | Windows | open windows | Logs opened, closed, how long, what was chosen |
 | Settings | sound, vibration, less motion | The same window everywhere |
-| Themes | which look is chosen | One theme holds a style for every role: pictures, texts, click, how windows come in. `ThemedImage` and `ThemedText` hold only a role; code changes the role, never a sprite or a colour. A switch is one frame for all. Files hold the first theme. New UI is made of the prefabs in `Assets/UI/Kit`; **Gamebox > Theme** shows a theme without play |
+| Themes | which look is chosen | One theme holds a style for every role: pictures, texts, click, how windows come in. `ThemedImage` and `ThemedText` hold only a role; code changes the role, never a sprite or a colour. A switch is one frame for all. Files hold the first theme. New UI is made of the prefabs in `Assets/UI/Kit`; **Gamebox > Theme** shows a theme without play. A button that can be off has `ThemedDisabled`, the hub's background `ThemedBackdrop`. A colour that the code sets because it means something stays without a role, and `ThemedFilesTests` lists it with the reason |
 | Save | the file | Has a version. Another version starts fresh and keeps the old file as `save.old.json` |
 | Buttons | nothing | One way to bind a button: click sound, vibration, log line (its name and the window or screen it is on), then the action. A test finds every `onClick.AddListener` elsewhere |
 

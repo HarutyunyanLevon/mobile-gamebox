@@ -15,7 +15,6 @@ namespace Gamebox.Hidden
         [SerializeField] CanvasGroup _group;
         [SerializeField] PlaceCard[] _places;
         [SerializeField] TMP_Text _plan, _news, _playText;
-        [SerializeField] Color _plain = new Color32(220, 201, 247, 255), _gold = new Color32(255, 226, 120, 255); // of _news
         [SerializeField] GameObject _new;
         [SerializeField] Button _play, _home, _settings, _repair, _rush;
         [SerializeField] GameObject _offer, _allDone;
@@ -72,7 +71,7 @@ namespace Gamebox.Hidden
             int doubles = _game.DoublesLeft;
             _news.text = goesOn ? string.Format(words.Found, _game.Saved.Finds, _game.Saved.Wishes.Count) : plan.Tutorial ? words.FirstNews
                 : plan.Double ? string.Format(doubles == 1 ? words.LastDouble : words.DoubleCoins, doubles) : words.News;
-            _news.color = !goesOn && plan.Double ? _gold : _plain;
+            _news.GetComponent<ThemedText>().Role = !goesOn && plan.Double ? TextRole.GrooveAccent : TextRole.GroovePale;
             _new.SetActive(!goesOn && (plan.NewKind || plan.NewEvening));
             _playText.text = goesOn ? words.GoOn : words.Start;
 
