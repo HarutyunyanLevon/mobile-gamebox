@@ -82,7 +82,7 @@ namespace Gamebox.Tests
             }
         }
 
-        static string Look(GameObject go) => string.Join("\n", go.GetComponents<Graphic>().Select(EditorJsonUtility.ToJson));
+        static string Look(GameObject go) => string.Join("\n", go.GetComponents<Component>().Where(c => c is Graphic or SpriteRenderer or Selectable).Select(EditorJsonUtility.ToJson));
 
         [Test]
         public void TheChoiceSurvivesARestart()
@@ -164,6 +164,71 @@ namespace Gamebox.Tests
                 EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
                 AssetDatabase.DeleteAsset(path);
                 if (old.Any(s => s.path != "")) EditorSceneManager.RestoreSceneManagerSetup(old);
+            }
+        }
+
+        // Its backdrop is no Graphic, and the camera stretches it to each theme's picture.
+        [Test]
+        public void APreviewLeavesNothingInTheHub()
+        {
+            var old = EditorSceneManager.GetSceneManagerSetup();
+            string path = Scratch + "Hub.unity";
+            AssetDatabase.CopyAsset("Assets/Hub/Hub.unity", path);
+            try
+            {
+                var scene = EditorSceneManager.OpenScene(path);
+                var camera = Object.FindAnyObjectByType<FitCamera>();
+                var backdrop = Object.FindAnyObjectByType<ThemedBackdrop>().GetComponent<SpriteRenderer>();
+                camera.Fit();
+                Save();
+                var saved = File.ReadAllBytes(path);
+                ThemePreview.Use(Garden.Title);
+                Assert.AreSame(Garden.Find(PictureRole.Backdrop).Sprite, backdrop.sprite);
+                Save();
+                CollectionAssert.AreEqual(saved, File.ReadAllBytes(path), "the file");
+
+                void Save()
+                {
+                    EditorSceneManager.MarkSceneDirty(scene);
+                    EditorSceneManager.SaveScene(scene);
+                }
+            }
+            finally
+            {
+                ThemePreview.Stop();
+                EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                AssetDatabase.DeleteAsset(path);
+                if (old.Any(s => s.path != "")) EditorSceneManager.RestoreSceneManagerSetup(old);
+            }
+        }
+
+        // A phone, a tall one and a tablet.
+        [TestCase(1080, 1920)]
+        [TestCase(1080, 2400)]
+        [TestCase(1536, 2048)]
+        public void TheBackdropCoversTheScreen(int width, int height)
+        {
+            var go = (GameObject)Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/UI/Camera.prefab"));
+            var target = new RenderTexture(width, height, 0);
+            try
+            {
+                var camera = go.GetComponentInChildren<Camera>();
+                var picture = go.GetComponentInChildren<SpriteRenderer>();
+                camera.targetTexture = target;
+                foreach (var theme in Asset.Themes)
+                {
+                    picture.sprite = theme.Find(PictureRole.Backdrop).Sprite;
+                    go.GetComponentInChildren<FitCamera>().Fit();
+                    var scale = picture.transform.localScale;
+                    Assert.GreaterOrEqual(picture.bounds.size.y, 2 * camera.orthographicSize - 0.001f, theme.Id);
+                    Assert.GreaterOrEqual(picture.bounds.size.x, 2 * camera.orthographicSize * camera.aspect - 0.001f, theme.Id);
+                    if (theme != Candy) Assert.AreEqual(scale.x, scale.y, 0.001f, $"{theme.Id}: a picture keeps its shape");
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+                Object.DestroyImmediate(target);
             }
         }
 

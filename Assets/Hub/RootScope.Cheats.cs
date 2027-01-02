@@ -7,6 +7,7 @@ using Gamebox.Cheats;
 using Gamebox.Core;
 using Gamebox.Economy;
 using Gamebox.Meta;
+using Gamebox.Plain;
 using Gamebox.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -35,6 +36,8 @@ namespace Gamebox.Hub
             var settings = resolver.Resolve<Settings>();
             cheats.Asks = (title, text, then) => Background.Run(Ask(title, text, cheats.NameOf(CommonCheat.No), then));
             _logWriter.Use(cheats);
+            _cheatPanel.Light = (back, on) => back.GetComponent<ThemedImage>().Role = on ? PictureRole.TileOn : PictureRole.Tile;
+            _cheatPanel.ColorOf = level => resolver.Resolve<Themes>().Current.Find(level == LogLevel.Warning ? TextRole.Warning : TextRole.Error).Color;
             _windows.MakeSamples = () => Samples(resolver);
 
             EconomyCheats.Add(cheats, resolver.Resolve<Inventory>(), resolver.Resolve<Refills>(), resolver.Resolve<Rewards>(), _economy);

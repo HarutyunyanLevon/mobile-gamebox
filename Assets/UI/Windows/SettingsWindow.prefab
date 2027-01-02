@@ -75,6 +75,7 @@ GameObject:
   - component: {fileID: 2300156197306194181}
   - component: {fileID: 9212872146871246212}
   - component: {fileID: 1886234201583952690}
+  - component: {fileID: 5733326077907195254}
   m_Layer: 5
   m_Name: Theme
   m_TagString: Untagged
@@ -180,6 +181,18 @@ MonoBehaviour:
   _chosen:
   - {fileID: 1655467914206719466}
   - {fileID: 1602108514820324306}
+--- !u!114 &5733326077907195254
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1309576718897543271}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 526f74baf38a9e84589b9eef8ad79ffd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedDisabled
 --- !u!1 &1602108514820324306
 GameObject:
   m_ObjectHideFlags: 0

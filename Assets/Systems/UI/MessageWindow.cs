@@ -25,7 +25,8 @@ namespace Gamebox.UI
             (_title.text, _text.text, _noText.text) = (title, text, no);
             if (yes != null) _yesText.text = yes;
             _no.gameObject.SetActive(no != null);
-            if (mainIsNo) (_yes.image.sprite, _no.image.sprite) = (_no.image.sprite, _yes.image.sprite);
+            _yes.SetMain(!mainIsNo);
+            _no.SetMain(mainIsNo);
             _yes.Bind(() => { Confirmed = true; Close(); });
             _no.Bind(Close);
         }

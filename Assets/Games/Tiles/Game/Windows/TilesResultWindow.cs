@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Gamebox.Core;
 using Gamebox.Economy;
 using Gamebox.Tiles.Rules;
+using Gamebox.UI;
 using PrimeTween;
 using TMPro;
 using UnityEngine;
@@ -68,7 +69,7 @@ namespace Gamebox.Tiles
 
             bool goesOn = !end.IsLetter && career.Next > 0;
             _next.gameObject.SetActive(goesOn);
-            if (!goesOn) _route.image.sprite = _next.image.sprite; // the only way on is the main button
+            _route.SetMain(!goesOn); // the only way on is the main button
             _next.Bind(() => { WantsNext = true; Close(); });
             _route.Bind(Close);
             Background.Run(Play(end.Stars));

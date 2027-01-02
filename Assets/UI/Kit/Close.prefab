@@ -102,6 +102,7 @@ GameObject:
   - component: {fileID: 7151297286566058513}
   - component: {fileID: 5382378069861987163}
   - component: {fileID: 8306788667452228771}
+  - component: {fileID: 2600825504742854155}
   m_Layer: 5
   m_Name: Close
   m_TagString: Untagged
@@ -189,6 +190,18 @@ MonoBehaviour:
   _scale: 0.93
   _time: 0.08
   _back: 0.25
+--- !u!114 &2600825504742854155
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4906606359941469128}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 526f74baf38a9e84589b9eef8ad79ffd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedDisabled
 --- !u!1 &8768908964394515320
 GameObject:
   m_ObjectHideFlags: 0

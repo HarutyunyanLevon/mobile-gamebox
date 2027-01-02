@@ -1,5 +1,6 @@
 using Gamebox.Core;
 using Gamebox.Match3.Rules;
+using Gamebox.UI;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -38,6 +39,7 @@ namespace Gamebox.Match3
 
         void ShowRange()
         {
+            foreach (var toggle in new[] { _byTime, _byMoves }) toggle.GetComponentInChildren<ThemedText>().Role = toggle.isOn ? TextRole.Tile : TextRole.Groove;
             // Read first: a new maximum clamps the slider's old value and calls Pick.
             int step = ((ByMoves ? _state.Moves : _state.Seconds) - Range.Min) / Range.Step;
             _slider.wholeNumbers = true;
