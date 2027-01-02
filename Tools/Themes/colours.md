@@ -27,7 +27,7 @@ Candy keeps every value the prefabs have today, so it is not listed.
 
 - Art, ArtSoft and ArtTitle stand on pictures that stay the same, so they stay Candy's in all themes. They are also right on Strip and on Curtain.
 - Text on a button is always Button, also on a price; text on TileOn is always Toast.
-- Outlined needs a font material per theme (the outline's colour above, width 0.24 as in Poppins Outline; HubTitle 0.28 as in Poppins Title).
+- Every theme has its own font and materials of it in `Assets/UI/Themes/Materials` (the outline's colour above, width 0.24 as in Poppins Outline; HubTitle 0.28 as in Poppins Title).
 
 ## Pictures
 

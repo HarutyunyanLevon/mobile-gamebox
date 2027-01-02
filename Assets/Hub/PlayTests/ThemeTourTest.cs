@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using Gamebox.Cheats;
@@ -12,6 +13,7 @@ using Gamebox.Merge.Rules;
 using Gamebox.Meta;
 using Gamebox.UI;
 using NUnit.Framework;
+using TMPro;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -70,6 +72,7 @@ namespace Gamebox.PlayTests
 
         void SeeNow(string screen)
         {
+            var fits = new Dictionary<ThemeAsset, Dictionary<TMP_Text, Fit>>();
             foreach (var theme in Looks.Asset.Themes.Where(t => t.Id != _tourTheme).Append(Looks.Asset.Find(_tourTheme)))
             {
                 var before = States();
@@ -85,16 +88,47 @@ namespace Gamebox.PlayTests
                 }
                 foreach (var text in Object.FindObjectsByType<ThemedText>(FindObjectsInactive.Exclude))
                 {
-                    var (style, label) = (theme.Find(text.Role), text.GetComponent<Graphic>());
+                    var (style, label) = (theme.Find(text.Role), text.GetComponent<TMP_Text>());
                     string where = $"{screen}: {text.transform.parent.name}/{text.name}";
                     Assert.True(text.OwnColor || style.Color == label.color, where);
-                    Assert.AreSame(typeof(TextStyle).GetField("Font").GetValue(style), label.GetType().GetProperty("font").GetValue(label), where); // the play tests do not know TextMeshPro
-                    Assert.AreSame(style.Material, label.GetType().GetProperty("fontSharedMaterial").GetValue(label), where);
+                    Assert.AreSame(style.Font, label.font, where);
+                    Assert.AreSame(style.Material, label.fontSharedMaterial, where);
                 }
                 foreach (var button in Object.FindObjectsByType<ThemeButton>(FindObjectsInactive.Exclude))
                     Assert.AreEqual(button.name == $"Theme {theme.Title}", Get<GameObject[]>(button, "_chosen")[0].activeSelf, $"{screen}: the tick at {button.name}");
+                fits[theme] = Fits();
             }
+            foreach (var (theme, texts) in fits)
+                foreach (var (text, fit) in texts)
+                {
+                    var first = fits[Looks.Asset.Default][text];
+                    string what = $"{screen}: {theme.Id}, {text.transform.parent.name}/{text.name} \"{text.text}\"";
+                    Assert.True(first.IsCut || !fit.IsCut, $"{what} is cut off");
+                    Assert.LessOrEqual(fit.Over, first.Over + 2, $"{what} is larger than its box");
+                    Assert.GreaterOrEqual(fit.Size, 0.9f * first.Size, $"{what} is too small");
+                }
             Screenshots.Take($"theme-{_tourTheme}-{screen}", 1080, 2400);
+        }
+
+        struct Fit
+        {
+            public bool IsCut;
+            public float Over, Size; // units beyond its box, and of the letters
+        }
+
+        // How each text that is there stands in its box. A new font has other widths.
+        static Dictionary<TMP_Text, Fit> Fits()
+        {
+            Canvas.ForceUpdateCanvases();
+            return Object.FindObjectsByType<TMP_Text>(FindObjectsInactive.Exclude).ToDictionary(t => t, text =>
+            {
+                text.ForceMeshUpdate();
+                string shown = new(text.GetParsedText().Where(c => !char.IsControl(c)).ToArray());
+                Assert.True(text.font.HasCharacters(shown, out uint[] _, true), $"{text.font.name} has not all of \"{shown}\"");
+                var (box, letters) = (text.rectTransform.rect, text.textBounds);
+                float over = shown.Trim() == "" ? 0 : Mathf.Max(0, box.xMin - letters.min.x, letters.max.x - box.xMax, box.yMin - letters.min.y, letters.max.y - box.yMax);
+                return new Fit { IsCut = text.isTextTruncated, Over = over, Size = text.fontSize };
+            });
         }
 
         // What is no matter of the theme: what is there, and everything that the code has coloured. The marks of the settings show the theme itself.

@@ -26,9 +26,9 @@ The look of the whole app. What only one game has stands in `games/<game>.md`.
 | Bar | blue | brass | lime | a row of cyan lamps |
 | Shapes | round | nearly square, printed double lines | as round as the height allows | square, corners marked top left and bottom right |
 | Light | gloss and glow | none: paper, a soft brown shadow | soft sun from above, green shadow | only what glows; no shadows |
-| Words | Poppins Bold | Zilla Slab Bold * | Nunito Bold * | Chakra Petch Bold * |
+| Words | Poppins Bold | Zilla Slab Bold | Nunito ExtraBold | Chakra Petch Bold |
 
-\* Poppins until the fonts are there. Every colour for text and pictures: `Tools/Themes/colours.md`, made from `Tools/Themes/themes.js`.
+The fonts are in `Assets/UI/Fonts`, each with its licence (OFL), from github.com/google/fonts. What a game draws on its own pictures and boards stays Poppins in all themes. Every colour for text and pictures: `Tools/Themes/colours.md`, made from `Tools/Themes/themes.js`.
 
 ## Icons
 

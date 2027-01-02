@@ -154,10 +154,13 @@ The whole contract is in `SYSTEMS.md`.
 | Files always hold the first theme, Candy, and a test compares them | A prefab looks right without the system, and nothing of the old look is lost |
 | The editor's preview puts Candy back before every save and shows the theme again after it | Looking at a theme never gets into a commit |
 | `ThemedImage` of an icon holds its own picture and a white one, the theme says which | An icon has one role, but every icon its own picture |
-| Text on pictures (Art, ArtSoft, ArtTitle) is the same in all themes | The pictures of the games do not change with the theme |
+| Text on pictures (Art, ArtSoft, ArtTitle) has the same colours in all themes, but the font of the theme | The pictures of the games do not change with the theme, and two fonts side by side look like a mistake |
 | An unknown theme id in the save shows Candy, but stays in the file until the player chooses | An older version of the app does not lose the choice |
 | The way a window comes in is an `AnimationCurve` of the theme; Candy's is PrimeTween's overshoot of 1.3 as a curve | The same motion as before, and any other can be drawn |
 | Boards, pieces, scenes and a game's own background never change, and what looks as it does on purpose is in one list in `ThemedFilesTests` | A game keeps its picture, and nothing stays purple unnoticed |
 | Two texts that are the same in Candy get two roles where another theme needs two, as Strong beside Outlined | White with an outline is right over a picture, but not on a light tile |
 | The hub's background is a picture that keeps its shape and covers the screen; only a gradient is stretched | A tablet and a tall phone see the same drawing |
+| The size and lines of a theme's font are set in its font asset so that capitals stand in the middle where Poppins has them, and lines are as far apart | No layout knows which font is shown |
+| Zilla Slab uses its lining figures (glyphs 496 to 505) | Its usual ones are old-style: 60 reads as 6o |
+| Nunito is the named instance ExtraBold (face index 7 << 16) of the variable file | The file's own weight is ExtraLight, and a thicker outline would blur the shapes |
 | The tour of all screens in each theme is a play test, `TourIn`, and changes the theme on every one of them | The states that a switch could reset (chosen, armed, hurry, faded) are compared on every screen |
