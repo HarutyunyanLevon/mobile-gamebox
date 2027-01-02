@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b9a78dabcf463c4199baefae39f3594, type: 3}
+  m_Name: Themes
+  m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemesAsset
+  Themes:
+  - {fileID: 11400000, guid: c924db4ca530df84e9b238c563b6e169, type: 2}
+  - {fileID: 11400000, guid: 76933a820ac602c48b98f2e10b92ebe5, type: 2}
+  - {fileID: 11400000, guid: 80f8dd8752d6a7040b4ddcad28e57e5c, type: 2}
+  - {fileID: 11400000, guid: 9104bd0bee82b934a9390766e9cd9db8, type: 2}
+  Label: Theme

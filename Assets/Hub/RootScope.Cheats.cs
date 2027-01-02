@@ -22,6 +22,7 @@ namespace Gamebox.Hub
         const string TimeTab = "time", Minutes = "minutes", Days = "days", RealTime = "realtime";
         const string SaveTab = "savefile", State = "state", Write = "write", Delete = "delete";
         const string SettingsTab = "settings", Sound = "sound", Vibration = "haptics", ReduceMotion = "reducemotion";
+        const string ThemesTab = "themes", Theme = "theme", NextTheme = "nexttheme";
         const int SampleCoins = 1000;
 
         bool _asks;
@@ -59,6 +60,11 @@ namespace Gamebox.Hub
             cheats.Bind(SettingsTab, Sound, () => settings.Sound = !settings.Sound, () => settings.Sound);
             cheats.Bind(SettingsTab, Vibration, () => settings.Haptics = !settings.Haptics, () => settings.Haptics);
             cheats.Bind(SettingsTab, ReduceMotion, () => settings.ReduceMotion = !settings.ReduceMotion, () => settings.ReduceMotion);
+
+            var themes = resolver.Resolve<Themes>();
+            cheats.Open(ThemesTab);
+            cheats.BindChoices(ThemesTab, Theme, () => _themes.Themes.Select(t => new CheatList.Choice(t.Title, () => themes.Use(t, CheatList.Reason), () => themes.Current == t)));
+            cheats.Bind(ThemesTab, NextTheme, () => themes.Next(CheatList.Reason));
 
             _scenes.Opened += scene => cheats.Note(CheatList.Windows, $"Scene {scene}");
             settings.Changed += (name, on) => cheats.Note(CheatList.App, $"{name} is {(on ? "on" : "off")}");
@@ -101,6 +107,7 @@ namespace Gamebox.Hub
                 builder.Register(_ => new CheatList(), Lifetime.Singleton);
                 AddSystems(builder);
             });
+            scope.Resolve<Settings>().Theme = resolver.Resolve<Themes>().Current.Id;
             scope.Resolve<Inventory>().Add(_economy.Coins, SampleCoins, "");
             return scope;
         }

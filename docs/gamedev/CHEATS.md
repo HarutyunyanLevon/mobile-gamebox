@@ -4,7 +4,7 @@ Only in the editor and in development builds.
 
 - **Wide window** (width at least 1.2 × height, such as a 16:9 Game view): the cheats are on the right of the game and the log on the left, in every game and in the hub. They start open, F1 hides them. Every icon shows its name and hotkey when the mouse is over it, F2 lists all hotkeys. Hotkeys work while the cheats are open and no text is typed.
 - **Phone**: three fingers open a list with the same cheats, the seed and the log. Switches that are on are lit. The list closes when what a cheat does is behind it, such as a win or a new seed, also with "Again"; it stays for switches and amounts, and comes back after a no to a question. F1 opens it in a narrow window. Choosing the cell for a piece, and clicking goals, orders or cards, needs the wide window: the list puts a match-3 piece somewhere on the board.
-- **Tabs**, the same in both: the open game, Wallet, Lives and energy, Boosters, Rewards, Quests, Story, Windows, Time, Save, Settings. The last one stays selected. Hotkeys work whatever tab is open.
+- **Tabs**, the same in both: the open game, Wallet, Lives and energy, Boosters, Rewards, Quests, Story, Windows, Time, Save, Settings, Themes. The last one stays selected. Hotkeys work whatever tab is open.
 - **Amounts** are buttons, and the field "Other amount" takes any other number, also below zero, with Enter. One with a plus is added, one without is what it becomes.
 
 ## One key, one meaning
@@ -30,6 +30,7 @@ The table is the sheet `Assets/Systems/Cheats/Sheets/Common.asset`; `CommonCheat
 | S, L | save, load the state | board | shop | visit | pile | |
 | P, C | print to the log, clear the log | yes | yes | yes | yes | yes |
 | M | mute | yes | yes | yes | yes | yes |
+| K | next theme | yes | yes | yes | yes | yes |
 | Z | the last cheat again | yes | yes | yes | yes | yes |
 | 1 to 8 | speed 1, 1/2, 1/3, 1/4, 1.25, 1.5, 2, 3 | yes | yes | yes | yes | yes |
 | Space | stop, or go on at the speed before | yes | yes | yes | yes | yes |
@@ -41,7 +42,7 @@ Stopping freezes everything, effects and windows too. Cheats still work. A saved
 
 ## The log
 
-Each game has its own, the hub has one for the whole run. What the shared systems do is in all of them, with its reason, and "(cheat)" behind what a cheat did. The first row of filters is the same everywhere: Windows, Buttons, Wallet, Lives, Boosters, Quests, Story, App; the open game's own are in the second. All, none, and a search. On the phone the filters are behind the switch "Filters". Sounds, vibrations and taps on the board are recorded but hidden at first. A click on a line frames its cells, and it follows the newest line unless scrolled up. The file button writes it to `Application.persistentDataPath`; the log shows the path. A game's log starts anew with a new level, visit or shop. Besides, every run writes a file of its own in `SaveFile.Folder/logs`, and the last few are kept.
+Each game has its own, the hub has one for the whole run. What the shared systems do is in all of them, with its reason, and "(cheat)" behind what a cheat did. The first row of filters is the same everywhere: Windows, Buttons, Wallet, Lives, Boosters, Quests, Story, Themes, App; the open game's own are in the second. All, none, and a search. On the phone the filters are behind the switch "Filters". Sounds, vibrations and taps on the board are recorded but hidden at first. A click on a line frames its cells, and it follows the newest line unless scrolled up. The file button writes it to `Application.persistentDataPath`; the log shows the path. A game's log starts anew with a new level, visit or shop. Besides, every run writes a file of its own in `SaveFile.Folder/logs`, and the last few are kept.
 
 ## Only in one game
 
@@ -66,6 +67,7 @@ Each game has its own, the hub has one for the whole run. What the shared system
 | Time | move the clock by minutes or days, forward or back, back to the real time | `Clock` |
 | Save | start from a ready save (everything open, middle, new player; asks first), write it now, delete it and quit (asks first) | `SaveFile` |
 | Settings | mute, sound, vibration, reduce motion | `Settings` |
+| Themes | choose one, the next one (K) | `Themes` |
 
 A match-3 level with goals that is left by "go to" costs its life when match-3 opens again.
 

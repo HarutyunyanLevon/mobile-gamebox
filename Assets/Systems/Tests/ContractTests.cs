@@ -18,7 +18,7 @@ namespace Gamebox.Tests
         // Buttons are bound with Buttons.Bind.
         const string Binder = "Assets/Core/Buttons.cs";
 
-        static readonly string[] _systems = { "wallet", "lives", "boosters", "rewards", "quests", "story", "windows", "time", "savefile", "settings" };
+        static readonly string[] _systems = { "wallet", "lives", "boosters", "rewards", "quests", "story", "windows", "time", "savefile", "settings", "themes" };
 
         static GameObject Root => AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Hub/Root.prefab");
         static T[] All<T>() where T : Object => AssetDatabase.FindAssets($"t:{typeof(T).Name}").Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<T>).ToArray();

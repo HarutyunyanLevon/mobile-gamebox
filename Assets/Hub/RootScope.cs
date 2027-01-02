@@ -15,6 +15,7 @@ namespace Gamebox.Hub
     {
         [SerializeField] EconomyAsset _economy;
         [SerializeField] MetaAsset _meta;
+        [SerializeField] ThemesAsset _themes;
         [SerializeField] SoundPlayer _sounds;
         [SerializeField] SaveWriter _saveWriter;
         [SerializeField] Scenes _scenes;
@@ -49,6 +50,7 @@ namespace Gamebox.Hub
             builder.RegisterInstance(_modules);
             builder.RegisterInstance(_economy);
             builder.RegisterInstance(_meta);
+            builder.RegisterInstance(_themes);
             AddSystems(builder);
             builder.RegisterBuildCallback(Begin);
         }
@@ -58,6 +60,7 @@ namespace Gamebox.Hub
         {
             builder.Register<Signals>(Lifetime.Singleton);
             builder.Register<Settings>(Lifetime.Singleton);
+            builder.Register<Themes>(Lifetime.Singleton);
             builder.Register<Haptics>(Lifetime.Singleton);
             builder.Register<Inventory>(Lifetime.Singleton);
             builder.Register<Refills>(Lifetime.Singleton);
@@ -72,6 +75,7 @@ namespace Gamebox.Hub
         {
             var save = resolver.Resolve<SaveFile>();
             resolver.Resolve<Tasks>(); // counts from the start
+            resolver.Resolve<Themes>().Show();
             _saveWriter.Use(save);
             _sounds.Use(resolver.Resolve<Settings>());
             _cheatPanel.Use(resolver.Resolve<CheatList>());
