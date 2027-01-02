@@ -141,31 +141,31 @@ MonoBehaviour:
     PixelsPerUnit: 1
   - Role: 16
     Sprite: {fileID: 21300000, guid: 4843b829a2b4ea64bbe1ce48c817a836, type: 3}
-    Color: {r: 0.72156863, g: 0.18823529, b: 0.24705882, a: 1}
+    Color: {r: 0.72156864, g: 0.18823528, b: 0.24705882, a: 1}
     Material: {fileID: 0}
     Type: 0
     PixelsPerUnit: 1
   - Role: 17
     Sprite: {fileID: 21300000, guid: 2b001d345af14b24ab6e50e9956c1f85, type: 3}
-    Color: {r: 0.23921569, g: 0.16470588, b: 0.11764706, a: 0.6}
+    Color: {r: 0.23921569, g: 0.16470589, b: 0.11764706, a: 0.6}
     Material: {fileID: 0}
     Type: 1
     PixelsPerUnit: 1
   - Role: 18
     Sprite: {fileID: 21300000, guid: 2b001d345af14b24ab6e50e9956c1f85, type: 3}
-    Color: {r: 0.8, g: 0.72941176, b: 0.62745098, a: 1}
+    Color: {r: 0.8, g: 0.7294118, b: 0.627451, a: 1}
     Material: {fileID: 0}
     Type: 1
     PixelsPerUnit: 1
   - Role: 19
     Sprite: {fileID: 21300000, guid: 7d7f0e66e2f14c469cb1c8f10b71527b, type: 3}
-    Color: {r: 0.18039216, g: 0.10980392, b: 0.070588235, a: 1}
+    Color: {r: 0.18039216, g: 0.10980392, b: 0.07058824, a: 1}
     Material: {fileID: 0}
     Type: 1
     PixelsPerUnit: 1
   - Role: 20
     Sprite: {fileID: 21300000, guid: 7d7f0e66e2f14c469cb1c8f10b71527b, type: 3}
-    Color: {r: 1, g: 0.74509804, b: 0.2745098, a: 1}
+    Color: {r: 1, g: 0.74509805, b: 0.2745098, a: 1}
     Material: {fileID: 0}
     Type: 1
     PixelsPerUnit: 1
@@ -177,13 +177,13 @@ MonoBehaviour:
     PixelsPerUnit: 1
   - Role: 22
     Sprite: {fileID: 21300000, guid: 4843b829a2b4ea64bbe1ce48c817a836, type: 3}
-    Color: {r: 0.78823529, g: 0.65098039, b: 0.47058824, a: 1}
+    Color: {r: 0.7882353, g: 0.6509804, b: 0.47058824, a: 1}
     Material: {fileID: 0}
     Type: 0
     PixelsPerUnit: 1
   - Role: 23
     Sprite: {fileID: 21300000, guid: 4843b829a2b4ea64bbe1ce48c817a836, type: 3}
-    Color: {r: 0.78823529, g: 0.65098039, b: 0.47058824, a: 1}
+    Color: {r: 0.7882353, g: 0.6509804, b: 0.47058824, a: 1}
     Material: {fileID: 0}
     Type: 0
     PixelsPerUnit: 1
@@ -195,118 +195,118 @@ MonoBehaviour:
     PixelsPerUnit: 1
   - Role: 25
     Sprite: {fileID: 21300000, guid: 9d77b274dc1e4b6b84a84a775e79d68b, type: 3}
-    Color: {r: 0.7254902, g: 0.55294118, b: 0.36078431, a: 1}
+    Color: {r: 0.7254902, g: 0.5529412, b: 0.36078432, a: 1}
     Material: {fileID: 0}
     Type: 1
     PixelsPerUnit: 1
   - Role: 26
     Sprite: {fileID: 0}
-    Color: {r: 0.35294118, g: 0.25098039, b: 0.18823529, a: 1}
+    Color: {r: 0.3529412, g: 0.25098038, b: 0.18823528, a: 1}
     Material: {fileID: 0}
     Type: 0
     PixelsPerUnit: 1
   Texts:
   - Role: 1
-    Font: {fileID: 11400000, guid: 74195887fc740884e847f95c9ed62c20, type: 2}
-    Material: {fileID: 2100000, guid: 98674f98be95434d87f2b7a1cf803b73, type: 2}
+    Font: {fileID: 11400000, guid: 8719a6ab06dea35479883b3ec2276c25, type: 2}
+    Material: {fileID: 2100000, guid: ef137b523cdf468459d4560fe44e587e, type: 2}
     Color: {r: 0.5568628, g: 0.14117648, b: 0.20392157, a: 1}
   - Role: 2
-    Font: {fileID: 11400000, guid: 74195887fc740884e847f95c9ed62c20, type: 2}
-    Material: {fileID: 2100000, guid: 98674f98be95434d87f2b7a1cf803b73, type: 2}
+    Font: {fileID: 11400000, guid: 8719a6ab06dea35479883b3ec2276c25, type: 2}
+    Material: {fileID: 2100000, guid: ef137b523cdf468459d4560fe44e587e, type: 2}
     Color: {r: 0.23921569, g: 0.16470589, b: 0.11764706, a: 1}
   - Role: 3
-    Font: {fileID: 11400000, guid: 74195887fc740884e847f95c9ed62c20, type: 2}
-    Material: {fileID: 2100000, guid: 98674f98be95434d87f2b7a1cf803b73, type: 2}
+    Font: {fileID: 11400000, guid: 8719a6ab06dea35479883b3ec2276c25, type: 2}
+    Material: {fileID: 2100000, guid: ef137b523cdf468459d4560fe44e587e, type: 2}
     Color: {r: 0.4627451, g: 0.3254902, b: 0.21568628, a: 1}
   - Role: 4
-    Font: {fileID: 11400000, guid: 74195887fc740884e847f95c9ed62c20, type: 2}
-    Material: {fileID: 2100000, guid: 98674f98be95434d87f2b7a1cf803b73, type: 2}
+    Font: {fileID: 11400000, guid: 8719a6ab06dea35479883b3ec2276c25, type: 2}
+    Material: {fileID: 2100000, guid: ef137b523cdf468459d4560fe44e587e, type: 2}
     Color: {r: 0.23921569, g: 0.16470589, b: 0.11764706, a: 1}
   - Role: 5
-    Font: {fileID: 11400000, guid: 74195887fc740884e847f95c9ed62c20, type: 2}
-    Material: {fileID: 2100000, guid: 98674f98be95434d87f2b7a1cf803b73, type: 2}
+    Font: {fileID: 11400000, guid: 8719a6ab06dea35479883b3ec2276c25, type: 2}
+    Material: {fileID: 2100000, guid: ef137b523cdf468459d4560fe44e587e, type: 2}
     Color: {r: 0.41960785, g: 0.2901961, b: 0.1882353, a: 1}
   - Role: 6
-    Font: {fileID: 11400000, guid: 74195887fc740884e847f95c9ed62c20, type: 2}
-    Material: {fileID: 2100000, guid: 98674f98be95434d87f2b7a1cf803b73, type: 2}
+    Font: {fileID: 11400000, guid: 8719a6ab06dea35479883b3ec2276c25, type: 2}
+    Material: {fileID: 2100000, guid: ef137b523cdf468459d4560fe44e587e, type: 2}
     Color: {r: 0.5568628, g: 0.14117648, b: 0.20392157, a: 1}
   - Role: 7
-    Font: {fileID: 11400000, guid: 74195887fc740884e847f95c9ed62c20, type: 2}
-    Material: {fileID: -9061101016081013199, guid: 74195887fc740884e847f95c9ed62c20, type: 2}
+    Font: {fileID: 11400000, guid: 8719a6ab06dea35479883b3ec2276c25, type: 2}
+    Material: {fileID: -1921448247094981702, guid: 8719a6ab06dea35479883b3ec2276c25, type: 2}
     Color: {r: 1, g: 1, b: 1, a: 1}
   - Role: 8
-    Font: {fileID: 11400000, guid: 74195887fc740884e847f95c9ed62c20, type: 2}
-    Material: {fileID: -9061101016081013199, guid: 74195887fc740884e847f95c9ed62c20, type: 2}
+    Font: {fileID: 11400000, guid: 8719a6ab06dea35479883b3ec2276c25, type: 2}
+    Material: {fileID: -1921448247094981702, guid: 8719a6ab06dea35479883b3ec2276c25, type: 2}
     Color: {r: 1, g: 0.9529412, b: 0.8627451, a: 1}
   - Role: 9
-    Font: {fileID: 11400000, guid: 74195887fc740884e847f95c9ed62c20, type: 2}
-    Material: {fileID: -9061101016081013199, guid: 74195887fc740884e847f95c9ed62c20, type: 2}
+    Font: {fileID: 11400000, guid: 8719a6ab06dea35479883b3ec2276c25, type: 2}
+    Material: {fileID: -1921448247094981702, guid: 8719a6ab06dea35479883b3ec2276c25, type: 2}
     Color: {r: 0.8901961, g: 0.7882353, b: 0.627451, a: 1}
   - Role: 10
-    Font: {fileID: 11400000, guid: 74195887fc740884e847f95c9ed62c20, type: 2}
+    Font: {fileID: 11400000, guid: 8719a6ab06dea35479883b3ec2276c25, type: 2}
     Material: {fileID: 2100000, guid: d49e91b3920db17499226e62dc08c969, type: 2}
     Color: {r: 1, g: 1, b: 1, a: 1}
   - Role: 11
-    Font: {fileID: 11400000, guid: 74195887fc740884e847f95c9ed62c20, type: 2}
+    Font: {fileID: 11400000, guid: 8719a6ab06dea35479883b3ec2276c25, type: 2}
     Material: {fileID: 2100000, guid: d49e91b3920db17499226e62dc08c969, type: 2}
     Color: {r: 1, g: 0.8509804, b: 0.47843137, a: 1}
   - Role: 12
-    Font: {fileID: 11400000, guid: 74195887fc740884e847f95c9ed62c20, type: 2}
-    Material: {fileID: -9061101016081013199, guid: 74195887fc740884e847f95c9ed62c20, type: 2}
+    Font: {fileID: 11400000, guid: 8719a6ab06dea35479883b3ec2276c25, type: 2}
+    Material: {fileID: -1921448247094981702, guid: 8719a6ab06dea35479883b3ec2276c25, type: 2}
     Color: {r: 1, g: 1, b: 1, a: 1}
   - Role: 13
-    Font: {fileID: 11400000, guid: 74195887fc740884e847f95c9ed62c20, type: 2}
-    Material: {fileID: -9061101016081013199, guid: 74195887fc740884e847f95c9ed62c20, type: 2}
+    Font: {fileID: 11400000, guid: 8719a6ab06dea35479883b3ec2276c25, type: 2}
+    Material: {fileID: -1921448247094981702, guid: 8719a6ab06dea35479883b3ec2276c25, type: 2}
     Color: {r: 1, g: 0.78431374, b: 0.9411765, a: 1}
   - Role: 14
-    Font: {fileID: 11400000, guid: 74195887fc740884e847f95c9ed62c20, type: 2}
-    Material: {fileID: 2100000, guid: 47fef9a9bad72ae4c9eefe8e8f900621, type: 2}
+    Font: {fileID: 11400000, guid: 8719a6ab06dea35479883b3ec2276c25, type: 2}
+    Material: {fileID: 2100000, guid: e6a6ea28b9e2eb6408b7fcc505d058a0, type: 2}
     Color: {r: 1, g: 1, b: 1, a: 1}
   - Role: 15
-    Font: {fileID: 11400000, guid: 74195887fc740884e847f95c9ed62c20, type: 2}
-    Material: {fileID: 2100000, guid: 98674f98be95434d87f2b7a1cf803b73, type: 2}
+    Font: {fileID: 11400000, guid: 8719a6ab06dea35479883b3ec2276c25, type: 2}
+    Material: {fileID: 2100000, guid: ef137b523cdf468459d4560fe44e587e, type: 2}
     Color: {r: 0.23921569, g: 0.16470589, b: 0.11764706, a: 1}
   - Role: 16
-    Font: {fileID: 11400000, guid: 74195887fc740884e847f95c9ed62c20, type: 2}
+    Font: {fileID: 11400000, guid: 8719a6ab06dea35479883b3ec2276c25, type: 2}
     Material: {fileID: 2100000, guid: dc51b243fe3e19742895efae48e5412e, type: 2}
     Color: {r: 1, g: 0.9529412, b: 0.8627451, a: 1}
   - Role: 17
-    Font: {fileID: 11400000, guid: 74195887fc740884e847f95c9ed62c20, type: 2}
-    Material: {fileID: 2100000, guid: 98674f98be95434d87f2b7a1cf803b73, type: 2}
-    Color: {r: 0.30980392, g: 0.20784314, b: 0.1372549, a: 1}
+    Font: {fileID: 11400000, guid: 8719a6ab06dea35479883b3ec2276c25, type: 2}
+    Material: {fileID: 2100000, guid: ef137b523cdf468459d4560fe44e587e, type: 2}
+    Color: {r: 0.30980393, g: 0.20784314, b: 0.1372549, a: 1}
   - Role: 18
-    Font: {fileID: 11400000, guid: 74195887fc740884e847f95c9ed62c20, type: 2}
-    Material: {fileID: -9061101016081013199, guid: 74195887fc740884e847f95c9ed62c20, type: 2}
+    Font: {fileID: 11400000, guid: 8719a6ab06dea35479883b3ec2276c25, type: 2}
+    Material: {fileID: -1921448247094981702, guid: 8719a6ab06dea35479883b3ec2276c25, type: 2}
     Color: {r: 0.8901961, g: 0.7882353, b: 0.627451, a: 1}
   - Role: 19
-    Font: {fileID: 11400000, guid: 74195887fc740884e847f95c9ed62c20, type: 2}
-    Material: {fileID: -9061101016081013199, guid: 74195887fc740884e847f95c9ed62c20, type: 2}
+    Font: {fileID: 11400000, guid: 8719a6ab06dea35479883b3ec2276c25, type: 2}
+    Material: {fileID: -1921448247094981702, guid: 8719a6ab06dea35479883b3ec2276c25, type: 2}
     Color: {r: 0.8901961, g: 0.7882353, b: 0.627451, a: 1}
   - Role: 20
-    Font: {fileID: 11400000, guid: 74195887fc740884e847f95c9ed62c20, type: 2}
+    Font: {fileID: 11400000, guid: 8719a6ab06dea35479883b3ec2276c25, type: 2}
     Material: {fileID: 2100000, guid: d49e91b3920db17499226e62dc08c969, type: 2}
     Color: {r: 1, g: 0.8509804, b: 0.47843137, a: 1}
   - Role: 21
-    Font: {fileID: 11400000, guid: 74195887fc740884e847f95c9ed62c20, type: 2}
-    Material: {fileID: -9061101016081013199, guid: 74195887fc740884e847f95c9ed62c20, type: 2}
-    Color: {r: 1, g: 0.85098039, b: 0.47843137, a: 1}
+    Font: {fileID: 11400000, guid: 8719a6ab06dea35479883b3ec2276c25, type: 2}
+    Material: {fileID: -1921448247094981702, guid: 8719a6ab06dea35479883b3ec2276c25, type: 2}
+    Color: {r: 1, g: 0.8509804, b: 0.47843137, a: 1}
   - Role: 22
-    Font: {fileID: 11400000, guid: 74195887fc740884e847f95c9ed62c20, type: 2}
-    Material: {fileID: 2100000, guid: 98674f98be95434d87f2b7a1cf803b73, type: 2}
-    Color: {r: 0.54117647, g: 0.32156863, b: 0, a: 1}
+    Font: {fileID: 11400000, guid: 8719a6ab06dea35479883b3ec2276c25, type: 2}
+    Material: {fileID: 2100000, guid: ef137b523cdf468459d4560fe44e587e, type: 2}
+    Color: {r: 0.5411765, g: 0.32156864, b: 0, a: 1}
   - Role: 23
-    Font: {fileID: 11400000, guid: 74195887fc740884e847f95c9ed62c20, type: 2}
-    Material: {fileID: 2100000, guid: 98674f98be95434d87f2b7a1cf803b73, type: 2}
-    Color: {r: 0.70196078, g: 0.1254902, b: 0.17254902, a: 1}
+    Font: {fileID: 11400000, guid: 8719a6ab06dea35479883b3ec2276c25, type: 2}
+    Material: {fileID: 2100000, guid: ef137b523cdf468459d4560fe44e587e, type: 2}
+    Color: {r: 0.7019608, g: 0.1254902, b: 0.17254902, a: 1}
   - Role: 24
-    Font: {fileID: 11400000, guid: 74195887fc740884e847f95c9ed62c20, type: 2}
-    Material: {fileID: 2100000, guid: 98674f98be95434d87f2b7a1cf803b73, type: 2}
+    Font: {fileID: 11400000, guid: 8719a6ab06dea35479883b3ec2276c25, type: 2}
+    Material: {fileID: 2100000, guid: ef137b523cdf468459d4560fe44e587e, type: 2}
     Color: {r: 0.23921569, g: 0.16470589, b: 0.11764706, a: 1}
   - Role: 25
-    Font: {fileID: 11400000, guid: 74195887fc740884e847f95c9ed62c20, type: 2}
-    Material: {fileID: -9061101016081013199, guid: 74195887fc740884e847f95c9ed62c20, type: 2}
+    Font: {fileID: 11400000, guid: 8719a6ab06dea35479883b3ec2276c25, type: 2}
+    Material: {fileID: -1921448247094981702, guid: 8719a6ab06dea35479883b3ec2276c25, type: 2}
     Color: {r: 1, g: 1, b: 1, a: 1}
   - Role: 26
-    Font: {fileID: 11400000, guid: 74195887fc740884e847f95c9ed62c20, type: 2}
+    Font: {fileID: 11400000, guid: 8719a6ab06dea35479883b3ec2276c25, type: 2}
     Material: {fileID: 2100000, guid: ff6fc3fd0d0a4f359fe71771fe84cb3b, type: 2}
-    Color: {r: 0.23921569, g: 0.16470588, b: 0.11764706, a: 1}
+    Color: {r: 0.23921569, g: 0.16470589, b: 0.11764706, a: 1}

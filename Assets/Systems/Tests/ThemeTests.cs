@@ -45,6 +45,7 @@ namespace Gamebox.Tests
                     Assert.AreEqual(plain, style.Sprite == null, $"{theme.name}: {style.Role}");
                     Assert.Greater(style.PixelsPerUnit, 0, $"{theme.name}: {style.Role}");
                 }
+                foreach (var font in theme.Texts.Select(t => t.Font).Distinct()) Assert.True(Candy.Texts[0].Font.characterTable.All(c => font.HasCharacter((char)c.unicode)), $"{theme.name}: {font.name} has every character");
                 foreach (var style in theme.Texts) Assert.True(style.Font != null && style.Material != null && style.Material.mainTexture == style.Font.atlasTexture, $"{theme.name}: {style.Role} has a font and a material of it");
             }
         }

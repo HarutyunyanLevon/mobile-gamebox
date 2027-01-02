@@ -39,6 +39,7 @@
 | How they fly: time, pop, bend, size at the end, time between two, how far apart they start | `Hub/Root.prefab`, `Flights` | 0.55 s, 0.15 s, 0.25, 0.5, 0.06 s, 40 pixels. The counter follows them, it has no time of its own |
 | What a locked booster says in the boosters window | `Systems/Economy/Content/Economy.asset`, `Locked` | {0} is the level |
 | Names, icons, keys and amounts of cheats, log filters | `Systems/Cheats/Sheets/` | one sheet for each tab |
+| Fonts of the themes: size against Poppins (Scale in the face info; line height and ascent go with it) | `UI/Fonts/<font>/<font>.asset` | Zilla Slab 1.15, Nunito 1.05, Chakra Petch 1.06: as wide as Poppins. Atlas 1024 x 512, 80 points (Nunito 78), padding 10 |
 | Themes: pictures, colours, fonts, the tint of a button that is off, click, how windows come in (seconds, from where, size, tilt, curve) | `UI/Themes/`, one asset each, `Themes.asset` has their order | Candy 0.35 s from 160 above; Post office 0.38 s from 260 below, tilted 5 degrees; Garden 0.45 s from 70% size; Arcade 0.16 s from 90% |
 | Prices | `Systems/Economy/Content/` | hammer 40, shuffle 30, extra 60, undo 20, take out 60 (also to go on in Special Delivery), magnet 80 |
 | How long after a change the game is saved | `Hub/Root.prefab`, `SaveWriter` | 10 s; 1 s when coins or other items change or a lost thing is found (`ChangedUrgently`) |
