@@ -33,7 +33,7 @@ namespace Gamebox.UI
 
         public void Next(string reason) => Use(Asset.Themes[(Array.IndexOf(Asset.Themes, Current) + 1) % Asset.Themes.Length], reason);
 
-        // At the start, and after a window with sample data, which has a theme of its own.
+        // At the start.
         public void Show() => Themed.Theme = Current;
     }
 }

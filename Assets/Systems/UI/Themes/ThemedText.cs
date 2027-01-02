@@ -8,7 +8,10 @@ namespace Gamebox.UI
     {
         [SerializeField] TextRole _role = TextRole.Body;
 
+        [SerializeField, Tooltip("The code gives it a colour that means something")] bool _ownColor;
+
         public TextRole Role { get => _role; set { _role = value; Refresh(); } }
+        public bool OwnColor => _ownColor;
 
         public override void Show(ThemeAsset theme)
         {
@@ -16,7 +19,7 @@ namespace Gamebox.UI
             var text = GetComponent<TMP_Text>();
             text.font = style.Font; // first: it brings its own material
             text.fontSharedMaterial = style.Material;
-            text.color = style.Color;
+            if (!_ownColor) text.color = style.Color;
         }
     }
 }

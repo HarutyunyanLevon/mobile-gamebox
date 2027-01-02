@@ -47,6 +47,7 @@ namespace Gamebox.UI
         public WindowMotion Motion;
         [Tooltip("The role Icon shows the white pictures, in its colour")] public bool WhiteIcons;
         [Tooltip("Laid over the picture of a button that cannot be pressed")] public Color Disabled;
+        [Tooltip("The backdrop of the hub keeps its shape and loses what is too much. Off = a gradient, stretched")] public bool PictureBehind;
         public PictureStyle[] Pictures = Array.Empty<PictureStyle>();
         public TextStyle[] Texts = Array.Empty<TextStyle>();
 

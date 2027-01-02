@@ -92,7 +92,8 @@ namespace Gamebox.Tiles
             for (int i = 0; i < stars && i < _stars.Length; i++)
             {
                 if (this == null) return;
-                _stars[i].sprite = _full;
+                Destroy(_stars[i].GetComponent<ThemedImage>()); // a won one looks the same in every theme
+                (_stars[i].sprite, _stars[i].color) = (_full, Color.white);
                 _sounds.Play(_asset.StarSounds[i]);
                 _haptics.Play(Haptic.Click);
                 _stars[i].transform.localScale = Vector3.one * _big;

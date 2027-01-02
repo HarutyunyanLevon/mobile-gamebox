@@ -26,7 +26,7 @@ What stays in code: ids, 0 and 1, sentences of the log, file names and addresses
 | Story | what was told | Every dialog and every tutorial goes through it |
 | Windows | open windows | Logs opened, closed, how long, what was chosen |
 | Settings | sound, vibration, less motion | The same window everywhere |
-| Themes | which look is chosen | One theme holds a style for every role: pictures, texts, click, how windows come in. `ThemedImage` and `ThemedText` hold only a role; code changes the role, never a sprite or a colour. A switch is one frame for all. Files hold the first theme. New UI is made of the prefabs in `Assets/UI/Kit`; **Gamebox > Theme** shows a theme without play. A button that can be off has `ThemedDisabled`, the hub's background `ThemedBackdrop`. A colour that the code sets because it means something stays without a role, and `ThemedFilesTests` lists it with the reason |
+| Themes | which look is chosen | One theme holds a style for every role: pictures, texts, click, how windows come in. `ThemedImage` and `ThemedText` hold only a role; code changes the role, never a sprite or a colour. A switch is one frame for all. Files hold the first theme. New UI is made of the prefabs in `Assets/UI/Kit`; **Gamebox > Theme** shows a theme without play, but go back to the first theme before you drag an object into the Project window or apply an override: a new prefab would hold the theme that is shown. A button that can be off has `ThemedDisabled`, the hub's background `ThemedBackdrop`. A text whose colour the code sets because it means something has a role with Own Color on, so that only its outline follows the theme. What has no role is listed in `ThemedFilesTests` with the reason |
 | Save | the file | Has a version. Another version starts fresh and keeps the old file as `save.old.json` |
 | Buttons | nothing | One way to bind a button: click sound, vibration, log line (its name and the window or screen it is on), then the action. A test finds every `onClick.AddListener` elsewhere |
 
@@ -36,7 +36,7 @@ What stays in code: ids, 0 and 1, sentences of the log, file names and addresses
 - The phone's list closes for a cheat with the tick `Closes`: its result is behind the list. A tick in the common sheet counts in every game, like its icon and group. A cheat that asks first closes it after the yes.
 - Hotkeys work whatever tab is open. One key has one meaning in all games; the common ones are in one sheet that all games use.
 - Amounts are buttons from the sheet and a field for any number. The reason in the log is `CheatList.Reason`.
-- A window opened by a cheat shows sample data; it pays and costs nothing.
+- A window opened by a cheat shows sample data; it pays and costs nothing. Only a theme chosen in it stays, because there is one look for everything.
 - A release build has no cheat list, no key and no code that starts one. The sheets, the ready saves and the unused parts of the rules (`*.Cheats.cs` in `Rules`) are still in it.
 
 ## Log

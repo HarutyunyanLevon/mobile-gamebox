@@ -338,6 +338,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 6
+  _ownColor: 0
 --- !u!1 &1447773853385197319
 GameObject:
   m_ObjectHideFlags: 0
@@ -489,6 +490,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 7
+  _ownColor: 0
 --- !u!1 &2765994211181211699
 GameObject:
   m_ObjectHideFlags: 0
@@ -880,7 +882,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8fb7f5fa5f1abb24c82af9587425703f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
-  _role: 10
+  _role: 26
+  _ownColor: 0
 --- !u!1 &4053682195921868215
 GameObject:
   m_ObjectHideFlags: 0
@@ -1154,6 +1157,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 2
+  _ownColor: 0
 --- !u!1 &5075692093714827133
 GameObject:
   m_ObjectHideFlags: 0
@@ -1305,6 +1309,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 5
+  _ownColor: 0
 --- !u!1 &5262474233749641149
 GameObject:
   m_ObjectHideFlags: 0

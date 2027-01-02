@@ -306,6 +306,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 24
+  _ownColor: 0
 --- !u!1 &1057851
 GameObject:
   m_ObjectHideFlags: 0
@@ -1037,6 +1038,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 18
+  _ownColor: 0
 --- !u!1 &47233100
 GameObject:
   m_ObjectHideFlags: 0
@@ -1778,6 +1780,7 @@ GameObject:
   - component: {fileID: 132580193}
   - component: {fileID: 132580195}
   - component: {fileID: 132580194}
+  - component: {fileID: 132580196}
   m_Layer: 5
   m_Name: Ground
   m_TagString: Untagged
@@ -1842,6 +1845,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 132580192}
   m_CullTransparentMesh: 1
+--- !u!114 &132580196
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 132580192}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f6307a28aea11641b8a9c40a6177690, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedImage
+  _role: 23
+  _own: {fileID: 0}
+  _white: {fileID: 0}
 --- !u!1 &134529750
 GameObject:
   m_ObjectHideFlags: 0
@@ -2170,6 +2188,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2121747891}
+  - {fileID: 1834016122}
   m_Father: {fileID: 1995441961}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -2587,6 +2606,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 24
+  _ownColor: 0
 --- !u!1 &175956303
 GameObject:
   m_ObjectHideFlags: 0
@@ -3129,6 +3149,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 24
+  _ownColor: 0
 --- !u!1 &222998023
 GameObject:
   m_ObjectHideFlags: 0
@@ -3336,6 +3357,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 6
+  _ownColor: 0
 --- !u!1 &241046501
 GameObject:
   m_ObjectHideFlags: 0
@@ -3904,6 +3926,7 @@ GameObject:
   - component: {fileID: 281997922}
   - component: {fileID: 281997924}
   - component: {fileID: 281997923}
+  - component: {fileID: 281997925}
   m_Layer: 5
   m_Name: Ground
   m_TagString: Untagged
@@ -3968,6 +3991,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 281997921}
   m_CullTransparentMesh: 1
+--- !u!114 &281997925
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 281997921}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f6307a28aea11641b8a9c40a6177690, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedImage
+  _role: 23
+  _own: {fileID: 0}
+  _white: {fileID: 0}
 --- !u!1 &288752400
 GameObject:
   m_ObjectHideFlags: 0
@@ -4285,6 +4323,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 8
+  _ownColor: 0
 --- !u!1 &307181397
 GameObject:
   m_ObjectHideFlags: 0
@@ -4554,6 +4593,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 2
+  _ownColor: 0
 --- !u!1 &348857040
 GameObject:
   m_ObjectHideFlags: 0
@@ -4665,6 +4705,97 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: -8, y: -8}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &353548011
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 353548012}
+  - component: {fileID: 353548015}
+  - component: {fileID: 353548014}
+  - component: {fileID: 353548013}
+  m_Layer: 5
+  m_Name: Edge
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &353548012
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 353548011}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1793007411}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 8, y: 8}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &353548013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 353548011}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f6307a28aea11641b8a9c40a6177690, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedImage
+  _role: 25
+  _own: {fileID: 0}
+  _white: {fileID: 0}
+--- !u!114 &353548014
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 353548011}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 0}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 9d77b274dc1e4b6b84a84a775e79d68b, type: 3}
+  m_Type: 1
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &353548015
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 353548011}
+  m_CullTransparentMesh: 1
 --- !u!1 &379748044
 GameObject:
   m_ObjectHideFlags: 0
@@ -5339,6 +5470,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 14
+  _ownColor: 0
 --- !u!1 &479428101
 GameObject:
   m_ObjectHideFlags: 0
@@ -5490,6 +5622,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 8
+  _ownColor: 0
 --- !u!1 &482971164
 GameObject:
   m_ObjectHideFlags: 0
@@ -5641,6 +5774,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 6
+  _ownColor: 0
 --- !u!1 &499895191
 GameObject:
   m_ObjectHideFlags: 0
@@ -6550,6 +6684,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 24
+  _ownColor: 0
 --- !u!1 &554083619
 GameObject:
   m_ObjectHideFlags: 0
@@ -7070,6 +7205,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 8
+  _ownColor: 0
 --- !u!1 &585420175
 GameObject:
   m_ObjectHideFlags: 0
@@ -7144,6 +7280,97 @@ CanvasRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 585420175}
+  m_CullTransparentMesh: 1
+--- !u!1 &590875944
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 590875945}
+  - component: {fileID: 590875948}
+  - component: {fileID: 590875947}
+  - component: {fileID: 590875946}
+  m_Layer: 5
+  m_Name: Edge
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &590875945
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 590875944}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 874240282}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 8, y: 8}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &590875946
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 590875944}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f6307a28aea11641b8a9c40a6177690, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedImage
+  _role: 25
+  _own: {fileID: 0}
+  _white: {fileID: 0}
+--- !u!114 &590875947
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 590875944}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 0}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 9d77b274dc1e4b6b84a84a775e79d68b, type: 3}
+  m_Type: 1
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &590875948
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 590875944}
   m_CullTransparentMesh: 1
 --- !u!1 &592534545
 GameObject:
@@ -7600,6 +7827,7 @@ GameObject:
   - component: {fileID: 669658985}
   - component: {fileID: 669658987}
   - component: {fileID: 669658986}
+  - component: {fileID: 669658988}
   m_Layer: 5
   m_Name: Light
   m_TagString: Untagged
@@ -7639,14 +7867,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.74509805, b: 0.27450982, a: 1}
+  m_Color: {r: 1, g: 0.74509805, b: 0.2745098, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 9313347832a592f4d91f6e50535a0bd9, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 7d7f0e66e2f14c469cb1c8f10b71527b, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -7664,6 +7892,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 669658984}
   m_CullTransparentMesh: 1
+--- !u!114 &669658988
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 669658984}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f6307a28aea11641b8a9c40a6177690, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedImage
+  _role: 20
+  _own: {fileID: 0}
+  _white: {fileID: 0}
 --- !u!1 &677904264
 GameObject:
   m_ObjectHideFlags: 0
@@ -8154,6 +8397,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 25
+  _ownColor: 0
 --- !u!1 &725774081
 GameObject:
   m_ObjectHideFlags: 0
@@ -8728,6 +8972,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 24
+  _ownColor: 0
 --- !u!1001 &781658636
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -9127,6 +9372,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 17
+  _ownColor: 0
 --- !u!1 &832954343
 GameObject:
   m_ObjectHideFlags: 0
@@ -9529,6 +9775,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 10
+  _ownColor: 0
 --- !u!1 &848675890
 GameObject:
   m_ObjectHideFlags: 0
@@ -9664,6 +9911,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1685197542}
+  - {fileID: 590875945}
   m_Father: {fileID: 1981376374}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -9822,6 +10070,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 24
+  _ownColor: 0
 --- !u!224 &909526602 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 1380582459482124097, guid: 1e0b7cf45fd57494fb65624400c02816, type: 3}
@@ -11080,6 +11329,7 @@ GameObject:
   - component: {fileID: 1043163169}
   - component: {fileID: 1043163171}
   - component: {fileID: 1043163170}
+  - component: {fileID: 1043163172}
   m_Layer: 5
   m_Name: Multiplier
   m_TagString: Untagged
@@ -11206,6 +11456,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1043163168}
   m_CullTransparentMesh: 1
+--- !u!114 &1043163172
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1043163168}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8fb7f5fa5f1abb24c82af9587425703f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
+  _role: 10
+  _ownColor: 1
 --- !u!1 &1044419573
 GameObject:
   m_ObjectHideFlags: 0
@@ -11357,6 +11621,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 24
+  _ownColor: 0
 --- !u!1 &1062344345
 GameObject:
   m_ObjectHideFlags: 0
@@ -11803,6 +12068,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 24
+  _ownColor: 0
 --- !u!1 &1154527703
 GameObject:
   m_ObjectHideFlags: 0
@@ -12006,6 +12272,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 18
+  _ownColor: 0
 --- !u!1 &1163987405
 GameObject:
   m_ObjectHideFlags: 0
@@ -12341,6 +12608,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 8
+  _ownColor: 0
 --- !u!1 &1195616060
 GameObject:
   m_ObjectHideFlags: 0
@@ -12529,6 +12797,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 10
+  _ownColor: 0
 --- !u!1 &1210013603
 GameObject:
   m_ObjectHideFlags: 0
@@ -12982,6 +13251,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 4
+  _ownColor: 0
 --- !u!1 &1245044028
 GameObject:
   m_ObjectHideFlags: 0
@@ -13261,6 +13531,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 10
+  _ownColor: 0
 --- !u!1 &1280288240
 GameObject:
   m_ObjectHideFlags: 0
@@ -13412,6 +13683,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 24
+  _ownColor: 0
 --- !u!1 &1298855316
 GameObject:
   m_ObjectHideFlags: 0
@@ -13619,6 +13891,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 8
+  _ownColor: 0
 --- !u!1 &1314905020
 GameObject:
   m_ObjectHideFlags: 0
@@ -13770,6 +14043,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 24
+  _ownColor: 0
 --- !u!1 &1334407328
 GameObject:
   m_ObjectHideFlags: 0
@@ -13973,6 +14247,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 25
+  _ownColor: 0
 --- !u!1 &1360691063
 GameObject:
   m_ObjectHideFlags: 0
@@ -14257,6 +14532,7 @@ GameObject:
   - component: {fileID: 1391604929}
   - component: {fileID: 1391604931}
   - component: {fileID: 1391604930}
+  - component: {fileID: 1391604932}
   m_Layer: 5
   m_Name: Ground 3
   m_TagString: Untagged
@@ -14321,6 +14597,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1391604928}
   m_CullTransparentMesh: 1
+--- !u!114 &1391604932
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1391604928}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f6307a28aea11641b8a9c40a6177690, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedImage
+  _role: 22
+  _own: {fileID: 0}
+  _white: {fileID: 0}
 --- !u!1 &1402586511
 GameObject:
   m_ObjectHideFlags: 0
@@ -14711,6 +15002,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 10
+  _ownColor: 0
 --- !u!1 &1441769593
 GameObject:
   m_ObjectHideFlags: 0
@@ -15114,6 +15406,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 17
+  _ownColor: 0
 --- !u!1 &1469699515
 GameObject:
   m_ObjectHideFlags: 0
@@ -18107,6 +18400,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 24
+  _ownColor: 0
 --- !u!1 &1507791786
 GameObject:
   m_ObjectHideFlags: 0
@@ -18387,7 +18681,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 9313347832a592f4d91f6e50535a0bd9, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 7d7f0e66e2f14c469cb1c8f10b71527b, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -18634,6 +18928,7 @@ GameObject:
   - component: {fileID: 1555224498}
   - component: {fileID: 1555224500}
   - component: {fileID: 1555224499}
+  - component: {fileID: 1555224501}
   m_Layer: 5
   m_Name: Ground 1
   m_TagString: Untagged
@@ -18698,6 +18993,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1555224497}
   m_CullTransparentMesh: 1
+--- !u!114 &1555224501
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1555224497}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f6307a28aea11641b8a9c40a6177690, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedImage
+  _role: 22
+  _own: {fileID: 0}
+  _white: {fileID: 0}
 --- !u!1 &1562069758
 GameObject:
   m_ObjectHideFlags: 0
@@ -19547,6 +19857,7 @@ GameObject:
   - component: {fileID: 1648212360}
   - component: {fileID: 1648212362}
   - component: {fileID: 1648212361}
+  - component: {fileID: 1648212363}
   m_Layer: 5
   m_Name: Time
   m_TagString: Untagged
@@ -19673,6 +19984,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1648212359}
   m_CullTransparentMesh: 1
+--- !u!114 &1648212363
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1648212359}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8fb7f5fa5f1abb24c82af9587425703f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
+  _role: 10
+  _ownColor: 1
 --- !u!1 &1672501982
 GameObject:
   m_ObjectHideFlags: 0
@@ -20091,6 +20416,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 6
+  _ownColor: 0
 --- !u!1 &1697884324
 GameObject:
   m_ObjectHideFlags: 0
@@ -20242,6 +20568,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 24
+  _ownColor: 0
 --- !u!1 &1703681584
 GameObject:
   m_ObjectHideFlags: 0
@@ -20393,6 +20720,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 25
+  _ownColor: 0
 --- !u!1 &1714851265
 GameObject:
   m_ObjectHideFlags: 0
@@ -20883,6 +21211,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 848675891}
+  - {fileID: 353548012}
   m_Father: {fileID: 1009936663}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -21397,6 +21726,97 @@ MonoBehaviour:
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   _wheelStep: 1.15
+--- !u!1 &1834016121
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1834016122}
+  - component: {fileID: 1834016125}
+  - component: {fileID: 1834016124}
+  - component: {fileID: 1834016123}
+  m_Layer: 5
+  m_Name: Edge
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1834016122
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1834016121}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 158073758}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 8, y: 8}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1834016123
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1834016121}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f6307a28aea11641b8a9c40a6177690, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedImage
+  _role: 25
+  _own: {fileID: 0}
+  _white: {fileID: 0}
+--- !u!114 &1834016124
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1834016121}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 0}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 9d77b274dc1e4b6b84a84a775e79d68b, type: 3}
+  m_Type: 1
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &1834016125
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1834016121}
+  m_CullTransparentMesh: 1
 --- !u!1 &1835923634
 GameObject:
   m_ObjectHideFlags: 0
@@ -21866,6 +22286,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 17
+  _ownColor: 0
 --- !u!1 &1911990695
 GameObject:
   m_ObjectHideFlags: 0
@@ -22053,6 +22474,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 24
+  _ownColor: 0
 --- !u!1 &1916116345
 GameObject:
   m_ObjectHideFlags: 0
@@ -22252,6 +22674,7 @@ GameObject:
   - component: {fileID: 1925228731}
   - component: {fileID: 1925228733}
   - component: {fileID: 1925228732}
+  - component: {fileID: 1925228734}
   m_Layer: 5
   m_Name: Ground 2
   m_TagString: Untagged
@@ -22316,6 +22739,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1925228730}
   m_CullTransparentMesh: 1
+--- !u!114 &1925228734
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1925228730}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f6307a28aea11641b8a9c40a6177690, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedImage
+  _role: 22
+  _own: {fileID: 0}
+  _white: {fileID: 0}
 --- !u!1 &1936322335
 GameObject:
   m_ObjectHideFlags: 0
@@ -22618,6 +23056,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 10
+  _ownColor: 0
 --- !u!1 &1981376373
 GameObject:
   m_ObjectHideFlags: 0
@@ -23189,6 +23628,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 18
+  _ownColor: 0
 --- !u!1001 &2010719916
 PrefabInstance:
   m_ObjectHideFlags: 0

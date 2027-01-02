@@ -18,6 +18,7 @@ namespace Gamebox.UI
             if (theme.Find(_role) is not { } style) return;
             var image = GetComponent<Image>();
             image.color = style.Color;
+            if (_role == PictureRole.Unlit) return;
             if (_role == PictureRole.Icon)
             {
                 image.sprite = theme.WhiteIcons && _white != null ? _white : _own;

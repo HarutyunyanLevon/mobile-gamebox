@@ -3,7 +3,10 @@ The scripts that draw the UI themes Post office, Garden and Arcade (Candy's pict
 ```
 npm install
 npm run all        # pictures into out/, pictures.json, colours.md, and out/mock: each theme as the Settings window, full and half size
+python Tools/Themes/sounds.py   # from the project's root: the clicks, into out/Sounds
 ```
+
+`out/` is not in git and the app does not read it. Copy what changed over the files of the same name: `out/<theme>/*.png` to `Assets/UI/Themes/Art/<theme>/`, `out/Icons` to `Assets/UI/Themes/Art/Icons`, `out/Sounds` to `Assets/UI/Themes/Sounds`. Keep the `.meta` files; for a new size or border take the numbers of `pictures.json`. The colours go into `Assets/UI/Themes/<theme>.asset` by hand.
 
 - `themes.js`: every colour. Change one there and run again; `colours.js` stops if a text has too little contrast.
 - `draw.js`: the pictures. It stops if a picture is cut at its border, or if the part that stretches or repeats has a seam. `pictures.json` says border, pixels per unit and type for the importer.

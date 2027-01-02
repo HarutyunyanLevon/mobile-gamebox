@@ -86,6 +86,7 @@ GameObject:
   - component: {fileID: 1052096536395150779}
   - component: {fileID: 106763538185720408}
   - component: {fileID: 937321175685491516}
+  - component: {fileID: 7481357628669644545}
   m_Layer: 5
   m_Name: Star 2
   m_TagString: Untagged
@@ -150,6 +151,21 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &7481357628669644545
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 108958932207636037}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f6307a28aea11641b8a9c40a6177690, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedImage
+  _role: 24
+  _own: {fileID: 0}
+  _white: {fileID: 0}
 --- !u!1 &111965652811930265
 GameObject:
   m_ObjectHideFlags: 0
@@ -513,6 +529,7 @@ GameObject:
   - component: {fileID: 1094582841704024472}
   - component: {fileID: 1016846624392595487}
   - component: {fileID: 180922197951409574}
+  - component: {fileID: 3158352424972380560}
   m_Layer: 5
   m_Name: Star 3
   m_TagString: Untagged
@@ -577,6 +594,21 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &3158352424972380560
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 359672931940432091}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f6307a28aea11641b8a9c40a6177690, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedImage
+  _role: 24
+  _own: {fileID: 0}
+  _white: {fileID: 0}
 --- !u!1 &371195870559005554
 GameObject:
   m_ObjectHideFlags: 0
@@ -907,6 +939,7 @@ GameObject:
   - component: {fileID: 1151742872518873375}
   - component: {fileID: 525653883312839590}
   - component: {fileID: 1047513034593057946}
+  - component: {fileID: 3193675580378367519}
   m_Layer: 5
   m_Name: Star 1
   m_TagString: Untagged
@@ -971,6 +1004,21 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &3193675580378367519
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 637021235753383715}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f6307a28aea11641b8a9c40a6177690, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedImage
+  _role: 24
+  _own: {fileID: 0}
+  _white: {fileID: 0}
 --- !u!1 &797757500892247845
 GameObject:
   m_ObjectHideFlags: 0
@@ -1287,6 +1335,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 24
+  _ownColor: 0
 --- !u!1 &965047711049803007
 GameObject:
   m_ObjectHideFlags: 0
@@ -1438,6 +1487,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 24
+  _ownColor: 0
 --- !u!1001 &1941083500633679432
 PrefabInstance:
   m_ObjectHideFlags: 0

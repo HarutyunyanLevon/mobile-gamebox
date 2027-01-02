@@ -323,6 +323,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 10
+  _ownColor: 0
 --- !u!1 &60161877812757058
 GameObject:
   m_ObjectHideFlags: 0
@@ -930,7 +931,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8fb7f5fa5f1abb24c82af9587425703f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
-  _role: 10
+  _role: 26
+  _ownColor: 0
 --- !u!1 &157422953817229207
 GameObject:
   m_ObjectHideFlags: 0
@@ -1530,6 +1532,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 24
+  _ownColor: 0
 --- !u!1 &224527272372393291
 GameObject:
   m_ObjectHideFlags: 0
@@ -2570,6 +2573,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 10
+  _ownColor: 0
 --- !u!1 &362552297584263561
 GameObject:
   m_ObjectHideFlags: 0
@@ -2720,7 +2724,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8fb7f5fa5f1abb24c82af9587425703f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
-  _role: 10
+  _role: 26
+  _ownColor: 0
 --- !u!1 &391148658774091608
 GameObject:
   m_ObjectHideFlags: 0
@@ -3002,7 +3007,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8fb7f5fa5f1abb24c82af9587425703f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
-  _role: 10
+  _role: 26
+  _ownColor: 0
 --- !u!1 &491227363815024886
 GameObject:
   m_ObjectHideFlags: 0
@@ -3790,6 +3796,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 10
+  _ownColor: 0
 --- !u!1 &768574219633605025
 GameObject:
   m_ObjectHideFlags: 0
@@ -4293,6 +4300,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 10
+  _ownColor: 0
 --- !u!1 &855452962000157970
 GameObject:
   m_ObjectHideFlags: 0
@@ -4656,7 +4664,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8fb7f5fa5f1abb24c82af9587425703f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
-  _role: 10
+  _role: 26
+  _ownColor: 0
 --- !u!1 &959672883372085683
 GameObject:
   m_ObjectHideFlags: 0
@@ -4808,6 +4817,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 20
+  _ownColor: 0
 --- !u!1 &965923613145881217
 GameObject:
   m_ObjectHideFlags: 0

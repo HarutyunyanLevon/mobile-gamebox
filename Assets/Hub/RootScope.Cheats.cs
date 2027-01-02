@@ -110,7 +110,6 @@ namespace Gamebox.Hub
                 builder.Register(_ => new CheatList(), Lifetime.Singleton);
                 AddSystems(builder);
             });
-            scope.Resolve<Settings>().Theme = resolver.Resolve<Themes>().Current.Id;
             scope.Resolve<Inventory>().Add(_economy.Coins, SampleCoins, "");
             return scope;
         }

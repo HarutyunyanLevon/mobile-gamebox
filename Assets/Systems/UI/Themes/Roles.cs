@@ -12,7 +12,12 @@ namespace Gamebox.UI
         Backdrop = 15, // of the hub
         Notice = 16, // a Badge that calls louder
         Done = 17, Lock = 18, // over a Tile. Text may stand on Lock
-        Track = 19, // a Groove that is flat and dark, on a Strip
+        Track = 19, TrackFill = 20, // a Groove that is flat and dark, on a Strip, and what fills it
+        Choice = 21, // a Tile on a Groove: the chosen half of a switch
+        Spot = 22, SpotFaint = 23, // light and round, behind a dark shape on a Tile
+        Unlit = 24, // what is not won yet, on a Panel: it keeps its own picture
+        Edge = 25, // around a game's picture on a Tile
+        Page = 26, // a window that fills the screen
     }
 
     // What a text is for and what it stands on.
@@ -32,5 +37,6 @@ namespace Gamebox.UI
         Warning = 22, Error = 23, // in the log, on a panel
         Strong = 24, // on a panel or a tile, not over a picture there
         ButtonStrong = 25,
+        Count = 26, // small, over a picture or a bar on a Tile
     }
 }

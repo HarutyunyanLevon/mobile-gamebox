@@ -45,3 +45,5 @@ Panel, Tile, TileOn, Button, Groove, Fill, FillHurry, Check, Backdrop: tint ffff
 ## What differs from the contract
 
 Nothing in the contract's own colours failed, so none was changed. Added: Soft, TileSoft, GrooveSoft, the bars' fills, Toast and the outlines.
+
+Roles that came while the windows were moved over (Count, Spot, Unlit, Track and others) are only in the theme assets, `Assets/UI/Themes/`; `ThemedFilesTests` measures the contrast of every text role.

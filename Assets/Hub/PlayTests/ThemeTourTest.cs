@@ -79,10 +79,20 @@ namespace Gamebox.PlayTests
                 {
                     var style = theme.Find(image.Role);
                     Assert.True(style.Color == image.GetComponent<Image>().color, $"{screen}: {image.transform.parent.name}/{image.name}");
-                    if (image.Role != PictureRole.Icon) Assert.True(style.Sprite == image.GetComponent<Image>().sprite, $"{screen}: {image.transform.parent.name}/{image.name}");
+                    if (image.Role is PictureRole.Icon or PictureRole.Unlit) continue;
+                    Assert.True(style.Sprite == image.GetComponent<Image>().sprite, $"{screen}: {image.transform.parent.name}/{image.name}");
+                    Assert.AreEqual(style.Type, image.GetComponent<Image>().type, $"{screen}: {image.transform.parent.name}/{image.name}");
                 }
                 foreach (var text in Object.FindObjectsByType<ThemedText>(FindObjectsInactive.Exclude))
-                    Assert.True(theme.Find(text.Role).Color == text.GetComponent<Graphic>().color, $"{screen}: {text.transform.parent.name}/{text.name}");
+                {
+                    var (style, label) = (theme.Find(text.Role), text.GetComponent<Graphic>());
+                    string where = $"{screen}: {text.transform.parent.name}/{text.name}";
+                    Assert.True(text.OwnColor || style.Color == label.color, where);
+                    Assert.AreSame(typeof(TextStyle).GetField("Font").GetValue(style), label.GetType().GetProperty("font").GetValue(label), where); // the play tests do not know TextMeshPro
+                    Assert.AreSame(style.Material, label.GetType().GetProperty("fontSharedMaterial").GetValue(label), where);
+                }
+                foreach (var button in Object.FindObjectsByType<ThemeButton>(FindObjectsInactive.Exclude))
+                    Assert.AreEqual(button.name == $"Theme {theme.Title}", Get<GameObject[]>(button, "_chosen")[0].activeSelf, $"{screen}: the tick at {button.name}");
             }
             Screenshots.Take($"theme-{_tourTheme}-{screen}", 1080, 2400);
         }
@@ -90,7 +100,7 @@ namespace Gamebox.PlayTests
         // What is no matter of the theme: what is there, and everything that the code has coloured. The marks of the settings show the theme itself.
         static string[] States() => Object.FindObjectsByType<Graphic>(FindObjectsInactive.Exclude)
             .Where(g => g.GetComponentInParent<ThemeButton>() == null)
-            .Select(g => $"{g.GetEntityId()} {g.transform.parent?.name}/{g.name} {g.enabled} {(g.TryGetComponent(out Themed themed) ? RoleOf(themed) : $"{g.color} {(g as Image)?.overrideSprite}")}")
+            .Select(g => $"{g.GetEntityId()} {g.transform.parent?.name}/{g.name} {g.enabled} {(g.TryGetComponent(out Themed themed) ? RoleOf(themed) + (themed is ThemedText { OwnColor: true } ? g.color : "") : $"{g.color} {(g as Image)?.overrideSprite}")}")
             .OrderBy(s => s).ToArray();
 
         static string RoleOf(Themed themed) => themed is ThemedImage image ? $"{image.Role}" : $"{((ThemedText)themed).Role}";
