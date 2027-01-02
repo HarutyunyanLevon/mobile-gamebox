@@ -76,6 +76,7 @@ namespace Gamebox.Meta
         // Call it again when a place has moved. textAt = where the text does not hide what it is about.
         public void Teach(string id, string text, Vector2 from, Vector2 to, Vector2? textAt = null)
         {
+            if (_overlay == null) return; // the app closes
             if (_shown != id) Note($"Tutorial {id}");
             _shown = id;
             _overlay.Show(text, from, to, textAt);
