@@ -1,0 +1,1 @@
+{ "name": "Gamebox.UI.Editor", "rootNamespace": "Gamebox.UI.Editor", "references": ["Gamebox.UI", "UnityEngine.UI", "Unity.TextMeshPro"], "includePlatforms": ["Editor"], "autoReferenced": false }

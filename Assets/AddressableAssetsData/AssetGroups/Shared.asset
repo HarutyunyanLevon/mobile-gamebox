@@ -33,8 +33,20 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: 43d3d29f554597fb657419ab21a6368b
+    m_Address: Assets/Systems/Meta/QuestsButton.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 47fef9a9bad72ae4c9eefe8e8f900621
     m_Address: Assets/UI/Fonts/Poppins Title.mat
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 526cc4053f68d70448a26447a0a5e554
+    m_Address: Assets/UI/Themes/Art/Icons
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -147,14 +159,14 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
-  - m_GUID: fd11186abe697874385a97f64a7a91c0
-    m_Address: RewardWindow
+  - m_GUID: f37e8bd4fa4317041b3a79e58305168f
+    m_Address: Assets/UI/Themes/Themes.spriteatlasv2
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
-  - m_GUID: 43d3d29f554597fb657419ab21a6368b
-    m_Address: Assets/Systems/Meta/QuestsButton.prefab
+  - m_GUID: fd11186abe697874385a97f64a7a91c0
+    m_Address: RewardWindow
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

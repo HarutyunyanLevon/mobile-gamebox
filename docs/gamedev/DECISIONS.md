@@ -145,3 +145,15 @@ The whole contract is in `SYSTEMS.md`.
 | A test fails when a system has no cheats or no log | |
 | Special Delivery's stars and wins are in the shared Progress, behind `ILevelRecords`. Its career keeps only the losses since the last win | They choose the deal and bring help; `Progress.Losses` counts all of them |
 | A locked booster is not bought either; going on from a full shelf may use a take out before level 6 | Buying one that cannot be used took the coins for nothing |
+
+## 2027-01-02: one UI kit, four themes that switch at once
+
+| Decision | Why |
+|---|---|
+| Objects hold a role (`ThemedImage`, `ThemedText`), a theme holds a style for every role | A new theme is one asset, nothing in the windows changes |
+| Files always hold the first theme, Candy, and a test compares them | A prefab looks right without the system, and nothing of the old look is lost |
+| The editor's preview puts Candy back before every save and shows the theme again after it | Looking at a theme never gets into a commit |
+| `ThemedImage` of an icon holds its own picture and a white one, the theme says which | An icon has one role, but every icon its own picture |
+| Text on pictures (Art, ArtSoft, ArtTitle) is the same in all themes | The pictures of the games do not change with the theme |
+| An unknown theme id in the save shows Candy, but stays in the file until the player chooses | An older version of the app does not lose the choice |
+| The way a window comes in is an `AnimationCurve` of the theme; Candy's is PrimeTween's overshoot of 1.3 as a curve | The same motion as before, and any other can be drawn |

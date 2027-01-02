@@ -15,6 +15,7 @@ Platform: mobile
 - Plain folders under `Assets/`, no local packages. C# 12 through `csc.rsp` beside each asmdef.
 - No hardcoded values: gameplay in ScriptableObjects, view values in a config asset of their subject (match-3: `Content/Config/`, one asset for each thing, movement as curves), `LookAsset` or `[SerializeField]`.
 - Everything but `Boot.unity` is loaded through Addressables. An asset that two groups use must be an entry itself (group "Shared"), or it is built twice. Compare items with `ItemAsset.Is`, never `==`.
+- New UI is made of the prefabs in `Assets/UI/Kit`. Pictures and texts get a role (`ThemedImage`, `ThemedText`); code changes the role, never a sprite or a colour. Files hold Candy's values.
 - A window is a prefab whose address is its class name; open it with `Windows.Show<T>`.
 - Async: Unity's own `Awaitable` and `Task`, tweens with PrimeTween. No UniTask yet.
 - New system or game: cheats through `CheatList`, tests, and an entry in `docs/gamedev/CHEATS.md`.

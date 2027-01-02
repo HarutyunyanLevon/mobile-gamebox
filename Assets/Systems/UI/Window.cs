@@ -13,23 +13,27 @@ namespace Gamebox.UI
     {
         [SerializeField] RectTransform _panel;
         [SerializeField] Button _close; // optional
-        [SerializeField] float _time = 0.35f, _drop = 160, _overshoot = 1.3f; // pops in from this far above
 
         readonly TaskCompletionSource<bool> _closed = new();
         CanvasGroup _group;
+        float _fade; // seconds
         bool _closing;
 
         internal string Chosen; // the button pressed last
         internal Task Closed => _closed.Task;
 
-        internal void Open()
+        // calm = with less motion
+        internal void Open(WindowMotion motion, bool calm)
         {
             _group = GetComponent<CanvasGroup>();
+            _fade = motion.Time / 2;
             if (_close != null) _close.Bind(Close);
             _group.alpha = 0;
             var home = _panel.anchoredPosition;
-            Tween.Alpha(_group, 1, _time / 2, useUnscaledTime: true);
-            Tween.UIAnchoredPosition(_panel, home + new Vector2(0, _drop), home, _time, Easing.Overshoot(_overshoot), useUnscaledTime: true);
+            Tween.Alpha(_group, 1, _fade, useUnscaledTime: true);
+            if (motion.Offset != Vector2.zero) Tween.UIAnchoredPosition(_panel, home + motion.Offset, home, motion.Time, motion.Curve, useUnscaledTime: true);
+            if (motion.Scale != 1 && !calm) Tween.Scale(_panel, motion.Scale, 1, motion.Time, motion.Curve, useUnscaledTime: true);
+            if (motion.Tilt != 0 && !calm) Tween.LocalRotation(_panel, new Vector3(0, 0, motion.Tilt), Vector3.zero, motion.Time, motion.Curve, useUnscaledTime: true);
             OnOpen();
         }
 
@@ -43,7 +47,7 @@ namespace Gamebox.UI
             if (_closing) return;
             _closing = true;
             _group.interactable = false;
-            await Tween.Alpha(_group, 0, _time / 2, useUnscaledTime: true);
+            await Tween.Alpha(_group, 0, _fade, useUnscaledTime: true);
             if (this != null) Destroy(gameObject);
         }
 

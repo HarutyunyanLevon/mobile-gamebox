@@ -17,7 +17,6 @@ namespace Gamebox.UI
     public class Windows : MonoBehaviour
     {
         [SerializeField] Transform _root;
-        [SerializeField] AudioClip _click;
 
         readonly InputAction _back = new(binding: "<Keyboard>/escape"); // the key itself misses the first press of a keyboard when it is as short as Android's back gesture
         readonly List<Window> _open = new();
@@ -26,6 +25,8 @@ namespace Gamebox.UI
         SoundPlayer _sounds;
         Haptics _haptics;
         CheatList _cheats;
+        Themes _themes;
+        Settings _settings;
         int _loading, _age; // whoever opened a window at another _age is gone
         bool _jumps;
 
@@ -38,14 +39,14 @@ namespace Gamebox.UI
         // For buttons that do not use Bind yet.
         public void Click()
         {
-            _sounds.Play(_click);
+            _sounds.Play(_themes.Current.Click);
             _haptics.Play(Haptic.Tick);
         }
 
         [Inject]
-        public void Construct(IObjectResolver resolver, SoundPlayer sounds, Haptics haptics, CheatList cheats)
+        public void Construct(IObjectResolver resolver, SoundPlayer sounds, Haptics haptics, CheatList cheats, Themes themes, Settings settings)
         {
-            (_resolver, _sounds, _haptics, _cheats) = (resolver, sounds, haptics, cheats);
+            (_resolver, _sounds, _haptics, _cheats, _themes, _settings) = (resolver, sounds, haptics, cheats, themes, settings);
             Buttons.Pressed = Press;
         }
 
@@ -73,7 +74,7 @@ namespace Gamebox.UI
                 var window = (_samples ?? _resolver).Instantiate(prefab, _root).GetComponent<T>();
                 setup?.Invoke(window);
                 _open.Add(window);
-                window.Open();
+                window.Open(_themes.Current.Motion, _settings.ReduceMotion);
                 float since = Time.realtimeSinceStartup;
                 _cheats.Note(CheatList.Windows, $"{typeof(T).Name} opened");
                 await window.Closed;
@@ -92,7 +93,11 @@ namespace Gamebox.UI
             using var samples = MakeSamples();
             _samples = samples;
             try { await Show<T>(w => setup?.Invoke(w, samples)); }
-            finally { _samples = null; }
+            finally
+            {
+                _samples = null;
+                _themes.Show(); // the window may have shown another
+            }
         }
 
         public Func<IScopedObjectResolver> MakeSamples { get; set; }

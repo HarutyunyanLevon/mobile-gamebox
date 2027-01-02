@@ -1,0 +1,10 @@
+{
+  "name": "themes-art",
+  "version": "1.0.0",
+  "scripts": {
+    "all": "node draw.js && node colours.js && node mock.js"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2"
+  }
+}

@@ -120,6 +120,8 @@ MonoBehaviour:
   - {fileID: 2800000, guid: e09a2125078b9797b61c9287146de53a, type: 3}
   - {fileID: 2800000, guid: 0eb585ed2fee73c0ba6915b2ee3c0116, type: 3}
   - {fileID: 2800000, guid: a57dffb0b858698670307a12222aaf60, type: 3}
+  - {fileID: 2800000, guid: 419d756ea0b8e344fbbb50e507cbc1c3, type: 3}
+  - {fileID: 2800000, guid: abbe41b1c9b22a745901f1eebbca4a19, type: 3}
   _speeds:
   - 1
   - 0.5
@@ -1384,7 +1386,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.Windows
   _root: {fileID: 7861924446528704694}
-  _click: {fileID: 8300000, guid: fac5d35b9a2ddf649b453cff30ded4df, type: 3}
 --- !u!1 &4880531160035613527
 GameObject:
   m_ObjectHideFlags: 0
@@ -1989,6 +1990,7 @@ MonoBehaviour:
   autoInjectGameObjects: []
   _economy: {fileID: 11400000, guid: a8fba6ef336161d4d99374fba55c9291, type: 2}
   _meta: {fileID: 11400000, guid: 034c4f76b19144d428b8d2323578f9f6, type: 2}
+  _themes: {fileID: 11400000, guid: bb2fc4b3ccdbc394d8aeba9fe9a644d2, type: 2}
   _sounds: {fileID: 1656687554118643775}
   _saveWriter: {fileID: 29707383689925998}
   _scenes: {fileID: 227808819938364837}
@@ -2020,6 +2022,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: da16bd44321c913f52172a52f6e950dc, type: 2}
   - {fileID: 11400000, guid: 6f6faf0e5465540dc8ac5bae386ef128, type: 2}
   - {fileID: 11400000, guid: d216574439a40141a802974cd94776ad, type: 2}
+  - {fileID: 11400000, guid: ed718b5e1e7c32d418841a06ec7db6ef, type: 2}
   _logWriter: {fileID: 175723122026300521}
   _states:
   - {fileID: 4900000, guid: 6bf147df5bc9458db76d5aaf83c162f9, type: 3}

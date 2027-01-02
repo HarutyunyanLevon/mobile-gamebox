@@ -40,7 +40,7 @@ namespace Gamebox.Cheats
         public const string Reason = "a cheat"; // why, for the systems that log "from ..."
 
         // The log filters that are the same everywhere.
-        public const string Windows = "Windows", Buttons = "Buttons", Wallet = "Wallet", Lives = "Lives", Boosters = "Boosters", Quests = "Quests", Story = "Story", App = "App", Sounds = "Sounds";
+        public const string Windows = "Windows", Buttons = "Buttons", Wallet = "Wallet", Lives = "Lives", Boosters = "Boosters", Quests = "Quests", Story = "Story", Themes = "Themes", App = "App", Sounds = "Sounds";
 
         readonly CheatSheetAsset[] _sheets;
         readonly CheatSheetAsset _common;

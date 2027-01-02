@@ -26,12 +26,13 @@ What stays in code: ids, 0 and 1, sentences of the log, file names and addresses
 | Story | what was told | Every dialog and every tutorial goes through it |
 | Windows | open windows | Logs opened, closed, how long, what was chosen |
 | Settings | sound, vibration, less motion | The same window everywhere |
+| Themes | which look is chosen | One theme holds a style for every role: pictures, texts, click, how windows come in. `ThemedImage` and `ThemedText` hold only a role; code changes the role, never a sprite or a colour. A switch is one frame for all. Files hold the first theme. New UI is made of the prefabs in `Assets/UI/Kit`; **Gamebox > Theme** shows a theme without play |
 | Save | the file | Has a version. Another version starts fresh and keeps the old file as `save.old.json` |
 | Buttons | nothing | One way to bind a button: click sound, vibration, log line (its name and the window or screen it is on), then the action. A test finds every `onClick.AddListener` elsewhere |
 
 ## Cheats
 
-- Tabs: the open game, Wallet, Lives and energy, Boosters, Rewards, Quests, Story, Windows, Time, Save, Settings. The same on the phone and beside a wide window. The last tab stays selected.
+- Tabs: the open game, Wallet, Lives and energy, Boosters, Rewards, Quests, Story, Windows, Time, Save, Settings, Themes. The same on the phone and beside a wide window. The last tab stays selected.
 - The phone's list closes for a cheat with the tick `Closes`: its result is behind the list. A tick in the common sheet counts in every game, like its icon and group. A cheat that asks first closes it after the yes.
 - Hotkeys work whatever tab is open. One key has one meaning in all games; the common ones are in one sheet that all games use.
 - Amounts are buttons from the sheet and a field for any number. The reason in the log is `CheatList.Reason`.
@@ -40,7 +41,7 @@ What stays in code: ids, 0 and 1, sentences of the log, file names and addresses
 
 ## Log
 
-- Filters: Windows, Buttons, Wallet, Lives, Boosters, Quests, Story, App, the same everywhere. The open game's own are in a second row. All, none, search.
+- Filters: Windows, Buttons, Wallet, Lives, Boosters, Quests, Story, Themes, App, the same everywhere. The open game's own are in a second row. All, none, search.
 - Noisy lines (sounds, vibrations, taps on the board) are recorded, but hidden at first.
 - Every run writes its own file in `SaveFile.Folder/logs`. The last few are kept; how many is in the asset. Written soon after an error and when the app pauses. A frame without new lines makes no garbage.
 
