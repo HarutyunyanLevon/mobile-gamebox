@@ -479,6 +479,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 4
+  _ownColor: 0
 --- !u!1 &4474249600306781657
 GameObject:
   m_ObjectHideFlags: 0
@@ -894,7 +895,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8fb7f5fa5f1abb24c82af9587425703f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
-  _role: 10
+  _role: 26
+  _ownColor: 0
 --- !u!1 &8404265795238493831
 GameObject:
   m_ObjectHideFlags: 0

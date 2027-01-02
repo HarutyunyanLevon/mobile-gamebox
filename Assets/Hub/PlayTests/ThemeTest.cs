@@ -67,9 +67,10 @@ namespace Gamebox.PlayTests
             AssertShown(Looks.Current);
             yield return Press("Theme Garden");
             AssertShown(Looks.Asset.Find("garden"));
+            Assert.AreEqual("garden", Root.Container.Resolve<Settings>().Theme, "there is one look, also for a sample");
+            Looks.Next("a cheat");
+            AssertShown(Looks.Asset.Find("arcade")); // the tick follows
             yield return Press("Close");
-            Assert.AreSame(Looks.Current, Themed.Theme, "a sample keeps nothing");
-            Assert.AreEqual("arcade", Root.Container.Resolve<Settings>().Theme);
 
             yield return RestoreAndKeepSave();
             yield return StartInHub();

@@ -32,7 +32,7 @@ The look of the whole app. What only one game has stands in `games/<game>.md`.
 
 ## Icons
 
-- **One colour, tinted by the role Icon:** `close`, `home`, `settings` (`Assets/UI/Icons`), `flag` (tile game), `zoom` (hidden object game), and the pause bars (`white.png`). The new themes use white versions (`Tools/Themes/out/Icons`); Candy keeps its own pictures, untinted.
+- **One colour, tinted by the role Icon:** `close`, `home`, `settings` (`Assets/UI/Icons`), `flag` (tile game), `zoom` (hidden object game), and the pause bars (`white.png`). The new themes use white versions (`Assets/UI/Themes/Art/Icons`); Candy keeps its own pictures, untinted.
 - **Never tinted:** everything else. `undo` and `shuffle` are boosters, `quests`, `inventory` and `book` are things. `arrow` of the hidden object game is white already and lies on the scene. The arrows of the album are text.
 
 ## Making pictures

@@ -321,6 +321,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 2
+  _ownColor: 0
 --- !u!1 &3362196636506888507
 GameObject:
   m_ObjectHideFlags: 0
@@ -749,11 +750,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 942075026073769973, guid: 304c83fada92da04fba1cfd9656aa03f, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: -160
+      value: -186
       objectReference: {fileID: 0}
     - target: {fileID: 942075026073769973, guid: 304c83fada92da04fba1cfd9656aa03f, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 36
+      value: 46
       objectReference: {fileID: 0}
     - target: {fileID: 942075026073769973, guid: 304c83fada92da04fba1cfd9656aa03f, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x

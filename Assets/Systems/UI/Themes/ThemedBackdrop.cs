@@ -11,7 +11,9 @@ namespace Gamebox.UI
             if (theme.Find(PictureRole.Backdrop) is not { } style) return;
             var picture = GetComponent<SpriteRenderer>();
             (picture.sprite, picture.color) = (style.Sprite, style.Color);
-            GetComponentInParent<FitCamera>().Fit(); // at once, also before a preview is taken back for saving
+            var camera = GetComponentInParent<FitCamera>();
+            camera.KeepsShape = theme.PictureBehind;
+            camera.Fit(); // at once, also before a preview is taken back for saving
         }
     }
 }

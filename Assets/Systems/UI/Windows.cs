@@ -86,18 +86,14 @@ namespace Gamebox.UI
             finally { load.Release(); }
         }
 
-        // For a cheat: a window with systems of its own, so that it pays, costs and saves nothing. Windows that it opens get them too.
+        // For a cheat: a window with systems of its own, so that it pays, costs and saves nothing but the theme, of which there is one. Windows that it opens get them too.
         public async Task ShowSample<T>(Action<T, IObjectResolver> setup = null) where T : Window
         {
             if (AnyOpen) return;
             using var samples = MakeSamples();
             _samples = samples;
             try { await Show<T>(w => setup?.Invoke(w, samples)); }
-            finally
-            {
-                _samples = null;
-                _themes.Show(); // the window may have shown another
-            }
+            finally { _samples = null; }
         }
 
         public Func<IScopedObjectResolver> MakeSamples { get; set; }

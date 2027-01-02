@@ -650,6 +650,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 10
+  _ownColor: 0
 --- !u!1 &88645679113148318
 GameObject:
   m_ObjectHideFlags: 0
@@ -2327,6 +2328,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 10
+  _ownColor: 0
 --- !u!1 &805570111300715228
 GameObject:
   m_ObjectHideFlags: 0
@@ -3140,7 +3142,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8fb7f5fa5f1abb24c82af9587425703f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
-  _role: 13
+  _role: 9
+  _ownColor: 0
 --- !u!1 &1027947970880560035
 GameObject:
   m_ObjectHideFlags: 0
@@ -3292,6 +3295,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 4
+  _ownColor: 0
 --- !u!1 &1035797165830139490
 GameObject:
   m_ObjectHideFlags: 0
@@ -3305,6 +3309,7 @@ GameObject:
   - component: {fileID: 1070299520302531440}
   - component: {fileID: 284503739937049978}
   - component: {fileID: 425794469173003089}
+  - component: {fileID: 9185490266849404703}
   m_Layer: 5
   m_Name: AlbumWindow
   m_TagString: Untagged
@@ -3422,6 +3427,21 @@ MonoBehaviour:
   _turnTime: 0.22
   _fullDelay: 0.4
   _fullStep: 0.12
+--- !u!114 &9185490266849404703
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1035797165830139490}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f6307a28aea11641b8a9c40a6177690, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedImage
+  _role: 26
+  _own: {fileID: 0}
+  _white: {fileID: 0}
 --- !u!1 &1046168574185293010
 GameObject:
   m_ObjectHideFlags: 0

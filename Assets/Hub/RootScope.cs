@@ -52,6 +52,7 @@ namespace Gamebox.Hub
             builder.RegisterInstance(_meta);
             builder.RegisterInstance(_themes);
             AddSystems(builder);
+            builder.Register<Themes>(Lifetime.Singleton); // also of the sample windows: there is one look
             builder.RegisterBuildCallback(Begin);
         }
 
@@ -60,7 +61,6 @@ namespace Gamebox.Hub
         {
             builder.Register<Signals>(Lifetime.Singleton);
             builder.Register<Settings>(Lifetime.Singleton);
-            builder.Register<Themes>(Lifetime.Singleton);
             builder.Register<Haptics>(Lifetime.Singleton);
             builder.Register<Inventory>(Lifetime.Singleton);
             builder.Register<Refills>(Lifetime.Singleton);

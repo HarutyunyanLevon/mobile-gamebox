@@ -63,7 +63,7 @@ Each game has its own, the hub has one for the whole run. What the shared system
 | Rewards | give anything as a reward: a small one flies, a big one opens the window | `Rewards` |
 | Quests | finish all daily quests or all achievements, finish one, set its progress | `Quests` |
 | Story | forget what was told, tell nothing, hide the tutorial, tell any dialog or lesson of the open game | `Story` |
-| Windows | go to the hub or any game, open any window with sample data: it pays, costs and saves nothing. Windows of one game are in the tab of that game | `Scenes`, `Windows` |
+| Windows | go to the hub or any game, open any window with sample data: it pays, costs and saves nothing but the theme. Windows of one game are in the tab of that game | `Scenes`, `Windows` |
 | Time | move the clock by minutes or days, forward or back, back to the real time | `Clock` |
 | Save | start from a ready save (everything open, middle, new player; asks first), write it now, delete it and quit (asks first) | `SaveFile` |
 | Settings | mute, sound, vibration, reduce motion | `Settings` |

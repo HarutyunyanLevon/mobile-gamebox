@@ -57,7 +57,10 @@ namespace Gamebox.UI.Editor
             ShowAll(Theme);
         }
 
-        public static void Stop() => Use(Candy); // the default
+        public static void Stop()
+        {
+            if (Default is { } theme) Use(theme.Title);
+        }
 
         static void ShowAll(ThemeAsset theme)
         {

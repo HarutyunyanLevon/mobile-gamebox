@@ -41,7 +41,7 @@ namespace Gamebox.Tests
                 CollectionAssert.AreEquivalent(Enum.GetValues(typeof(TextRole)), theme.Texts.Select(t => t.Role), theme.name);
                 foreach (var style in theme.Pictures)
                 {
-                    bool plain = style.Role is PictureRole.Shade or PictureRole.Curtain or PictureRole.Icon;
+                    bool plain = style.Role is PictureRole.Shade or PictureRole.Curtain or PictureRole.Icon or PictureRole.Unlit or PictureRole.Page;
                     Assert.AreEqual(plain, style.Sprite == null, $"{theme.name}: {style.Role}");
                     Assert.Greater(style.PixelsPerUnit, 0, $"{theme.name}: {style.Role}");
                 }
@@ -218,6 +218,7 @@ namespace Gamebox.Tests
                 foreach (var theme in Asset.Themes)
                 {
                     picture.sprite = theme.Find(PictureRole.Backdrop).Sprite;
+                    go.GetComponentInChildren<FitCamera>().KeepsShape = theme.PictureBehind;
                     go.GetComponentInChildren<FitCamera>().Fit();
                     var scale = picture.transform.localScale;
                     Assert.GreaterOrEqual(picture.bounds.size.y, 2 * camera.orthographicSize - 0.001f, theme.Id);

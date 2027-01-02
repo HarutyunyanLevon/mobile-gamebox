@@ -285,6 +285,7 @@ GameObject:
   - component: {fileID: 9423313722352956}
   - component: {fileID: 263250456893084753}
   - component: {fileID: 920210013254010625}
+  - component: {fileID: 2619081162541048862}
   m_Layer: 5
   m_Name: Hint
   m_TagString: Untagged
@@ -349,7 +350,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 1946157055
-  m_fontColor: {r: 1, g: 1, b: 1, a: 0.45}
+  m_fontColor: {r: 1, g: 0.78431374, b: 0.9411765, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -411,6 +412,20 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &2619081162541048862
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 725741252737761509}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8fb7f5fa5f1abb24c82af9587425703f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
+  _role: 9
+  _ownColor: 0
 --- !u!1 &1438850739324637836
 GameObject:
   m_ObjectHideFlags: 0
@@ -601,6 +616,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 15
+  _ownColor: 0
 --- !u!1 &1957014374767902930
 GameObject:
   m_ObjectHideFlags: 0
@@ -1204,7 +1220,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8fb7f5fa5f1abb24c82af9587425703f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
-  _role: 13
+  _role: 9
+  _ownColor: 0
 --- !u!1 &3943333472845526577
 GameObject:
   m_ObjectHideFlags: 0
@@ -1612,6 +1629,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 4
+  _ownColor: 0
 --- !u!1 &4303355014676881704
 GameObject:
   m_ObjectHideFlags: 0
@@ -1842,7 +1860,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: -40, y: -60}
+  m_SizeDelta: {x: -72, y: -60}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &435676201403860794
 MonoBehaviour:
@@ -2077,6 +2095,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 2
+  _ownColor: 0
 --- !u!1 &6012970771785558905
 GameObject:
   m_ObjectHideFlags: 0
@@ -2201,7 +2220,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: -24}
-  m_SizeDelta: {x: -40, y: 0}
+  m_SizeDelta: {x: -72, y: 0}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!1 &6516646390591565605
 GameObject:
@@ -2756,6 +2775,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 2
+  _ownColor: 0
 --- !u!1 &8406679431055737624
 GameObject:
   m_ObjectHideFlags: 0
@@ -2982,6 +3002,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
   _role: 8
+  _ownColor: 0
 --- !u!1 &8797697100041161635
 GameObject:
   m_ObjectHideFlags: 0

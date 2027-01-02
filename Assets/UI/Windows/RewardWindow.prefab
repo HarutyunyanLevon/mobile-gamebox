@@ -505,7 +505,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8fb7f5fa5f1abb24c82af9587425703f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Gamebox.UI::Gamebox.UI.ThemedText
-  _role: 10
+  _role: 26
+  _ownColor: 0
 --- !u!1001 &399828383800693138
 PrefabInstance:
   m_ObjectHideFlags: 0
